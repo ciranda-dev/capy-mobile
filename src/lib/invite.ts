@@ -3,6 +3,7 @@ export const SECURE_LENGTH = 112
 export const Z32 = /^[ybndrfg8ejkmcpqxot1uwisza345h769]*$/
 
 const SCHEME = 'capy:'
+const WEB_LINK = /^https:\/\/capy\.ciranda\.dev\/join(?=[/?#]|$)/
 
 export type InviteState = 'empty' | 'alphabet' | 'length' | 'ok'
 
@@ -28,8 +29,11 @@ export function parseInvite(text: unknown): string | null {
 
 export function checkInvite(text: unknown): InviteCheck {
   const tidy = tidyInvite(typeof text === 'string' ? text : '')
-  const link = tidy.startsWith(SCHEME)
-  const value = link ? fromLink(tidy) : tidy
+  const value = tidy.startsWith(SCHEME)
+    ? fromLink(tidy)
+    : WEB_LINK.test(tidy)
+      ? fromLink(SCHEME + '//join' + tidy.replace(WEB_LINK, ''))
+      : tidy
   const count = value.length
   const total = count > INVITE_LENGTH ? SECURE_LENGTH : INVITE_LENGTH
   const state: InviteState = !tidy
