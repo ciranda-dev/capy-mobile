@@ -1,6 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 
 const require = createRequire(import.meta.url)
 const read = require('../scripts/notices/read.js')
@@ -130,6 +133,19 @@ test("Podfile.lock's pods, a subspec as its pod, and where a local one is", () =
     read.packageDir('/a/node_modules/expo/node_modules/@expo/log-box/android'),
     '/a/node_modules/expo/node_modules/@expo/log-box'
   )
+})
+
+test("a package's own native files make it native, the app's Gradle output in it doesn't", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'capy-native-'))
+  fs.mkdirSync(path.join(dir, 'android', 'build', 'outputs'), { recursive: true })
+  fs.writeFileSync(path.join(dir, 'android', 'build', 'outputs', 'lib.aar'), '')
+  fs.mkdirSync(path.join(dir, 'android', '.cxx', 'arm64-v8a'), { recursive: true })
+  fs.writeFileSync(path.join(dir, 'android', '.cxx', 'arm64-v8a', 'lib.a'), '\x7fELF\x00\x00')
+  assert.equal(read.isNative(dir), false)
+  fs.mkdirSync(path.join(dir, 'android', 'libs'))
+  fs.writeFileSync(path.join(dir, 'android', 'libs', 'lib.aar'), '')
+  assert.equal(read.isNative(dir), true)
+  fs.rmSync(dir, { recursive: true })
 })
 
 test("the Android release's artifacts, each in the longest family that holds it", () => {
