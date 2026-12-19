@@ -53,5 +53,8 @@ test('a call that ends while the camera opens lets the camera go', async () => {
     sent.filter((message) => message.type === 'camera'),
     []
   )
-  assert.equal(posted.at(-1).type, 'cam-close')
+  assert.deepEqual(
+    posted.map((message) => message.type),
+    ['cam-close']
+  )
 })
