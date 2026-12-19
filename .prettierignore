@@ -1,2 +1,6 @@
 # Gradle builds of the local Expo modules (gitignored in their own folders, which prettier does not read)
 modules/*/android/build/
+
+# written by scripts/notices.js (npm run notices), and the license files it reads, kept as their authors wrote them
+src/screens/settings/licenses.json
+scripts/notices/native/
