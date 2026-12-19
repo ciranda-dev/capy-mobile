@@ -46,7 +46,8 @@ bus.on((message) => {
   }
 })
 
-async function restart() {
+// the AI worklet lets its model go first: a reload while QVAC holds handles can crash the next load on iOS
+export async function restart() {
   try {
     const ai = require('../../ai/worklet') as { stop(): Promise<void> }
     await ai.stop().catch(() => {})
