@@ -101,6 +101,10 @@ export const ICONS: Record<string, { viewBox: string; body: string }> = {
     viewBox: '0 0 24 24',
     body: '<rect x="3" y="4" width="6" height="6" rx="1.5"/><rect x="3" y="14" width="6" height="6" rx="1.5"/><path d="M12 7h9M12 17h9"/>'
   },
+  server: {
+    viewBox: '0 0 24 24',
+    body: '<rect x="3.5" y="4.5" width="17" height="6" rx="2"/><rect x="3.5" y="13.5" width="17" height="6" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/>'
+  },
   layers: {
     viewBox: '0 0 24 24',
     body: '<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/>'

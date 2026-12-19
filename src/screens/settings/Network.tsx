@@ -9,6 +9,7 @@ import { t } from '../../i18n'
 import * as bus from '../../worker/bus'
 import { Card, Page } from './parts/Page'
 import { Tallest, Widest } from './parts/Fit'
+import { AdvancedNetwork } from './parts/AdvancedNetwork'
 
 type Net = {
   status: string
@@ -326,6 +327,8 @@ export default function Network() {
           ]}
         />
       </Card>
+
+      <AdvancedNetwork />
 
       <Card style={{ marginTop: 12, paddingVertical: 8 }}>
         <View

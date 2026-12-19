@@ -257,7 +257,48 @@ export default {
     'iOS libraries': 'Bibliotecas do iOS',
     'Android libraries': 'Bibliotecas do Android',
     'Google’s libraries on Android, under Google’s terms':
-      'Bibliotecas do Google no Android, sob os termos do Google'
+      'Bibliotecas do Google no Android, sob os termos do Google',
+    'Advanced network': 'Rede avançada',
+    'Add your own bootstrap nodes to join a private network. Most people never need this.':
+      'Adicione seus próprios nós de bootstrap para entrar numa rede privada. A maioria das pessoas nunca precisa disto.',
+    'Bootstrap node': 'Nó de bootstrap',
+    'A node is given as host:port, such as 203.0.113.10:49742.':
+      'Um nó é escrito como host:port, por exemplo 203.0.113.10:49742.',
+    'That isn’t an address. Use host:port, such as 203.0.113.10:49742.':
+      'Isso não é um endereço. Use host:port, por exemplo 203.0.113.10:49742.',
+    'Capy takes up to {count} nodes. Remove one to add another.':
+      'O Capy aceita até {count} nós. Remova um para adicionar outro.',
+    'No nodes added. Capy uses the public network.':
+      'Nenhum nó adicionado. O Capy usa a rede pública.',
+    Mode: 'Modo',
+    'Public DHT plus your nodes': 'DHT pública e seus nós',
+    'Capy uses your nodes and the public network. The default when nodes are listed.':
+      'O Capy usa seus nós e a rede pública. É o padrão quando há nós na lista.',
+    'Private DHT only': 'Só a DHT privada',
+    'Isolated. Capy asks only your nodes, so you reach only people on the same private network.':
+      'Isolada. O Capy pergunta só aos seus nós, então você só alcança pessoas na mesma rede privada.',
+    'Add a node to choose a mode.': 'Adicione um nó para escolher um modo.',
+    'A wrong node means Capy finds nobody': 'Com um nó errado, o Capy não encontra ninguém',
+    'If people stop appearing, remove the nodes you added here.':
+      'Se as pessoas pararem de aparecer, remova os nós que você adicionou aqui.',
+    'Node added': 'Nó adicionado',
+    'Node removed': 'Nó removido',
+    'Use the private DHT only?': 'Usar só a DHT privada?',
+    'Capy stops using the public network to find people. It asks only the nodes you added, so you reach only people on the same private network.':
+      'O Capy para de usar a rede pública para encontrar pessoas. Ele pergunta só aos nós que você adicionou, então você só alcança pessoas na mesma rede privada.',
+    'When every node is down': 'Quando todos os nós caem',
+    'Capy finds nobody new until one answers. Connections that are already open stay.':
+      'O Capy não encontra ninguém novo até um deles responder. As conexões já abertas continuam.',
+    'Use private DHT only': 'Usar só a DHT privada',
+    'Remove this node?': 'Remover este nó?',
+    'Capy stops asking this node. With no node left, Capy uses the public network again.':
+      'O Capy para de perguntar a este nó. Sem nenhum nó, o Capy volta a usar a rede pública.',
+    'Remove node': 'Remover nó',
+    Reachable: 'Acessível',
+    'Reachable · {ms} ms': 'Acessível · {ms} ms',
+    Unreachable: 'Inacessível',
+    'Restart Capy to use the new network.': 'Reinicie o Capy para usar a rede nova.',
+    'Test {name}': 'Testar {name}'
   } as Record<string, string | string[]>,
   es: {
     'While Capy is closed': 'Con Capy cerrado',
@@ -518,7 +559,47 @@ export default {
     'iOS libraries': 'Bibliotecas de iOS',
     'Android libraries': 'Bibliotecas de Android',
     'Google’s libraries on Android, under Google’s terms':
-      'Bibliotecas de Google en Android, bajo los términos de Google'
+      'Bibliotecas de Google en Android, bajo los términos de Google',
+    'Advanced network': 'Red avanzada',
+    'Add your own bootstrap nodes to join a private network. Most people never need this.':
+      'Agrega tus propios nodos de arranque para unirte a una red privada. La mayoría de las personas nunca lo necesita.',
+    'Bootstrap node': 'Nodo de arranque',
+    'A node is given as host:port, such as 203.0.113.10:49742.':
+      'Un nodo se escribe como host:port, por ejemplo 203.0.113.10:49742.',
+    'That isn’t an address. Use host:port, such as 203.0.113.10:49742.':
+      'Eso no es una dirección. Usa host:port, por ejemplo 203.0.113.10:49742.',
+    'Capy takes up to {count} nodes. Remove one to add another.':
+      'Capy acepta hasta {count} nodos. Quita uno para agregar otro.',
+    'No nodes added. Capy uses the public network.': 'No agregaste nodos. Capy usa la red pública.',
+    Mode: 'Modo',
+    'Public DHT plus your nodes': 'DHT pública y tus nodos',
+    'Capy uses your nodes and the public network. The default when nodes are listed.':
+      'Capy usa tus nodos y la red pública. Es lo predeterminado cuando hay nodos en la lista.',
+    'Private DHT only': 'Solo la DHT privada',
+    'Isolated. Capy asks only your nodes, so you reach only people on the same private network.':
+      'Aislada. Capy les pregunta solo a tus nodos, así que solo llegas a personas de la misma red privada.',
+    'Add a node to choose a mode.': 'Agrega un nodo para elegir un modo.',
+    'A wrong node means Capy finds nobody': 'Con un nodo incorrecto, Capy no encuentra a nadie',
+    'If people stop appearing, remove the nodes you added here.':
+      'Si las personas dejan de aparecer, quita los nodos que agregaste aquí.',
+    'Node added': 'Nodo agregado',
+    'Node removed': 'Nodo quitado',
+    'Use the private DHT only?': '¿Usar solo la DHT privada?',
+    'Capy stops using the public network to find people. It asks only the nodes you added, so you reach only people on the same private network.':
+      'Capy deja de usar la red pública para encontrar personas. Solo les pregunta a los nodos que agregaste, así que solo llegas a personas de la misma red privada.',
+    'When every node is down': 'Cuando todos los nodos caen',
+    'Capy finds nobody new until one answers. Connections that are already open stay.':
+      'Capy no encuentra a nadie nuevo hasta que uno responda. Las conexiones que ya están abiertas siguen.',
+    'Use private DHT only': 'Usar solo la DHT privada',
+    'Remove this node?': '¿Quitar este nodo?',
+    'Capy stops asking this node. With no node left, Capy uses the public network again.':
+      'Capy deja de preguntarle a este nodo. Sin ningún nodo, Capy vuelve a usar la red pública.',
+    'Remove node': 'Quitar nodo',
+    Reachable: 'Accesible',
+    'Reachable · {ms} ms': 'Accesible · {ms} ms',
+    Unreachable: 'Inaccesible',
+    'Restart Capy to use the new network.': 'Reinicia Capy para usar la red nueva.',
+    'Test {name}': 'Probar {name}'
   } as Record<string, string | string[]>,
   ar: {
     'While Capy is closed': 'ما دام Capy مغلقًا',
@@ -780,6 +861,46 @@ export default {
     'iOS libraries': 'مكتبات iOS',
     'Android libraries': 'مكتبات Android',
     'Google’s libraries on Android, under Google’s terms':
-      'مكتبات Google على Android، وفق شروط Google'
+      'مكتبات Google على Android، وفق شروط Google',
+    'Advanced network': 'الشبكة المتقدمة',
+    'Add your own bootstrap nodes to join a private network. Most people never need this.':
+      'أضف عقد الإقلاع الخاصة بك للانضمام إلى شبكة خاصة. معظم الناس لا يحتاجون هذا أبدًا.',
+    'Bootstrap node': 'عقدة إقلاع',
+    'A node is given as host:port, such as 203.0.113.10:49742.':
+      'تُعطى العقدة بصيغة host:port، مثل ‎203.0.113.10:49742.',
+    'That isn’t an address. Use host:port, such as 203.0.113.10:49742.':
+      'هذا ليس عنوانًا. استخدم host:port، مثل ‎203.0.113.10:49742.',
+    'Capy takes up to {count} nodes. Remove one to add another.':
+      'يقبل Capy حتى {count} عقدة. أزل واحدة لإضافة أخرى.',
+    'No nodes added. Capy uses the public network.': 'لا عقد مضافة. Capy يستخدم الشبكة العامة.',
+    Mode: 'الوضع',
+    'Public DHT plus your nodes': 'DHT العامة مع عقدك',
+    'Capy uses your nodes and the public network. The default when nodes are listed.':
+      'Capy يستخدم عقدك والشبكة العامة. الخيار الافتراضي عند إدراج عقد.',
+    'Private DHT only': 'DHT الخاصة فقط',
+    'Isolated. Capy asks only your nodes, so you reach only people on the same private network.':
+      'معزولة. Capy يسأل عقدك فقط، فتصل فقط إلى من هم على الشبكة الخاصة نفسها.',
+    'Add a node to choose a mode.': 'أضف عقدة لاختيار الوضع.',
+    'A wrong node means Capy finds nobody': 'عقدة خاطئة تعني أن Capy لا يجد أحدًا',
+    'If people stop appearing, remove the nodes you added here.':
+      'إن توقف ظهور الأشخاص، أزل العقد التي أضفتها هنا.',
+    'Node added': 'أُضيفت العقدة',
+    'Node removed': 'أُزيلت العقدة',
+    'Use the private DHT only?': 'استخدام DHT الخاصة فقط؟',
+    'Capy stops using the public network to find people. It asks only the nodes you added, so you reach only people on the same private network.':
+      'يتوقف Capy عن استخدام الشبكة العامة للعثور على الأشخاص. يسأل فقط العقد التي أضفتها، فتصل فقط إلى من هم على الشبكة الخاصة نفسها.',
+    'When every node is down': 'عندما تتوقف كل العقد',
+    'Capy finds nobody new until one answers. Connections that are already open stay.':
+      'لا يجد Capy أي شخص جديد حتى تستجيب إحداها. الاتصالات المفتوحة تبقى.',
+    'Use private DHT only': 'استخدام DHT الخاصة فقط',
+    'Remove this node?': 'إزالة هذه العقدة؟',
+    'Capy stops asking this node. With no node left, Capy uses the public network again.':
+      'يتوقف Capy عن سؤال هذه العقدة. إن لم تبقَ أي عقدة، يعود Capy إلى الشبكة العامة.',
+    'Remove node': 'إزالة العقدة',
+    Reachable: 'متاحة',
+    'Reachable · {ms} ms': 'متاح · {ms} مللي ثانية',
+    Unreachable: 'غير متاحة',
+    'Restart Capy to use the new network.': 'أعد تشغيل Capy لاستخدام الشبكة الجديدة.',
+    'Test {name}': 'اختبار {name}'
   } as Record<string, string | string[]>
 }

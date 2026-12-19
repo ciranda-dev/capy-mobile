@@ -24,7 +24,7 @@ export function Chip({
   onPress
 }: {
   label: string
-  kind?: 'ok' | 'warn' | 'accent'
+  kind?: 'ok' | 'warn' | 'danger' | 'accent'
   mono?: boolean
   icon?: string
   small?: boolean
@@ -36,9 +36,11 @@ export function Chip({
       ? { bg: theme.successSoft, fg: theme.success, border: theme.successBorder }
       : kind === 'warn'
         ? { bg: theme.warningSoft, fg: theme.warning, border: 'transparent' }
-        : kind === 'accent'
-          ? { bg: theme.accentSoft, fg: theme.accent, border: theme.accentBorder }
-          : { bg: theme.surface2, fg: theme.text2, border: theme.border }
+        : kind === 'danger'
+          ? { bg: theme.btnDangerBg, fg: theme.btnDangerInk, border: theme.btnDangerLine }
+          : kind === 'accent'
+            ? { bg: theme.accentSoft, fg: theme.accent, border: theme.accentBorder }
+            : { bg: theme.surface2, fg: theme.text2, border: theme.border }
   const body = (
     <View
       style={{
