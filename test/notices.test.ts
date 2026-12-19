@@ -183,6 +183,17 @@ test("a precompiled pod's Swift packages, from its package's spm.config.json", (
   fs.rmSync(dir, { recursive: true })
 })
 
+test("a package's own native files make it native, the app's Gradle output in it doesn't", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'capy-native-'))
+  fs.mkdirSync(path.join(dir, 'android', 'build', 'outputs'), { recursive: true })
+  fs.writeFileSync(path.join(dir, 'android', 'build', 'outputs', 'lib.aar'), '')
+  assert.equal(read.isNative(dir), false)
+  fs.mkdirSync(path.join(dir, 'android', 'libs'))
+  fs.writeFileSync(path.join(dir, 'android', 'libs', 'lib.aar'), '')
+  assert.equal(read.isNative(dir), true)
+  fs.rmSync(dir, { recursive: true })
+})
+
 test("the Android release's artifacts, each in the longest family that holds it", () => {
   const text = [
     '# List of SDK dependencies of this app',

@@ -164,8 +164,10 @@ function isNative(dir) {
     const at = stack.pop()
     for (const entry of readdirEntries(at)) {
       const file = path.join(at, entry.name)
-      if (entry.isDirectory()) stack.push(file)
-      else if (entry.name.endsWith('.aar')) return true
+      // the app's own Gradle build writes each library's output into its android/build
+      if (entry.isDirectory()) {
+        if (entry.name !== 'build') stack.push(file)
+      } else if (entry.name.endsWith('.aar')) return true
       else if (/\.(so|dylib|a)$|^[^.]+$/.test(entry.name) && isBinary(head(file))) return true
     }
   }
