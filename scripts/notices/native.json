@@ -1,5 +1,5 @@
 {
-  "about": "What the native code Capy's phone app links carries inside its prebuilds, which npm's metadata doesn't say: the Bare addons the worklets load (linked into the app by bare-link), Bare Kit itself (react-native-bare-kit), and capy-worker's PDF reader. Each addon is listed at the version it was read at, from its CMakeLists.txt and cmake/ports (or, for QVAC's, its NOTICE and the build paths its prebuild keeps); scripts/notices.js fails for an addon that isn't here or is at another version. `files` are each library's own license files at that version, saved under native/<id>/ from the address given. `lgpl` marks the libraries whose source scripts/lgpl-sources.js packs, `mpl` the one whose source the notices point at.",
+  "about": "What the native code Capy's phone app links carries inside its prebuilds, which npm's metadata doesn't say: the Bare addons the worklets load (linked into the app by bare-link), Bare Kit itself (react-native-bare-kit), and capy-worker's PDF reader. Each addon is listed at the version it was read at (`versions` when two of its versions ship), from its CMakeLists.txt and cmake/ports (or, for QVAC's, its NOTICE and the build paths its prebuild keeps); scripts/notices.js fails for an addon that isn't here or is at another version. `files` are each library's own license files at that version, saved under native/<id>/ from the address given. `lgpl` marks the libraries whose source scripts/lgpl-sources.js packs, `mpl` the one whose source the notices point at.",
   "libraries": {
     "abseil": {
       "name": "Abseil",
@@ -222,14 +222,14 @@
     },
     "libheif": {
       "name": "libheif",
-      "version": "1.23.4",
+      "version": "1.23.7",
       "license": "LGPL-3.0-or-later",
       "url": "https://github.com/strukturag/libheif",
       "git": "https://github.com/strukturag/libheif.git",
-      "ref": "v1.23.4",
+      "ref": "v1.23.7",
       "lgpl": true,
       "files": {
-        "COPYING": "https://raw.githubusercontent.com/strukturag/libheif/v1.23.4/COPYING"
+        "COPYING": "https://raw.githubusercontent.com/strukturag/libheif/v1.23.7/COPYING"
       }
     },
     "libintrusive": {
@@ -639,7 +639,7 @@
       "contains": []
     },
     "bare-bmp": {
-      "version": "1.1.0",
+      "version": "1.1.1",
       "contains": []
     },
     "bare-buffer": {
@@ -647,7 +647,7 @@
       "contains": []
     },
     "bare-crypto": {
-      "version": "1.15.4",
+      "versions": ["1.15.4", "1.18.0"],
       "contains": [
         {
           "lib": "boringssl",
@@ -656,7 +656,7 @@
       ]
     },
     "bare-dns": {
-      "version": "2.3.1",
+      "versions": ["2.3.1", "2.3.5"],
       "contains": [
         {
           "lib": "c-ares",
@@ -668,7 +668,7 @@
       ]
     },
     "bare-exif": {
-      "version": "1.2.0",
+      "version": "1.2.1",
       "contains": [
         {
           "lib": "libexif",
@@ -711,11 +711,11 @@
       ]
     },
     "bare-fs": {
-      "version": "4.8.4",
+      "versions": ["4.8.4", "4.10.0"],
       "contains": []
     },
     "bare-gif": {
-      "version": "1.2.0",
+      "version": "1.3.0",
       "contains": [
         {
           "lib": "giflib",
@@ -724,7 +724,7 @@
       ]
     },
     "bare-gpac": {
-      "version": "0.1.0",
+      "version": "0.1.1",
       "contains": [
         {
           "lib": "gpac",
@@ -734,7 +734,7 @@
       ]
     },
     "bare-heif": {
-      "version": "1.2.1",
+      "version": "1.2.3",
       "contains": [
         {
           "lib": "libheif",
@@ -758,17 +758,16 @@
       "contains": []
     },
     "bare-ico": {
-      "version": "1.1.0",
+      "version": "1.1.1",
       "contains": [
         {
           "lib": "stb",
-          "linking": "static",
-          "note": "stb's master branch when bare-ico 1.1.0 was built"
+          "linking": "static"
         }
       ]
     },
     "bare-image-resample": {
-      "version": "1.1.0",
+      "version": "1.1.1",
       "contains": [
         {
           "lib": "stb",
@@ -781,7 +780,7 @@
       "contains": []
     },
     "bare-jpeg": {
-      "version": "1.2.0",
+      "version": "1.2.1",
       "contains": [
         {
           "lib": "libjpeg-turbo",
@@ -790,11 +789,11 @@
       ]
     },
     "bare-os": {
-      "version": "3.9.3",
+      "version": "3.9.4",
       "contains": []
     },
     "bare-path": {
-      "version": "3.1.2",
+      "versions": ["3.1.2", "3.1.3"],
       "contains": []
     },
     "bare-performance": {
@@ -806,7 +805,7 @@
       "contains": []
     },
     "bare-png": {
-      "version": "1.1.0",
+      "version": "1.1.1",
       "contains": [
         {
           "lib": "libpng",
@@ -831,11 +830,15 @@
       "contains": []
     },
     "bare-storage": {
-      "version": "1.1.0",
-      "contains": []
+      "version": "1.1.2",
+      "contains": [
+        {
+          "lib": "libjstl"
+        }
+      ]
     },
     "bare-svg": {
-      "version": "1.1.1",
+      "version": "1.1.2",
       "contains": [
         {
           "lib": "resvg",
@@ -848,7 +851,7 @@
       "contains": []
     },
     "bare-tiff": {
-      "version": "1.1.0",
+      "version": "1.1.1",
       "contains": [
         {
           "lib": "libtiff",
@@ -861,7 +864,7 @@
       ]
     },
     "bare-tls": {
-      "version": "3.1.13",
+      "versions": ["3.1.13", "4.2.2"],
       "contains": [
         {
           "lib": "boringssl",
@@ -882,7 +885,7 @@
       "contains": []
     },
     "bare-webp": {
-      "version": "1.4.1",
+      "version": "1.4.2",
       "contains": [
         {
           "lib": "libwebp",
@@ -1145,6 +1148,10 @@
           "lib": "libutf"
         }
       ]
+    },
+    "bare-sleep": {
+      "version": "1.0.1",
+      "contains": []
     }
   },
   "worker": {
