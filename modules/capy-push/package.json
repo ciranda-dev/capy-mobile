@@ -1,0 +1,7 @@
+{
+  "name": "capy-push",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capy's local Expo module: on iOS, the topics a closed iPhone is woken on (blind-push through Firebase to Apple) and the table its Notification Service Extension writes the words from (src/push/index.ts)",
+  "license": "AGPL-3.0-only"
+}

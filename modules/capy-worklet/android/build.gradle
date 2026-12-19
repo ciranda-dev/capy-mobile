@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'dev.ciranda.capy'
+version = '1.0.0'
+
+android {
+  namespace "dev.ciranda.capy.worklet"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  // Bare Kit's Java API (to.holepunch.bare.kit.Worklet and IPC) and its native libraries, as
+  // react-native-bare-kit ships them with the worklets' linked addons
+  implementation project(':react-native-bare-kit')
+}

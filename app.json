@@ -1,0 +1,131 @@
+{
+  "expo": {
+    "name": "Capy",
+    "slug": "capy",
+    "scheme": "capy",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0a0912",
+    "plugins": [
+      "./plugins/with-ota-guard",
+      ["pear-runtime-react-native"],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 29,
+            "buildArchs": ["arm64-v8a"]
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 140,
+          "resizeMode": "contain",
+          "backgroundColor": "#f6f5fa",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#0a0912"
+          }
+        }
+      ],
+      "expo-font",
+      "expo-localization",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Capy uses the camera to scan a room's invite code, and for photos, video messages and calls you choose to share.",
+          "microphonePermission": "Capy uses the microphone for calls, and for voice and video messages you choose to send.",
+          "recordAudioAndroid": true
+        }
+      ],
+      "./plugins/with-no-push",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#c7a6ff"
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-sharing",
+      "expo-video",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Capy asks for Face ID before it shows your recovery words or opens when locked."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Capy opens your photos only when you pick one to send in a room or to use as a picture.",
+          "cameraPermission": "Capy uses the camera to scan a room's invite code, and for photos, video messages and calls you choose to share.",
+          "microphonePermission": "Capy uses the microphone for calls, and for voice and video messages you choose to send."
+        }
+      ],
+      "expo-document-picker",
+      "./plugins/with-no-google-telemetry",
+      "./plugins/with-loopback-http",
+      "./plugins/with-no-backup",
+      "./plugins/with-upload-key",
+      "./plugins/with-screen-share",
+      "./plugins/with-push"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "dev.ciranda.capy",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Capy asks for Face ID before it shows your recovery words or opens when locked.",
+        "NSCameraUsageDescription": "Capy uses the camera to scan a room's invite code, and for photos, video messages and calls you choose to share.",
+        "NSMicrophoneUsageDescription": "Capy uses the microphone for calls, and for voice and video messages you choose to send.",
+        "NSPhotoLibraryUsageDescription": "Capy opens your photos only when you pick one to send in a room or to use as a picture.",
+        "NSPhotoLibraryAddUsageDescription": "Capy saves a photo or video to your library only when you tap Save.",
+        "NSLocalNetworkUsageDescription": "Capy connects straight to the people in your rooms, also when they are on the same Wi-Fi as you.",
+        "UIBackgroundModes": ["audio"],
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "buildNumber": "12",
+      "privacyManifests": {
+        "NSPrivacyCollectedDataTypes": [
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeDeviceID",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          }
+        ]
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png",
+        "backgroundColor": "#0a0912"
+      },
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false,
+      "package": "dev.ciranda.capy",
+      "versionCode": 12,
+      "blockedPermissions": [
+        "com.google.android.c2dm.permission.RECEIVE",
+        "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.USE_EXACT_ALARM",
+        "android.permission.WRITE_SETTINGS",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}

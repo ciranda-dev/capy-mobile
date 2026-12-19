@@ -1,0 +1,7 @@
+{
+  "name": "capy-ota",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capy's local Expo module: the boot guard for the over-the-air bundle (STRUCTURE.md, Over-the-air updates)",
+  "license": "AGPL-3.0-only"
+}

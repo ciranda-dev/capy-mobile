@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["CapyDeviceModule"]
+  },
+  "android": {
+    "modules": ["dev.ciranda.capy.device.CapyDeviceModule"]
+  }
+}

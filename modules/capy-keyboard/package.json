@@ -1,0 +1,7 @@
+{
+  "name": "capy-keyboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capy's local Expo module: on Android, the app's content laid out above the keyboard by Android itself (src/ui/keyboard.ts)",
+  "license": "AGPL-3.0-only"
+}

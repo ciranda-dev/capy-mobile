@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["CapyOtaModule"]
+  },
+  "android": {
+    "modules": ["dev.ciranda.capy.ota.CapyOtaModule"]
+  }
+}

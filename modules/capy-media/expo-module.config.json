@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["CapyMediaModule"]
+  },
+  "android": {
+    "modules": ["dev.ciranda.capy.media.CapyMediaModule"]
+  }
+}

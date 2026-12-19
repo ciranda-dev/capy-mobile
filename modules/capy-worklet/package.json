@@ -1,0 +1,7 @@
+{
+  "name": "capy-worklet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capy's local Expo module: Bare worklets whose pipes are read and written off the JavaScript thread (src/worker/worklet.ts)",
+  "license": "AGPL-3.0-only"
+}

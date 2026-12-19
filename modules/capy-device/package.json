@@ -1,0 +1,7 @@
+{
+  "name": "capy-device",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capy's local Expo module: what this phone can give the on-device AI (its memory, power and heat) and where QVAC keeps its models, out of the backups (src/ai/README.md)",
+  "license": "AGPL-3.0-only"
+}

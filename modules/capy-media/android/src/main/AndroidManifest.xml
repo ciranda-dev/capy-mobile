@@ -1,0 +1,27 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+  <!-- Sharing your screen in a call (0.0.4 item 6): the call's service is of type mediaProjection
+       while it lasts; Android asks the person each time (MediaProjection's own consent dialog) -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- A call that rings vibrates (CapyRinger); a normal permission, nothing is asked -->
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <!-- Handset mode (0.0.11, CapyProximity): the proximity wake lock that turns the screen off at
+       the ear in a call; a normal permission, nothing is asked (capy-stay declares it too) -->
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+  <application>
+    <!-- A call goes on with the screen locked: the service of a call in progress (spec §6), and
+         of your screen while you share it -->
+    <service
+      android:name="dev.ciranda.capy.media.CapyCallService"
+      android:exported="false"
+      android:foregroundServiceType="microphone|camera|mediaProjection" />
+  </application>
+</manifest>

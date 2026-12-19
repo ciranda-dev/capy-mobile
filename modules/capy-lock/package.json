@@ -1,0 +1,7 @@
+{
+  "name": "capy-lock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capy's local Expo module: the PIN lock's record and tries, and the keychain's seal (src/lock/README.md)",
+  "license": "AGPL-3.0-only"
+}

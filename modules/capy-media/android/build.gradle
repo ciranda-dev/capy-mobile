@@ -1,0 +1,27 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'dev.ciranda.capy'
+version = '1.0.0'
+
+android {
+  namespace "dev.ciranda.capy.media"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  // CameraX at the version expo-camera (the template's own camera module) already brings in
+  def camerax_version = "1.5.1"
+  implementation "androidx.camera:camera-core:${camerax_version}"
+  implementation "androidx.camera:camera-camera2:${camerax_version}"
+  implementation "androidx.camera:camera-lifecycle:${camerax_version}"
+  implementation "androidx.camera:camera-view:${camerax_version}"
+  // 1.0.20: the background effect's engine (@ciranda/backdrop-react-native), which CapyCamera
+  // calls before it packs a frame; Expo's autolinking names its project after the package
+  implementation project(':ciranda-backdrop-react-native')
+}

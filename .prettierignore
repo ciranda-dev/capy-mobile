@@ -1,0 +1,2 @@
+# Gradle builds of the local Expo modules (gitignored in their own folders, which prettier does not read)
+modules/*/android/build/

@@ -1,0 +1,7 @@
+{
+  "name": "capy-stay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capy's local Expo module: on Android, Stay connected in the background, a foreground service with a wakelock that keeps the worker reachable (src/push/index.ts)",
+  "license": "AGPL-3.0-only"
+}

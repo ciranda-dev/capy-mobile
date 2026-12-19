@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+  <application>
+    <!-- Stay connected in the background (mobile 0.0.4, item 17): the person's switch keeps Capy's
+         peer-to-peer worker reachable, so messages and calls come as local notifications. No push
+         service exists on Android for Capy (no Firebase), so nothing else can reach it -->
+    <service
+      android:name="dev.ciranda.capy.stay.CapyStayService"
+      android:exported="false"
+      android:foregroundServiceType="specialUse">
+      <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="Keeps a peer-to-peer messaging connection open while the user chose to stay reachable: there is no server and no push service, so messages and calls from the user's rooms reach the phone only over this connection" />
+    </service>
+  </application>
+</manifest>

@@ -1,0 +1,7 @@
+{
+  "name": "capy-media",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capy's local Expo module: microphone, speaker, camera, pictures (src/media/README.md)",
+  "license": "AGPL-3.0-only"
+}
