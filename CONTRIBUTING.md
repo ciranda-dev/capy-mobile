@@ -35,7 +35,7 @@ The names and logos are Ciranda's: see [TRADEMARKS.md](TRADEMARKS.md).
 
 ## Development
 
-You need Node.js 20.19.4 or later with npm. For iOS, Xcode 26.2 or later (iOS 15.1 or later on the device). For Android, the Android SDK and an arm64 phone or emulator (Android 10 or later). [STRUCTURE.md](STRUCTURE.md) says where the code lives.
+You need Node.js 22.13 or later (an even-numbered release) with npm. For iOS, Xcode 26.4 or later (iOS 16.4 or later on the device). For Android, the Android SDK and an arm64 phone or emulator (Android 10 or later). [STRUCTURE.md](STRUCTURE.md) says where the code lives.
 
 ```sh
 npm install                  # also links the worklets' native addons (postinstall)
