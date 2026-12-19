@@ -9,6 +9,7 @@
     "backgroundColor": "#0a0912",
     "plugins": [
       "./plugins/with-ota-guard",
+      "./plugins/with-reload-version",
       ["pear-runtime-react-native"],
       [
         "expo-build-properties",
