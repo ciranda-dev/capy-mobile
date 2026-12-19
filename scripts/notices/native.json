@@ -988,7 +988,7 @@
       ]
     },
     "udx-native": {
-      "version": "1.21.1",
+      "version": "1.22.3",
       "contains": [
         {
           "lib": "libudx"
