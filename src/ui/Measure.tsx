@@ -9,7 +9,7 @@ function note(line: string) {
   try {
     const file = new File(Paths.document, 'capy-layout.log')
     const before = file.exists ? file.textSync() : ''
-    file.write(before.split('\n').slice(-200).join('\n') + line + '\n')
+    file.writeSync(before.split('\n').slice(-200).join('\n') + line + '\n')
   } catch {}
 }
 

@@ -232,7 +232,7 @@ function readIndex(key: string): { id: string; addedAt: number }[] {
 function writeIndex(key: string, list: { id: string; addedAt: number }[]) {
   const dir = dirOf(key)
   if (!dir.exists) dir.create({ intermediates: true })
-  indexOf(key).write(JSON.stringify(list.map(({ id, addedAt }) => ({ id, addedAt }))))
+  indexOf(key).writeSync(JSON.stringify(list.map(({ id, addedAt }) => ({ id, addedAt }))))
 }
 
 function ownFile(id: string): File | null {
