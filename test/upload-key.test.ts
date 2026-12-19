@@ -1,7 +1,3 @@
-// The upload key's plugin (plugins/with-upload-key.js): a release build is signed with the keystore
-// the build's environment names, and with the template's debug keystore only when none is named; it
-// writes its block once however often prebuild runs, and stops the prebuild when the template no
-// longer has the lines it changes. Run with `npm run test:unit` (Node's own test runner).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -9,7 +5,6 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const { withUploadKeyGradle } = require('../plugins/with-upload-key.js')
 
-// The lines of Expo 55's app/build.gradle the plugin reads, as a prebuild leaves them
 const GRADLE = `def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
 android {
@@ -52,7 +47,6 @@ test('the release build takes the upload key the environment names, the debug on
     out,
     /release \{\n(?: +\/\/[^\n]*\n)+ +signingConfig capyUploadStore \? signingConfigs\.upload : signingConfigs\.debug\n/
   )
-  // the debug build keeps the debug keystore, and no password or path is written in the file
   assert.match(out, /debug \{\n {12}signingConfig signingConfigs\.debug\n/)
   assert.doesNotMatch(out, /storePassword '(?!android')/)
 })

@@ -1,15 +1,8 @@
-// Sound into what Whisper hears: 16 kHz mono s16le, base64 for the AI worklet's pipe (the desktop's
-// workers/qvac.js `transcribe`). The desktop's window resamples with the browser's
-// OfflineAudioContext (media/transcriber.js) or decodes straight at 16 kHz (chat/voice.js); a phone
-// has neither, so this is a windowed-sinc low-pass and resampler of its own: for the call's 48 kHz
-// pieces a fixed 63-tap Hamming filter, cut off at 7.6 kHz, that keeps every third sample as the
-// pieces arrive (no burst of work when an utterance ends), and for a voice message at any rate a
-// table-driven one, run in slices that let the screen breathe.
 import b4a from 'b4a'
 
-export const RATE = 16000 // Whisper's
+export const RATE = 16000
 const TAPS = 63
-const CUTOFF = 7600 // Hz, the -6 dB point at 48 kHz: under 16 kHz's Nyquist with room to fall
+const CUTOFF = 7600
 
 function hamming(n: number, length: number) {
   return 0.54 - 0.46 * Math.cos((2 * Math.PI * n) / (length - 1))
@@ -21,7 +14,6 @@ function sinc(x: number) {
   return Math.sin(px) / px
 }
 
-// The 48 kHz → 16 kHz low-pass, its taps summing to 1
 const KERNEL = (() => {
   const fc = CUTOFF / 48000
   const middle = (TAPS - 1) / 2
@@ -40,11 +32,9 @@ export function toS16(value: number) {
   return s < 0 ? Math.round(s * 0x8000) : Math.round(s * 0x7fff)
 }
 
-// The call's 48 kHz pieces, one after the other, into 16 kHz: the filter's last TAPS - 1 samples
-// carry over from one piece to the next, and so does where the next kept sample falls
 export class Decimator {
   private tail = new Float32Array(TAPS - 1)
-  private skip = 0 // samples of the next piece before its first kept one
+  private skip = 0
 
   push(input: Float32Array): Int16Array {
     const all = new Float32Array(this.tail.length + input.length)
@@ -63,14 +53,12 @@ export class Decimator {
     return out.subarray(0, count)
   }
 
-  // A gap in the sound (the mic was muted): the next piece starts afresh
   reset() {
     this.tail = new Float32Array(TAPS - 1)
     this.skip = 0
   }
 }
 
-// Pieces of 16 kHz s16le into one
 export function join(pieces: Int16Array[]): Int16Array {
   const length = pieces.reduce((sum, piece) => sum + piece.length, 0)
   const whole = new Int16Array(length)
@@ -86,11 +74,8 @@ export function base64Of(pcm: Int16Array) {
   return b4a.toString(new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength), 'base64')
 }
 
-// The resampler for a voice message's sound at any rate: a Hamming-windowed sinc, ZEROS zero
-// crossings each side, looked up in a table and interpolated, cut off a little under the lower
-// rate's Nyquist. 48 kHz goes through the call's filter instead
 const ZEROS = 12
-const STEPS = 256 // table entries per zero crossing
+const STEPS = 256
 const TABLE = (() => {
   const table = new Float32Array(ZEROS * STEPS + 2)
   for (let i = 0; i < table.length; i++) {
@@ -108,7 +93,7 @@ function kernelAt(x: number) {
   return TABLE[i] + (TABLE[i + 1] - TABLE[i]) * frac
 }
 
-const SLICE = RATE // samples made between two breaths of the JS thread
+const SLICE = RATE
 
 function breathe() {
   return new Promise<void>((resolve) => setTimeout(resolve, 0))
@@ -121,7 +106,6 @@ function floatOf(samples: Float32Array | Int16Array): Float32Array {
   return out
 }
 
-// Any mono sound into 16 kHz s16le
 export async function toWhisper(samples: Float32Array | Int16Array, rate: number) {
   if (!Number.isFinite(rate) || rate <= 0) throw new Error('rate must be a positive number')
   const input = floatOf(samples)
@@ -141,7 +125,7 @@ export async function toWhisper(samples: Float32Array | Int16Array, rate: number
   }
   const ratio = RATE / rate
   const cutoff = Math.min(1, ratio) * 0.95
-  const half = ZEROS / cutoff // the kernel's half width, in input samples
+  const half = ZEROS / cutoff
   const length = Math.floor(input.length * ratio)
   const out = new Int16Array(length)
   for (let n = 0; n < length; n++) {

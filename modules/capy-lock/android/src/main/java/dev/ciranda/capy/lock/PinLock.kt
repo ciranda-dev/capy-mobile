@@ -1,22 +1,3 @@
-// The PIN lock on Android, as the desktop's electron/pin.js keeps it on a computer, with the
-// phone's keystore under it:
-//  - the record is a file in the app's no-backup folder, sealed by an AES-GCM key of the Android
-//    Keystore (CapySeal; the key never leaves the Keystore), so a copy of the file opens on no
-//    other phone and can't be tried anywhere else; the hash in it is PBKDF2-HMAC-SHA256 at OWASP's
-//    600,000 iterations (Password Storage Cheat Sheet), a 16-byte random salt and a 32-byte key,
-//    its parameters kept so they can be raised (the platform has no scrypt);
-//  - the tries are counted here and written before each verdict (AtomicFile: the whole record or
-//    the old one): a try is down as wrong before its hash is worked out, so quitting Capy
-//    mid-check never gives it back; a right one clears the count. 5 wrong, then 30 s, 1 min,
-//    5 min, 15 min, then 1 h each; 100 in a row and the PIN opens nothing (NIST SP 800-63B's
-//    ceiling), "Forgot your PIN?" then being the way in;
-//  - a wait runs on the clock that counts since the phone started, deep sleep included
-//    (SystemClock.elapsedRealtime), as long as the phone hasn't restarted (Settings.Global's
-//    BOOT_COUNT): a wall clock set back or forward changes nothing. After a restart it goes on from
-//    the wall clock (one set back counts from now, never longer than the wait), and from there on
-//    the new start's clock;
-//  - a record that is damaged or can't be opened locks: there is no way past it but "Forgot your
-//    PIN?". JavaScript hears { ok, waitMs, left }, plus whether one is set or broken.
 package dev.ciranda.capy.lock
 
 import android.content.Context
@@ -62,9 +43,9 @@ class PinLock private constructor(private val context: Context) {
     val hash: String,
     val fails: Int,
     val waitMs: Long,
-    val waitFrom: Long, // wall clock, ms
-    val boot: Int, // the phone's start the wait began in (-1 for none)
-    val monoFrom: Long // that start's clock, ms, when the wait began
+    val waitFrom: Long,
+    val boot: Int,
+    val monoFrom: Long
   )
 
   private sealed class Loaded {
@@ -74,8 +55,6 @@ class PinLock private constructor(private val context: Context) {
   }
 
   private val file = AtomicFile(File(File(context.noBackupFilesDir, "capy-lock"), "pin.bin"))
-
-  // MARK: clocks
 
   private fun wall() = System.currentTimeMillis()
 
@@ -87,8 +66,6 @@ class PinLock private constructor(private val context: Context) {
     } catch (_: Exception) {
       -1
     }
-
-  // MARK: the record
 
   private fun load(): Loaded {
     val bytes =
@@ -118,7 +95,7 @@ class PinLock private constructor(private val context: Context) {
         Loaded.Set(record)
       }
     } catch (_: Exception) {
-      Loaded.Broken // a Keystore that lost its key, a changed byte, a record cut short
+      Loaded.Broken
     }
   }
 
@@ -180,7 +157,6 @@ class PinLock private constructor(private val context: Context) {
     )
   }
 
-  // Equal bytes, compared in a time that doesn't depend on where they differ
   private fun same(a: ByteArray, b: ByteArray): Boolean {
     if (a.size != b.size) return false
     var diff = 0
@@ -188,9 +164,6 @@ class PinLock private constructor(private val context: Context) {
     return diff == 0
   }
 
-  // What is left of the record's wait, and the record as it now is. Within the start it began in,
-  // by that start's clock; after a restart, by the wall clock (one set back counts from now), and
-  // the wait moves onto the new start's clock so the wall clock never counts again
   private fun waitLeft(record: Record): Pair<Long, Record> {
     if (record.waitMs <= 0) return Pair(0L, record)
     val now = boot()
@@ -214,7 +187,7 @@ class PinLock private constructor(private val context: Context) {
   private val broken: Map<String, Any> =
     mapOf("ok" to false, "waitMs" to 0.0, "left" to 0, "broken" to true)
 
-  // The check itself: wrong first, written down, then the hash
+  // a try is written down as wrong before hashing, so quitting mid-check never gives it back
   private fun check(pin: String): Pair<Map<String, Any>, Boolean> {
     val loaded = load()
     if (loaded is Loaded.Broken) return Pair(broken, false)
@@ -244,8 +217,6 @@ class PinLock private constructor(private val context: Context) {
     return Pair(answer(false, next, leftOf(counted, next)), false)
   }
 
-  // MARK: what JavaScript may ask
-
   @Synchronized
   fun status(): Map<String, Any> =
     when (val loaded = load()) {
@@ -266,7 +237,6 @@ class PinLock private constructor(private val context: Context) {
       }
     }
 
-  // A new PIN, only where none is set (a damaged one is replaced only by forget)
   @Synchronized
   fun set(pin: String): Map<String, Any> {
     if (!isPin(pin)) return mapOf("ok" to false, "reason" to "invalid")

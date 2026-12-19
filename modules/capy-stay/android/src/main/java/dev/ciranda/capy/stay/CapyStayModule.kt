@@ -1,6 +1,3 @@
-// Stay connected in the background (CapyStayService.kt): started and stopped by src/push/stay.ts as
-// the person's switch says, with the notification's words in the app's language.
-// Expo Modules API: Module, Function.
 package dev.ciranda.capy.stay
 
 import expo.modules.kotlin.modules.Module
@@ -16,7 +13,6 @@ class CapyStayModule : Module() {
         CapyStayService.start(context, title, text, channel)
         true
       } catch (err: Exception) {
-        // Android refused the start (Capy not in front, Android 12+)
         false
       }
     }

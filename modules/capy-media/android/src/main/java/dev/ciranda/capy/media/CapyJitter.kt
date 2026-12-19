@@ -1,5 +1,3 @@
-// One person's voice, played from a small queue: the desktop's renderer/js/media/worklets/
-// playback.js, line for line (see ios/CapyJitter.swift, the same buffer on iOS).
 package dev.ciranda.capy.media
 
 class CapyJitter {
@@ -52,7 +50,6 @@ class CapyJitter {
     queued -= n
   }
 
-  // Adds this person's next `count` samples into `out` (mixing)
   fun pull(out: FloatArray, count: Int) {
     clock += count
     if (!playing && queued >= prebuffer) {

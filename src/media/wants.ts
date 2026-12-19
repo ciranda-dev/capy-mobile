@@ -1,6 +1,3 @@
-// How big each remote picture is shown: every mounted VideoView says its size in pixels, and the
-// codec worklet scales that stream's frames to the largest one (a tile gets a tile's worth, the
-// stage a stage's), so no more bytes cross to the native views than the screen draws.
 const sizes = new Map<string, Map<number, { width: number; height: number }>>()
 const listeners = new Set<() => void>()
 

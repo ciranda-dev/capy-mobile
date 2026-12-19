@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Opens a dev link in a running dev build, with no tap:
-#   scripts/dev-link.sh <simulator udid | booted | android> 'capy://dev/tab/settings'
-# iOS: `simctl openurl` makes iOS ask "Open in “Capy”?", which nobody can tap on a simulator, so the
-# link goes into a file in the app's Documents that a dev build reads, runs and deletes within a
-# second (src/navigation/Navigator.tsx useDevLinks). Android: `am start -d` asks nothing.
-# Run it inside the device lock.
 set -euo pipefail
 target="${1:?udid, booted or android}"
 link="${2:?a capy://dev/… link}"

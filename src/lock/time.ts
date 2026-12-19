@@ -1,5 +1,3 @@
-// A wait as the lock says it (the desktop's views/lock.js waitTime and lock.js clock): "30 seconds",
-// "8 minutes", and m:ss for a countdown, a second that has started counting as one
 import { t } from '../i18n'
 
 export function waitTime(ms: number) {

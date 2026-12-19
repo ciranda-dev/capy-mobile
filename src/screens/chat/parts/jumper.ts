@@ -1,9 +1,3 @@
-// The chat's jumps (lib/jump.ts's rules) run on MessageList's FlatList, with its public scroll API
-// only. The glide is always the system's own animated scroll (it runs on the native thread, so rows
-// rendering meanwhile never make it stutter) and never longer than about a screen and a half; the
-// list's cover (its opacity, on the native thread too) hides the instant moves of a far jump and
-// the rows not drawn yet behind them. Where a row is comes from the rows mounted now (MessageList's
-// cells: the FlatList's CellRendererComponent), never from the list's insides.
 import { Animated, Easing, type FlatList } from 'react-native'
 import {
   EASE,
@@ -27,26 +21,26 @@ const dipEase = Easing.in(Easing.quad)
 
 export type JumperDeps = {
   list: () => FlatList<any> | null
-  keys: () => string[] // the rows' keys in the list's order (index 0 the newest)
-  height: () => number // the list's height
-  content: () => number // its content's
-  offset: () => number // where it is now (the last scroll event)
-  cells: () => Map<string, { y: number; h: number }> // the rows mounted and laid out, by key
-  viewable: () => number[] // the indexes showing at least 10 %
-  fully: () => number[] // and those showing whole
-  calm: () => boolean // Reduce motion
-  cover: Animated.Value // the list's opacity
-  glow: (id: string) => void // light that message now
-  working: (on: boolean) => void // looking for a row: the slot's spinner (after its delay)
-  covering: (on: boolean) => void // the cover is moving (Android draws the list as one layer)
+  keys: () => string[]
+  height: () => number
+  content: () => number
+  offset: () => number
+  cells: () => Map<string, { y: number; h: number }>
+  viewable: () => number[]
+  fully: () => number[]
+  calm: () => boolean
+  cover: Animated.Value
+  glow: (id: string) => void
+  working: (on: boolean) => void
+  covering: (on: boolean) => void
 }
 
 type Mode = 'far' | 'cut' | 'open'
 
 export function createJumper(deps: JumperDeps) {
-  let token = 0 // the running jump; a new one, a finger or a cancel bumps it and its steps stop
+  let token = 0
   let active = false
-  let target: string | null = null // what the running jump lights when it lands
+  let target: string | null = null
   let landing: { seq: number; fn: (offset: number | null) => void } | null = null
   let seq = 0
   const timers = new Set<ReturnType<typeof setTimeout>>()
@@ -76,7 +70,6 @@ export function createJumper(deps: JumperDeps) {
     })
     frames.add(id)
   }
-  // the cover to `to`, from wherever it is, in a share of `ms` as long as the share it travels
   const fade = (
     my: number,
     to: number,
@@ -124,8 +117,6 @@ export function createJumper(deps: JumperDeps) {
     }
     return out
   }
-  // the rows a glide from `from` to `to` passes over are drawn (between the newest row and the
-  // oldest: the list's padding and header beyond them hold no row)
   const drawn = (from: number, to: number) => {
     const cells = mounted()
     const last = deps.keys().length - 1
@@ -139,8 +130,6 @@ export function createJumper(deps: JumperDeps) {
     return filled(cells, low, high)
   }
 
-  // the system's glide to the row's middle; it lights the row once it lands (its momentum end, or
-  // TIMES.landed after it set off), and takes one more short glide if the layout moved under it
   const glide = (my: number, id: string, again = false) => {
     const cell = deps.cells().get(id)
     const list = deps.list()
@@ -167,9 +156,6 @@ export function createJumper(deps: JumperDeps) {
     })
   }
 
-  // A far row, with the list out: an exact wait short of it (or on it) once it's mounted and the
-  // rows of the last stretch are drawn, else a move to where it probably is and another look in
-  // TIMES.round; the list comes back where it is after TIMES.dark
   const round = (my: number, id: string, direction: Direction, since: number, mode: Mode) => {
     const list = deps.list()
     const index = indexOf(id)
@@ -215,8 +201,6 @@ export function createJumper(deps: JumperDeps) {
   }
 
   return {
-    // The list goes to a message of the rows and lights it; `opening`: the room opened at it, the
-    // list still out (its cover starts at 0)
     toMessage(id: string, opening = false) {
       const my = begin()
       target = id
@@ -239,7 +223,7 @@ export function createJumper(deps: JumperDeps) {
       })
       if (plan === 'still' || plan === 'glide') {
         deps.working(false)
-        reveal(my, TIMES.back) // a jump before this one may have left the list out
+        reveal(my, TIMES.back)
         if (plan === 'still') finish(my, id)
         else glide(my, id)
         return
@@ -251,8 +235,6 @@ export function createJumper(deps: JumperDeps) {
       )
     },
 
-    // Jump to latest: a glide when the newest is near, else out, a wait 0.6 of a screen above it,
-    // and the glide down (Reduce motion: out, at the newest, back)
     toLatest() {
       const my = begin()
       target = null
@@ -286,8 +268,6 @@ export function createJumper(deps: JumperDeps) {
       })
     },
 
-    // A finger on the list, a reply chosen, another screen: the jump stops where it is, the list
-    // comes back at once, and the message lights if it shows
     cancel(byFinger = false) {
       if (!active) return
       const id = target
@@ -298,7 +278,6 @@ export function createJumper(deps: JumperDeps) {
       finish(my, byFinger && id && deps.viewable().includes(index) ? id : null)
     },
 
-    // The list's momentum end: a glide landed
     landed(offset: number) {
       landing?.fn(offset)
     },

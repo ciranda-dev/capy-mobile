@@ -5,8 +5,6 @@ import { T } from './Text'
 import { Icon } from './Icon'
 import { useDevPress } from '../dev/press'
 
-// mobile.css .group: an inset-grouped card on iOS (16 margin, 16 radius, a border), full-bleed rows
-// on Android (Material lists)
 export function Group({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   const theme = useTheme()
   const items = Children.toArray(children).filter(isValidElement)
@@ -41,7 +39,6 @@ export function Group({ children, style }: { children: ReactNode; style?: ViewSt
   )
 }
 
-// .gh: the uppercase header over a group
 export function GroupHeader({ children, first }: { children: string; first?: boolean }) {
   const theme = useTheme()
   return (
@@ -66,9 +63,9 @@ export function GroupHeader({ children, first }: { children: string; first?: boo
 type CellProps = {
   title: string
   subtitle?: string
-  icon?: string // the 36×36 tile on the start side (.ic)
-  left?: ReactNode // or anything else there (an avatar)
-  value?: string // .val on the end side
+  icon?: string
+  left?: ReactNode
+  value?: string
   right?: ReactNode
   chevron?: boolean
   danger?: boolean
@@ -76,7 +73,6 @@ type CellProps = {
   accessibilityLabel?: string
 }
 
-// .cell: 52 high at least, 10/16 padding (14/20 on Android), the title 16/600 and a 13 subtitle
 export function Cell({
   title,
   subtitle,
@@ -149,7 +145,6 @@ export function Cell({
   )
 }
 
-// The platform's switch in Capy's colours (.sw: iOS pill, Material 3 on Android)
 export function Switch({
   value,
   onValueChange,
@@ -160,11 +155,10 @@ export function Switch({
   value: boolean
   onValueChange: (value: boolean) => void
   label: string
-  hint?: string // what it does, read after the label (a cell's subtitle)
+  hint?: string
   disabled?: boolean
 }) {
   const theme = useTheme()
-  // a dev build's flip with no tap: capy://dev/press?label=Switch <its label>
   useDevPress('Switch ' + label, disabled ? null : () => onValueChange(!value))
   return (
     <RNSwitch

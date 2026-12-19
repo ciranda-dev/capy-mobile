@@ -1,6 +1,3 @@
-// A list to pick one thing from, in the platform's bottom sheet (src/ui Sheet: the grabber on
-// iOS, the handle on Android): a meeting's length, its zone, how it repeats, an item's owner, your
-// answer. The one picked carries a check; a long list (the time zones) has a search field.
 import { useMemo, useState } from 'react'
 import { FlatList, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

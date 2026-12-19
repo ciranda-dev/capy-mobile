@@ -1,7 +1,3 @@
-// The few glyphs the meetings screens need that the shared icon sheet (src/ui/icons.ts) doesn't
-// have: the desktop's repeat, agenda and calendar-plus (renderer/js/ui/icons.js), drawn as
-// src/ui/Icon.tsx draws the others (currentColor lines, 1.8 wide, round caps). An icon that
-// points somewhere is mirrored in Arabic (the desktop's css/rtl.css).
 import { memo } from 'react'
 import { I18nManager, View } from 'react-native'
 import { SvgXml } from 'react-native-svg'
@@ -33,7 +29,6 @@ export const Glyph = memo(function Glyph({
   return <SvgXml xml={xml} width={size} height={size} color={color ?? theme.text} />
 })
 
-// A chevron or arrow that points along the line: mirrored right to left
 export function Pointing({
   name,
   size = 18,

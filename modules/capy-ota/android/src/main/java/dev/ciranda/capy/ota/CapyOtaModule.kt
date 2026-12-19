@@ -1,5 +1,3 @@
-// Capy's boot guard (CapyOtaGuard.kt) as JavaScript sees it: confirm(version), said once the view's
-// first screen is up (src/lib/ota.ts). Expo Modules API: Module, Function.
 package dev.ciranda.capy.ota
 
 import expo.modules.kotlin.modules.Module

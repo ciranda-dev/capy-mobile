@@ -1,10 +1,3 @@
-// The capture signal: whether what this iPhone shows is being recorded, mirrored, sent over AirPlay
-// or remote-controlled right now, and a word when that changes. Apple's way to protect what is on
-// screen during one ("Protecting sensitive content when screen sharing and remote control are
-// active"): each scene's sceneCaptureState (iOS 17+), and before it the screen's isCaptured with
-// UIScreen.capturedDidChangeNotification. The screens that show the 24 words hide them and refuse
-// to reveal them while it lasts (src/lock/capture.ts). It says nothing of screenshots: iOS has no
-// API that keeps one from being taken, it only tells after one was (userDidTakeScreenshot).
 import UIKit
 
 @MainActor
@@ -36,7 +29,6 @@ final class CaptureWatch {
     ) { [weak self] _ in
       MainActor.assumeIsolated { self?.tell() }
     }
-    // a window that comes later (a scene connecting) is watched too
     scenes = NotificationCenter.default.addObserver(
       forName: UIScene.didActivateNotification, object: nil, queue: .main
     ) { [weak self] _ in
@@ -80,7 +72,6 @@ final class CaptureWatch {
     }
   }
 
-  // Says it only when it changed (the first time too)
   private func tell() {
     let now = CaptureWatch.captured()
     if now == last { return }

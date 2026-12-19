@@ -1,6 +1,3 @@
-// The button of a message's room invite card (src/lib/invite.ts inviteButton): Open room once this
-// identity is in the room, Joining… while a join of this invite runs, Join room otherwise. Run with
-// `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { inviteButton } from '../src/lib/invite.ts'

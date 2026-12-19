@@ -1,7 +1,3 @@
-// A short line at the bottom of the screen (mobile.css .snack: a Material snackbar on Android, a
-// quiet card on iOS), with one action at most: what the desktop says in a toast ("You're already in
-// this room", "You're in Design · Open", "Invite copied"). Mounted once over every screen as one of
-// the rooms area's overlays; snack() from anywhere shows one, the newest replacing the one before.
 import { useEffect, useState } from 'react'
 import { AccessibilityInfo, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

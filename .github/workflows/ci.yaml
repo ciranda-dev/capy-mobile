@@ -1,7 +1,4 @@
 name: Integrate
-# Holepunch's module CI (bare-ffmpeg's integrate.yml): Security, Lint and Test on every push to main
-# and every pull request, and on a push to a release/* branch also a Build check (the worklets'
-# bundles and an Android debug build), all on Linux. iOS is built on the maintainer's Mac when releasing
 on:
   push:
     branches: [main, 'release/**']
@@ -20,8 +17,6 @@ jobs:
     steps:
       - uses: holepunchto/actions/checkout@v1
       - uses: holepunchto/actions/setup-node@v1
-      # What the app ships: the dependencies only (capy-worker and what it brings), read from the
-      # lockfile with nothing installed
       - run: npm audit --omit=dev --audit-level=high
   lint:
     runs-on: ubuntu-latest
@@ -53,25 +48,17 @@ jobs:
       - uses: holepunchto/actions/node-base@v1
         with:
           allow-git: all
-      # The four worklets packed with bare-pack, as a release does: a module the worker, the AI,
-      # the codecs or the PDF reader import that isn't there fails here instead of at a phone's boot
       - run: npm run bundle:bare
       - run: npm run bundle:qvac
       - run: npm run bundle:media
       - run: npm run bundle:pdf
-      # The OTA payload's JavaScript, both platforms, with Expo's CLI (deployment.md)
       - run: npm run bundle:react-native
-      # The install ran with --ignore-scripts, so postinstall's linking didn't: the native addons
-      # the worklets load go into react-native-bare-kit's Android build, as `npm install` puts them
+      # the install ran with --ignore-scripts, so postinstall's native addon linking has to run here
       - run: npm run link:android
       - run: npx expo prebuild --platform android --no-install
-      # A debug build, signed with the template's public debug keystore: no secret is involved.
-      # arm64 only, the one ABI Capy ships, on JDK 17 (deployment.md's test APK), the runner's own
-      # (its image keeps one per version, and the Android SDK and NDK)
       - name: Build the debug APK
         working-directory: android
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
           ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a --no-daemon
-      # The built APK's merged manifest still keeps Capy out of every backup (scripts/check-backup.js)
       - run: node scripts/check-backup.js android/app/build/outputs/apk/debug/app-debug.apk

@@ -1,9 +1,4 @@
 /* global __DEV__ */
-// Dev builds only (registered when __DEV__): the hold-to-record overlay (parts/HoldRecord.tsx)
-// over a stand-in of the room, with a stand-in for the camera's picture, for checking its look on
-// a simulator with no camera and no finger:
-//   capy://dev/chat.DevHold?ready=0|1&cancel=0|1&elapsed=<s>&max=<s>&theme=light|dark&run=1
-// run=1 lets the time go on from `elapsed` at a second a second. Nothing of it records or sends.
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -30,7 +25,6 @@ export function DevHold({ route }: { route: { params?: Params } }) {
   const cancel = params.cancel === '1'
   const max = (Number(params.max) || 120) * 1000
   const [elapsed, setElapsed] = useState((Number(params.elapsed) || 0) * 1000)
-  // the same screen opened again with other params starts over from them
   useEffect(() => {
     setElapsed((Number(params.elapsed) || 0) * 1000)
   }, [params.elapsed, params.ready, params.cancel])
@@ -77,7 +71,6 @@ export function DevHold({ route }: { route: { params?: Params } }) {
           cancel={cancel}
         />
       </View>
-      {/* the composer's place: the pill and the button stay under the finger */}
       <View
         style={{
           flexDirection: 'row',

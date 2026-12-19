@@ -1,6 +1,3 @@
-// A small keyed store for the chat's own state (a message's files, a clip's pieces, the sends on
-// their way): values by key, a listener per key, and a hook that redraws only what reads that key.
-// The rooms' state is src/store/rooms.ts; this is only what the chat alone keeps.
 import { useCallback, useSyncExternalStore } from 'react'
 
 export function keyed<T>() {
@@ -62,7 +59,6 @@ export function keyed<T>() {
   }
 }
 
-// A value anyone can read and listen to (a flag, a list)
 export function cell<T>(initial: T) {
   let value = initial
   let version = 0

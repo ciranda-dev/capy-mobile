@@ -1,5 +1,3 @@
-// "3 minutes ago", "12 days ago", as the desktop's views/settings/ui.js says it; and a date as
-// "Oct 23, 2026" in the app's language (devices.js dateOf)
 import { t, lang } from '../../../i18n'
 
 export function ago(time: number) {

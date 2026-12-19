@@ -1,19 +1,3 @@
-// Android: the release build (the APK for GitHub and the AAB for Google Play) is signed with Capy's
-// own key when the build is told where it is, and never with the template's public debug keystore
-// for a store. React Native's "Publishing to Google Play Store" puts an upload key's signing config
-// in android/app/build.gradle; android/ is generated here, so this config plugin writes it there
-// at every prebuild (Expo's withAppBuildGradle, as the Expo docs show config plugins). The key is
-// named by the environment of the build, never by the repository:
-//  - CAPY_UPLOAD_STORE_FILE: the keystore (Ciranda's key, kept outside the repository; with Play
-//    App Signing it is the upload key, and Google keeps the app signing key);
-//  - CAPY_UPLOAD_PASSWORD_FILE: a file that holds its password (read by Gradle at build time,
-//    never printed), the store's and the key's;
-//  - CAPY_UPLOAD_KEY_ALIAS: the key's alias, `capy` when unset.
-// Without CAPY_UPLOAD_STORE_FILE the release build stays signed with the debug keystore, as the
-// template's is: a local test build only, which Play refuses and no installed Capy takes as an
-// update. With it set and no password file the build stops, rather than sign with another key.
-// The block is written once (a marker) and a prebuild whose template no longer has the lines it
-// changes stops here, as plugins/with-ota-guard.js does.
 const { withAppBuildGradle } = require('expo/config-plugins')
 
 const MARKER = '// plugins/with-upload-key.js'

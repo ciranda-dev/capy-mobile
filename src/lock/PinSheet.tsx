@@ -1,8 +1,3 @@
-// Set a PIN, Change PIN, Remove PIN and 'check' (the current PIN, before Face ID takes its place:
-// it resolves the PIN itself, for the remove that follows), as the desktop's settings/lock.js
-// pinDialog, in a sheet with Capy's keypad. Each entry goes to the lock module at once and leaves
-// this sheet: the module checks the current one, counts the tries and keeps the new one. Resolves
-// through onDone: true (set, changed, removed), the PIN (check), or false / null (Cancel).
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { useTheme } from '../theme/theme'
@@ -67,7 +62,6 @@ function Body({
       setProblem(t('That’s not your current PIN.'))
       setUntil(Date.now() + answer.waitMs)
     } else {
-      // the tries the lock module counts, as the lock screen says them
       setProblem(
         answer.left === 1
           ? t('That’s not the PIN. 1 try left.')
