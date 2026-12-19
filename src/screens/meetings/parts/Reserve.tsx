@@ -1,7 +1,3 @@
-// Nothing moves (the desktop's 10.8): a box that changes what it says (Going, Maybe, Can't; Join;
-// Save, Saving…) keeps the size of its longest variant, so nothing around it shifts when the state
-// or the language changes. Every variant is laid out invisibly in the same box with no height (a
-// column is as wide as its widest child), and the one shown sits over them at the box's end.
 import type { ReactNode } from 'react'
 import { View, type ViewStyle } from 'react-native'
 

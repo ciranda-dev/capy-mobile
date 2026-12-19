@@ -1,18 +1,12 @@
-// The call's canvas on a phone, view only (6.2, 11.9, 11.10; the phone's M9·c): the board kept in
-// the room for this call (boardId is the call's id, as the desktop's call.js opens it), the live
-// edits and pointers of the people on it (the worker's 'canvas' and 'canvas-live'), and who leads
-// it with "Follow me" (a pointer that carries `lead`, the leader's view: { x, y, w, h } on the
-// board). The phone draws and follows; it never edits, never sends a pointer and never leads.
-// The desktop's canvas/session.js and board.js (merge, cursor, leaders), without the drawing.
 import * as bus from '../../../worker/bus'
 import { createSignal } from './store'
 
 export type Element = { data: any; at: number; by: string; deleted: boolean }
 export type View = { x: number; y: number; w: number; h: number }
 
-const ON_FOR = 60 * 1000 // someone who drew or pointed this recently is on the canvas
-const LEAD_FOR = 15 * 1000 // a leader whose view hasn't come again for this long led no more
-const MAX_ELEMENTS = 10000 // a board's, as apply holds it (14.26)
+const ON_FOR = 60 * 1000
+const LEAD_FOR = 15 * 1000
+const MAX_ELEMENTS = 10000
 
 export const signal = createSignal('canvas')
 
@@ -20,7 +14,7 @@ type Board = {
   roomId: string
   boardId: string
   elements: Map<string, Element>
-  seen: Map<string, number> // identity key -> when they last drew or pointed here
+  seen: Map<string, number>
   leads: Map<string, { view: View; at: number }>
   off: () => void
 }
@@ -35,8 +29,7 @@ function finite(value: unknown) {
   return typeof value === 'number' && Number.isFinite(value)
 }
 
-// What a peer sent is data, not a promise: an element with no type, or with coordinates that
-// aren't numbers, never gets in (it would throw in every paint after it)
+// an element with no type or non-numeric coordinates would throw in every paint after it
 function elementOf(data: any) {
   if (!data || typeof data !== 'object' || typeof data.type !== 'string') return null
   if (data.points !== undefined) {
@@ -76,7 +69,6 @@ function viewOf(lead: any): View | null {
   return { x: lead.x, y: lead.y, w: lead.w, h: lead.h }
 }
 
-// Starts watching the call's board (once per call); stop() when the call is over
 export function watch(roomId: string, boardId: string) {
   if (board && board.roomId === roomId && board.boardId === boardId) return
   stop()
@@ -133,7 +125,6 @@ export function stop() {
   signal.changed()
 }
 
-// The board's elements to draw, in their order (z, then when)
 export function elements(): [string, any][] {
   if (!board) return []
   return [...board.elements.entries()]
@@ -142,7 +133,6 @@ export function elements(): [string, any][] {
     .map(([id, element]) => [id, element.data])
 }
 
-// Who is on the canvas now (drew or pointed in the last minute), newest first
 export function onIt(): string[] {
   if (!board) return []
   const now = Date.now()
@@ -152,7 +142,6 @@ export function onIt(): string[] {
     .map(([key]) => key)
 }
 
-// Who leads the board now, and their view: the newest lead still coming
 export function leader(): { key: string; view: View } | null {
   if (!board) return null
   const now = Date.now()

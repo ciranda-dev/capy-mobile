@@ -1,7 +1,3 @@
-// Nothing moves (the desktop's 10.8, ui/fit.js fitLabel): a label that changes (Mute / Unmute,
-// Test / Testing…, a count, a clock) keeps the width of its longest variant, so the boxes around
-// it stay where they are in every language. The variants that aren't shown are laid out at no
-// height: a column is as wide as its widest child, whatever its height.
 import { View, type ViewStyle } from 'react-native'
 import { T } from '../../../ui'
 

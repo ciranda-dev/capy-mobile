@@ -1,12 +1,7 @@
-// The module's views: someone's picture (frames JavaScript hands over, NV12 from the codec
-// worklet, drawn by an AVSampleBufferDisplayLayer), your own camera (the capture session's one
-// preview layer, mirrored for the front camera as the system does), and a video message playing from a file
-// (AVPlayerLayer). Apple's docs: AVSampleBufferDisplayLayer, AVCaptureVideoPreviewLayer, AVPlayer.
 import AVFoundation
 import ExpoModulesCore
 import UIKit
 
-// The pictures by stream ("<identity key>|camera" or "|screen"), and the views showing each
 final class CapyFrames {
   static let shared = CapyFrames()
   private let lock = NSLock()
@@ -39,7 +34,6 @@ final class CapyFrames {
     DispatchQueue.main.async { for view in targets { view.flush() } }
   }
 
-  // Every stream's picture goes (a new JavaScript runtime shows none of them)
   func reset() {
     lock.lock()
     let keys = Array(Set(last.keys).union(pools.keys))
@@ -47,7 +41,6 @@ final class CapyFrames {
     for key in keys { clear(key) }
   }
 
-  // An NV12 frame: Y (width x height) then CbCr (width x height / 2)
   func push(_ key: String, _ width: Int, _ height: Int, _ bytes: UnsafeRawBufferPointer) {
     if width < 2 || height < 2 || bytes.count < width * height * 3 / 2 { return }
     guard let buffer = pixelBuffer(key, width, height) else { return }
@@ -171,11 +164,7 @@ final class CapyVideoView: ExpoView {
 }
 
 final class CapySelfView: ExpoView {
-  // Your camera's one preview layer (CapyCamera.preview) is shown by the newest self view on screen:
-  // each view takes it when it comes into a window and gives it back to the one before when it
-  // leaves. 0.0.3 made a preview layer per view, and the call's stage draws your tile again when
-  // its panel opens or closes: the new view's layer, a second one on the same session, got no
-  // picture, and the tile stayed blank from then on (0.0.4 item 7)
+  // a second preview layer on the same session gets no picture, so the self views take turns with one
   private var fit = "cover"
 
   required init(appContext: AppContext? = nil) {
@@ -192,8 +181,6 @@ final class CapySelfView: ExpoView {
     }
   }
 
-  // Called by CapyCamera on the main thread: the preview layer (or, with a background effect on,
-  // the processed frames' layer, 1.0.20) is this view's now
   func adopt(_ shown: CALayer) {
     CATransaction.begin()
     CATransaction.setDisableActions(true)

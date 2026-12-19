@@ -1,13 +1,8 @@
-// Strings the onboarding (and the foundation's shared pieces) show that the desktop's dictionaries
-// (src/i18n/*.js) don't have, keyed by the English text. i18n.ts merges every area's
-// file at load, under the desktop's.
 export default {
   'pt-BR': {
-    // 0.0.4 (item 16): the first run into Capy first, the words, the lock and a device after
     'Your messages, rooms and meetings are encrypted end to end and go straight between people whenever they can. No sign-up and no account on a server: Capy makes your identity on this phone.':
       'Suas mensagens, salas e reuniões são criptografadas de ponta a ponta e vão direto entre as pessoas sempre que possível. Sem cadastro e sem conta em servidor: o Capy cria sua identidade neste celular.',
     'Keeps the name “capy”': 'Mantém o nome “capy”',
-    // 0.0.3 (item 15): the words sealed by the keychain, and a keychain that didn't open them
     'I couldn’t open your words on this phone. Type them and you’re back in.':
       'Não consegui abrir suas palavras neste celular. Digite-as e você volta a entrar.',
     'Sign in · Your words': 'Entrar · Suas palavras',
@@ -21,9 +16,7 @@ export default {
       'O chaveiro ainda não as abriu. Use a Recuperação com suas 24 palavras.',
     'Capy couldn’t seal your words on this device. Nothing was saved: try again.':
       'O Capy não conseguiu lacrar suas palavras neste dispositivo. Nada foi salvo: tente de novo.',
-    // 0.0.2 (items 4, 5, 9, 14)
     'Hold for a moment': 'Segure por um instante',
-    // 0.0.2 (items 4, 5, 9, 14)
     'Anyone with these 24 words can take over your Capy account. Keep your paper somewhere safe and never share them.':
       'Quem tiver estas 24 palavras pode assumir sua conta do Capy. Guarde seu papel num lugar seguro e nunca as compartilhe.',
     'In order. On paper, or in a note only you can open. Never in a screenshot: Capy blurs them in the app switcher.':
@@ -37,7 +30,6 @@ export default {
       'Deixe esta tela aberta: quando o Capy vai para segundo plano, a busca pausa.',
     'Pick the app’s language': 'Escolha o idioma do app',
     'Back to {name}': 'Voltar para {name}',
-    // 1.0.12 (16.1): signing in by linking to your account, on a phone
     'or paste the link': 'ou cole o link',
     'Camera, pointed at the code on your other device':
       'Câmera, apontada para o código do seu outro dispositivo',
@@ -60,11 +52,9 @@ export default {
       'O Capy não conseguiu abrir seus arquivos. Feche o Capy e abra de novo, ou digite suas palavras.'
   } as Record<string, string | string[]>,
   es: {
-    // 0.0.4 (item 16): the first run into Capy first, the words, the lock and a device after
     'Your messages, rooms and meetings are encrypted end to end and go straight between people whenever they can. No sign-up and no account on a server: Capy makes your identity on this phone.':
       'Tus mensajes, salas y reuniones están cifrados de extremo a extremo y van directo entre las personas siempre que se puede. Sin registro y sin cuenta en un servidor: Capy crea tu identidad en este teléfono.',
     'Keeps the name “capy”': 'Mantiene el nombre “capy”',
-    // 0.0.3 (item 15): the words sealed by the keychain, and a keychain that didn't open them
     'I couldn’t open your words on this phone. Type them and you’re back in.':
       'No pude abrir tus palabras en este teléfono. Escríbelas y vuelves a entrar.',
     'Sign in · Your words': 'Iniciar sesión · Tus palabras',
@@ -78,9 +68,7 @@ export default {
       'El llavero sigue sin abrirlas. Usa la Recuperación con tus 24 palabras.',
     'Capy couldn’t seal your words on this device. Nothing was saved: try again.':
       'Capy no pudo sellar tus palabras en este dispositivo. No se guardó nada: inténtalo de nuevo.',
-    // 0.0.2 (items 4, 5, 9, 14)
     'Hold for a moment': 'Mantén pulsado un momento',
-    // 0.0.2 (items 4, 5, 9, 14)
     'Anyone with these 24 words can take over your Capy account. Keep your paper somewhere safe and never share them.':
       'Cualquiera con estas 24 palabras puede apoderarse de tu cuenta de Capy. Guarda tu papel en un lugar seguro y nunca las compartas.',
     'In order. On paper, or in a note only you can open. Never in a screenshot: Capy blurs them in the app switcher.':
@@ -116,11 +104,9 @@ export default {
       'Capy no pudo abrir tus archivos. Cierra Capy y vuelve a abrirlo, o escribe tus palabras.'
   } as Record<string, string | string[]>,
   ar: {
-    // 0.0.4 (item 16): the first run into Capy first, the words, the lock and a device after
     'Your messages, rooms and meetings are encrypted end to end and go straight between people whenever they can. No sign-up and no account on a server: Capy makes your identity on this phone.':
       'رسائلك وغرفك واجتماعاتك مشفّرة من طرف إلى طرف، وتنتقل مباشرةً بين الأشخاص كلما أمكن. لا تسجيل ولا حساب على خادم: يُنشئ Capy هويتك على هذا الهاتف.',
     'Keeps the name “capy”': 'يُبقي الاسم “capy”',
-    // 0.0.3 (item 15): the words sealed by the keychain, and a keychain that didn't open them
     'I couldn’t open your words on this phone. Type them and you’re back in.':
       'لم أتمكن من فتح كلماتك على هذا الهاتف. اكتبها وتعود إلى حسابك.',
     'Sign in · Your words': 'تسجيل الدخول · كلماتك',
@@ -134,9 +120,7 @@ export default {
       'ما زال مخزن المفاتيح لا يفتحها. استخدم الاستعادة بكلماتك الـ24.',
     'Capy couldn’t seal your words on this device. Nothing was saved: try again.':
       'تعذّر على Capy ختم كلماتك على هذا الجهاز. لم يُحفظ شيء: حاول مرة أخرى.',
-    // 0.0.2 (items 4, 5, 9, 14)
     'Hold for a moment': 'اضغط مطوّلًا للحظة',
-    // 0.0.2 (items 4, 5, 9, 14)
     'Anyone with these 24 words can take over your Capy account. Keep your paper somewhere safe and never share them.':
       'يستطيع أي شخص يملك هذه الكلمات الـ24 الاستيلاء على حسابك في Capy. احتفظ بورقتك في مكان آمن ولا تشاركها أبدًا.',
     'In order. On paper, or in a note only you can open. Never in a screenshot: Capy blurs them in the app switcher.':

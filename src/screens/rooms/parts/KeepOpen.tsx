@@ -1,7 +1,3 @@
-// While rooms are still coming over from another device of yours, the list says what that needs
-// (0.0.3; the 0.0.2 list's item 24): both devices open at the same time. A phone pauses Capy soon
-// after it leaves the screen (src/worker/linger.ts gives it the little time iOS or Android allows),
-// and there is no server to keep it going meanwhile.
 import { View } from 'react-native'
 import { Icon, Strip, T } from '../../../ui'
 import { useTheme } from '../../../theme/theme'

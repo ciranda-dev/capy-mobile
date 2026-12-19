@@ -1,6 +1,3 @@
-// Everyday stickers (10.13): the nine from 9.1, unchanged, and six more for a day: good
-// morning, good night, on my way, lunch?, you got this and love it. Each one's word is what
-// a message says, so an app that doesn't know the sticker still reads something.
 import { capy, SMILE, sparkle, heart } from '../capy-art.js'
 import {
   BOOK,

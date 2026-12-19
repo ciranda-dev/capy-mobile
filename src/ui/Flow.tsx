@@ -1,7 +1,3 @@
-// The device flow's pieces (1.0.12): the choice row (a way in that is a button), the stage tile
-// (one box in every state of a wait: rings, ok, bad, warn), the status row (an icon, a bold line and a line, kept two lines
-// high), the "or" rule, the hero of a Settings page and the "Says it is" box. None of them moves
-// when what it says changes (10.8): each keeps its height for its longest text.
 import { useEffect, useRef, type ReactNode } from 'react'
 import { AccessibilityInfo, Animated, Easing, Pressable, View, type ViewStyle } from 'react-native'
 import { useTheme } from '../theme/theme'
@@ -10,8 +6,6 @@ import { T } from './Text'
 import { Icon } from './Icon'
 import { useDevPress } from '../dev/press'
 
-// .choice: an icon tile, a title (and a pill after it), a line kept two lines high, a chevron;
-// lit (the accent border, the selected surface) when it is the usual way. 76 high at least
 export function ChoiceRow({
   icon,
   title,
@@ -92,8 +86,6 @@ export function ChoiceRow({
 
 export type StageKind = 'rings' | 'ok' | 'bad' | 'warn'
 
-// .stage: one box (150 high, 300 tall) in every state of a wait; the rings while it waits, the
-// glyph's tone after; a line and a sub line. The line is a status: read out on each change
 export function StageTile({
   kind,
   glyph,
@@ -108,7 +100,7 @@ export function StageTile({
   line?: string
   sub?: string
   tall?: boolean
-  children?: ReactNode // instead of the glyph and its lines (Add this device?'s question)
+  children?: ReactNode
   style?: ViewStyle
 }) {
   const theme = useTheme()
@@ -177,7 +169,6 @@ export function StageTile({
   )
 }
 
-// The three rings of a wait, breathing slowly (still when the phone asks for less motion)
 function Rings() {
   const theme = useTheme()
   const pulse = useRef(new Animated.Value(0)).current
@@ -243,7 +234,6 @@ function Rings() {
   )
 }
 
-// .orow: an icon, a bold line and a line, kept two lines high; a rule above it
 export function StatusRow({
   icon,
   title,
@@ -287,7 +277,6 @@ export function StatusRow({
   )
 }
 
-// .or: a rule, the words, a rule
 export function OrRule({ children }: { children: string }) {
   const theme = useTheme()
   return (
@@ -314,7 +303,6 @@ export function OrRule({ children }: { children: string }) {
   )
 }
 
-// .hero: a tile, a title and a line, at the top of a Settings page (Devices, Recovery words)
 export function Hero({
   icon,
   title,
@@ -372,7 +360,6 @@ export function Hero({
   )
 }
 
-// .says: "Says it is", the device's icon, its name and platform (a name in any script, isolated)
 export function SaysItIs({
   label,
   icon,

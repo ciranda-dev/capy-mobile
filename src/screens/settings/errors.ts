@@ -1,11 +1,3 @@
-// The error log (9.7), as the desktop's renderer/js/errors.js keeps it: what went wrong on this
-// phone, for a bug or error report. The newest 30 of this version of the app, redacted as they
-// come in, kept in this phone's settings file only: nothing leaves until someone sends a report,
-// and the worker redacts it again then (feedback.js), with what it knows. It hears the view's
-// uncaught errors (React Native's global handler, source 'window'), a worker that failed to start
-// ('worker-failed', source 'worker'), an error the worker caught and lived through ('worker-error')
-// and a peer it couldn't reach ('network-trouble', source 'network'). While a secure room is open
-// (the chat area calls setSecureOpen) it hears nothing.
 import { useSyncExternalStore } from 'react'
 import * as bus from '../../worker/bus'
 import * as settings from '../../store/settings'
@@ -31,8 +23,6 @@ const captureListeners = new Set<(entry: Entry) => void>()
 let secure = false
 let started = false
 
-// The desktop's patterns that need nothing from the worker: links, e-mail addresses, paths
-// outside the app's code, addresses, keys and base64
 const APP_DIRS = ['src', 'workers', 'node_modules', 'spec', 'scripts']
 function redact(text: unknown) {
   return String(text ?? '')
@@ -58,7 +48,6 @@ function codePath(match: string) {
 function load(): Entry[] {
   const saved = settings.get(KEY)
   if (!Array.isArray(saved)) return []
-  // After an update the log starts over: an older version's error must not head a report
   return saved.filter((entry) => entry && entry.app === APP).slice(-MAX)
 }
 
@@ -90,7 +79,6 @@ export function capture(entry: Omit<Entry, 'app' | 'at'> & { at?: number }) {
   for (const fn of captureListeners) fn(clean)
 }
 
-// Called with each new error (not a repeat that counted up): the automatic reports
 export function onCapture(fn: (entry: Entry) => void) {
   captureListeners.add(fn)
   return () => {
@@ -126,7 +114,6 @@ export function useErrors() {
 type Handler = (error: any, fatal?: boolean) => void
 type Utils = { getGlobalHandler: () => Handler; setGlobalHandler: (fn: Handler) => void }
 
-// Listen for everything that goes wrong; bootSettings() calls it once
 export function start() {
   if (started) return
   started = true

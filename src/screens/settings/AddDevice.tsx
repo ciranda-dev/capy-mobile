@@ -1,15 +1,3 @@
-// M2·c–h · Add a device (1.0.12, 16.1; the desktop's settings/device-link.js), on the phone that
-// keeps the 24 words: a full screen, not a sheet (a sheet swiped away by accident while the other
-// device reads the code; the screen gives the QR its 248 px), the same slots in every state: the two
-// steps · the stage (the code on white, or the stage tile) · the link's two ends with Show · a
-// foot (the countdown and the caution) · the brightness strip · the actions: Copy link and Share,
-// side by side, the same weight (0.0.2 item 4). With Lock Capy on, the lock asks first (M2·d:
-// adding a device is as strong as showing the words) and again before Accept. When a device uses
-// the link, "Add this device?" with the name and platform it gave of itself, Decline first; Accept
-// sends it the account. Back ends a link nobody used yet, so an unused link never stays open (the
-// foot says so); once a device took it, Back only leaves, and its request shows as the card at the
-// top of Rooms. While it's open and Capy is in front: full brightness and the screen kept on
-// (rooms' bright.ts), said in the strip only while it's really so.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ScrollView, Share, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -36,7 +24,7 @@ import {
   useDeviceLink
 } from './deviceLink'
 
-const CLOSES_AFTER = 3000 // ms "added" shows before the screen goes by itself
+const CLOSES_AFTER = 3000
 const QR_SIZE = 248
 const NO_STATE = { state: 'none', expires: 0, name: '', platform: '', code: '' }
 
@@ -46,8 +34,6 @@ export default function AddDevice() {
   const navigation = useNavigation<any>()
   const link = useDeviceLink()
   const [gated, setGated] = useState(false)
-  // Nothing of a link shows before the lock let this screen through: an earlier link's end (its
-  // "added", which closes the screen by itself) must not act while the lock still asks
   const made = gated ? link.made : null
   const state = gated ? link.state : NO_STATE
   const failed = gated ? link.failed : ''
@@ -57,7 +43,6 @@ export default function AddDevice() {
   const [accepting, setAccepting] = useState(false)
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // The lock first (M2·d), then the link: the one that lives, or a new one
   useEffect(() => {
     let gone = false
     askLock(gateWhy(lockSnapshot().bio, 'add'), capital(t('add a device')))
@@ -74,17 +59,14 @@ export default function AddDevice() {
       .catch(() => navigation.goBack())
     return () => {
       gone = true
-      cancelLock() // left before the lock answered: its question goes too
+      cancelLock()
     }
   }, [navigation])
 
   const phase = failed ? 'failed' : phaseOf(state.state)
-  // What Back leaves behind: a link nobody used yet is ended with the screen (an unused link never
-  // stays open); one a device took, asked with or was added by is left to run its course
   const unused = useRef(false)
   unused.current = gated && phase === 'live' && state.state !== 'taken'
 
-  // A request that comes while this screen is open shows here, not as the Rooms card
   useEffect(() => {
     setScreenOpen(true)
     const timer = setInterval(() => setNow(Date.now()), 1000)
@@ -95,7 +77,6 @@ export default function AddDevice() {
       if (unused.current) cancelLink()
     }
   }, [])
-  // Added: the screen says so and goes by itself
   useEffect(() => {
     if (state.state !== 'added') return
     const timer = setTimeout(() => navigation.canGoBack() && navigation.goBack(), CLOSES_AFTER)
@@ -103,7 +84,6 @@ export default function AddDevice() {
   }, [state.state, navigation])
 
   const live = gated && (phase === 'live' || phase === 'none') && state.state !== 'taken'
-  // (the worker says nothing of a new link's 'open' until asked: 'none' with a link is live too)
   const bright = useBrightScreen(live && !!made)
   const expires = state.expires || made?.expires || 0
   const left = clock(Math.max(0, expires - now))
@@ -128,7 +108,6 @@ export default function AddDevice() {
     if (accepting) return
     setAccepting(true)
     try {
-      // With Lock Capy on, the lock asks again before the account goes to another device
       const ok = await askLock(gateWhy(lockSnapshot().bio, 'accept'), capital(t('add a device')))
       if (ok) answer(true)
     } finally {
@@ -137,7 +116,6 @@ export default function AddDevice() {
   }
   const again = () => startLink({ fresh: true })
 
-  // The stage, the foot and the actions of each state
   let stage: ReactNode
   let foot = ''
   let footTone = theme.text3
@@ -266,7 +244,6 @@ export default function AddDevice() {
       </>
     )
   } else {
-    // The link (or the moment before it comes): the code, its two ends, the countdown
     stage = (
       <View
         style={{
@@ -343,7 +320,6 @@ export default function AddDevice() {
           </T>
         </View>
         <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>{stage}</View>
-        {/* the link's two ends with Show, there in every state (off when no link lives) */}
         <View
           style={{ marginHorizontal: 16, opacity: live && made ? 1 : 0.4 }}
           pointerEvents={live && made ? 'auto' : 'none'}
@@ -380,7 +356,6 @@ export default function AddDevice() {
             <Button small kind='quiet' label={t('Show')} onPress={() => setShowing(true)} />
           </View>
         </View>
-        {/* the countdown and the caution: three lines kept (10.8); read once, the minutes not announced */}
         <View
           style={{ marginHorizontal: 16, marginTop: 10, minHeight: 51 }}
           accessibilityLiveRegion='none'

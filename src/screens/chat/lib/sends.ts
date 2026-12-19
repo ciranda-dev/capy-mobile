@@ -1,14 +1,8 @@
-// What you were writing in each room (and each thread), and the text messages you sent that the
-// room doesn't show yet, as the desktop's drafts.js keeps them (14.24): a draft lives as long as
-// the app does (here, in memory: a secure room's never goes anywhere else either), and a message
-// you sent stays "Sending…" at the end of the chat until the worker writes it into the room and it
-// comes back in 'messages'; the worker's refusal turns it into "Couldn't send", with Retry. An edit
-// (1.0.21) left open when its room closed is kept apart from the draft.
 import * as bus from '../../../worker/bus'
 import type { Message } from '../../../store/rooms'
 import { keyed } from './live'
 
-const MAX = 8192 // characters: past the composer's own limit
+const MAX = 8192
 const drafts = new Map<string, string>()
 
 const keyOf = (roomId: string, thread?: string | null) => roomId + (thread ? ':' + thread : '')
@@ -23,10 +17,6 @@ export function saveDraft(roomId: string, text: string, thread?: string | null) 
   else drafts.delete(keyOf(roomId, thread))
 }
 
-// An edit in progress when its room closed (1.0.21: leaving the room ends it): its words, under an
-// `edit:` key of its own so it never takes the room's draft's place, and the message and the text
-// it was of, so they come back only when the same message is edited again as it was then
-// (lib/editRules.ts keptText). In memory only, as the drafts are
 type KeptEdit = { id: string; base: string; text: string }
 const edits = new Map<string, KeptEdit>()
 
@@ -41,8 +31,6 @@ export function keepEdit(roomId: string, thread: string | null | undefined, edit
   } else edits.delete(key)
 }
 
-// ---- Text messages on their way
-
 export type Pending = {
   ref: string
   roomId: string
@@ -52,12 +40,9 @@ export type Pending = {
   failed: boolean
 }
 
-// roomId -> its sends, oldest first
 export const pending = keyed<Pending[]>()
 let nextRef = 0
 
-// Sends a text message (with its reply, mentions, sticker, thread and preview); it shows as yours,
-// "Sending…", until the room has it
 export function sendText(roomId: string, text: string, extras: Record<string, unknown> = {}) {
   const item: Pending = {
     ref: 'text-' + ++nextRef,
@@ -80,7 +65,6 @@ export function discard(item: Pending) {
   pending.update(item.roomId, (list = []) => list.filter((other) => other.ref !== item.ref))
 }
 
-// The sends of a room still on their way: those of the room's chat, or of one thread
 export function pendingOf(roomId: string, thread: string | null = null) {
   return (pending.get(roomId) || []).filter((item) =>
     thread === null
@@ -115,7 +99,6 @@ export function wire() {
     if (message.type === 'messages' && typeof message.roomId === 'string') {
       arrived(message.roomId, Array.isArray(message.messages) ? message.messages : [])
     } else if (message.type === 'error' && message.request === 'add-message') {
-      // errors don't say which send: the oldest one still on its way in that room
       const roomId = typeof message.roomId === 'string' ? message.roomId : null
       if (!roomId) return
       const list = pending.get(roomId) || []

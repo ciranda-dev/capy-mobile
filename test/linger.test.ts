@@ -1,6 +1,3 @@
-// Capy leaving the screen with something on its way (src/worker/linger.ts, 0.0.3): the worklets'
-// suspension waits while something is busy, within the platform's time, and gives that time back.
-// Run with `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -13,7 +10,6 @@ import {
   suspends
 } from '../src/worker/linger.ts'
 
-// A clock and timers of our own
 function rig({ task = 7 as number | null, most = 25000 } = {}) {
   let now = 0
   let timers: { at: number; fn: () => void; id: number }[] = []
@@ -122,7 +118,7 @@ test('the platform takes its time back: suspended, and its task is not ended twi
   r.setBusy(true)
   r.linger.change('background')
   await r.run(CHECK_MS)
-  r.linger.expired(3) // someone else's
+  r.linger.expired(3)
   assert.equal(r.linger.state, 'lingering')
   r.linger.expired(7)
   assert.equal(r.linger.state, 'away')
@@ -177,15 +173,12 @@ test('a poke before the platform answered, or in front, does nothing', () => {
   r.setBusy(true)
   r.linger.change('background')
   r.setBusy(false)
-  r.linger.poke() // begin() hasn't answered yet
+  r.linger.poke()
   assert.equal(r.linger.state, 'lingering')
 })
 
-// Android's Stay connected in the background (0.0.4 item 17): its service kept the process alive
-// while the worker was suspended all the same, so no message came. The worker it keeps runs; the
-// others suspend as before, and nothing is kept in front or without the service
 test('stay connected keeps the worker running with Capy away, and only the worker', () => {
-  assert.equal(KEPT_WORKLET, 'worker') // src/worker/bus.ts: createWorklet('worker')
+  assert.equal(KEPT_WORKLET, 'worker')
   assert.equal(suspends('worker', true, true), false)
   assert.equal(suspends('worker', true, false), true)
   assert.equal(suspends('capy-media', true, true), true)

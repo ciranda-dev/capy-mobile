@@ -1,9 +1,3 @@
-// Approving the minutes (0.0.11, src/lib/approvals.ts): only the room's shared minutes are
-// approved, so the tab tells this phone's own from the room's and the switch shows only when they
-// say different things; who approved counts only approvals naming the digest of the words on
-// screen; you're named first; the button shows only for a member who may and hasn't; the digest is
-// shown short; the confirm turns Approve on once its text was scrolled to the end. Run with
-// `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -35,9 +29,7 @@ test('approvals from the worker: keys only, nobody both approving and earlier', 
 
 test('only approvals of the words on screen count for them', () => {
   const minutes = { summary: 'S', digest: D1, approvedBy: [ANA], approvedEarlier: [] }
-  // the pushed approvals name these words: they're the newest
   assert.deepEqual(approvalsFor(minutes, { digest: D1, by: [ANA, BO], earlier: [] })!.by, [ANA, BO])
-  // they name other words (the minutes changed): what get-notes said with these
   assert.deepEqual(approvalsFor(minutes, { digest: D2, by: [BO], earlier: [] })!.by, [ANA])
   assert.deepEqual(approvalsFor({ ...minutes, approvedBy: undefined }, null), {
     digest: D1,

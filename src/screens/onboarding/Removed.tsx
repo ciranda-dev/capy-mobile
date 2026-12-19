@@ -1,7 +1,3 @@
-// M3·d · This device was removed from your account (the desktop's onboarding/link.js removedStep):
-// another device of yours removed this one, and Capy erased what it kept of the account here. It
-// says who and when (the worker's device-removed), then the two ways back in, Link lit (the other
-// devices are the ones "still" signed in), and Create a new identity, quiet
 import { View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { Button, ChoiceRow } from '../../ui'
@@ -23,7 +19,6 @@ export function Removed({ onLeave }: { onLeave?: () => void }) {
         key: 'Another of your devices removed it on {date}. Capy erased what it kept of your account here.',
         vars: { date }
       }
-  // Gone from the welcome once a way in is picked: it said what happened
   const leave = (screen: string) => {
     flow.removed = false
     flow.erased = false

@@ -1,8 +1,7 @@
-// The room a route names. In a dev build only, a dev link may say `roomId=first` for the room on
-// top of the list (capy://dev/chat.Chat?roomId=first), since a simulator can't be tapped to open one
 /* global __DEV__ */
 import { File, Paths } from 'expo-file-system'
-import { listedRooms, roomOrder } from '../../../store/rooms'
+import { listedRooms } from '../../../store/rooms'
+import { roomOrder } from '../../../store/roomList'
 
 export function roomIdOf(param: unknown) {
   const id = String(param || '')
@@ -10,9 +9,6 @@ export function roomIdOf(param: unknown) {
   return id
 }
 
-// Dev builds only: capy://dev/chat.Chat?roomId=…&dump=1 writes the room's newest messages (id,
-// mine, text, thread) to Documents/capy-dev-chat.json, so a check on a simulator can reply, react
-// or open a thread by id with capy://dev/send (nothing of the words or keys is in it)
 export function dumpChat(room: { id: string; history: any[] } | null) {
   if (!__DEV__ || !room) return
   try {
@@ -28,16 +24,12 @@ export function dumpChat(room: { id: string; history: any[] } | null) {
   } catch {}
 }
 
-// Dev builds only: the message a dev link names (an id, or 'last' for the newest)
 export function devMessage(room: { history: any[] } | null, id: unknown) {
   if (!__DEV__ || !room || typeof id !== 'string' || !id) return null
   if (id === 'last') return [...room.history].reverse().find((m) => !m.deleted && !m.thread) || null
   return room.history.find((message) => message.id === id) || null
 }
 
-// Dev builds only: the rows on screen a dev link can swipe to reply (parts/Bubble.tsx), by message
-// id: capy://dev/chat.Chat?roomId=…&swipe=<id | last>&dx=60&release=0|1 pulls that row dx toward
-// the middle, as a finger would, and lets go when release=1 (a reply past the line)
 const rows = new Map<string, (dx: number, release: boolean) => void>()
 
 export function devRow(id: string, swipe: (dx: number, release: boolean) => void) {

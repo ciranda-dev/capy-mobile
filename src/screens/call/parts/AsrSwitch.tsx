@@ -1,7 +1,3 @@
-// "Transcribe my voice" in the lobby (spec §2: Whisper Base on this phone, opt-in, off by default,
-// its cost named). The model has to be on the phone: with none here the switch is off and says
-// where to get one, and starts no download by itself (the desktop's 10.20). Settings' key is the
-// desktop's 'transcribe'. The phone writes its own talking times either way, for the insights.
 import { View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { Icon, Switch, T } from '../../../ui'

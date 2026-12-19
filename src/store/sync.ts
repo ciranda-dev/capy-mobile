@@ -1,32 +1,21 @@
-// Where this phone stands with its rooms right after Capy opens or comes back from the background
-// (0.0.3 item 7): what it's waiting for and what came, as the worker and this store count it
-// (capy-worker 1.0.15 'get-sync'), never a time guessed. While it catches up the worker is asked
-// twice a second for:
-//   connections: the devices this phone has a connection to now (your rooms' people and yours)
-//   holders: the always-on copies of your rooms it reaches (they keep a room while everyone is away)
-//   opening: the rooms still opening on this phone
-//   applied: how far the open rooms are (it grows with every piece that came and was applied)
-// and the new messages that came meanwhile are counted here. It's over once something answered and
-// nothing more came for a few seconds, or a while after nothing could be reached (the rooms then say
-// who is online, as always).
 import { useSyncExternalStore } from 'react'
 import * as bus from '../worker/bus'
 import { onEvent, peersOnline } from './rooms'
 
 export type Sync = {
-  catching: boolean // the strip shows
-  why: 'start' | 'back' | null // Capy opened, or came back from the background
-  since: number // when the catching up began (ms, this phone's clock)
-  reached: boolean // a device or a copy of your rooms answered
+  catching: boolean
+  why: 'start' | 'back' | null
+  since: number
+  reached: boolean
   opening: number
-  fresh: number // new messages that came since it began
-  alone: boolean // nothing reached in ALONE_MS: nobody of your rooms can be reached now
+  fresh: number
+  alone: boolean
 }
 
 const POLL_MS = 500
-const QUIET_MS = 4000 // something reached, and nothing more came this long: caught up
-const ALONE_MS = 20 * 1000 // nothing reached in this long: the strip says so
-const ALONE_SHOWN_MS = 8 * 1000 // and goes after this long
+const QUIET_MS = 4000
+const ALONE_MS = 20 * 1000
+const ALONE_SHOWN_MS = 8 * 1000
 
 const IDLE: Sync = {
   catching: false,
@@ -41,8 +30,8 @@ let current: Sync = IDLE
 const listeners = new Set<() => void>()
 let timer: ReturnType<typeof setTimeout> | null = null
 let asking = false
-let applied = -1 // the rooms' applied count at the last look
-let movedAt = 0 // when something last came (or something was first reached)
+let applied = -1
+let movedAt = 0
 
 function set(next: Partial<Sync>) {
   const changed = (Object.keys(next) as (keyof Sync)[]).some((key) => current[key] !== next[key])
@@ -73,7 +62,7 @@ async function poll() {
   try {
     answer = await bus.request({ type: 'get-sync' }, 'sync', { timeout: 5000 })
   } catch {
-    answer = null // a busy worker, or one before 1.0.15: the rooms' own people online tell
+    answer = null
   }
   asking = false
   if (!current.catching) return
@@ -105,8 +94,6 @@ async function poll() {
 }
 
 let wired = false
-// Once (App.tsx): the catching up begins when the rooms first come after Capy opens, and when the
-// worker comes back from the background; a log out ends it
 export function init() {
   if (wired) return
   wired = true
@@ -124,11 +111,9 @@ export function init() {
       stop()
     }
   })
-  // the new messages that came while it catches up (the rooms' own count of new ones)
   onEvent((event) => {
     if (event.type !== 'fresh' || !current.catching) return
     movedAt = Date.now()
-    // what came was sent by someone this phone reached, whatever the next look says
     set({ fresh: current.fresh + event.messages.length, reached: true, alone: false })
   })
 }
@@ -148,7 +133,6 @@ export function useSync() {
   return useSyncExternalStore(subscribe, snapshot)
 }
 
-// Only whether it catches up: a screen that shows nothing more redraws only when that changes
 export function useCatching() {
   return useSyncExternalStore(subscribe, () => current.catching)
 }

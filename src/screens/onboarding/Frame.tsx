@@ -1,9 +1,3 @@
-// The first run's frame (mobile.css .onb): the night sky (both themes), the lagoon of capybaras at
-// the bottom (brand/login-background.svg), Capy's speech bubble and the translucent quest card.
-// Nothing here moves when the language or a state changes (the desktop's 10.8 rule): the bubble
-// keeps the height of its longest text in any language (Fit), the card fills the space between the
-// bubble and the bottom with its content from the top and its actions pinned at its bottom, and
-// every changing text in it keeps its biggest size too
 import type { ReactNode } from 'react'
 import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -21,10 +15,10 @@ export function Frame({
   children,
   below
 }: {
-  say: Said // Capy's line now (its English key)
-  sayAlso?: Said[] // the other lines Capy may say on this screen: the bubble keeps the biggest
-  children: ReactNode // the quest card
-  below?: ReactNode // under the card, a fixed height (the language select on A1)
+  say: Said
+  sayAlso?: Said[]
+  children: ReactNode
+  below?: ReactNode
 }) {
   const theme = useTheme()
   const insets = useSafeAreaInsets()
@@ -51,9 +45,7 @@ export function Frame({
         style={styles.lake}
         accessibilityIgnoresInvertColors
       />
-      {/* The keyboard lifts the card (iOS: KeyboardAvoidingView pads itself, which overwrites a
-          paddingBottom given to it, so the frame's own margins sit on the View inside it). The
-          card keeps the same room from the bottom as from the top: the safe area and 10 */}
+      {/* iOS KeyboardAvoidingView overwrites a paddingBottom given to it, so the margins sit on the View inside */}
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -82,7 +74,6 @@ export function Frame({
   )
 }
 
-// .capy-say: the capybara and its bubble (14 px text, 14 radius, the top start corner 4)
 function Bubble({ say, also }: { say: Said; also: Said[] }) {
   const theme = useTheme()
   return (
@@ -117,9 +108,6 @@ function Bubble({ say, also }: { say: Said; also: Said[] }) {
   )
 }
 
-// .quest: the card (the surface at .92, 22 radius, 20 padding), its eyebrow and the step dashes,
-// the title and the line under it; the content scrolls from the top if a phone is too short for it,
-// and the actions stay pinned at the card's bottom
 export function Quest({
   eyebrow,
   steps,
@@ -136,7 +124,7 @@ export function Quest({
   steps: number
   done: number
   title: Said
-  titleAlso?: Said[] // the other titles this card may show: it keeps the biggest (10.8)
+  titleAlso?: Said[]
   titleSize?: number
   text?: Said
   textAlso?: Said[]

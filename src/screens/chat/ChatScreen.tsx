@@ -1,9 +1,3 @@
-// B3, a room's chat (and E2, a secure room's): the top bar, the strips (a secure room's, or nobody
-// else online), the messages over the chat's backdrop, the composer and the line under it that says
-// what protects the room. A long press on a message opens its actions (B4); a thread opens as a page
-// (B5); photos open full size. Since 1.0.21 your own message's Edit opens in the composer, and a
-// message translated on this phone shows its translation under its text. The desktop's
-// views/chat.js and chat/messages.js, for a phone.
 /* global __DEV__ */
 import { useCallback, useEffect, useState } from 'react'
 import { Image, Keyboard, KeyboardAvoidingView, Platform, View } from 'react-native'
@@ -47,11 +41,8 @@ import * as perf from '../../lib/perf'
 
 const PATTERN = require('../../../assets/images/chat-pattern-tile.png')
 
-// What the worker answers a post while you're muted (9.10)
 const MUTED = 'You’re muted in this room'
 
-// Why a secure room is gone (the desktop's 1.0.12 secure.js erasedReason): what this phone did,
-// and that the others do it as they hear it, never a claim about every device (P27)
 function erasedReason(reason: string) {
   if (reason === 'ended') {
     return t('Its call ended, so this device threw away its keys. The others do as they hear it.')
@@ -69,7 +60,6 @@ function erasedReason(reason: string) {
   return t('You erased it from this device. Its keys are gone.')
 }
 
-// The chat's backdrop: the pattern tile (brand/chat-pattern-tile.svg) at the theme's strength
 export function Backdrop() {
   const theme = useTheme()
   return (
@@ -91,9 +81,7 @@ export function Backdrop() {
   )
 }
 
-// A worker's refusal, as the desktop says it (chat.js bus 'error')
 export function refusalOf(request: string, message: string) {
-  // an edit's refusal is said in its strip, where its words still are (1.0.21)
   if (request === 'edit-message') return null
   if (message === MUTED) return t('You’re muted in this room')
   switch (request) {
@@ -132,9 +120,6 @@ export function ChatScreen() {
   const [selected, setSelected] = useState<any | null>(null)
   const [who, setWho] = useState<{ id: string; emoji: string | null } | null>(null)
   const [viewer, setViewer] = useState<{ items: ViewerItem[]; at: number } | null>(null)
-  // the camera panel (a tap; video: opened on Video; take: a held recording to review, note: why it
-  // stopped), or a hold recording a video message, with whether the finger slid away (cancel) and
-  // came off (released)
   const [camera, setCamera] = useState<{
     hold: boolean
     released: boolean
@@ -146,9 +131,6 @@ export function ChatScreen() {
   const [erased, setErased] = useState<string | null>(null)
   const [keyboard, setKeyboard] = useState(false)
   const [jumpTo, setJumpTo] = useState<string | null>(route.params?.messageId ?? null)
-  // who's online takes a moment to be known after a room opens: the strip that says nobody is
-  // waits that long, so it never flashes; and while Capy is still looking for the people in your
-  // rooms after it opened or came back (store/sync.ts), the rooms' strip says that instead
   const looking = useCatching()
   const [settled, setSettled] = useState(false)
   useEffect(() => {
@@ -162,39 +144,31 @@ export function ChatScreen() {
   useEffect(() => {
     if (dump) dumpChat(room)
   }, [dump, room, room?.rev])
-  // dev builds only: &sheet=<message id | last> opens a message's actions, as a long press does
   const sheet = route.params?.sheet
   useEffect(() => {
     if (__DEV__ && sheet === 'none') setSelected(null)
     const message = devMessage(room, sheet)
     if (message) setSelected(message)
   }, [sheet, room])
-  // dev builds only: &swipe=<message id | last>&dx=<dp>&release=1 swipes that row to reply, as a
-  // finger would (lib/dev.ts devSwipe)
   const swipeParam = route.params?.swipe
   const swipeDx = Number(route.params?.dx) || 0
   const swipeRelease = route.params?.release === '1'
   useEffect(() => {
     const message = devMessage(room, swipeParam)
     if (message) devSwipe(message.id, swipeDx, swipeRelease)
-    // once per link: the room changing doesn't swipe it again
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [swipeParam, swipeDx, swipeRelease])
   useEffect(() => {
     if (route.params?.messageId) setJumpTo(String(route.params.messageId))
   }, [route.params?.messageId])
 
-  // The room on screen: where its news start, its tasks; a secure room keeps out of screenshots
-  // and recordings (Android's FLAG_SECURE, iOS's own), and its card in the app switcher is blurred
   const secure = !!room?.secure
   useFocusEffect(
     useCallback(() => {
       if (!roomId) return
       openRoom(roomId)
-      // 1.0.21: its polls, proposals and the approvals of its minutes (none in a secure room)
       if (!secure) ballots.ask(roomId)
       if (secure) {
-        // 0.0.4 item 6: a secure room shares no screen, so a share of yours stops first
         stopShareForSecure()
         ScreenCapture.preventScreenCaptureAsync('secure-room').catch(() => {})
         if (Platform.OS === 'ios') {
@@ -234,16 +208,12 @@ export function ChatScreen() {
     }
   }, [])
 
-  // Perf builds (src/lib/perf.ts): while the chat is open, its renders, how long each held the
-  // JavaScript thread, the keyboard's comings and goings and the thread's stalls (a call's own
-  // measures go on unmixed)
   useEffect(() => {
     if (!perf.idle()) return
     perf.begin('chat')
     return () => perf.end('end', 'chat')
   }, [])
 
-  // iOS says when a screenshot is taken (it can't be kept from one): a secure room hears of it
   useEffect(() => {
     if (!secure || Platform.OS !== 'ios') return
     const sub = ScreenCapture.addScreenshotListener(() => tookScreenshot(roomId))
@@ -273,7 +243,6 @@ export function ChatScreen() {
     },
     [roomId]
   )
-  // Edit (1.0.21): the composer takes it, and the list shows and lights the bubble being edited
   const onEdit = useCallback(
     (message: any) => {
       setSelected(null)
@@ -329,8 +298,6 @@ export function ChatScreen() {
       setCamera({ hold, released: false, cancel: false })
       return
     }
-    // no camera of the media area in this build: the system's camera takes a photo or a video,
-    // which goes as a picked one
     if (hold) return
     try {
       const picks = fit(await fromCamera())
@@ -346,8 +313,7 @@ export function ChatScreen() {
       <ChatHeader room={room} onInfo={() => navigation.navigate('rooms.Info', { roomId })} />
       <KeyboardAvoidingView
         style={{ flex: 1, backgroundColor: theme.bg, paddingBottom: keyboardInset }}
-        // Android lifts the screen above the keyboard itself (ui/keyboard.ts useKeyboardLift): edge
-        // to edge, the window doesn't resize for it
+        // Android lifts the screen above the keyboard itself: edge to edge, the window doesn't resize for it
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         {secure ? (
@@ -395,8 +361,6 @@ export function ChatScreen() {
             onOpenMedia={onOpenMedia}
             onToast={show}
           />
-          {/* a hold on the composer's camera button records over the messages, so the pill and
-              the button stay where the finger is (0.0.3 item 5) */}
           {camera?.hold ? (
             <HoldRecorder
               released={camera.released}

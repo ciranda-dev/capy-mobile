@@ -1,14 +1,3 @@
-// F4 · Notifications: the desktop's switches (views/settings/notifications.js) under the honest
-// strip a phone needs first (spec §6), which says what reaches this phone when Capy isn't in front.
-// 0.0.4 (item 17, src/push): the one switch that changes it, off until the person turns it on, with
-// what it costs said under it before anyone does: on iOS, notifications while Capy is closed
-// (blind-push through Firebase to Apple, nothing readable in them, the words written on the
-// iPhone); on Android, Stay connected in the background (a foreground service with a wakelock, no
-// Firebase). The meeting reminder rings with Capy closed anyway, because this phone schedules it
-// itself (the meetings area reads 'meetingReminder'). The phone adds whether a call keeps running
-// when Capy leaves the front (the call area reads it). The chat, the meetings and the call read
-// these keys; the push switch goes through src/push, which asks the worker for its topics. Android,
-// with Stay connected on: what a phone whose battery manager stops Capy anyway needs (BackgroundHelp).
 import { useCallback, useState } from 'react'
 import { Linking, Platform, View } from 'react-native'
 import { useFocusEffect } from '@react-navigation/native'
@@ -43,7 +32,7 @@ export function SwitchCell({
   icon?: string
   title: string
   subtitle?: string
-  hint?: string // the switch's accessibility hint (0.0.11: Handset mode reads its subtitle)
+  hint?: string
   onBeforeChange?: (next: boolean) => Promise<boolean> | boolean
 }) {
   const value = usePref(prefKey) === true
@@ -61,7 +50,6 @@ export function SwitchCell({
   )
 }
 
-// What the strip says first, and after, on each platform as the switch stands
 function stripWords(ios: boolean, on: boolean, available: boolean) {
   const missed = t(
     'Messages and calls reach you while Capy is open or in a call. When you open it again, it reconnects and brings over what you missed.'
@@ -98,9 +86,6 @@ function stripWords(ios: boolean, on: boolean, available: boolean) {
   ]
 }
 
-// The phone's maker, read here from what React Native already knows of it (Android's
-// Build.MANUFACTURER and Build.BRAND): kept nowhere, sent nowhere, it only picks which sentence
-// names that maker's menu. Any other maker (Google, vivo, …) and any error get stock Android's
 function makerLine() {
   let maker = ''
   try {
@@ -130,10 +115,6 @@ function makerLine() {
   return t('In Capy’s app info, set its battery use to Unrestricted.')
 }
 
-// Android, Stay connected on: what to allow on a phone whose battery manager stops Capy anyway
-// (some makers' do, even with the foreground service; stock Android keeps it, also when Capy is
-// swiped away from Recents). Capy can't read those settings, so it never says this phone needs them.
-// The button opens Android's App info for Capy (Linking.openSettings), where they are
 function BackgroundHelp() {
   const theme = useTheme()
   return (
@@ -159,15 +140,11 @@ function BackgroundHelp() {
   )
 }
 
-// iOS: notifications while Capy is closed; Android: Stay connected in the background. Both on
-// by default. What it costs is said under it whatever it stands at
 function PushGroup({ ios }: { ios: boolean }) {
   const theme = useTheme()
   const status = push.usePushStatus()
   const available = status !== 'unavailable'
   const busy = status === 'starting' || status === 'stopping'
-  // Back from the system's Settings: a permission given there takes the denied line away (the
-  // switch stays as it is: the person turns it on)
   useFocusEffect(
     useCallback(() => {
       if (status !== 'denied') return
@@ -295,7 +272,6 @@ export default function Notifications() {
 
       <PushGroup ios={theme.ios} />
 
-      {/* nothing on a phone posts a message's banner yet, so no switch says it does (P12) */}
       <GroupHeader>{t('While Capy is open')}</GroupHeader>
       <Note>{t('Message banners aren’t on phones yet.')}</Note>
 
@@ -313,7 +289,6 @@ export default function Notifications() {
               : t('Pause all notifications until you turn this off')
           }
         />
-        {/* what the switch sounds: a meeting's reminder and a call that rings (ring.ts), nothing else */}
         <SwitchCell
           prefKey='sound'
           icon='speaker'
@@ -330,9 +305,6 @@ export default function Notifications() {
         />
       </Group>
 
-      {/* when a call can ring on this phone (0.0.3 item 10, the call area's state/ring.ts): while
-          Capy runs; with it closed, iOS's push only says a call started (0.0.4 item 17) and
-          Android rings while Stay connected keeps Capy awake; what silences it on each platform */}
       <GroupHeader>{t('Calls that ring')}</GroupHeader>
       <Note>
         {theme.ios

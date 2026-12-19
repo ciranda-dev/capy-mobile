@@ -1,6 +1,3 @@
-// "Your speaking" (desktop call/insights.js speakingView): how you spoke, from your own transcript
-// only, worded as what it may be, never a verdict; nobody else's is ever read this way. Shown in
-// the call's Insights and in its notes, and only when this phone transcribed your voice
 import { View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { T } from '../../../ui'
@@ -8,8 +5,6 @@ import { lang, t } from '../../../i18n'
 import { clock } from '../lib/clock'
 import { isObject, listOf, numberOf, textOf } from '../lib/safe'
 
-// The words come lower case: English's "I" stands up again, in English only (a Catalan or
-// Portuguese "i" is another word: P4)
 function shown(text: unknown) {
   const words = textOf(text, 80)
   return lang === 'en' ? words.replace(/(^|[\s-])i(?=$|[\s-])/g, '$1I') : words
@@ -31,9 +26,6 @@ export function SpeakingView({ you }: { you: any }) {
   const hits = listOf(you.fillerHits)
   const marks = hits.slice(0, 5).map((hit: any) => clock(hit?.at))
   if (hits.length > 5) marks.push('+' + (hits.length - 5))
-  // The words said twice, the fillers and the restarts are counted only in the languages the worker
-  // has lists for (en, pt, es); spoken only in another, they say so instead of a 0 nobody counted
-  // (P1). Long pauses end at any script's sentence end, so they always count
   const uncounted = you.counted === 0 && numberOf(you.words) > 0
   const items: {
     name: string

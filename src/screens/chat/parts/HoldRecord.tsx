@@ -1,20 +1,3 @@
-// Holding the composer's camera button records a video message at once (0.0.3 item 5; the
-// desktop's hold.js): this is what the hold shows, over the room's messages and above the
-// composer, while the finger stays down. The front camera's picture in a frame the size of a hand,
-// a red dot and the time in its corner, the clip's limit as a thin bar filling along its foot, and
-// under it what the finger does next: "Let go to check it" (0.0.4 item 10: letting go stops it into
-// the review, nothing goes by itself) with "Slide away to cancel", or, slid away, the frame tinted
-// red and "Let go to throw it away". Nothing here records, sends or hears the finger: the
-// composer's camera button (the calls work of 0.0.3) opens the camera, starts and stops the
-// recording and reads the slide, and draws this with what it knows. The look of it is this file's;
-// its haptics too: a medium tick when the picture comes (the recording starts) and a light one
-// each time the slide crosses the cancel line.
-//
-//   <HoldRecord preview={<media.Camera … />} ready={state === 'recording'} elapsed={ms}
-//     max={MAX_SECONDS * 1000} cancel={slidAway} />
-//
-// It fills whatever it's put in (position absolute, every edge 0): put it over the message list,
-// not over the composer, so the pill and the button stay where the finger is.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   AccessibilityInfo,
@@ -31,20 +14,20 @@ import { clock } from '../lib/words'
 import { FitText } from './Fit'
 import { tick } from './native'
 
-const NEAR_MS = 15 * 1000 // the line says how much is left from here
+const NEAR_MS = 15 * 1000
 
 export type HoldRecordProps = {
-  preview: ReactNode // the front camera's picture (the media area's Camera), or nothing yet
-  ready: boolean // the camera gives a picture and the recording runs: the dot and the time go
-  elapsed: number // ms recorded so far
-  max: number // ms a video message may hold (the camera panel's limit): the bar along the foot
-  cancel: boolean // the finger slid away: letting go throws it away
+  preview: ReactNode
+  ready: boolean
+  elapsed: number
+  max: number
+  cancel: boolean
 }
 
 export function HoldRecord({ preview, ready, elapsed, max, cancel }: HoldRecordProps) {
   const theme = useTheme()
   const { width } = useWindowDimensions()
-  const [calm, setCalm] = useState(false) // Reduce motion: nothing pulses, nothing slides
+  const [calm, setCalm] = useState(false)
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled()
       .then((on) => setCalm(!!on))
@@ -53,7 +36,6 @@ export function HoldRecord({ preview, ready, elapsed, max, cancel }: HoldRecordP
     return () => sub.remove()
   }, [])
 
-  // The frame rises from the composer's edge as the hold starts, and settles
   const rise = useRef(new Animated.Value(calm ? 1 : 0)).current
   useEffect(() => {
     if (calm) {
@@ -63,7 +45,6 @@ export function HoldRecord({ preview, ready, elapsed, max, cancel }: HoldRecordP
     Animated.spring(rise, { toValue: 1, useNativeDriver: true, speed: 18, bounciness: 4 }).start()
   }, [calm, rise])
 
-  // The dot breathes while the recording runs (a 1.2 s pulse); still with Reduce motion
   const pulse = useRef(new Animated.Value(1)).current
   useEffect(() => {
     if (!ready || calm) {
@@ -90,8 +71,6 @@ export function HoldRecord({ preview, ready, elapsed, max, cancel }: HoldRecordP
     return () => loop.stop()
   }, [ready, calm, pulse])
 
-  // The feel: a medium tick as the recording starts, a light one each time the slide crosses the
-  // cancel line
   const was = useRef({ ready: false, cancel: false })
   useEffect(() => {
     if (ready && !was.current.ready) tick('medium')
@@ -101,7 +80,6 @@ export function HoldRecord({ preview, ready, elapsed, max, cancel }: HoldRecordP
 
   const left = Math.max(0, max - elapsed)
   const fill = max > 0 ? Math.min(1, elapsed / max) : 0
-  // the frame: 3:4, as wide as the screen leaves (a phone's 48 dp margins), never over 300
   const frameWidth = Math.min(300, width - 48)
   const frameHeight = Math.round((frameWidth * 4) / 3)
   const danger = theme.dangerStrong
@@ -162,7 +140,6 @@ export function HoldRecord({ preview, ready, elapsed, max, cancel }: HoldRecordP
           }}
         >
           <View style={{ flex: 1 }}>{preview}</View>
-          {/* a red wash when the finger slid away: what the let-go throws away */}
           {cancel ? (
             <View
               style={{
@@ -175,7 +152,6 @@ export function HoldRecord({ preview, ready, elapsed, max, cancel }: HoldRecordP
               }}
             />
           ) : null}
-          {/* the dot and the time, in the frame's start corner */}
           <View
             style={{
               position: 'absolute',
@@ -209,8 +185,6 @@ export function HoldRecord({ preview, ready, elapsed, max, cancel }: HoldRecordP
               variants={['00:00']}
             />
           </View>
-          {/* the clip's limit: a thin bar along the foot, inside the frame, that fills as the
-              time goes (amber near the end, red when the let-go throws it away) */}
           <View
             style={{
               position: 'absolute',
@@ -234,7 +208,6 @@ export function HoldRecord({ preview, ready, elapsed, max, cancel }: HoldRecordP
             />
           </View>
         </View>
-        {/* the two lines keep their room in every state, so the frame never moves (10.8) */}
         <View style={{ alignItems: 'center', gap: 4, paddingHorizontal: 24, minHeight: 44 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             {cancel ? (

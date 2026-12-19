@@ -1,34 +1,12 @@
-// What this phone prepares by itself once a call is over for it, as the desktop's
-// renderer/js/after-call.js does: your own minutes, the decisions, tasks and unanswered questions to
-// add with a tap (found.ts), and the chapters of the transcript, so they are waiting the first time
-// the notes open. Every device that was in the call does it for itself, with the model on it; with
-// none here nothing runs and the notes say so, with the way to Settings.
-//
-// The desktop's rules: one call at a time and one helper after the other, on the one model; never in
-// a call (one that starts stops what was running, which goes on after it; the worklet also refuses
-// any LLM job while index.ts says a call is on); never in a secure room; nothing for a call where
-// nothing was transcribed; a log out, or leaving the room, stops it. The phone's own (research 4.4):
-// only while Capy is on screen (leaving it stops the job, which goes on when Capy is back: iOS frees a
-// big app in the background first), and not while the phone saves its battery, is low and
-// unplugged, or is hot; "Write the notes now" (writeNow) goes past those three, never past a call.
-// What it makes stays on this phone (your minutes and the chapters in the worklet's folders, the
-// suggestions in found.ts), with one exception that is the minutes' own (4.3): when the room has no
-// minutes of the call yet, yours are shared with it, so an older app and someone with no model have
-// some. A call this phone was in and never got its notes for is prepared once at the next start.
-// 0.0.4 item 18 (the iPhone closed by its memory): one model at a time, each let go of before the
-// next (the transcription model and Search & ask's before the LLM, the LLM after each step); a
-// context that couldn't get its memory is tried once with the smaller one, then the steps left say
-// why they didn't run; nothing runs by itself with a model that closed Capy here, one heavier than
-// it, or one this phone hasn't the memory for (a tap still can); a run Capy closed in is never
-// started again by itself (a tap does); and when the room has minutes already (another device's),
-// nothing runs by itself: "Write the notes now" offers it.
 import { AppState } from 'react-native'
 import { useSyncExternalStore } from 'react'
 import * as bus from '../worker/bus'
 import * as settings from '../store/settings'
 import * as rooms from '../store/rooms'
 import { getMe, subscribe as onMe } from '../store/me'
-import * as ai from './index'
+import { mayHave, picked, verdictNow } from './state'
+import { ready, setInCall, smallerContext, unload } from './worklet'
+import { chapters, writeMinutes } from './jobs'
 import * as found from './found'
 import { holdOf, mayRun, modelById, roomNow } from './models'
 import { CLOSED, NO_ROOM, NO_ROOM_REST } from './errors'
@@ -50,11 +28,9 @@ import {
   type Joined
 } from './after-plan'
 
-const SETTLE = 3000 // ms after a call: the last segments land first
-const RECHECK = 60 * 1000 // ms between looks at the battery and the heat while the queue waits
-const STORE = 'afterCalls' // identity key -> { joined: [{ roomId, callId }], done: [callId] }
-// The run under way, kept while it runs ({ key, roomId, callId }): found at a start, Capy closed in
-// it (iOS ends an app that takes too much), and it is never started again by itself
+const SETTLE = 3000
+const RECHECK = 60 * 1000
+const STORE = 'afterCalls'
 const RUNNING = 'afterCallRunning'
 
 export type CallState = {
@@ -63,10 +39,9 @@ export type CallState = {
   error: string
   noModel: boolean
   rows: Rows | null
-  hold: string | null // why it waits (a t() key): the phone is hot, saving its battery, low
+  hold: string | null
 }
 
-// force: past the battery and the heat; everything: the minutes too, with their switch off
 type Entry = {
   roomId: string
   callId: string
@@ -141,8 +116,6 @@ function wantsNow() {
 
 const secure = (roomId: string) => !!rooms.getRoom(roomId)?.secure
 
-// ---- Kept per identity: the calls this phone was in, and those it prepared
-
 function allKept(): Record<string, { joined: Joined[]; done: string[] }> {
   const value = settings.get(STORE)
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
@@ -164,7 +137,6 @@ function keep(next: { joined: Joined[]; done: string[] }) {
   settings.set(STORE, { ...allKept(), [me.key]: next }, { quiet: true })
 }
 
-// You are in a room's call: remembered, so its notes are prepared even if Capy stops before it ends
 export function joined(roomId: string, callId: string) {
   if (!callId || secure(roomId)) return
   const saved = kept()
@@ -189,9 +161,6 @@ export function forgetIdentity(key: string) {
   found.forgetIdentity(key)
 }
 
-// ---- The queue
-
-// A call is over for you: its notes are prepared once it's their turn
 export function ended(roomId: string, callId: string) {
   if (!callId || secure(roomId)) return
   joined(roomId, callId)
@@ -201,13 +170,11 @@ export function ended(roomId: string, callId: string) {
   enqueue({ roomId, callId, only: null, force: false, everything: false })
 }
 
-// Again, for a call whose preparing failed or was never done ("Try again" in its notes)
 export function retry(roomId: string, callId: string, step: Step | null = null) {
   if (secure(roomId)) return
   enqueue({ roomId, callId, only: step ? [step] : null, force: true, everything: false }, true)
 }
 
-// "Write the notes now": everything that isn't done, past the battery and the heat (never a call)
 export function writeNow(roomId: string, callId: string) {
   if (secure(roomId)) return
   const busy = running?.callId === callId
@@ -222,7 +189,6 @@ function enqueue(entry: Entry, first = false) {
   if (first) queue.unshift(entry)
   else queue.push(entry)
   const was = states.get(entry.callId)?.rows
-  // writeNow: the minutes too, even with "Write notes after calls" off
   const wants = entry.everything ? { ...wantsNow(), minutes: true } : wantsNow()
   setState(entry.callId, {
     roomId: entry.roomId,
@@ -235,7 +201,6 @@ function enqueue(entry: Entry, first = false) {
   later()
 }
 
-// At a start: the calls of a room this phone was in, and never prepared
 function catchUp(roomId: string, calls: any[]) {
   const saved = kept()
   if (!saved || secure(roomId)) return
@@ -268,13 +233,10 @@ function later(ms = SETTLE) {
   }, ms)
 }
 
-// Stops what runs; again: it goes back to the head of the queue, for after (what is done stays done)
 function stopRunning(again = true) {
   const current = running
   if (!current) return
   current.cancelled = true
-  // stopped on purpose (Capy left the front, a call began, a log out): a close after this one isn't
-  // the run's
   if (settings.get(RUNNING)) settings.set(RUNNING, null, { quiet: true })
   current.cancel?.()
   if (again) {
@@ -299,7 +261,6 @@ const onScreen = () => AppState.currentState === 'active'
 async function next() {
   if (running || inCall || queue.length === 0 || !getMe() || !onScreen()) return
   const head = queue[0]
-  // the battery and the heat, unless a person asked for it now
   if (!head.force) {
     const hold = holdOf(await device.power())
     if (hold) {
@@ -330,9 +291,8 @@ async function next() {
     if (!current.cancelled) markDone(head.callId)
   } catch (err: any) {
     if (current.cancelled) {
-      // stopped here (a call began, Capy left the front, a log out): stopRunning said what next
+      // stopRunning already said what comes next
     } else if (err?.cancelled) {
-      // something went first (a question asked, the worklet in a call): this goes on after it
       queue.unshift(head)
       giveWay(head.callId)
     } else setState(head.callId, { step: null, error: String(err?.message || '') })
@@ -343,8 +303,6 @@ async function next() {
   }
 }
 
-// At a start: a run Capy closed in (RUNNING still set). That call is done as far as running by
-// itself goes, and its notes say why, with Try again (0.0.4 item 18: never a loop of closes)
 function closedIn() {
   const was = settings.get(RUNNING)
   if (!was || typeof was !== 'object') return
@@ -380,16 +338,12 @@ async function prepare(current: Running) {
   const { roomId, callId, everything, force } = current
   const me = getMe()
   if (!me || secure(roomId)) return
-  // With no model on this phone nothing runs, and nothing downloads by itself; a phone that never
-  // had one doesn't even start the AI's engine to ask (0.0.4 item 19)
-  if (!ai.mayHave('llm') || !(await ai.ready('llm'))) {
+  if (!mayHave('llm') || !(await ready('llm'))) {
     setState(callId, { step: null, noModel: true, rows: null })
     return
   }
-  // Nothing runs by itself with a model that closed Capy here, one heavier than it, or one this
-  // phone hasn't the memory for: a tap still can (Write the notes now, Try again)
   if (!force) {
-    const verdict = await ai.verdictNow('llm')
+    const verdict = await verdictNow('llm')
     if (verdict && !mayRun(verdict)) {
       setState(callId, {
         step: null,
@@ -405,14 +359,12 @@ async function prepare(current: Running) {
     setState(callId, { step: null, rows: null })
     return
   }
-  // The room has minutes already (another device's): this phone's own run is offered, not forced
   if (!force && notes.minutes) {
     setState(callId, { step: null, rows: null })
     return
   }
-  // One model at a time: what a call or a question left loaded goes before the LLM comes in
-  await ai.unload('asr').catch(() => {})
-  await ai.unload('embed').catch(() => {})
+  await unload('asr').catch(() => {})
+  await unload('embed').catch(() => {})
   if (current.cancelled) return
   const space = me.key + '/' + roomId
   const nameOf = (key: string) => nameIn(roomId, key)
@@ -434,13 +386,12 @@ async function prepare(current: Running) {
     (step) => !current.only || current.only.includes(step)
   )
   const errors: string[] = []
-  let smaller = false // the smaller context was tried for a step that ran out of memory
+  let smaller = false
   try {
     for (let i = 0; i < steps.length; i++) {
       const step = steps[i]
       if (current.cancelled) return
-      // Android: the system has to have room for the model now, above where it starts killing apps
-      const model = modelById(ai.picked('llm')?.id)
+      const model = modelById(picked('llm')?.id)
       if (model && !roomNow(model, await device.read())) {
         throw new Error('Not enough free memory right now. Close other apps and try again.')
       }
@@ -451,11 +402,9 @@ async function prepare(current: Running) {
         else await chaptersStep(current, { transcript, space })
       } catch (err: any) {
         if (err?.cancelled || current.cancelled) throw err
-        // Its memory ran out: once with the smaller context (the worker reloads it so), then the
-        // steps left aren't tried, and say why
-        if (err?.noRoom && !smaller && ai.smallerContext()) {
+        if (err?.noRoom && !smaller && smallerContext()) {
           smaller = true
-          await ai.unload('llm').catch(() => {})
+          await unload('llm').catch(() => {})
           i--
           continue
         }
@@ -467,13 +416,12 @@ async function prepare(current: Running) {
           break
         }
       } finally {
-        // each step lets the model go before the next one loads it again: nothing of one stays
-        if (!current.cancelled) await ai.unload('llm').catch(() => {})
+        if (!current.cancelled) await unload('llm').catch(() => {})
       }
     }
     if (!current.cancelled) setState(callId, { step: null, error: errors[0] || '' })
   } finally {
-    ai.unload('llm').catch(() => {}) // the memory, back to the phone
+    unload('llm').catch(() => {})
   }
 }
 
@@ -494,7 +442,6 @@ function failStep(callId: string, step: Step, error: string) {
   setState(callId, { rows: next })
 }
 
-// What the notes screens hear: your minutes of a call were written here
 const mineListeners = new Set<(callId: string) => void>()
 export function onMine(fn: (callId: string) => void) {
   mineListeners.add(fn)
@@ -510,7 +457,7 @@ async function minutesStep(
 ) {
   const { roomId, callId } = current
   setRow(callId, 'minutes', { state: 'running' })
-  const job = ai.writeMinutes(transcript, people, {
+  const job = writeMinutes(transcript, people, {
     agenda: agendaOf(notes),
     space,
     callId,
@@ -524,8 +471,6 @@ async function minutesStep(
   if (current.cancelled) return
   setRow(callId, 'minutes', { state: 'done' })
   for (const fn of [...mineListeners]) fn(callId)
-  // The room's minutes, if it has none yet (the desktop's rule): an older app and someone with no
-  // model read them. They are the AI's words: nothing in them becomes a task or a decision by itself
   const now = await readNotes(roomId, callId)
   if (!now.minutes) bus.send({ type: 'set-minutes', roomId, callId, minutes, model })
 }
@@ -563,7 +508,6 @@ async function foundStep(current: Running, notes: any, wants: ReturnType<typeof 
   }
   if (outcome === false) {
     const message = found.stateOf(callId).error || 'Something went wrong. Try again.'
-    // the memory's sentence (errors.ts) keeps its meaning: the smaller context is tried once
     throw Object.assign(new Error(message), { noRoom: message === NO_ROOM })
   }
 }
@@ -574,7 +518,7 @@ async function chaptersStep(
 ) {
   const { callId } = current
   setRow(callId, 'chapters', { state: 'running' })
-  const job = ai.chapters(space, callId, transcript, {
+  const job = chapters(space, callId, transcript, {
     onProgress: (_, counts) => {
       if (!current.cancelled) setRow(callId, 'chapters', { state: 'running', ...counts })
     }
@@ -587,16 +531,14 @@ async function chaptersStep(
   setRow(callId, 'chapters', { state: 'done', count: list.length })
 }
 
-// ---- Wiring, once an identity is here (settings' AfterCallHost mounts it)
-
 export function mount() {
   if (mounted) return
   mounted = true
   closedIn()
-  // The call you're in, as the call area's session says it: in a call nothing runs, and its end
-  // queues its notes. Required here, not imported: the call area imports src/ai itself
+  // required, not imported: the call area imports src/ai itself
   const session = require('../screens/call/state/session')
   const calls = require('../screens/call/state/calls')
+  const sessionSignal = require('../screens/call/state/sessionSignal')
   let room: string | null = null
   let call: string | null = null
   const follow = () => {
@@ -605,7 +547,7 @@ export function mount() {
       const id = (calls.callIdOf(now) as string | undefined) || null
       if (!room) {
         inCall = true
-        ai.setInCall(true)
+        setInCall(true)
         if (running) stopRunning()
       }
       room = now
@@ -618,12 +560,12 @@ export function mount() {
       room = null
       call = null
       inCall = false
-      ai.setInCall(false)
+      setInCall(false)
       if (was.call) ended(was.room, was.call)
       else later()
     }
   }
-  session.signal.subscribe(follow)
+  sessionSignal.signal.subscribe(follow)
   follow()
   bus.on((message) => {
     if (message.type === 'calls' && typeof message.roomId === 'string') {
@@ -632,14 +574,12 @@ export function mount() {
       if (typeof message.roomId === 'string') forgetRoom(message.roomId)
     }
   })
-  // Capy leaves the front: what runs stops (index.ts lets the model go), and goes on when it's back
   AppState.addEventListener('change', (state) => {
     if (state === 'active') later()
     else if (running) stopRunning()
   })
   onMe(() => {
     if (getMe()) return
-    // logged out: nothing goes on for an identity that isn't here any more
     queue.length = 0
     if (running) stopRunning(false)
     states.clear()

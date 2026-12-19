@@ -1,9 +1,3 @@
-// D3 · Tasks: the room's tasks as a page (the desktop's tasks panel, chat/tasks.js, 8.4). A call's
-// action items land here, and anyone in the room adds, checks off, renames, assigns, dates or deletes
-// one: each change is a signed record ('set-task') every member sees. Open, Mine and Done; a task
-// says who has it, when it's due (red once it's past) and the call it came from, which opens that
-// call's notes at its moment; a standup's blocker made a task says its check-in. The worker sorts
-// them (open first, the soonest due first).
 import { useMemo, useRef, useState } from 'react'
 import { FlatList, Platform, Pressable, ScrollView, TextInput, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -47,7 +41,6 @@ function Tasks({ room }: { room: Room }) {
   const theme = useTheme()
   const [filter, setFilter] = useState<Filter>('open')
   const [draft, setDraft] = useState('')
-  // the field to add one shows from + (the design's bar) and stays while something is typed
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Task | null>(null)
   const input = useRef<TextInput>(null)
@@ -64,7 +57,6 @@ function Tasks({ room }: { room: Room }) {
     if (filter === 'mine') return open.filter((task) => task.owner === me?.key)
     return open
   }, [all, open, filter, me?.key])
-  // A standup's blocker made a task before the call (11.5): its own group under the others
   const fromCheckin = (task: Task) =>
     !task.callId && /@\d{4}-\d{2}-\d{2}$/.test(task.meetingId || '')
   const main = shown.filter((task) => !fromCheckin(task))
@@ -72,7 +64,6 @@ function Tasks({ room }: { room: Room }) {
   const add = () => {
     const title = draft.trim()
     if (!title) return
-    // Added by me, for me until someone says otherwise
     bus.send({ type: 'set-task', roomId: room.id, task: { title, owner: me?.key || '' } })
     setDraft('')
   }
@@ -321,7 +312,6 @@ function TaskRow({
   )
 }
 
-// Who it's for: you, a member, a name said in the call (not someone in the room), or nobody
 function ownerOf(room: Room, task: Task) {
   const owner = typeof task.owner === 'string' ? task.owner : ''
   if (!owner) return null
@@ -332,7 +322,6 @@ function ownerOf(room: Room, task: Task) {
   return { name: owner.slice(0, 200), member: null }
 }
 
-// When it's due: the day, "· overdue" once it's past and not done; the words said in the call
 function dueOf(task: Task) {
   const dueAt = Number(task.dueAt) || 0
   const due = typeof task.due === 'string' ? task.due : ''
@@ -342,7 +331,6 @@ function dueOf(task: Task) {
   return { label: late ? t('{day} · overdue', { day: label }) : label, late }
 }
 
-// The call it came from (and its moment), or the check-in a blocker came from
 function fromOf(task: Task) {
   const callId = typeof task.callId === 'string' ? task.callId : ''
   const meetingId = typeof task.meetingId === 'string' ? task.meetingId : ''
@@ -367,7 +355,6 @@ export function shortDay(ms: number) {
   return new Date(ms).toLocaleDateString(lang, { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
-// A task's menu (the desktop's ⋯ for a task): rename, assign, the due day, delete
 function TaskSheet({
   room,
   task,

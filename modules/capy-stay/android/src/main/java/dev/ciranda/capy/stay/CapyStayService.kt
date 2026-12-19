@@ -1,15 +1,3 @@
-// Stay connected in the background (mobile 0.0.4, item 17; src/push/index.ts), Android's half of
-// notifications while Capy isn't in front. Holepunch's advice for a Pear app on Android (mafintosh,
-// as Keet does it): keep the app alive with a wakelock behind a setting, instead of a push service.
-// Capy has no Firebase on Android at all, so this is the one way a message or a call reaches the
-// phone with Capy behind other apps: the worker (a Bare worklet in this process) stays connected to
-// the rooms' peers and the app posts local notifications.
-// A foreground service of type specialUse (Android 14+; nothing else fits a peer-to-peer
-// connection the person asked to keep) with the ongoing notification Android requires, and a
-// partial wakelock so the CPU keeps the connections answered with the screen off. Started only
-// from Capy in front (Android forbids a background start); not sticky: a process Android kills
-// stays stopped until Capy is opened again, which the switch's note says.
-// Android docs: foreground services (types, specialUse), PowerManager.PARTIAL_WAKE_LOCK.
 package dev.ciranda.capy.stay
 
 import android.app.Notification
@@ -55,7 +43,6 @@ class CapyStayService : Service() {
     val text = intent?.getStringExtra("text") ?: ""
     val channelName = intent?.getStringExtra("channel") ?: title
     val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-    // The channel's name follows the app's language: it is set again at each start
     val channel = NotificationChannel(CHANNEL, channelName, NotificationManager.IMPORTANCE_LOW)
     channel.setShowBadge(false)
     channel.setSound(null, null)
@@ -80,7 +67,6 @@ class CapyStayService : Service() {
         startForeground(ID, notification)
       }
     } catch (err: Exception) {
-      // Not allowed now (started from the background, the notification permission missing)
       running = false
       stopSelf()
       return START_NOT_STICKY

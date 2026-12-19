@@ -1,12 +1,5 @@
-// Translating a message on this phone (1.0.21, the design's translate-message.md §10): which
-// messages offer it, the language it goes to, what each answer of the AI worklet says under the
-// text, and the Bergamot models Settings lists for it. The worklet translates with the models that
-// are on the phone already (the captions' own, or one Settings downloaded on a tap), never the LLM
-// and never a download of its own, and keeps nothing; what comes back lives in this app's memory
-// only (lib/translate.ts). No React Native here, so the unit tests run it under Node.
-
-export const KEPT = 200 // translations kept in memory, the oldest dropped first
-export const WAITING = 20 // asked and waiting their turn; the next one takes the oldest one's place
+export const KEPT = 200
+export const WAITING = 20
 
 type RoomLike = { secure?: unknown }
 type MessageLike = {
@@ -28,9 +21,6 @@ type MessageLike = {
   pictured?: unknown
 }
 
-// Whether a message offers Translate: one with words (its text, or a caption under files), read
-// here, theirs or yours; never a sticker on its own, a voice or video message, a poll, a proposal
-// of times, a meeting's line, Capy's own lines, nor anything in a secure room (it has no AI)
 export function translatable(
   room: RoomLike,
   message: MessageLike | null | undefined,
@@ -46,8 +36,6 @@ export function translatable(
   return typeof message.text === 'string' && message.text.trim() !== ''
 }
 
-// The language a translation goes to: the one last picked from Translate to… on this phone, else
-// the app's own ('pt-BR' reads as 'pt'), else English
 export function targetOf(picked: unknown, app: string, ids: string[]) {
   if (typeof picked === 'string' && ids.includes(picked)) return picked
   const base = String(app || '')
@@ -56,15 +44,11 @@ export function targetOf(picked: unknown, app: string, ids: string[]) {
   return ids.includes(base) ? base : 'en'
 }
 
-// A Bergamot model's constant, as its two languages: BERGAMOT_PT_EN → { from: 'pt', to: 'en' }
 export function pairOf(model: unknown) {
   const found = /^BERGAMOT_([A-Z]{2})_([A-Z]{2})$/.exec(typeof model === 'string' ? model : '')
   return found ? { from: found[1].toLowerCase(), to: found[2].toLowerCase() } : null
 }
 
-// Which model the "not here" line names when the worklet lists those missing (one or two, since a
-// pair goes through English): the one from the message's language first, then the one into the
-// target; null when none of them is a Bergamot model
 export function missingOf(
   models: unknown
 ): { side: 'from' | 'to'; code: string; model: string } | null {
@@ -90,9 +74,6 @@ export type Outcome =
   | { state: 'no-model'; models: string[] }
   | { state: 'error'; reason: string }
 
-// What the worklet's answer says under the text: the translation, already in that language, or
-// what stood in the way (its `code`, the contract's: empty, language, no-model; anything else is
-// said as its own sentence). A cancelled request says nothing (null)
 export function outcomeOf(answer: any, failure?: any): Outcome | null {
   if (failure) {
     if (failure.cancelled) return null
@@ -117,14 +98,8 @@ export function outcomeOf(answer: any, failure?: any): Outcome | null {
 }
 
 export type ModelRow =
-  | { model: string; side: 'to'; code: string } // from English into the target
-  | { model: string; side: 'from'; code: string } // from a language into English
+  { model: string; side: 'to'; code: string } | { model: string; side: 'from'; code: string }
 
-// The Bergamot models Settings lists for what this phone translates into (the messages' target,
-// and the captions' when they're on): from English into each target first, then one into English
-// from every other language, which a text in it goes through. A language that is every target
-// needs none of its own. `need`, a model a bubble sent the person here for, is listed even when
-// none of the targets is it
 export function modelRows(targets: string[], languages: string[], need?: string | null) {
   const up = (code: string) => code.toUpperCase()
   const into = [...new Set(targets.filter((code) => code && code !== 'en'))]

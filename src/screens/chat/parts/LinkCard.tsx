@@ -1,8 +1,3 @@
-// A link's card (13.17), as the desktop's linkpreview.js draws it: under a message, from the card its
-// sender's device made ({ url, host, title, description?, siteName?, image? as an inline WebP data:
-// URL }), every field text, the picture only when it is an inline image; nothing is fetched. A tap
-// opens the link and Copy link copies it, never in a secure room. Also the composer's bar while a
-// card is coming (`bar`). actions.css .link-card
 import { useState } from 'react'
 import { Image, Pressable, View } from 'react-native'
 import * as Clipboard from 'expo-clipboard'

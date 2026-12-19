@@ -1,7 +1,3 @@
-// Going / Maybe / Can't, yours, on one occurrence (the desktop's schedule/detail.js rsvp()). On a
-// row of Upcoming (mobile.css .rsvp): the answer you gave as one green pill that opens the three,
-// or Going and Maybe while you haven't answered; in a meeting's details, the three side by side.
-// In a room this phone can't write in yet they're off and say why, instead of failing on a tap.
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
@@ -38,7 +34,6 @@ function Pill({
   big?: boolean
 }) {
   const theme = useTheme()
-  // .rsvp span.on: green for Going; the desktop's amber Maybe and red Can't
   const look = disabled
     ? { bg: theme.btn2BgOff, fg: theme.btn2InkOff, border: theme.btn2LineOff }
     : !on
@@ -71,7 +66,6 @@ function Pill({
       })}
     >
       {big ? (
-        // the check keeps its place when off, so the label never moves (10.8)
         <View style={{ opacity: on ? 1 : 0 }}>
           <Icon name='check' size={16} color={look.fg} />
         </View>
@@ -83,8 +77,6 @@ function Pill({
   )
 }
 
-// Every way the row's answer can look, in every language, so answering (or switching the
-// language) never moves the row (10.8)
 const KEYS: Record<Answer, string> = { yes: 'Going', maybe: 'Maybe', no: "Can't" }
 export function rsvpGhosts() {
   const out = []

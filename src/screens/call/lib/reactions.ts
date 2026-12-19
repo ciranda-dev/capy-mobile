@@ -1,5 +1,3 @@
-// The call's reactions (8.2), as the desktop's renderer/js/views/call/reactions.js has them: seven in
-// the bar; the worker (rules.js) also passes 🙌 💯 🔥 from other apps
 import { t } from '../../../i18n'
 
 export const REACTIONS: [string, () => string][] = [

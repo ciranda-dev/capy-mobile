@@ -1,10 +1,3 @@
-// A call goes on with the screen locked or another app in front (spec §6): a foreground service
-// of type microphone (and camera while it's on), with the ongoing notification Android requires.
-// While you share your screen (0.0.4 item 6) it is of type mediaProjection too, its notification
-// says so and has Stop sharing: Android asks that the service be in the foreground with that type
-// before the projection starts (CapyScreen.begin), and the share keeps it running even when the
-// call alone wouldn't (Keep the call on in the background off).
-// Android docs: foreground services, foregroundServiceType microphone / camera / mediaProjection.
 package dev.ciranda.capy.media
 
 import android.app.Notification
@@ -27,16 +20,12 @@ class CapyCallService : Service() {
     private const val UNSHARE = "dev.ciranda.capy.media.UNSHARE"
     private const val STOP_SHARING = "dev.ciranda.capy.media.STOP_SHARING"
 
-    // What the notification says: the call's words (startService), and while you share your
-    // screen the share's (CapyScreen's caller, in the app's language)
     @Volatile private var title = "Capy"
     @Volatile private var text = ""
     @Volatile private var camera = false
     @Volatile private var sharing = false
     @Volatile private var shareText = ""
     @Volatile private var stopLabel = ""
-    // The call itself wants the service (Keep the call on in the background): a share that ends
-    // leaves it running only then
     @Volatile private var kept = false
 
     fun start(context: Context, title: String, text: String, camera: Boolean) {
@@ -49,7 +38,7 @@ class CapyCallService : Service() {
 
     fun stop(context: Context) {
       kept = false
-      // a share holds it (Android stops a projection whose service is gone)
+      // Android stops a projection whose service is gone
       if (sharing || CapyScreen.running) return
       context.stopService(Intent(context, CapyCallService::class.java))
     }
@@ -59,14 +48,12 @@ class CapyCallService : Service() {
       stopLabel = stop
     }
 
-    // The person said yes to the consent dialog: in the foreground as mediaProjection, then the
-    // capture starts (CapyScreen.begin)
+    // Android requires the mediaProjection foreground service before the projection starts
     fun share(context: Context) {
       sharing = true
       context.startForegroundService(Intent(context, CapyCallService::class.java).setAction(SHARE))
     }
 
-    // The share ended: the notification and the type go back to the call's, or the service goes
     fun unshare(context: Context) {
       if (!sharing) return
       sharing = false
@@ -77,7 +64,6 @@ class CapyCallService : Service() {
       }
     }
 
-    // A JavaScript runtime ends (the module's OnDestroy)
     fun reset(context: Context) {
       kept = false
       sharing = false
@@ -87,11 +73,6 @@ class CapyCallService : Service() {
 
   override fun onBind(intent: Intent?): IBinder? = null
 
-  // The shade's small icon is drawn from its alpha only: the launcher icon (a full square) shows as
-  // a hollow shape there. The app's notification icon is the Capy mark, white on transparent
-  // (assets/notification-icon.png, which expo-notifications' plugin writes as @drawable/
-  // notification_icon and names in the manifest's meta-data), the one every other notification of
-  // Capy's uses, and its accent with it
   private fun meta(): android.os.Bundle? = try {
     packageManager.getApplicationInfo(packageName, PackageManager.GET_META_DATA).metaData
   } catch (_: Exception) {
@@ -155,8 +136,6 @@ class CapyCallService : Service() {
         startForeground(ID, notification)
       }
     } catch (err: Exception) {
-      // Not allowed now (started from the background, a permission missing): the call goes on
-      // while Capy is in front, as it would without the service; a share can't start without it
       if (intent?.action == SHARE) {
         sharing = false
         CapyScreen.failed(err.message ?: "The service didn't start")

@@ -1,6 +1,3 @@
-// What QVAC's engine says of memory, as a sentence a person reads (src/ai/errors.ts; NEXT-ROUND-
-// MOBILE-0.0.4 item 18: a call's notes said "Failed to load model: Failed to initialize context").
-// Run with `npm run test:unit` (Node's own test runner).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { NO_ROOM, humanOf, isNoRoom } from '../src/ai/errors.ts'

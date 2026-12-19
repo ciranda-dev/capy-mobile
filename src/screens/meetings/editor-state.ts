@@ -1,9 +1,3 @@
-// The schedule form's state, as the desktop's schedule/editor.js builds it: the templates (Meeting,
-// Standup, 1:1, Interview), the state a new meeting starts from (the next half hour, this phone's
-// zone, or a seed: D1's "Schedule the next one"), the one an edit starts from (this occurrence, or
-// the series), and what is sent (`schedule-meeting`, `edit-meeting`, or `edit-occurrence` with only
-// what differs from the series). What a peer's record says is read as the type it should be, and
-// what doesn't fit is the default, never a throw.
 import { t } from '../../i18n'
 import type { Item, Meeting } from './sane'
 import { isZone, localTime, isoDate, myZone, weekdayOfDate, zones } from './time'
@@ -145,7 +139,6 @@ function agendaOf(list: unknown): AgendaItem[] {
   return out
 }
 
-// The next half hour from now
 function nextSlot() {
   const at = new Date(Date.now() + 5 * 60000)
   at.setSeconds(0, 0)
@@ -211,8 +204,6 @@ export function initialState({
     agenda: [],
     agendaTouched: false
   }
-  // 11.20 "Schedule the next one": the call's title, length, kind, agenda and the people who came,
-  // a week on at the same time. Nothing here is saved until Schedule is pressed
   if (seed && typeof seed === 'object') {
     const seedTitle = text(seed.title, MAX_TITLE)
     if (seedTitle) {
@@ -235,8 +226,6 @@ export function initialState({
   return state
 }
 
-// A template picked: its title (unless one was typed), length, repeat and agenda (unless one was
-// written)
 export function applyTemplate(state: FormState, id: TemplateId): FormState {
   const template = TEMPLATES[id]
   const previous = TEMPLATES[templateOf(state.template)]
@@ -259,7 +248,6 @@ export function ready(state: FormState) {
   return state.title.trim().length > 0 && !!state.date && !!state.time && !!state.roomId
 }
 
-// The meeting as the worker takes it (workers/lib/rules.js meetingOf)
 export function meetingFrom(state: FormState) {
   const agenda = state.agenda
     .filter((entry) => entry.title.trim())
@@ -287,9 +275,6 @@ export function meetingFrom(state: FormState) {
   }
 }
 
-// Times proposed (1.0.21, find a time) as the worker takes them (`propose-times`, votes.proposalOf):
-// the meeting's fields without a date or a time, never repeating (edit the meeting the pick makes
-// for that), and the slots, each a date and a start in the meeting's own zone
 export function proposalFrom(state: FormState, slots: { date: string; time: string }[]) {
   const meeting: Record<string, unknown> = { ...meetingFrom(state) }
   delete meeting.date
@@ -299,7 +284,6 @@ export function proposalFrom(state: FormState, slots: { date: string; time: stri
   return meeting
 }
 
-// One occurrence changed alone: only what differs from the series goes in its change
 export function changeFrom(state: FormState, editing: Meeting, item: Item) {
   const meeting = meetingFrom(state)
   const change: Record<string, unknown> = {}

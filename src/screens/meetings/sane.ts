@@ -1,8 +1,3 @@
-// What a peer's meeting may look like, as the desktop's schedule/detail.js and checkin.js read it.
-// The worker's occurrences, meetings and check-ins come from signed records of other people's
-// apps: every field is read as the type it should be, and one that isn't a meeting at all throws,
-// so the store leaves it out instead of drawing something broken.
-
 export type Answer = 'yes' | 'maybe' | 'no'
 
 export type AgendaEntry = {
@@ -15,11 +10,10 @@ export type AgendaEntry = {
 
 export type Repeat = { freq: string; days: number[]; until: string }
 
-// One occurrence, as the worker's 'upcoming' lists them
 export type Item = {
   roomId: string
   meetingId: string
-  occurrence: string // YYYY-MM-DD, the date it was scheduled on
+  occurrence: string
   start: number
   end: number
   date: string
@@ -40,7 +34,6 @@ export type Item = {
   callId: string | null
 }
 
-// A meeting (the series), as the worker's 'meetings' lists them
 export type Meeting = {
   id: string
   title: string
@@ -59,7 +52,6 @@ export type Meeting = {
   rsvps: Record<string, Record<string, Answer>>
 }
 
-// A daily check-in (11.5)
 export type Entry = {
   meetingId: string
   occurrence: string
@@ -71,7 +63,7 @@ export type Entry = {
   made: boolean[]
 }
 
-const LAST_TIME = 253402300799000 // the end of 9999: the times a date can say
+const LAST_TIME = 253402300799000
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 
@@ -117,7 +109,6 @@ function answers(raw: unknown) {
   const out: Record<string, Answer> = {}
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out
   for (const [key, value] of Object.entries(raw).slice(0, 1000)) {
-    // an answer this app doesn't know is no answer
     if (isAnswer(value)) {
       Object.defineProperty(out, key.slice(0, 300), {
         value,
@@ -202,7 +193,7 @@ export function saneMeeting(raw: any): Meeting {
   }
 }
 
-const MAX_TEXT = 4 * 600 // a field of a check-in as the phone holds it, longer is cut
+const MAX_TEXT = 4 * 600
 
 export function saneEntry(raw: any): Entry {
   if (!raw || typeof raw !== 'object') throw new TypeError('a check-in is not an object')

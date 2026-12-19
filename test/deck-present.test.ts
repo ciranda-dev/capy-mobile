@@ -1,6 +1,3 @@
-// Presenting a PDF from the phone (0.0.11, 11.18): the presenter's own page is the call's, turning
-// it says so (deck-go), and why the worker couldn't present a file is said in the desktop's words.
-// Run with `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { begin, sync, turn, back, wanted, reasonText } from '../src/screens/call/lib/deckState.ts'
@@ -16,7 +13,6 @@ test("the presenter's page is everyone's: turning it says which page to go to", 
   assert.equal(step.state.shared, 3)
   assert.equal(turn(step.state, 3).go, null, 'the same page: nothing to say')
   assert.equal(turn(step.state, 99).go, 5, 'kept within the document')
-  // the worker's view follows what was said
   const synced = sync(step.state, { ...view, page: 3 })
   assert.equal(synced.page, 3)
   assert.equal(back(synced).page, 3)

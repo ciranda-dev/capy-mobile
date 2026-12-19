@@ -1,6 +1,3 @@
-// Reports on the phone (0.0.4, D2; src/screens/rooms/lib/reportRules.ts): what may be reported, and
-// what a report's card offers whoever runs the room, from what the worker says. The worker checks
-// every one again. Run with `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {

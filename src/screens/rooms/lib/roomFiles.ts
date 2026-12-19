@@ -1,12 +1,3 @@
-// A room's Files (13.21, the phone's M8; the desktop's chat/filesstate.js): the worker's tree, this
-// device's downloads and the upload going in, per room, asked for over the bus and kept fresh by
-// what the worker pushes (room-files-changed, file-transfers, room-files-progress). The screen
-// draws this; every change is a worker request (capy-worker's account.js: getRoomFiles,
-// checkRoomFiles, addRoomFiles, addFileVersion, addRoomFolder, renameRoomFile, moveRoomFile,
-// deleteRoomFile, removeRoomFileHere, downloadRoomFile, controlDownload, saveRoomFile).
-// Wording (the maintainer's rule): in peer to peer nothing is truly deleted. "Remove from this
-// device" clears this phone's copy; "Remove from Files" takes it out of the room's Files for
-// everyone and this phone stops sharing it; people who already downloaded it keep their copy.
 import * as bus from '../../../worker/bus'
 import { keyed } from '../../chat/lib/live'
 
@@ -39,10 +30,10 @@ export type FolderNode = {
 }
 
 export type Transfer = {
-  version: string // '<id>@<version>'
+  version: string
   id: string
   from: string
-  state: string // queued | waiting | downloading | checking | paused | done | failed
+  state: string
   relayed: boolean
   needsKey: boolean
   bytes: number
@@ -66,9 +57,9 @@ export type Upload = {
 export type RoomFiles = {
   tree: FolderNode | null
   transfers: Transfer[]
-  runs: boolean // the room's owner or an admin: removes anyone's
+  runs: boolean
   upload: Upload | null
-  failed: boolean // the tree couldn't come
+  failed: boolean
 }
 
 export const files = keyed<RoomFiles>()
@@ -78,8 +69,6 @@ const EMPTY: RoomFiles = { tree: null, transfers: [], runs: false, upload: null,
 export function useRoomFiles(roomId: string) {
   return files.use(roomId) ?? EMPTY
 }
-
-// ---- reading what the worker says, as a type the screen can trust
 
 const text = (value: unknown, max = 500) => (typeof value === 'string' ? value.slice(0, max) : '')
 const num = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0)
@@ -146,8 +135,6 @@ function transfersOf(list: unknown): Transfer[] {
     }))
 }
 
-// ---- asking
-
 export function askFiles(roomId: string) {
   bus.send({ type: 'get-room-files', roomId })
 }
@@ -157,7 +144,6 @@ export function refOf(kind: string) {
   return kind + '-' + Date.now() + '-' + ++nextRef
 }
 
-// A request whose answer carries `ref`: resolves with it, rejects with the worker's sentence
 export function ask(message: Record<string, unknown>, answer: string): Promise<bus.Message> {
   const ref = refOf(String(message.type))
   return new Promise((resolve, reject) => {
@@ -174,12 +160,9 @@ export function ask(message: Record<string, unknown>, answer: string): Promise<b
   })
 }
 
-// A command the worker answers only when it fails: rejects with its sentence
 export function command(message: Record<string, unknown>) {
   return bus.command(message as any)
 }
-
-// ---- the tree
 
 export function folderIn(tree: FolderNode | null, id: string): FolderNode | null {
   if (!tree) return null
@@ -192,7 +175,6 @@ export function folderIn(tree: FolderNode | null, id: string): FolderNode | null
   return null
 }
 
-// The folders from the top to `id` (the crumbs), the top not included
 export function pathTo(tree: FolderNode | null, id: string): FolderNode[] {
   if (!tree || !id) return []
   for (const folder of tree.folders) {
@@ -203,8 +185,6 @@ export function pathTo(tree: FolderNode | null, id: string): FolderNode[] {
   return []
 }
 
-// Every folder with its path's names, the top first (a move's choices); `skip` and what is
-// inside it are left out (a folder can't go inside itself)
 export function allFolders(tree: FolderNode | null, skip = ''): { id: string; names: string[] }[] {
   const out: { id: string; names: string[] }[] = []
   const walk = (folder: FolderNode, names: string[]) => {
@@ -219,7 +199,6 @@ export function allFolders(tree: FolderNode | null, skip = ''): { id: string; na
   return out
 }
 
-// Where a file or a folder sits now ('' for the top)
 export function parentOf(tree: FolderNode | null, id: string): string {
   const walk = (folder: FolderNode): string | null => {
     if (folder.files.some((file) => file.id === id)) return folder.id
@@ -232,8 +211,6 @@ export function parentOf(tree: FolderNode | null, id: string): string {
   }
   return tree ? (walk(tree) ?? '') : ''
 }
-
-// ---- a file's state on this phone (the desktop's fileState)
 
 const STATES: Record<string, string> = {
   queued: 'waiting',
@@ -251,8 +228,6 @@ export function stateOf(file: FileNode, transfers: Transfer[]) {
   if (transfer) return { state: STATES[transfer.state] ?? here, transfer }
   return { state: here, transfer: null }
 }
-
-// ---- listening
 
 let wired = false
 export function wire() {

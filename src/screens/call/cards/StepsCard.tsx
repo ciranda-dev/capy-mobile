@@ -1,8 +1,3 @@
-// M10's steps card (`stepsCard`, the desktop's notes.js preparingCard on a phone): what a computer
-// prepares after a call, a row per thing (Minutes, Decisions and tasks, Chapters) with its icon tile
-// (check: done, clock: waiting, x: didn't run), its name and one mono line saying its state. No bar:
-// the phone measures nothing of the AI (it runs none), so no share of anything is drawn. The rows
-// are only what the room's records say; a state the phone can't know is left out, never guessed.
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
@@ -18,7 +13,6 @@ export function StepsCard({
   children
 }: {
   title: string
-  // the head's word on the right, for a state every row shares (e.g. "Didn't run")
   chip?: { text: string; kind: StepState } | null
   steps: Step[]
   children?: ReactNode

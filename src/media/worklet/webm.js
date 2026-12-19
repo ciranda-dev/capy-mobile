@@ -1,10 +1,3 @@
-// Voice and video messages in the desktop's formats (renderer/js/views/chat/voice.js and
-// recorder.js: MediaRecorder's WebM, 'audio/webm;codecs=opus' at 48 kbps and
-// 'video/webm;codecs="vp8,opus"' at 1 Mbps + 64 kbps, handed out a piece a second), and back:
-// a recording's pieces decoded for a phone's players. Written with bare-ffmpeg as the desktop
-// worker's workers/lib/voice/opus.js writes and reads Opus WebM. The muxer runs in live mode
-// (unknown sizes, no seeking back, as MediaRecorder writes), so the pieces only ever grow the file
-// and any cut of them concatenates back into it.
 const ff = require('bare-ffmpeg')
 const { energyOf, waveformOf } = require('./levels')
 const { even } = require('./codecs')
@@ -13,10 +6,6 @@ const { sampleFormats, pixelFormats, mediaTypes, formatFlags, codecFlags } = ff.
 const RATE = 48000
 const FRAME = 960
 
-// The bytes a muxer writes, taken a piece at a time. The header the muxer writes first waits for
-// the first media after it: a piece is never the header alone, so the first piece plays, and
-// makes a video message's poster, by itself (as MediaRecorder's first piece does; the desktop's
-// clips.js and the phone's posterOf decode only that one)
 class Sink {
   constructor() {
     this.chunks = []
@@ -32,7 +21,6 @@ class Sink {
     this.held = this.take()
   }
 
-  // last: the recording's end, which takes the header too even with nothing after it
   take(last = false) {
     if (this.chunks.length === 0 && !(last && this.held)) return null
     const piece = Buffer.concat(this.held ? [this.held, ...this.chunks] : this.chunks)
@@ -51,7 +39,7 @@ function opusEncoder(format, bitrate) {
   if (format.flags & formatFlags.GLOBALHEADER) encoder.flags |= codecFlags.GLOBAL_HEADER
   const options = ff.Dictionary.from({
     b: String(bitrate),
-    application: 'audio', // a message, not a phone call (the desktop worker's 10.16)
+    application: 'audio',
     frame_duration: '20'
   })
   try {
@@ -71,7 +59,6 @@ function liveHeader(output) {
   }
 }
 
-// s16 frames into a libopus encoder through a scratch frame (opus.js's way)
 class PcmFeeder {
   constructor() {
     this._scratch = new ff.Frame()
@@ -104,8 +91,6 @@ function describe(frame, nbSamples) {
   return frame
 }
 
-// A voice message: write(pcm) 20 ms at a time, piece() each second, end() → the last piece and
-// { duration, waveform }
 class VoiceRecorder {
   constructor({ bitrate = 48000 } = {}) {
     this._sink = new Sink()
@@ -173,8 +158,6 @@ class VoiceRecorder {
   }
 }
 
-// A video message: VP8 (1 Mbps) and Opus (64 kbps) in one WebM; video(frame, ms) with a YUV420P
-// frame of the size it was opened with, audio(pcm) 20 ms at a time
 class ClipRecorder {
   constructor({ width, height, fps = 24, videoBitrate = 1000000, audioBitrate = 64000 }) {
     this.width = even(width)
@@ -211,11 +194,7 @@ class ClipRecorder {
     this._audioStream = this._output.createStream()
     this._audioStream.codecParameters.fromContext(this._audio)
     this._audioStream.timeBase = this._audio.timeBase
-    // Chromium's WebM parser wants each cluster's blocks in time order across tracks, and the
-    // muxer would shift the sound by Opus's pre-skip after interleaving (a block written at 61 ms
-    // after the picture at 60 ms is refused: "Got a block with a timecode before the previous
-    // block", seen in Chrome's MediaSource). So the sound's packets carry the pre-skip themselves
-    // and the muxer shifts nothing
+    // Chromium's WebM parser refuses blocks out of time order, so the sound's packets carry Opus's pre-skip
     this._padding = this._audioStream.codecParameters.initialPadding || 0
     this._audioStream.codecParameters.initialPadding = 0
     liveHeader(this._output)
@@ -231,7 +210,6 @@ class ClipRecorder {
     return Math.round((this._samples / RATE) * 1000)
   }
 
-  // at: when the frame was taken (ms, the phone's clock); its time in the clip follows the sound
   video(frame, at) {
     if (this._started === null) this._started = at
     let pts = Math.max(0, Math.round(at - this._started))
@@ -300,7 +278,6 @@ class ClipRecorder {
   }
 }
 
-// A whole recording's sound as s16 mono 48 kHz (WebM or Ogg with Opus, as opus.js reads it)
 function readAudio(buffer) {
   const input = new ff.InputFormatContext(new ff.IOContext(buffer))
   const packet = new ff.Packet()
@@ -370,7 +347,6 @@ function readAudio(buffer) {
   return pcm
 }
 
-// s16 mono PCM as a WAV file's bytes
 function wav(pcm, rate = RATE) {
   const header = Buffer.alloc(44)
   header.write('RIFF', 0)
@@ -388,8 +364,6 @@ function wav(pcm, rate = RATE) {
   return Buffer.concat([header, Buffer.from(pcm.buffer, pcm.byteOffset, pcm.byteLength)])
 }
 
-// The first picture at or after `at` ms of a video recording, as a JPEG of at most `longest` px
-// wide ({ data, width, height }), or null
 function poster(buffer, { at = 500, longest = 640 } = {}) {
   const input = new ff.InputFormatContext(new ff.IOContext(buffer))
   const packet = new ff.Packet()
@@ -430,7 +404,6 @@ function poster(buffer, { at = 500, longest = 640 } = {}) {
   }
 }
 
-// A copy of a decoded picture that outlives the decoder's next frame
 function copyPicture(frame, target) {
   target.width = frame.width
   target.height = frame.height

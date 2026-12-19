@@ -1,8 +1,3 @@
-// The composer's camera button held down (src/screens/chat/lib/hold.ts, the desktop's chat/hold.js):
-// letting go stops it into the review (0.0.4 item 10: nothing goes by itself), sliding away first
-// throws it away, a slip keeps nothing, a let-go before the camera woke opens the panel, the time
-// left shows near the end, and it stops by itself at 2:00.
-// Run with `npm run test:unit` (Node's own test runner, the TypeScript stripped by Node).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {

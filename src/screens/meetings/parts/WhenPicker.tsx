@@ -1,8 +1,3 @@
-// The platform's own date and time pickers (spec B10: "native date, time and length pickers"), as
-// @react-native-community/datetimepicker's README shows them: on Android the imperative
-// DateTimePickerAndroid.open() (the README's recommended way there), on iOS the component, here in
-// a bottom sheet with Done. Values are wall-clock: the date YYYY-MM-DD and the time HH:MM as they
-// read in the meeting's own zone, whatever zone this phone is in.
 import { useEffect, useState } from 'react'
 import { Platform, View } from 'react-native'
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
@@ -28,7 +23,6 @@ function fromDate(mode: WhenMode, at: Date) {
   return mode === 'date' ? isoDate(at) : localTime(at)
 }
 
-// Android: opens the system dialog at once; iOS: the caller shows <WhenSheet/>
 export function pickAndroid(
   mode: WhenMode,
   value: string,
@@ -37,7 +31,7 @@ export function pickAndroid(
 ) {
   DateTimePickerAndroid.open({
     value: toDate(mode, value),
-    mode, // 12 or 24 h: the phone's own setting (the README: decided by the locale and preferences)
+    mode,
     minimumDate: minimum ? toDate('date', minimum) : undefined,
     onChange: (event, picked) => {
       if (event.type === 'set' && picked) onPick(fromDate(mode, picked))

@@ -1,6 +1,3 @@
-// The desktop's tokens the chat needs that the phone's theme (src/theme/tokens.ts) doesn't carry:
-// links (renderer/css/tokens.css --link, --link-on-accent: blue whatever the accent, 4.5:1 or more
-// on what they sit on) and code (--code-*, 15.5), dark and light, copied as they are.
 import { useTheme } from '../../../theme/theme'
 
 const DARK = {
@@ -12,8 +9,7 @@ const DARK = {
   codeLabel: '#a9a3c4',
   codeMineBg: 'rgba(255,255,255,0.46)',
   codeMineBorder: 'rgba(26,16,48,0.14)',
-  codeMineInk: '#2a1850', // var(--accent-ink)
-  // mobile.css .m.mine .quote / .mention: a shade of the bubble, in its own ink (--on-accent)
+  codeMineInk: '#2a1850',
   mineShade: 'rgba(0,0,0,0.14)'
 }
 

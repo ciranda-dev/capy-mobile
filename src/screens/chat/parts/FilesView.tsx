@@ -1,9 +1,3 @@
-// A message's photos, videos and files (7.2), as the desktop's files.js shows them: photos and videos
-// in a grid of up to four (the worker's preview at once, the photo once this phone has all of it),
-// a video with its poster, a play mark and its length, any other file as a card with its kind and
-// size and Save (the share sheet), a sound with Play. While they come, a line over them says what
-// the worker measured (incoming.js); a message freed up here says so, with Download again. A big
-// file (13.20, over 10 MB since 1.0.15, a message of its own) is the desktop's: its card says so.
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Image, Pressable, View } from 'react-native'
 import { useVideoPlayer, type VideoPlayer } from 'expo-video'
@@ -36,7 +30,6 @@ const KINDS: [RegExp, string, string][] = [
   [/^(pptx?|key|odp)$/, 'slides', '#ffb37a']
 ]
 
-// A file's badge: what kind it is, in a few letters (files.js fileIcon, files.css .file-icon)
 export function FileIcon({ name, type, mine }: { name: string; type: string; mine?: boolean }) {
   const theme = useTheme()
   const ext = name.includes('.') ? name.split('.').pop()!.toLowerCase() : ''
@@ -80,7 +73,6 @@ function clockOf(seconds: number) {
   return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0')
 }
 
-// The words and the bar over a grid, or under the cards, while they come
 export function StatusLine({
   state,
   author,
@@ -193,7 +185,6 @@ function Shared({ roomId, message, mine, author, onOpen, onLongPress }: Props) {
     onOpen(items, at)
   }
 
-  // Download automatically is off (16s): the attachments wait for their card's Download
   if (state?.status?.state === 'manual') {
     const total = files.reduce((sum, file) => sum + (Number(file?.size) || 0), 0)
     return (
@@ -462,7 +453,6 @@ function FileCard({
   )
 }
 
-// A sound shared as a file plays in its card
 function AudioFile({ link, mine }: { link: string; mine: boolean }) {
   const theme = useTheme()
   const player: VideoPlayer = useVideoPlayer(link)
@@ -487,7 +477,6 @@ function AudioFile({ link, mine }: { link: string; mine: boolean }) {
   )
 }
 
-// A big file (13.20) is the desktop's: its card names it, and where to get it
 function BigCard({ file, mine }: { file: any; mine: boolean }) {
   const theme = useTheme()
   const ink = mine ? theme.onAccent : theme.text
@@ -524,9 +513,6 @@ function BigCard({ file, mine }: { file: any; mine: boolean }) {
   )
 }
 
-// Freed up on this device (9.9): the message stays for everyone; Download again brings it back from
-// someone who has it (restore-files, answered by files-restored, or an error when nobody online
-// has it)
 export function Removed({
   roomId,
   message,

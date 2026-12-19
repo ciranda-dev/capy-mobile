@@ -1,7 +1,3 @@
-// Editing a message on the phone (1.0.21, src/screens/chat/lib/editRules.ts): what its author is
-// offered, what Save does with the field, the people and the card an edit carries, and what an edit
-// left when its room closed gives back. The worker and every device's apply decide again. Run with
-// `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -90,7 +86,7 @@ test('the people a text mentions, as the composer picks them', () => {
       { key: KEY, start: 3, end: 7 },
       { key: 'cd'.repeat(32), start: 12, end: 15 },
       { key: KEY, start: 17, end: 21 },
-      { key: KEY, start: 0, end: 2 }, // not an '@'
+      { key: KEY, start: 0, end: 2 },
       { key: 5, start: 3, end: 7 },
       { key: KEY, start: 20, end: 99 }
     ]

@@ -1,9 +1,3 @@
-// "Prepare me" (11.14), the desktop's schedule/prepare.js summary on a phone: before a meeting, a tap
-// reads what the room already holds of it (the worker's `get-prepare`: the last time it was held, its
-// minutes and decisions, the tasks still open, the messages since) and the notes model on this phone
-// writes a short "Since last time" from those facts and nothing else (src/ai prepareSummary). The tap
-// is the ask; nothing is written to the room, and nothing runs during a call. The facts themselves
-// show in Last time above it; this is the AI's part, marked as the AI's.
 import { useState } from 'react'
 import { View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -11,7 +5,8 @@ import * as bus from '../../../worker/bus'
 import { useTheme } from '../../../theme/theme'
 import { AiNotice, Button, T } from '../../../ui'
 import { t } from '../../../i18n'
-import * as ai from '../../../ai'
+import { ready } from '../../../ai/worklet'
+import { prepareSummary } from '../../../ai/jobs'
 import { inACall } from '../../../ai/after-call'
 
 type Phase = 'idle' | 'reading' | 'writing' | 'done' | 'nothing' | 'no-model' | 'failed'
@@ -73,12 +68,12 @@ export function PrepareCard({
         setPhase('nothing')
         return
       }
-      if (!(await ai.ready('llm'))) {
+      if (!(await ready('llm'))) {
         setPhase('no-model')
         return
       }
       setPhase('writing')
-      const done = await ai.prepareSummary(facts).promise
+      const done = await prepareSummary(facts).promise
       setText(textOf(done?.summary, 4000))
       setPhase('done')
     } catch (err: any) {

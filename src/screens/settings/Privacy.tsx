@@ -1,20 +1,4 @@
 /* global __DEV__ */
-// F5 · Privacy & security, the desktop's views/settings/privacy.js on a phone:
-// on this phone, Lock Capy as Off · Face ID (or Fingerprint) · PIN (the biometric only where the
-// phone has one; its segment keeps its place, dimmed, elsewhere), how long Capy may be in the
-// background before it asks again, Change PIN and the privacy screen (tap a message to peek); what
-// comes to this phone (1.0.12: Download automatically, which the worker enforces, and Ask before
-// opening links); what the people in your rooms see (read receipts and typing, { type: 'privacy' }
-// by boot.ts; Online status, which since 1.0.12 is the Invisible status's lasting form, so it picks
-// a status and follows the one picked anywhere: status.ts; and the link previews, Capy's one web
-// request); and last, in its own quiet section, "Log out and erase" (13.23, the desktop's logout.js
-// erasePanel) with its confirm. Since 1.0.12 there are no safety codes here, as on the desktop (no
-// Trust panel); since 0.0.4 (D2) the people you blocked from their card are listed, with Unblock
-// (settings.Blocked, the row above the erase). The
-// lock's pick moves only once the method really works: the face answered, or the PIN was set
-// (twice the same) in the lock module; and any move away from the lock in use proves it first
-// (0.0.2, item 8): leaving a PIN asks for the PIN (the lock module counts the tries), leaving Face
-// ID or the fingerprint asks for it; a cancel leaves the lock as it was.
 import { useEffect, useRef, useState } from 'react'
 import { useRoute } from '@react-navigation/native'
 import { Pressable, View } from 'react-native'
@@ -48,8 +32,6 @@ export default function Privacy() {
   const theme = useTheme()
   const { me } = useMe()
   const lock = useLock()
-  // 0.0.4 item 13: an erase under way holds the app (store/leaving.ts): the confirm's button is
-  // busy at once, then the cover comes over everything until the worker answers
   const leaving = useLeaving()
   const erasing = leaving?.kind === 'erase'
   const [confirming, setConfirming] = useState(false)
@@ -60,14 +42,12 @@ export default function Privacy() {
   } | null>(null)
   const [busy, setBusy] = useState(false)
   const after = Number(usePref('lockAfter'))
-  // The PIN's open question, for the blur below (its closers are the page's first ones)
   const asking = useRef<((result: null) => void) | null>(null)
   useCloseOnBlur(
     () => setConfirming(false),
     () => setPickingAfter(false),
     () => asking.current?.(null)
   )
-  // Dev builds only: capy://dev/settings.Privacy?devSheet=erase opens the confirm, for a check
   const devSheet = useRoute<any>().params?.devSheet
   useEffect(() => {
     if (__DEV__ && devSheet === 'erase') setConfirming(true)
@@ -76,13 +56,11 @@ export default function Privacy() {
   useEffect(() => {
     refresh().catch(() => {})
   }, [])
-  // The cover took over: the confirm goes (a failure's Back to Capy finds it closed)
   const covered = !!leaving && leaving.phase !== 'busy'
   useEffect(() => {
     if (covered) setConfirming(false)
   }, [covered])
 
-  // The PIN's sheet, as a question the lock's moves wait for
   const askPin = (mode: PinMode) =>
     new Promise<boolean | string | null>((resolve) => {
       const done = (result: boolean | string | null) => {
@@ -94,21 +72,16 @@ export default function Privacy() {
       setPin({ mode, done })
     })
 
-  // Each move only once its method works, and away from the lock in use only once that lock
-  // said it's you: a PIN left behind needs the PIN, Face ID left behind needs the face
   async function move(next: Method) {
     if (next === 'biometric' && !lock.bio) return false
     if (lock.method === 'pin') {
       if (next === 'off') return (await askPin('remove')) === true
-      // PIN → Face ID: the PIN first, then the face, and only then the PIN goes
       const current = await askPin('check')
       if (typeof current !== 'string') return false
       if ((await askBiometric(t('Turn on the lock'))) !== 'ok') return false
       return (await pinRemove(current)).ok
     }
     if (lock.method === 'biometric') {
-      // Face ID → Off or a PIN: the face first (the phone's passcode where the system offers it,
-      // as the lock itself does); a cancel or a face that isn't yours changes nothing
       const why = next === 'off' ? t('Turn off the lock') : t('Change the lock')
       if ((await askBiometric(why)) !== 'ok') return false
       if (next === 'off') return true
@@ -221,7 +194,6 @@ export default function Privacy() {
         <SwitchCell
           prefKey='privacyScreen'
           onBeforeChange={(next) => {
-            // 0.0.4 item 6: your own switch changes, and the screen holds on while you share
             if (!next && isSharing()) {
               callToast(t('The privacy screen stays on while you share your screen.'))
             }
@@ -325,7 +297,6 @@ export default function Privacy() {
             'Not reached: copies you saved outside Capy, such as a photo you saved to the phone’s library. Other accounts on this phone stay as they are.'
           )
         ]}
-        // 0.0.4 (item 16): the words never shown here on an identity made here, said plainly
         warning={
           reminders.neverShown(me?.key, Boolean(me && backupCheckedAt(me.key)))
             ? t(
@@ -341,8 +312,6 @@ export default function Privacy() {
         busy={leaving?.phase === 'busy'}
         onClose={() => setConfirming(false)}
         onConfirm={() => {
-          // What this phone kept of the identity outside the worker goes with it, once it went:
-          // its preferences, and (1.0.20) the pictures it added for Background in calls
           const key = me?.key
           leave('erase', {
             done: key
@@ -370,8 +339,6 @@ export default function Privacy() {
   )
 }
 
-// Lock Capy's pick, a segmented Off · Face ID · PIN (16.7's segmented: one on, the track behind
-// them); the biometric keeps its place, dimmed, where the phone has none
 function LockPick({
   value,
   bio,
@@ -393,7 +360,6 @@ function LockPick({
     { value: 'biometric', label: bio, on: bioHere },
     { value: 'pin', label: t('PIN'), on: pinHere }
   ]
-  // Dev builds: capy://dev/press?label=Lock Capy pin (src/dev/press.ts); three, always
   for (const option of options) {
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useDevPress('Lock Capy ' + option.value, option.on && !busy ? () => onPick(option.value) : null)
@@ -443,10 +409,6 @@ function LockPick({
   )
 }
 
-// Online status (1.0.12): the lasting form of the Invisible status, so the two never disagree. On
-// is any other status; off is Invisible until you change it, and an Invisible picked for a while
-// shows here as off too. The status is the account's, so this follows every device of yours, and
-// what it says is what the worker says it is now (the desktop's settings/privacy.js onlineRow)
 function OnlineCell() {
   const status = useStatus()
   const hidden = status.now === 'invisible'

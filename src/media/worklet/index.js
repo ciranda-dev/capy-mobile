@@ -1,12 +1,3 @@
-// Capy's codec worklet: a second Bare worklet of react-native-bare-kit (the Bare Kit docs'
-// "Loading a bundle": bare-pack --linked, started with worklet.start('/media.bundle', bundle)),
-// next to the app's worker. It owns no network and no storage of the rooms: it turns the
-// microphone's PCM into Opus and the camera's frames into VP8 for the worker's `audio` and `video`
-// messages (the desktop's renderer does the same with WebCodecs), decodes the others' frames for
-// the native views, and writes and reads voice and video messages in the desktop's WebM.
-//
-// The pipe: FramedStream frames, each [u32 header length][header JSON][payload bytes]. A request
-// with an `id` is answered with `re: id` (and `error` when it failed); everything else is an event.
 const FramedStream = require('framed-stream')
 const fs = require('bare-fs')
 const path = require('bare-path')
@@ -24,29 +15,25 @@ const { levelOf, createVad } = require('./levels')
 const { VoiceRecorder, ClipRecorder, readAudio, wav, poster } = require('./webm')
 
 const ipc = new FramedStream(Bare.IPC)
-let dir = null // the cache directory the app gave
+let dir = null
 let platform = Bare.platform
 
-const FALL = 0.12 // the level falls back by this share of the gap per frame (mic.js)
-const PEER_FALL = 0.25 // the others' levels (voice.js)
-const MAX_GAP = 5 // lost frames played as silence; a longer run isn't filled (voice.js)
-const REBUILD_EVERY = 1000 // ms: at most one new decoder a second for one person
-const LATE_AUDIO = 500 // ms in the pipe: a voice frame later than this is dropped (MAX_AUDIO_QUEUE)
-const LATE_VIDEO = 600 // ms: a picture later than this starts over at a keyframe
+const FALL = 0.12
+const PEER_FALL = 0.25
+const MAX_GAP = 5
+const REBUILD_EVERY = 1000
+const LATE_AUDIO = 500
+const LATE_VIDEO = 600
 
-const mics = new Map() // sid -> { encoder, vad, seq, level, talking }
-const peers = new Map() // key -> { decoder, level, rebuiltAt }
-const cameras = new Map() // sid -> { encoder, reader }
-const pictures = new Map() // stream -> { decoder, shownAt }
-const recordings = new Map() // rid -> { kind, recorder, reader, pieces[], bytes }
-const recorded = new Map() // rid -> Buffer: a finished recording kept for its review (the last few)
+const mics = new Map()
+const peers = new Map()
+const cameras = new Map()
+const pictures = new Map()
+const recordings = new Map()
+const recorded = new Map()
 const KEPT = 3
 
-// A call or a recording goes on with the screen locked (spec §6): the suspension
-// react-native-bare-kit asks for on 'background' is cancelled while one runs, as the Bare runtime
-// API's lifecycle allows ("a suspend listener may call Bare.resume()")
-// With nothing running, the docs' pattern A: the IPC stops holding the loop so the worklet can
-// go idle, and holds it again on resume
+// react-native-bare-kit suspends on 'background', so that is cancelled while a call or recording runs
 Bare.on('suspend', () => {
   if (mics.size > 0 || cameras.size > 0 || recordings.size > 0) Bare.resume()
   else Bare.IPC.unref?.()
@@ -123,7 +110,6 @@ function reply(id, answer) {
   }
 }
 
-// The native module's microphone frames: [u32 at][960 x i16] each
 function* framesOf(payload) {
   const size = 4 + FRAME * 2
   for (let at = 0; at + size <= payload.byteLength; at += size) {
@@ -147,8 +133,6 @@ const handlers = {
     return { ok: true, platform }
   },
 
-  // ---- the call's voice
-
   'mic-open'({ sid, bitrate = 32000 }) {
     closeMic(sid)
     const mic = { encoder: new OpusEncoder({ bitrate }), seq: 0, level: 0, talking: false }
@@ -160,7 +144,6 @@ const handlers = {
     return { ok: true }
   },
 
-  // muted: the detector hears you and nothing is encoded (10.3); encode false: the lobby's meter
   mic({ sid, muted = false, encode = true }, payload) {
     const mic = mics.get(sid)
     if (!mic) return
@@ -179,7 +162,6 @@ const handlers = {
     send({ type: 'level', sid, level })
   },
 
-  // Muted or unmuted: the detector starts over from not talking (voice.js setPaused)
   'mic-reset'({ sid }) {
     mics.get(sid)?.vad.reset()
   },
@@ -188,9 +170,7 @@ const handlers = {
     closeMic(sid)
   },
 
-  // Someone's frame, in order (the app's reorder), with how many were lost just before it
   'opus-in'({ key, lost = 0, data, t = 0 }) {
-    // Waited too long in the pipe (the app was busy): it would only add delay
     if (t && Date.now() - t > LATE_AUDIO) return
     let peer = peers.get(key)
     if (!peer) {
@@ -208,7 +188,7 @@ const handlers = {
       pcm = peer.decoder.decode(Buffer.from(data, 'base64'))
     } catch (err) {
       peer.decoder.destroy()
-      peer.decoder = null // a packet it can't read: a later frame makes a new one
+      peer.decoder = null
       return
     }
     if (!pcm) return
@@ -225,8 +205,6 @@ const handlers = {
     peers.delete(key)
   },
 
-  // ---- the call's camera
-
   'cam-open'({ sid, fps = 15, keyEvery = 45, longest = 640 }) {
     closeCamera(sid)
     cameras.set(sid, {
@@ -237,10 +215,6 @@ const handlers = {
     return { ok: true }
   },
 
-  // A frame of the camera. Each one is answered: its VP8 frame(s), or 'cam-none' when nothing came
-  // of it (a frame it couldn't read, an encoder that made nothing), so the app's count of the
-  // frames at the encoder (createInFlight) never waits on one for nothing. longest: the picture's
-  // long side now (smaller in a big call, shareFor), a new size starting at a keyframe
   cam({ sid, key = false, bitrate = 300000, longest = 0 }, payload) {
     const camera = cameras.get(sid)
     if (!camera) return
@@ -272,8 +246,6 @@ const handlers = {
     }
   },
 
-  // The frames a second the camera is fed now (a big call sends fewer, shareFor): the keyframes keep
-  // their time apart
   'cam-rate'({ sid, fps, keyEvery }) {
     cameras.get(sid)?.encoder.setRate(fps, keyEvery)
   },
@@ -282,7 +254,6 @@ const handlers = {
     closeCamera(sid)
   },
 
-  // Someone's whole VP8 frame. show false: decoded only (the next ones need it), not drawn
   'vp8-in'({
     stream,
     data,
@@ -293,8 +264,6 @@ const handlers = {
     t = 0,
     longest = 0
   }) {
-    // Behind (a slow phone, a burst): skipped, and the next picture starts from a keyframe, as the
-    // desktop's decoder that falls MAX_VIDEO_QUEUE behind skips to the next one (guard.js)
     if (t && !key && Date.now() - t > LATE_VIDEO) {
       pictures.get(stream)?.decoder.destroy()
       pictures.delete(stream)
@@ -336,8 +305,6 @@ const handlers = {
     pictures.delete(stream)
   },
 
-  // ---- voice and video messages
-
   'voice-rec-open'({ rid }) {
     recordings.set(rid, { kind: 'voice', recorder: new VoiceRecorder(), pieces: [], level: 0 })
     return { ok: true }
@@ -357,8 +324,6 @@ const handlers = {
     send({ type: 'rec-level', rid, level, duration: recording.recorder.duration })
   },
 
-  // width, height: the camera's frames as they come (the first one's); the clip is those at most
-  // `longest` on the long side, as FrameReader scales them
   'clip-rec-open'({ rid, width, height, fps = 15, longest = 640 }) {
     const scale = Math.min(1, longest / Math.max(width, height))
     recordings.set(rid, {
@@ -401,7 +366,6 @@ const handlers = {
     })
   },
 
-  // The recording's end: its last piece (as a 'piece' event) and its meta
   'rec-end'({ rid }) {
     const recording = recordings.get(rid)
     if (!recording) throw new Error('No such recording')
@@ -412,7 +376,7 @@ const handlers = {
       recording.pieces.push(last)
       send({ type: 'piece', rid, data: last.toString('base64') })
     }
-    keepRecording(rid, Buffer.concat(recording.pieces)) // for its review (localClip)
+    keepRecording(rid, Buffer.concat(recording.pieces))
     return { meta, pieces: recording.pieces.length }
   },
 
@@ -427,15 +391,12 @@ const handlers = {
     recorded.delete(rid)
   },
 
-  // Pieces still on the phone (base64, in order) kept for playing, as a recording is kept
   keep({ rid, pieces }) {
     if (typeof rid !== 'string' || !Array.isArray(pieces)) throw new Error('Nothing to keep')
     keepRecording(rid, Buffer.concat(pieces.map((piece) => Buffer.from(String(piece), 'base64'))))
     return { ok: true }
   },
 
-  // A decoded copy the phone's player was using: gone as soon as it isn't (nothing is kept beyond
-  // what the room keeps; whatever is left goes at the next start)
   drop({ file }) {
     if (!dir || typeof file !== 'string' || !file.startsWith(dir + '/')) return
     try {
@@ -443,7 +404,6 @@ const handlers = {
     } catch {}
   },
 
-  // A voice message's sound as a WAV file for the phone's player
   async 'audio-file'({ links }) {
     const pcm = readAudio(await bytesOf(links))
     const file = cachePath('voice', '.wav')
@@ -451,13 +411,11 @@ const handlers = {
     return { path: file, duration: Math.round((pcm.length / 48000) * 1000) }
   },
 
-  // A recording's sound for a transcript: mono f32 at `rate`
   async pcm({ links, rate = 16000 }) {
     const pcm = readAudio(await bytesOf(links))
     const step = 48000 / rate
     const count = Math.floor(pcm.length / step)
     const out = new Float32Array(count)
-    // An even average over each step: a plain low-pass before taking every step-th sample
     for (let i = 0; i < count; i++) {
       const from = Math.floor(i * step)
       const to = Math.min(pcm.length, Math.floor((i + 1) * step))
@@ -468,7 +426,6 @@ const handlers = {
     return { rate, payload: out }
   },
 
-  // A video message as a file the phone plays: the WebM itself on Android, an MP4 on iOS
   async 'video-file'({ links }) {
     const bytes = await bytesOf(links)
     if (platform === 'ios') {
@@ -500,7 +457,6 @@ function pieceOut(rid, recording) {
   send({ type: 'piece', rid, data: piece.toString('base64') })
 }
 
-// In memory only, and only the newest few: a review is of the recording just made
 function keepRecording(rid, bytes) {
   recorded.delete(rid)
   recorded.set(rid, bytes)
@@ -522,8 +478,6 @@ function closeCamera(sid) {
   cameras.delete(sid)
 }
 
-// The pieces behind links: the blob server's (on this phone, the worker's 127.0.0.1 server) or
-// 'capy-local:<rid>' for a recording still on the phone
 async function bytesOf(links) {
   if (!Array.isArray(links) || links.length === 0) throw new Error('No pieces')
   if (links.length === 1 && String(links[0]).startsWith('capy-local:')) {

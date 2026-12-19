@@ -1,6 +1,3 @@
-// Sheets and pickers one at a time (src/ui/present.ts; 0.0.2 items 11–13): a picker waits for every
-// sheet to settle, opens once per tap, and gives its guard back however it ends, many times over.
-// Run with `npm run test:unit` (Node's own test runner, the TypeScript stripped by Node).
 import { test, mock } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -16,8 +13,6 @@ import {
 
 const tick = () => new Promise((resolve) => setImmediate(resolve))
 
-// A picker the test answers by hand: resolve (a pick, Cancel, a swipe down), reject (an error) or
-// never (a presentation iOS dropped)
 function fakePicker() {
   const opened: { resolve: (v: string) => void; reject: (e: Error) => void }[] = []
   const open = () =>
@@ -38,19 +33,19 @@ test('a sheet opened and closed 50 times in a row leaves nothing waiting', async
     const id = Symbol('menu')
     for (let i = 0; i < 50; i++) {
       let ended = false
-      move(id) // sliding in
+      move(id)
       whenSettled().then(() => (ended = true))
       await tick()
       assert.equal(ended, false, `round ${i}: nothing opens over a sheet still sliding in`)
-      settle(id) // onShow
+      settle(id)
       await tick()
       assert.equal(ended, true, `round ${i}: the wait ends once it is shown`)
       ended = false
-      move(id) // sliding away
+      move(id)
       whenSettled().then(() => (ended = true))
       await tick()
       assert.equal(ended, false, `round ${i}: nothing opens over a sheet still sliding away`)
-      settle(id) // onDismiss
+      settle(id)
       await tick()
       assert.equal(ended, true, `round ${i}: the wait ends once it is gone`)
     }
@@ -108,7 +103,6 @@ test('the guard comes back every time: a pick, Cancel, a swipe down, an error, 4
         now.resolve(i % 4 === 0 ? 'picked' : 'canceled')
         assert.equal((await result).ran, true)
       }
-      // the next tap right after the picker closed opens at once (no double tap left over)
       const next = presentPicker(picker.open)
       await tick()
       assert.equal(picker.opened.length, i + 2, `the tap after pick ${i + 1} opened too`)
@@ -125,15 +119,15 @@ test('a picker iOS dropped (its promise never settles) blocks nothing: the next 
   mock.timers.enable({ apis: ['Date'], now: 3_000_000 })
   try {
     const picker = fakePicker()
-    const lost = presentPicker(picker.open) // never answered
+    const lost = presentPicker(picker.open)
     await tick()
-    mock.timers.tick(DOUBLE_TAP_MS + 1) // a tap that reached Capy: nothing covers it
+    mock.timers.tick(DOUBLE_TAP_MS + 1)
     const again = presentPicker(picker.open)
     await tick()
     assert.equal(picker.opened.length, 2)
     picker.opened[1].resolve('found')
     assert.deepEqual(await again, { ran: true, value: 'found' })
-    picker.opened[0].resolve('late') // what the lost one says later goes nowhere
+    picker.opened[0].resolve('late')
     assert.deepEqual(await lost, { ran: false })
   } finally {
     mock.timers.reset()

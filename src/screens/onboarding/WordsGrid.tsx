@@ -1,9 +1,3 @@
-// The 24 boxes the words are typed in (M4·b, and M5·i's small one in Reset your PIN): 3 × 8,
-// numbered, mono, the next one lit. Several words at once (typed or pasted) fill the boxes from
-// there, 24 fill them all; a space goes on to the next box, Backspace in an empty one back. Nothing
-// here knows the word list or says anything about a word while it's typed (desktop 15.12, privacy
-// first): no suggestion, no box that turns green or red, nothing announced per word. The keyboard
-// is asked to complete, correct and learn nothing (WORD_INPUT).
 import { useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { TextInput, View } from 'react-native'
 import { useTheme } from '../../theme/theme'
@@ -50,7 +44,7 @@ export function WordsGrid({
 
   const change = (i: number, raw: string) => {
     const value = raw.toLowerCase()
-    if (/\s/.test(value.trim())) return fillFrom(i, splitWords(value)) // several at once
+    if (/\s/.test(value.trim())) return fillFrom(i, splitWords(value))
     const word = value.replace(/[^a-z]/g, '')
     const next = [...typed]
     next[i] = word

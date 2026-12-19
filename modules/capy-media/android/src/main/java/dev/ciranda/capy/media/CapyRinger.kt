@@ -1,12 +1,3 @@
-// A call ringing on the phone (0.0.3 item 10; ios/CapyRinger.swift on iOS): the ring tone
-// JavaScript rendered (the desktop's tones.js chime) looped in CapyPlayers' AudioTrack with the
-// ringtone usage, and a vibration with the ringtone usage, for at most `timeoutMs` even if
-// JavaScript never says stop (its timers pause with Capy in the background). It does only what the
-// phone allows: nothing with Do Not Disturb on (Capy's calls are no priority interruption), the
-// vibration alone in Vibrate mode, nothing in Silent mode or with the ring volume at 0; the system
-// applies its own ring vibration setting on top (the ringtone usage). Android docs: AudioManager
-// getRingerMode / getStreamVolume(STREAM_RING), NotificationManager getCurrentInterruptionFilter,
-// Vibrator / VibratorManager with VibrationEffect.createWaveform and VibrationAttributes.
 package dev.ciranda.capy.media
 
 import android.app.NotificationManager
@@ -42,7 +33,6 @@ object CapyRinger {
     }
   }
 
-  // What the phone lets a ring do now: Do Not Disturb, the ringer mode and the ring volume
   fun policy(): Map<String, Any> {
     val context = context ?: return mapOf("sound" to false, "vibrate" to false, "why" to "none")
     val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager?
@@ -88,7 +78,6 @@ object CapyRinger {
     return mapOf("sound" to withSound, "vibrate" to withVibration, "why" to (allowed["why"] ?: "ring"))
   }
 
-  // A buzz at the start of every loop of the tone, the rest of it still
   private fun buzz(period: Double) {
     val vibrator = vibrator() ?: return
     val cycle = (period * 1000).toLong().coerceAtLeast(1000)
@@ -115,7 +104,6 @@ object CapyRinger {
     return true
   }
 
-  // null: whatever rings
   @Synchronized
   fun stop(id: String?) {
     val ringing = current ?: return

@@ -1,11 +1,3 @@
-// The cards that ask, at the top of Rooms (1.0.12; the desktop's
-// views/chat/ask-cards.js): a device that used this phone's link waits to be added (16.1), or
-// another device of yours asks to reset its PIN (16e). Each comes on an event the person caused on
-// their other device and keeps its place until it's answered or dismissed, so the list under it
-// doesn't move meanwhile; never over a call (it lives in the list). A device's request shows here
-// only while Add a device is closed (it shows there otherwise, never twice). With Lock Capy on, the
-// lock asks before Accept; a face here is never the proof for the other device, only this phone's
-// own lock. Capy in the background posts a notification, "Capy" alone while the lock is on.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AccessibilityInfo, AppState, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -30,12 +22,11 @@ import {
   useDeviceLink
 } from './deviceLink'
 
-const MAX_ASKS = 8 // PIN resets shown at once: more than anyone's devices
+const MAX_ASKS = 8
 
 type Ask = { nonce: string; device: string; name: string; at: number; expires: number }
 type Reset = { ask: Ask; state: 'asked' | 'busy' | 'approved' | 'failed'; text?: string }
 
-// A notification for what waits here, while Capy isn't in front; "Capy" alone while locked
 async function notify(line: string) {
   if (AppState.currentState === 'active') return
   try {
@@ -63,13 +54,11 @@ export function AskCards() {
   )
 }
 
-// The device link's card (M2·i)
 function LinkCard() {
   const navigation = useNavigation<any>()
   const { state, open } = useDeviceLink()
   const [now, setNow] = useState(Date.now())
   const [busy, setBusy] = useState(false)
-  // The link (by its end) this card asked about: its end shows here too, until dismissed
   const shownFor = useRef<number | null>(null)
   const notified = useRef<number | null>(null)
   const phase = phaseOf(state.state)
@@ -186,11 +175,10 @@ function LinkCard() {
   )
 }
 
-// Your other devices' PIN resets (M5·k): one card each, answered here
 function ResetCards() {
   const [resets, setResets] = useState<Map<string, Reset>>(new Map())
   const [now, setNow] = useState(Date.now())
-  const dismissed = useRef(new Set<string>()) // nonces declined or dismissed here
+  const dismissed = useRef(new Set<string>())
   const notified = useRef(new Set<string>())
 
   const take = (raw: unknown) => {
@@ -209,7 +197,6 @@ function ResetCards() {
       }))
     setResets((before) => {
       const next = new Map<string, Reset>()
-      // the ones answered here keep their card until dismissed
       for (const [nonce, entry] of before) {
         if (entry.state === 'approved' || entry.state === 'failed') next.set(nonce, entry)
       }
@@ -347,8 +334,6 @@ function ResetCards() {
   )
 }
 
-// .ask: a tile, a title and a sub line, what asks (the "Says it is" box), a two-line line, the
-// actions (the way out first)
 function Card({
   tile,
   tone,

@@ -1,8 +1,3 @@
-// One model on Notes & AI (the desktop's views/settings/notes.js modelPicker card, for a phone): what
-// it is for, its size and languages, whether this phone can run it (src/ai/models.ts's verdict, from
-// the phone's own memory), whether the disk has room for it, its license; Download, Cancel while it
-// comes, Remove once it's here, and a tap on a model that is here picks it. Nothing downloads, and
-// nothing is picked, without a tap. The action keeps the width of its longest label (10.8).
 import { Pressable, View } from 'react-native'
 import { Button, Chip, Icon, T } from '../../../ui'
 import { useTheme } from '../../../theme/theme'
@@ -11,17 +6,17 @@ import type { Model, Verdict } from '../../../ai/models'
 import { size } from './sizes'
 
 export type CardState = {
-  here: boolean // all of it is on this phone
-  inUse: boolean // the one this kind uses now
-  coming: boolean // downloading now
+  here: boolean
+  inUse: boolean
+  coming: boolean
   percentage: number | null
   bytes: { downloaded: number; total: number } | null
-  waiting: boolean // nothing came for a while: still looking for a source
-  failed: string | null // why its last download didn't come
+  waiting: boolean
+  failed: string | null
   verdict: Verdict
   disk: { ok: boolean; needs: number; free: number | null }
   recommended: boolean
-  busy: boolean // another model of the kind is downloading
+  busy: boolean
 }
 
 const VERDICTS: Record<Verdict, string> = {
@@ -29,7 +24,6 @@ const VERDICTS: Record<Verdict, string> = {
   fits: 'Should run on this phone: its memory has room for it',
   heavy: 'Needs more memory than this phone has',
   closed: 'Capy closed while it loaded on this phone',
-  // 0.0.4 item 18: never "should run" next to a lighter one that closed Capy
   bigger: 'Heavier than a model that closed Capy on this phone',
   unknown: 'Capy can’t read this phone’s memory'
 }

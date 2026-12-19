@@ -1,14 +1,3 @@
-// The PIN of Lock Capy and the keystore's seal, from JavaScript's side (the desktop's
-// bridge.pinStatus / pinSet / pinVerify / pinChange / pinRemove, electron/shell.js app:pin-*): the
-// six digits go to the lock module (modules/capy-lock) and only { ok, waitMs, left } comes back; the
-// record, its hash and its tries never reach JavaScript. Two more duties, both a computer's main
-// process's:
-//  - the worker's { type: 'pin-reset', why } (16e: another device approved, the 24 words checked,
-//    or a Log out and erase finished) is the only thing that makes the record go (forget); a screen
-//    hears it as onPinReset
-//  - the worker's { type: 'seal', ref, op, text | sealed } (13.2, 1.0.12 16.1: a secure room's file,
-//    a linked device's own key; 0.0.3: the 24 words, capy-worker's words.js) is answered with { type: 'sealed', ref, ok, sealed | text } from the
-//    keystore's seal, or ok: false, 'unavailable', at once, where this build has none
 import * as bus from '../worker/bus'
 import { native, type NativeAnswer, type NativeStatus } from './native'
 
@@ -17,7 +6,7 @@ export type Answer = {
   waitMs: number
   left: number
   broken?: boolean
-  failed?: boolean // the module couldn't check it (the keystore refused): nothing opened
+  failed?: boolean
 }
 
 export type PinStatus = NativeStatus & { here: boolean }
@@ -27,7 +16,6 @@ const FAILED: Answer = { ok: false, waitMs: 0, left: 0, failed: true }
 
 export const isPin = (value: string) => /^[0-9]{6}$/.test(value)
 
-// What the module answered, read as the types it should be
 function answerOf(raw: NativeAnswer | null | undefined): Answer {
   if (!raw || typeof raw !== 'object') return FAILED
   if (raw.broken === true) return { ok: false, waitMs: 0, left: 0, broken: true }
@@ -38,7 +26,6 @@ function answerOf(raw: NativeAnswer | null | undefined): Answer {
   }
 }
 
-// Whether this build keeps a PIN at all (the module is there)
 export const pinHere = () => native !== null
 
 export async function pinStatus(): Promise<PinStatus> {
@@ -53,8 +40,7 @@ export async function pinStatus(): Promise<PinStatus> {
       here: true
     }
   } catch {
-    // The keystore can't be read right now: as a PIN that is set and can't be checked, so nothing
-    // opens by mistake
+    // an unreadable keystore reads as a set PIN that can't be checked, so nothing opens by mistake
     return { set: true, broken: true, waitMs: 0, left: 0, here: true }
   }
 }
@@ -95,8 +81,6 @@ export async function pinRemove(current: string): Promise<Answer> {
   }
 }
 
-// The worker's word that the PIN may go: why is 'proof' (a reset with proof: the lock screen opens
-// and offers a new PIN) or 'erased' (this copy of the account is gone, and its PIN with it)
 type ResetListener = (why: 'proof' | 'erased') => void
 const resetListeners = new Set<ResetListener>()
 
@@ -109,7 +93,6 @@ export function onPinReset(fn: ResetListener) {
 
 let wired = false
 
-// Once per JavaScript load, before the worker starts (App.tsx): its seal requests come at boot
 export function initPin() {
   if (wired) return
   wired = true

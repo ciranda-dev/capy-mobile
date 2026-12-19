@@ -1,7 +1,3 @@
-// Strings the call area shows that the desktop's dictionaries (src/i18n/*.js) don't have, keyed by
-// the English text. i18n.ts merges every area's file at load, under the
-// desktop's: a text both have reads as the desktop says it. Arabic gives six plural forms (zero,
-// one, two, few, many, other) where a {count} is in the text.
 export default {
   'pt-BR': {
     'Camera not sending': 'Câmera não está transmitindo',
@@ -79,7 +75,6 @@ export default {
       'Decidiram algo, ou alguém pegou uma tarefa? Mais → Marcar uma decisão ou Marcar uma tarefa guarda este momento da chamada. Só uma vez, na sua primeira chamada.',
     'End-to-end encrypted': 'Criptografada de ponta a ponta',
     'Asked {name}’s Capy to mute their mic': 'Pedido ao Capy de {name} para silenciar o microfone',
-    // 0.0.4 item 6: your screen in a call
     'Your screen, to everyone in the call': 'Sua tela, para todos na chamada',
     'Everyone in the call sees your screen': 'Todos na chamada veem sua tela',
     'Starting…': 'Iniciando…',
@@ -103,7 +98,6 @@ export default {
       'Não foi possível compartilhar sua tela. Tente de novo.',
     'Sharing your screen · In a call': 'Compartilhando sua tela · Em uma chamada',
     'Stop sharing': 'Parar de compartilhar',
-    // 1.0.20: Background in calls (design-1.0.20/background-effects.md §8, §9)
     Background: 'Fundo',
     'Light blur': 'Desfoque leve',
     'Strong blur': 'Desfoque forte',
@@ -210,7 +204,6 @@ export default {
       '¿Decidieron algo, o alguien tomó una tarea? Más → Marcar una decisión o Marcar una tarea guarda este momento de la llamada. Solo una vez, en tu primera llamada.',
     'End-to-end encrypted': 'Cifrada de extremo a extremo',
     'Asked {name}’s Capy to mute their mic': 'Se pidió al Capy de {name} que silencie su micrófono',
-    // 0.0.4 item 6: your screen in a call
     'Your screen, to everyone in the call': 'Tu pantalla, para todos en la llamada',
     'Everyone in the call sees your screen': 'Todos en la llamada ven tu pantalla',
     'Starting…': 'Iniciando…',
@@ -234,7 +227,6 @@ export default {
       'No se pudo compartir tu pantalla. Inténtalo de nuevo.',
     'Sharing your screen · In a call': 'Compartiendo tu pantalla · En una llamada',
     'Stop sharing': 'Dejar de compartir',
-    // 1.0.20: Background in calls (design-1.0.20/background-effects.md §8, §9)
     Background: 'Fondo',
     'Light blur': 'Desenfoque leve',
     'Strong blur': 'Desenfoque intenso',
@@ -369,7 +361,6 @@ export default {
       'هل قررتم شيئًا، أو تولّى أحد مهمة؟ المزيد ← تسجيل قرار أو تسجيل مهمة يحفظ هذه اللحظة من المكالمة. مرة واحدة فقط، في مكالمتك الأولى.',
     'End-to-end encrypted': 'مشفّرة من طرف إلى طرف',
     'Asked {name}’s Capy to mute their mic': 'طُلب من Capy لدى {name} كتم الميكروفون',
-    // 0.0.4 item 6: your screen in a call
     'Your screen, to everyone in the call': 'شاشتك، لكل من في المكالمة',
     'Everyone in the call sees your screen': 'يرى كل من في المكالمة شاشتك',
     'Starting…': 'جارٍ البدء…',
@@ -391,7 +382,6 @@ export default {
     'Couldn’t share your screen. Try again.': 'تعذّرت مشاركة شاشتك. حاول مجددًا.',
     'Sharing your screen · In a call': 'تتم مشاركة شاشتك · في مكالمة',
     'Stop sharing': 'إيقاف المشاركة',
-    // 1.0.20: Background in calls (design-1.0.20/background-effects.md §8, §9)
     Background: 'الخلفية',
     'Light blur': 'تمويه خفيف',
     'Strong blur': 'تمويه قوي',

@@ -1,9 +1,3 @@
-// A message's text, as the desktop's mentions.js messageText draws it: its mentions lit (yours more
-// so), its links blue and opening in the browser (never in a secure room), its `:capy-…:` names
-// drawn at an emoji's size (a message of Capy names alone shows them big), and its code (15.5) as
-// codeblock.js draws it: inline code in JetBrains Mono on a tint, blocks on lines of their own that
-// never wrap (a long line scrolls sideways) with the language and a Copy button (none in a secure
-// room). Text always goes in as text.
 import { Fragment, useState, type ReactNode } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import * as Clipboard from 'expo-clipboard'
@@ -21,7 +15,6 @@ import { useChatColors } from './colors'
 
 type Mark = { start: number; end: number; link?: string; key?: string }
 
-// The mentions of a message that are really '@…' in its text, in order and apart
 function mentionsOf(message: any, text: string): Mark[] {
   if (!Array.isArray(message.mentions)) return []
   const list: Mark[] = []
@@ -39,26 +32,19 @@ function mentionsOf(message: any, text: string): Mark[] {
 type Props = {
   message: any
   mine?: boolean
-  links?: boolean // open links (never in a secure room)
-  copy?: boolean // a code block's Copy (never in a secure room)
+  links?: boolean
+  copy?: boolean
   size?: number
   color?: string
   onLongPress?: () => void
-  // what runs on after the last word, in the text's own flow (the bubble's footer: its room is
-  // reserved here, on the last line when it fits, else on a line of its own); only when the text
-  // ends in words (endsInWords), never after a code block
   trailer?: ReactNode
 }
 
-// Whether a message's text ends in words a trailer can follow (not in a code block)
 export function endsInWords(text: unknown) {
   const parts = codeParts(text)
   return parts.length > 0 && parts[parts.length - 1].type !== 'block'
 }
 
-// Whether a text reads right to left, from its first strong letter (the desktop's dir="auto" on a
-// message): Arabic, Hebrew, Syriac, Thaana and their presentation forms are right to left; a
-// letter of any other script first, or no letter at all, reads left to right
 const STRONG = /[A-Za-zÀ-ɏͰ-ϿЀ-ԯ֐-ࣿיִ-﷿ﹰ-﻿]/
 export function textIsRtl(text: unknown) {
   const first = STRONG.exec(typeof text === 'string' ? text : '')
@@ -99,8 +85,6 @@ export function MessageText({
 
   const fontSize = jumbo ? 44 : size
   const lineHeight = Math.round(fontSize * (jumbo ? 1.15 : 1.35))
-  // the text's own direction, whatever the window's (dir="auto"): an Arabic message reads right
-  // to left in an English window, a Latin one left to right in an Arabic window
   const rtl = textIsRtl(text)
   const base = {
     fontFamily: fonts[400],
@@ -111,7 +95,6 @@ export function MessageText({
     writingDirection: rtl ? ('rtl' as const) : ('ltr' as const)
   }
 
-  // Runs of text, each known capy name drawn
   const runOf = (slice: string, key: string): ReactNode[] => {
     const out: ReactNode[] = []
     let at = 0
@@ -172,7 +155,6 @@ export function MessageText({
       )
       return
     }
-    // The line break next to a block is the block's own line
     let from = part.start
     let to = part.end
     if (parts[i - 1]?.type === 'block' && text[from] === '\n') from++
@@ -234,8 +216,6 @@ export function MessageText({
   )
 }
 
-// A code block: its language and Copy on a quiet line above it, the code in JetBrains Mono, every
-// space kept, never wrapped (it scrolls sideways), left to right in Arabic too
 function CodeBlock({ part, mine, copy }: { part: CodePart; mine: boolean; copy: boolean }) {
   const colors = useChatColors()
   const [copied, setCopied] = useState(false)

@@ -1,8 +1,3 @@
-// B3's top bar (mobile.css .top, the desktop's chat header for a phone): back (with "Rooms" on iOS),
-// the room's picture or letter, its name and one line under it (members · online · who's typing; a
-// secure room's red "Secure room" first), the one Call button (lavender to start; green with the
-// count while a call is on, to join or go back to it; a long press: with the camera, or schedule a
-// meeting) and the Room menu (Room info). The name opens Room info too. A secure room's bar is red.
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -13,7 +8,7 @@ import { useCatching } from '../../../store/sync'
 import { Avatar, Icon, MenuSheet, T } from '../../../ui'
 import { eraseClock, useClockTick } from '../lib/secureClock'
 import { openCall } from '../../call'
-import { typingText } from './MessageList'
+import { typingText } from './rows'
 import { tick } from './native'
 
 export function ChatHeader({ room, onInfo }: { room: Room; onInfo: () => void }) {
@@ -22,8 +17,6 @@ export function ChatHeader({ room, onInfo }: { room: Room; onInfo: () => void })
   const [more, setMore] = useState(false)
   const secure = !!room.secure
   const count = presentMembers(room).length
-  // who is online, as the desktop's header counts it: you while your online status is on (the
-  // worker's own member says so), and the others connected to this phone and showing it
   const online = onlineMembers(room).length
   const othersOnline = onlineMembers(room).filter((member) => !member.me).length
   const typing = typingText(room)
@@ -32,9 +25,7 @@ export function ChatHeader({ room, onInfo }: { room: Room; onInfo: () => void })
   const here = people.some((person) => person?.me)
   const others = presentMembers(room).filter((member) => !member.me)
   const alone = others.length > 0 && othersOnline === 0
-  // just opened or back from the background, Capy is still looking for them (store/sync.ts)
   const looking = useCatching()
-  // a secure room isn't called alone: someone else of it has to be online (6.3)
   const waiting = secure && inCall === 0 && othersOnline === 0
   const canCall = !room.banned && !waiting
 
@@ -45,7 +36,6 @@ export function ChatHeader({ room, onInfo }: { room: Room; onInfo: () => void })
         ? t('1 member')
         : t('{count} members', { count })
   const parts: { text: string; color?: string; clock?: boolean }[] = []
-  // a secure room's line is its clock (16o, M11·c/d): when it is erased, then how many of how many
   useClockTick(secure)
   const clock = secure ? eraseClock(room.secure, inCall > 0) : null
   if (secure) {

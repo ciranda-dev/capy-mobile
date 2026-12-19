@@ -1,8 +1,3 @@
-// What a message's attachments are while they wait for their Download (1.0.12, 16s: Settings →
-// Privacy & security → Download automatically is off, or a sender's clips past the minute's; the
-// phone's M7·g): a tile for the kind, what it is, its size (a voice message's length too) and
-// Download, which fetches the message's attachments now. The worker decides what waits and
-// enforces it (it serves nothing of a message this phone wasn't asked to fetch); this only asks.
 import { View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { t } from '../../../i18n'
@@ -21,10 +16,10 @@ export function DownloadCard({
 }: {
   roomId: string
   messageId: string
-  icon: string // 'image' | 'video' | 'doc' | 'mic'
+  icon: string
   what: string
-  size?: number | null // bytes, as the worker measured them
-  length?: string | null // a voice or video message's, e.g. "0:42"
+  size?: number | null
+  length?: string | null
   mine?: boolean
 }) {
   const theme = useTheme()

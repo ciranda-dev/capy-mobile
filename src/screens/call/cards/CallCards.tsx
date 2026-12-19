@@ -1,17 +1,3 @@
-// D1 / M10: a call that ended, as the room's messages show it: ONE card per call (desktop
-// chat/messages.js callCards, "one card per call, the recap grown from its line"). A call that left
-// no recap (an older app's, or one still coming) is its line: title, when, how long, who, and its
-// notes' state, opening the notes. Once the call left its recap in the room (11.20; a signed record,
-// the first copy of a call wins) the same card grows into it under that line: the counts as chips
-// (decisions → the room's Decisions, tasks → its Tasks, the notes' checkboxes → the shared notes),
-// the decisions and tasks marked in the call at their moments (each opening the transcript there),
-// what the agenda never got to, who came, who approved its minutes (1.0.21), Open notes and
-// Schedule the next one.
-//
-// Nothing here is made up: every number is a count of the room's records of that call. What only a
-// computer with a model knows (its chapters, the suggestions waiting there, which device is writing
-// the minutes) never reaches a phone, so this card doesn't say it. The chat area draws it where a
-// call ended: <CallCards roomId={roomId} call={call} />, `call` one of the worker's 'calls' list.
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { Avatar, Button, Icon, T } from '../../../ui'
@@ -28,9 +14,9 @@ import { nameOf, who } from '../state/calls'
 import * as ballots from '../../../store/ballots'
 import { approverNames } from '../parts/ApprovalCard'
 
-const ROWS = 4 // marked lines the card shows; the rest is in the call's notes
-const FACES = 4 // faces before the names
-const COUNTS_HEIGHT = 36 // the counts' row keeps its room whether it has chips or says none (10.8)
+const ROWS = 4
+const FACES = 4
+const COUNTS_HEIGHT = 36
 
 export type EndedCall = {
   id: string
@@ -54,9 +40,6 @@ export function CallCards({ roomId, call }: { roomId: string; call: EndedCall })
 const openNotes = (roomId: string, callId: string, more: Record<string, string | number> = {}) =>
   navigate('call.Notes', { roomId, callId, ...more })
 
-// What a call's notes are now, from the room's records only (desktop callChip without what a
-// computer is doing by itself, which a phone can't see): minutes ready, else the transcript, else
-// the notes
 function chipOf(call: EndedCall) {
   if (call.minutes) return { text: t('Minutes ready'), ok: true }
   if (numberOf(call.segments) > 0) return { text: t('Transcript'), ok: false }
@@ -84,7 +67,6 @@ function StateChip({ text, ok }: { text: string; ok: boolean }) {
   )
 }
 
-// A call that ended and left no recap: when, how long, who, and its notes' state; it opens them
 function CallLine({ roomId, call }: { roomId: string; call: EndedCall }) {
   const theme = useTheme()
   const names = listOf<string>(call.people).map((key) => nameOf(roomId, key))
@@ -146,7 +128,6 @@ function CallLine({ roomId, call }: { roomId: string; call: EndedCall }) {
   )
 }
 
-// A count as a chip that opens where it says (mobile.css .chip, pressed a fill)
 function CountChip({
   icon,
   label,
@@ -194,8 +175,6 @@ type Line = {
   momentMs: number | null
 }
 
-// The recap (11.20) in the call's own card: the line at its top, then what the room holds of the
-// call. Nothing moves when the minutes land: only the head's chip changes its words
 function RecapCard({ roomId, call }: { roomId: string; call: EndedCall }) {
   ballots.useBallots()
   const theme = useTheme()
@@ -222,13 +201,11 @@ function RecapCard({ roomId, call }: { roomId: string; call: EndedCall }) {
   const when = dayLabel(call.startedAt) + ' ' + timeOf(call.startedAt)
   const came = people.length > 0 ? t('{count} came', { count: people.length }) : ''
 
-  // A task's owner: a member's key reads as their name, anything else as it was typed
   const owner = (value: unknown) => {
     const text = textOf(value, 200)
     if (!/^[0-9a-f]{64}$/.test(text)) return text
     return text === me?.key ? t('You') : nameOf(roomId, text)
   }
-  // the moment a task was marked at, when the room knows it (the recap carries decisions' only)
   const taskMoment = (id: string) => {
     const found = (room?.tasks || []).find((task) => task.id === id)
     const ms = found ? Number(found.momentMs) : NaN
@@ -256,7 +233,6 @@ function RecapCard({ roomId, call }: { roomId: string; call: EndedCall }) {
   const shown = lines.slice(0, ROWS)
   const more = lines.length - shown.length
 
-  // a decision or a task at its moment of the call, when the room knows it; else the notes
   const openLine = (line: Line) =>
     line.momentMs !== null
       ? openNotes(roomId, call.id, { tab: 'transcript', at: line.momentMs, mark: line.id })
@@ -294,7 +270,6 @@ function RecapCard({ roomId, call }: { roomId: string; call: EndedCall }) {
     })
   }
 
-  // Who came: the others first, you last, as "Ana, Bruno and you"
   const mine = !!me && people.includes(me.key)
   const others = people.filter((key) => key !== me?.key)
   const names = [...others.map((key) => nameOf(roomId, key)), ...(mine ? [t('you')] : [])]
@@ -334,7 +309,6 @@ function RecapCard({ roomId, call }: { roomId: string; call: EndedCall }) {
         overflow: 'hidden'
       }}
     >
-      {/* the call's line: what it was, when, how long against the plan, its notes' state */}
       <Pressable
         accessibilityRole='button'
         accessibilityLabel={t('Recap') + ', ' + title + ', ' + metaLabel + ', ' + chip.text}
@@ -374,7 +348,6 @@ function RecapCard({ roomId, call }: { roomId: string; call: EndedCall }) {
       </Pressable>
 
       <View style={{ paddingHorizontal: 14, paddingBottom: 14 }}>
-        {/* the counts: what the room holds of this call, each opening where it says */}
         {counts.length > 0 ? (
           <View
             style={{
@@ -398,8 +371,6 @@ function RecapCard({ roomId, call }: { roomId: string; call: EndedCall }) {
           </View>
         ) : null}
 
-        {/* the decisions and tasks marked in the call, at their moments; with no count at all,
-            the counts' room says so (the desktop's "Nothing was marked in this call") */}
         {counts.length === 0 || lines.length > 0 || left.length > 0 ? (
           <View
             style={{
@@ -508,7 +479,6 @@ function RecapCard({ roomId, call }: { roomId: string; call: EndedCall }) {
           </View>
         ) : null}
 
-        {/* who came: their faces and names, you last */}
         <View
           style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}
           accessible
@@ -552,10 +522,8 @@ function RecapCard({ roomId, call }: { roomId: string; call: EndedCall }) {
           )}
         </View>
 
-        {/* 1.0.21: who approved the room's minutes of this call, as they are now (none: nothing) */}
         <Approved roomId={roomId} callId={call.id} />
 
-        {/* Open notes, then the rest, the one primary last (16.7) */}
         {onNext ? (
           <Button
             wide
@@ -594,8 +562,6 @@ function RecapCard({ roomId, call }: { roomId: string; call: EndedCall }) {
   )
 }
 
-// "Minutes approved by Ana and Bruno": the approvals of the room's minutes as they are now (an
-// approval of other words isn't counted); nothing while there's none
 function Approved({ roomId, callId }: { roomId: string; callId: string }) {
   const theme = useTheme()
   const approval = ballots.approvalsOf(roomId, callId)

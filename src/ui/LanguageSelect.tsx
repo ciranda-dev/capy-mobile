@@ -1,8 +1,3 @@
-// The language as a select with flags (the first screen's, as the desktop's onboarding has it):
-// closed, the current language's flag, its name in itself and a chevron; open, a sheet (the grabber
-// on iOS, the drag handle on Android) with the four, each with its flag, its name in itself and a
-// check on the current one. A pick is setLanguage(): the app redraws in it, and Arabic turns the
-// layout right to left (a reload)
 import { useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../theme/theme'
@@ -15,8 +10,6 @@ import { Sheet } from './Chrome'
 export function LanguageSelect({ background, border }: { background?: string; border?: string }) {
   const theme = useTheme()
   const [open, setOpen] = useState(false)
-  // the language picked, switched to once the sheet is gone (a redraw under a sheet still sliding
-  // away would tear it down mid-way: ui/present.ts)
   const picked = useRef<string | null>(null)
   const current = LANGUAGES.find((item) => item.code === lang) || LANGUAGES[0]
   return (
@@ -41,7 +34,6 @@ export function LanguageSelect({ background, border }: { background?: string; bo
         })}
       >
         <Flag code={current.code} size={26} />
-        {/* as wide as the widest language's name, whichever is shown (10.8) */}
         <View>
           {LANGUAGES.map((item) => (
             <View

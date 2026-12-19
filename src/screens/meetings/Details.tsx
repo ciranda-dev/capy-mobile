@@ -1,11 +1,3 @@
-// A meeting's details (the desktop's schedule/detail.js as a page): one occurrence in full, when
-// (yours, and its own zone when it differs), how it repeats, the room and who organizes it, your
-// answer (Going / Maybe / Can't), Join while its call can be joined, the standup's check-in, the
-// description, the agenda with its minutes and owners, who answered what, and "Last time" for a
-// repeating one (11.19, no AI), and "Prepare me"'s "Since last time" written on this phone
-// (parts/PrepareCard.tsx, 0.0.3). The share button takes
-// it to another calendar (.ics through the share sheet) or copies it; its organizer (or the room's
-// owner) edits or cancels it from the More button.
 import { useEffect, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useNavigation, useRoute } from '@react-navigation/native'
@@ -72,8 +64,6 @@ import * as ballots from '../../store/ballots'
 
 type Params = { roomId: string; meetingId: string; occurrence?: string }
 
-// The occurrence asked for: from what's coming up, else asked for around its date (one that
-// ended, or one far off); no occurrence named, the meeting's next one
 function useItem({ roomId, meetingId, occurrence }: Params) {
   const listed = occurrence
     ? findItem(roomId, meetingId, occurrence)
@@ -97,7 +87,6 @@ function useItem({ roomId, meetingId, occurrence }: Params) {
       live = false
     }
   }, [listed, roomId, meetingId, occurrence])
-  // no occurrence named and none coming up: there's nothing to show
   if (!listed && !occurrence && isLoaded()) return null
   return listed ?? fetched
 }
@@ -257,7 +246,6 @@ export function Details() {
           </Line>
           {zone ? <Line icon='globe'>{zone}</Line> : null}
           {repeating ? <Line icon='repeat'>{repeatLabel(meeting)}</Line> : null}
-          {/* 1.0.21: a meeting made from times proposed has the proposal's id */}
           {(() => {
             const from = ballots.proposalById(item.roomId, item.meetingId)
             return from && from.picked !== null ? (

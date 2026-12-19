@@ -1,6 +1,3 @@
-// Blocks on the phone (0.0.4, D2; src/screens/rooms/lib/blockRules.ts): who may be blocked from their
-// card, and the people blocked, from what the worker says. The worker checks every one again. Run
-// with `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { blockedOf, mayBlockPerson } from '../src/screens/rooms/lib/blockRules.ts'

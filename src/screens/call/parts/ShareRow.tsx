@@ -1,10 +1,3 @@
-// The share row under the call's header (the phone's M9·a and M9·d; the desktop's 1.0.12 shelf):
-// a chip for each share ("Screen · Bruno", "Canvas · Ana +2", "PDF · Ana"), lit while it is on the
-// stage and with a dot until it has been looked at, and, while your hand is up, the amber chip
-// "Your hand is up · 2nd in line" with Lower, and (0.0.4 item 6) first of all, while you share your
-// screen, the amber "You're sharing your screen" with Stop (your own stage shows no mirror of it).
-// The row keeps its 40 px when it is empty, so a share that starts moves nothing. Nobody else's
-// place in line is shown here.
 import { Pressable, ScrollView, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { t } from '../../../i18n'
@@ -27,8 +20,8 @@ export function ShareRow({
   roomId: string
   shares: Share[]
   lit: string | null
-  place: number | null // your place in line while your hand is up
-  sharing: boolean // you share your screen (the phone says it captures)
+  place: number | null
+  sharing: boolean
   onPick: (key: string) => void
   onLower: () => void
   onStopShare: () => void
@@ -159,8 +152,6 @@ function HandChip({ place, onLower }: { place: number; onLower: () => void }) {
   )
 }
 
-// Your own share (0.0.4 item 6): the hand chip's amber, its words read out when it shows, Stop
-// at once (no confirm)
 function MyShareChip({ onStop }: { onStop: () => void }) {
   const theme = useTheme()
   const words = t('You’re sharing your screen')

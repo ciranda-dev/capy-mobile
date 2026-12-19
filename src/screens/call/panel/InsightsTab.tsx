@@ -1,9 +1,3 @@
-// C5: live insights beside the call (2.3, desktop call/insights.js): how the talking is shared and
-// who cut in on whom, counted by the worker (talk.js) from when each person's own voice detector
-// heard them, never from what they said; every device writes its person's times in the room, so
-// everyone works the same numbers out. Then each person's connection (12.9, call/connection.js):
-// this phone's own reading of its link to them, yours the worst of your links, the network's test
-// while you're alone. Nothing is shown as a number that isn't measured; the links never are.
 import { ScrollView, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { Avatar, T } from '../../../ui'
@@ -18,7 +12,6 @@ import { SpeakingView } from './Speaking'
 
 export function InsightsTab({ roomId }: { roomId: string }) {
   const theme = useTheme()
-  // the worker's numbers come every second or two: only this tab is drawn again for them
   insightsSignal.use()
   const insights = state.insights
   const people = listOf(insights?.people).filter(isObject)
@@ -172,9 +165,7 @@ function Face({ roomId, keyOf, size }: { roomId: string; keyOf: string; size: nu
   )
 }
 
-// The cards: you first, then the others, longest in first (connectionPeople)
 function Connections({ roomId }: { roomId: string }) {
-  // each link's figures, as every 'call' says them
   detailSignal.use()
   const list = peopleIn(roomId)
   const alone = !list.some((person) => !person.me)
@@ -184,8 +175,6 @@ function Connections({ roomId }: { roomId: string }) {
     cards.push({
       key: mine.key,
       me: true,
-      // your card is the worst of your links, and says a relay when any of them goes through one
-      // (P52), not "direct to everyone" from one link
       reading: alone
         ? state.netReading
         : yourRoute(

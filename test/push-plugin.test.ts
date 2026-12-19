@@ -1,6 +1,3 @@
-// The push plugins (plugins/push-config.js, with-push.js, with-no-push.js, 0.0.4 item 17): a build has
-// push only when the maintainer's GoogleService-Info.plist is there, and then Firebase's pods go into
-// the app's target once, with module maps. Run with `npm run test:unit` (Node's own test runner).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'

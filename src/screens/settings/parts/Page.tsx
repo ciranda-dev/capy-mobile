@@ -1,6 +1,3 @@
-// A Settings page: the top bar with the back to Settings (iOS: the accent arrow and "Settings";
-// Android: the arrow and the page's title at the start), then a scrolling body, as each F-screen
-// of the design. Small pieces every page uses sit here too: a padded paragraph and a card.
 /* global __DEV__ */
 import { useEffect, useRef, type ReactNode } from 'react'
 import { ScrollView, View, type ViewStyle } from 'react-native'
@@ -23,17 +20,13 @@ export function Page({
   back?: string
   actions?: ReactNode
   children: ReactNode
-  footer?: ReactNode // pinned under the scroll (a save bar)
-  scrollTo?: number | null // 1.0.21: a part of the page another screen sent the person to
+  footer?: ReactNode
+  scrollTo?: number | null
 }) {
   const insets = useSafeAreaInsets()
-  // Dev builds only: capy://dev/settings.<Page>?devScroll=<y> scrolls the page to y (a simulator
-  // can't be swiped from a script on this Mac)
   const scroller = useRef<ScrollView>(null)
   const route = useRoute() as any
   const devScroll = Number(route.params?.devScroll)
-  // A new language redraws the app where the person was: this page comes back scrolled where it
-  // was (navigation/place.ts), once its content is tall enough to scroll there
   const restore = useRef(takeScroll(route.name))
   useEffect(() => {
     if (!__DEV__ || !Number.isFinite(devScroll)) return
@@ -71,7 +64,6 @@ export function Page({
   )
 }
 
-// .muted.small.pad: a line of explanation, 20 from the sides
 export function Note({
   children,
   style,
@@ -93,7 +85,6 @@ export function Note({
   )
 }
 
-// .card: a surface with a border, 18 radius, 16 inside, 16 from the sides
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   const theme = useTheme()
   return (
@@ -115,7 +106,6 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
   )
 }
 
-// h2.t: a page's big heading inside the body
 export function Heading({ children }: { children: string }) {
   return (
     <T

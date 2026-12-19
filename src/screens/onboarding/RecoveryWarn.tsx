@@ -1,6 +1,3 @@
-// M4·a · Recovery, the warning before any word is asked (the desktop's onboarding/link.js
-// recoveryWarning): Keet's rule and what Capy really does. Recovery is the only place the 24 words
-// are typed (or read from the saved file by the worker); Link is the usual way, a real option here
 import { View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { useTheme } from '../../theme/theme'

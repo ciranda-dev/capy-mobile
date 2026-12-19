@@ -1,7 +1,3 @@
-// The room's messages beside the call (8.2, desktop call/messages.js): the same signed messages the
-// room shows (src/store/rooms.ts holds them; the worker checked each one), compact, newest at the
-// bottom, and a composer that sends to the room. While the tab isn't showing, something new from
-// the others puts a dot on it and on the panel's button. Everything a peer wrote goes in as text.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Pressable, ScrollView, TextInput, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
@@ -11,13 +7,14 @@ import { t } from '../../../i18n'
 import * as bus from '../../../worker/bus'
 import { navigate } from '../../../navigation'
 import * as rooms from '../../../store/rooms'
+import { textOf } from '../../../store/roomList'
 import { timeOf } from '../../../store/format'
 import * as session from '../state/session'
 
-const SHOWN = 120 // the latest messages the tab holds
-const MAX_TEXT = 4096 // as the room's composer
+const SHOWN = 120
+const MAX_TEXT = 4096
 
-const seen = new Map<string, string>() // room id -> id of the newest message seen in the tab
+const seen = new Map<string, string>()
 let watching: string | null = null
 
 function newestFromOthers(room: rooms.Room | null) {
@@ -30,7 +27,6 @@ function newestFromOthers(room: rooms.Room | null) {
   return null
 }
 
-// Something new from the others since the tab was last on screen (joining: what was there isn't news)
 export function messagesWaiting() {
   const roomId = session.state.roomId
   if (!roomId || watching === roomId) return false
@@ -102,7 +98,7 @@ export function MessagesTab({ roomId }: { roomId: string }) {
             if (rooms.isLine(message)) {
               return (
                 <T key={message.id} size={12} muted align='center'>
-                  {rooms.nameOf(room as rooms.Room, message.from) + ' ' + rooms.textOf(message)}
+                  {rooms.nameOf(room as rooms.Room, message.from) + ' ' + textOf(message)}
                 </T>
               )
             }
@@ -143,7 +139,7 @@ export function MessagesTab({ roomId }: { roomId: string }) {
                     style={{ writingDirection: 'auto' } as any}
                     selectable={!room?.secure}
                   >
-                    {rooms.textOf(message)}
+                    {textOf(message)}
                   </T>
                 </View>
               </View>

@@ -1,7 +1,3 @@
-// Zoom on what is shared, on this phone only (the phone's M9·b, the desktop's 1.0.12 zoom for a
-// shared screen): pinch or double-tap zooms, a drag pans while zoomed, "Fit" goes back. The readout
-// says the real zoom ("Zoom 150%"); nothing is sent to anyone. For switch and screen-reader users the
-// box is an adjustable: increment and decrement zoom in and out, and activating it fits.
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { PanResponder, Pressable, View, type ViewStyle } from 'react-native'
 import { t } from '../../../i18n'
@@ -11,7 +7,7 @@ import { useDevPress } from '../../../dev/press'
 const MIN = 1
 const MAX = 5
 const STEP = 0.5
-const DOUBLE_TAP = 280 // ms between two taps that zoom
+const DOUBLE_TAP = 280
 
 export type Zoom = { scale: number; x: number; y: number }
 
@@ -25,10 +21,10 @@ export function ZoomBox({
   before
 }: {
   children: ReactNode
-  label: string // what the box shows, for VoiceOver and TalkBack
+  label: string
   style?: ViewStyle
-  corner?: ReactNode // the top end's buttons (Full screen, Minimize)
-  before?: ReactNode // a chip before Fit (Following Ana)
+  corner?: ReactNode
+  before?: ReactNode
 }) {
   const [zoom, setZoom] = useState<Zoom>(FIT)
   const box = useRef({ width: 1, height: 1 })
@@ -42,7 +38,6 @@ export function ZoomBox({
   const latest = useRef(zoom)
   latest.current = zoom
 
-  // keeps what is zoomed inside the box: no panning past its edges
   const clamp = (next: Zoom): Zoom => {
     const scale = Math.min(MAX, Math.max(MIN, next.scale))
     const maxX = ((scale - 1) * box.current.width) / 2
@@ -164,7 +159,6 @@ export function ZoomBox({
   )
 }
 
-// A dark chip over the picture (mobile.css .stage chips): 30 drawn, 44 to the finger
 export function Chip({
   text,
   icon,
@@ -219,7 +213,6 @@ export function Chip({
   )
 }
 
-// A round button in the shared tile's corner (Full screen, Minimize): 36 drawn, 44 to the finger
 export function CornerButton({
   icon,
   label,

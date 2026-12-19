@@ -1,9 +1,3 @@
-// C5/C6: the call's side panel as a card between a shrunken stage and the call's bar, which stays
-// under it (desktop call.js draw's panel and call/panel.js; 0.0.3 item 13): Agenda · Notes ·
-// Transcript · Messages, and More for Polls, Insights and Captions, its slot lit while one of them
-// shows (S3). The raised hands, first raised first, sit on top of whatever tab is open. A secure
-// room's call keeps nothing (6.3): Insights and Messages only. Decision and Task are the bar's More,
-// Raise hand its Reactions: the panel repeats none of them.
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { Avatar, Button, Icon, Segmented, T } from '../../../ui'
@@ -27,8 +21,6 @@ type PanelTab = session.PanelTab
 const PRIMARY: PanelTab[] = ['agenda', 'notes', 'transcript', 'messages']
 const MORE: PanelTab[] = ['polls', 'insights', 'captions']
 
-// The icon of what a tab shows: the header's panel button wears the one of the tab it opens
-// (0.0.4: it wore two figures, people, whatever it opened)
 export function iconOfTab(tab: PanelTab) {
   return {
     agenda: 'list',
@@ -54,8 +46,6 @@ export function labelOfTab(tab: PanelTab | 'more') {
   }[tab]()
 }
 
-// The tab the panel shows: the one picked, or Insights in a secure room, which has only it and
-// Messages
 export function tabShown(secure: boolean): PanelTab {
   return secure && state.panelTab !== 'insights' && state.panelTab !== 'messages'
     ? 'insights'
@@ -181,8 +171,6 @@ export function Panel({ roomId, secure }: { roomId: string; secure: boolean }) {
   )
 }
 
-// The raised hands, first raised first (desktop handsList): you lower yours; the owner or an admin
-// lowers anyone's they run
 function Hands({ roomId }: { roomId: string }) {
   const theme = useTheme()
   const hands = handsOf(callPeople(roomId))

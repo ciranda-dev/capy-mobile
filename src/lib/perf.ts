@@ -1,13 +1,8 @@
 /* global __DEV__ */
 import { useLayoutEffect } from 'react'
-// Timings for finding what makes the app stall (0.0.2's call and camera freezes): marks with the
-// milliseconds since a flow began, how long a step took, and the JavaScript thread's own stalls
-// (a timer that comes late by more than STALL ms). On in dev builds, and in a release built with
-// EXPO_PUBLIC_CAPY_PERF=1; off (nothing runs) otherwise. Lines say step names and numbers only:
-// never a name, a room, a key or a frame.
 const ON = __DEV__ || process.env.EXPO_PUBLIC_CAPY_PERF === '1'
 
-const STALL = 100 // ms late that counts as a stall of the JavaScript thread
+const STALL = 100
 const TICK = 50
 
 let flow = ''
@@ -16,11 +11,10 @@ let last = 'idle'
 let watching: ReturnType<typeof setInterval> | null = null
 let expected = 0
 let worst = 0
-let lateSum = 0 // ms the watcher's ticks came late, since the last load line
+let lateSum = 0
 let loadFrom = 0
 let loadTimer: ReturnType<typeof setInterval> | null = null
 const LOAD_EVERY = 5000
-// messages over the pipes since the last load line: 'channel type' -> [count, bytes]
 const traffic = new Map<string, [number, number]>()
 
 const now = () =>
@@ -30,13 +24,10 @@ function log(text: string) {
   console.log('[perf] ' + text)
 }
 
-// Whether these lines are written at all (a dev build, or a release built to measure)
 export const on = ON
 
-// Whether no flow is being measured now (a screen's own flow must not end a call's)
 export const idle = () => ON && !flow
 
-// A flow begins (a call opening, a camera starting): later marks count from here
 export function begin(name: string) {
   if (!ON) return
   flow = name
@@ -47,8 +38,6 @@ export function begin(name: string) {
   watch()
 }
 
-// A message crossed a pipe (channel: 'worker>' 'worker<' 'media>' 'media<'), counted for the load
-// line while a flow runs
 export function count(channel: string, type: string | undefined, bytes: number) {
   if (!ON || !flow) return
   const key = channel + ' ' + (type || '?')
@@ -59,9 +48,6 @@ export function count(channel: string, type: string | undefined, bytes: number) 
   } else traffic.set(key, [1, bytes])
 }
 
-// Every LOAD_EVERY ms of a flow: how late the JavaScript thread's timers ran (its busy share, near
-// enough), what crossed the pipes per second, and how often the screens rendered and the call's
-// signals changed
 function load() {
   const at = now()
   const span = Math.max(1, at - loadFrom)
@@ -98,14 +84,12 @@ function load() {
   }
 }
 
-// A step of the flow happened
 export function mark(step: string) {
   if (!ON || !flow) return
   last = step
   log(flow + ' ' + step + ' +' + Math.round(now() - began) + 'ms')
 }
 
-// A step that takes a while: its own duration, and when it ended
 export async function span<T>(step: string, run: () => Promise<T> | T): Promise<T> {
   if (!ON || !flow) return await run()
   const from = now()
@@ -118,10 +102,7 @@ export async function span<T>(step: string, run: () => Promise<T> | T): Promise<
   }
 }
 
-// A screen's part (the chat, its list, the composer): each render counted, and how long it held
-// the JavaScript thread from its render to its commit, said with the load line. Off, nothing runs
-// but one effect when it mounts
-const updates = new Map<string, [number, number, number]>() // name -> [count, ms, worst ms]
+const updates = new Map<string, [number, number, number]>()
 export function useUpdates(name: string) {
   count('render', name, 0)
   const from = ON && flow ? now() : 0
@@ -140,7 +121,6 @@ export function useUpdates(name: string) {
   )
 }
 
-// A synchronous step (it holds the JavaScript thread for as long as it takes)
 export function sync<T>(step: string, run: () => T): T {
   if (!ON || !flow) return run()
   const from = now()
@@ -161,7 +141,6 @@ export function sync<T>(step: string, run: () => T): T {
   }
 }
 
-// The flow is over: the worst stall seen during it. With a name, only if that flow is the one on
 export function end(step = 'end', name?: string) {
   if (!ON || !flow || (name && flow !== name)) return
   log(flow + ' ' + step + ' +' + Math.round(now() - began) + 'ms, worst JS stall ' + worst + 'ms')
@@ -200,7 +179,6 @@ function watch() {
         ')'
     )
   }, TICK)
-  // a flow nobody ends stops being watched after five minutes
   const mine = began
   setTimeout(() => {
     if (flow && began === mine) end('timeout')

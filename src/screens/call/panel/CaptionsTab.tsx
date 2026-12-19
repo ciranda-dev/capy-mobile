@@ -1,8 +1,3 @@
-// Captions (8.3) in the panel's More: the switch (the desktop's More menu has it; Settings → Notes
-// & AI too) and what it does. Captions come from the transcript: each person's own device turns
-// what they said into text a sentence at a time, so a caption shows a moment after each sentence,
-// and only from people who transcribe. Translated on this phone with Bergamot when Settings → Notes &
-// AI says to (src/ai/captions.ts), never with the LLM
 import { ScrollView, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { AiNotice, Switch, T } from '../../../ui'

@@ -1,10 +1,3 @@
-// Ask (the desktop's Search & ask, chat/ask.js, 8.4) on this phone: a question about the room's
-// calls gets an answer written here, from the moments it read. The room worker hands over the room's
-// pieces (`get-index-docs`), EmbeddingGemma turns them into vectors kept on this phone (only the new
-// and changed ones, src/ai index), and the notes model writes the answer from the nearest, each
-// [n] a moment that opens the call's notes there. Never during a call on a phone (the AI worklet
-// refuses it while one is on), and nothing downloads here: the models come from Settings → Notes &
-// AI with a tap. Google's terms for EmbeddingGemma are accepted first, as on the desktop.
 import { useEffect, useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -16,6 +9,9 @@ import * as settings from '../../../store/settings'
 import { useMe } from '../../../store/me'
 import type { Room } from '../../../store/rooms'
 import * as ai from '../../../ai'
+import { snapshot } from '../../../ai/state'
+import { refresh } from '../../../ai/worklet'
+import { askMeetings, index } from '../../../ai/jobs'
 import { inACall } from '../../../ai/after-call'
 import { clock } from '../../call/lib/clock'
 
@@ -61,9 +57,8 @@ export function AskCard({ room, query }: { room: Room; query: string }) {
   const question = query.trim()
   const ready = models.kinds.embed.downloaded.length > 0 && models.kinds.llm.downloaded.length > 0
   useEffect(() => () => job.current?.cancel(), [])
-  // what is on the phone, asked once if nothing said it yet (no download: only the status)
   useEffect(() => {
-    if (!ai.snapshot().known && ai.snapshot().available) ai.refresh().catch(() => {})
+    if (!snapshot().known && snapshot().available) refresh().catch(() => {})
   }, [])
 
   async function askIt() {
@@ -84,11 +79,11 @@ export function AskCard({ room, query }: { room: Room; query: string }) {
         (message) => message.type === 'index-docs' && message.roomId === room.id,
         { timeout: 60000 }
       )
-      const indexing = ai.index(space, Array.isArray(docs) ? docs : [])
+      const indexing = index(space, Array.isArray(docs) ? docs : [])
       job.current = indexing
       await indexing.promise
       show({ state: 'thinking' })
-      const run = ai.askMeetings(space, question, {
+      const run = askMeetings(space, question, {
         today: today(),
         onDelta: (text) => show({ text: current.text + text, state: 'writing' })
       })

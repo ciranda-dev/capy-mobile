@@ -1,9 +1,3 @@
-// G5 · catching up, when Capy opens and when it comes back from the background (a phone suspends
-// Capy when it leaves the front, the worker with it, so nothing arrives meanwhile): what it waits
-// for and what came, as the worker and the rooms count it (store/sync.ts), until nothing more
-// comes. Opening your rooms → looking for the people in them → catching up, with the new messages
-// that came so far; and when nobody of your rooms can be reached, it says so a while and goes.
-// Never a time it guessed (0.0.3 item 7: "back after 1 min" read as a wait).
 import { View } from 'react-native'
 import { Spinner, Strip, T } from '../../../ui'
 import { useTheme } from '../../../theme/theme'

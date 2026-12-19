@@ -1,6 +1,3 @@
-// Nothing moves (the desktop's 10.8, ui/fit.js): a label that changes ("Copy invite" → "Copied",
-// "Mute" → "Unmute") keeps the width of its longest variant. Every variant is laid out in the same
-// box, the ones not shown with no height and no ink, so the box is as wide as the widest of them.
 import { Pressable, View, type ViewStyle } from 'react-native'
 import { T } from '../../../ui'
 import { useTheme } from '../../../theme/theme'
@@ -39,7 +36,6 @@ export function FitText({
   )
 }
 
-// mobile.css .btn.sm (36 high, 10 round; a pill on Android) whose label is one of `variants`
 export function FitButton({
   variants,
   shown,
@@ -60,7 +56,6 @@ export function FitButton({
   style?: ViewStyle
 }) {
   const theme = useTheme()
-  // the controls' standard (M6): pressed a fill, off recoloured, never a fade
   const look = disabled
     ? {
         default: {

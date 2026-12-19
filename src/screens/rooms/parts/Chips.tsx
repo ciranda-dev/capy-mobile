@@ -1,7 +1,3 @@
-// The member list's chips (the desktop's members.js and the member card's head): you, owner, admin,
-// moderator, removed, blocked (a block the account held before 1.0.12: no screen blocks anyone or
-// shows a safety code since), muted. Small pills in the list's colours: the owner amber, you the
-// accent, removed and blocked red, the rest quiet.
 import { View } from 'react-native'
 import { Icon, T } from '../../../ui'
 import { useTheme } from '../../../theme/theme'
@@ -49,7 +45,6 @@ export function SmallChip({
   )
 }
 
-// The chips of a person in a room, in the member list's order
 export function memberChips(member: Member) {
   const chips: { label: string; tone: Tone; icon?: string }[] = []
   if (member.me) chips.push({ label: t('you'), tone: 'accent' })
@@ -72,7 +67,6 @@ export function MemberChips({ member }: { member: Member }) {
   )
 }
 
-// How they are, in one word (10.7): Online, Away, Busy or Offline; never for how long
 export function presenceWord(member: Member) {
   if (!member.online) return t('Offline')
   if (member.presence === 'busy') return t('Busy')
@@ -80,7 +74,6 @@ export function presenceWord(member: Member) {
   return t('Online')
 }
 
-// The avatar's dot for a member: green, amber (away), red (busy) or grey when offline
 export function presenceOf(member: Member) {
   if (!member.online) return 'offline' as const
   if (member.presence === 'away' || member.presence === 'busy') return member.presence

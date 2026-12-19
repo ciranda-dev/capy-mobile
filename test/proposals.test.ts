@@ -1,9 +1,3 @@
-// Find a time (0.0.11, src/lib/proposals.ts): the worker's proposals read as the types they should
-// be, the times a schedule form may propose (2 to 8, none twice, none passed), the marks a tap makes
-// and when they go (the worker takes an answer for every time at once, so marks wait on the phone;
-// a passed time nobody marked goes as No), what a card is now, its tallies, and the Pick sheet's
-// order. Only the organizer picks; the worker and every device's apply check it again. Run with
-// `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -80,10 +74,8 @@ test('a proposal from the worker is read as the types it should be', () => {
   assert.equal(proposalOf({ ...raw, slots: raw.slots.slice(0, 1) }), null, 'one time is none')
   assert.equal(proposalOf({ ...raw, slots: new Array(9).fill(raw.slots[0]) }), null)
   assert.equal(proposalOf({ ...raw, slots: [...raw.slots, { date: 'soon', time: '9' }] }), null)
-  // a level for every time or none
   const short = proposalOf({ ...raw, answers: { ...raw.answers, mine: [2] } })!
   assert.equal(short.answers.mine, null)
-  // picked or closed: nothing more to pick or call off
   const picked = proposalOf({
     ...raw,
     picked: 1,
@@ -125,9 +117,7 @@ test('marks wait on the phone until every time that hasn’t passed has one', ()
   assert.equal(answersToSend(marks, passed), null)
   assert.deepEqual(markedCount(marks, passed), { marked: 1, open: 2 })
   marks = withMark(marks, 1, 1)
-  // the passed time nobody marked goes as No: it can't work any more
   assert.deepEqual(answersToSend(marks, passed), ['yes', 'if-needed', 'no'])
-  // what was sent is the marks until a draft takes over
   assert.deepEqual(marksOf([2, 0, 1], null, 3), [2, 0, 1])
   assert.deepEqual(marksOf([2, 0, 1], [0, 0, 0], 3), [0, 0, 0])
   assert.deepEqual(answersToSend([2, 0, 1], [false, false, false]), ['yes', 'no', 'if-needed'])
@@ -158,7 +148,6 @@ test('tallies, who answered (Yes first), and the Pick sheet’s order', () => {
     [ANA, 2],
     [BO, 1]
   ])
-  // Yes twice, If needed once, ties by the earlier time
   assert.deepEqual(pickOrder(proposal, [T0 + 3 * H, T0 + H, T0 + 2 * H]), [0, 1, 2])
   const tie = proposalOf({
     ...raw,

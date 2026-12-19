@@ -1,15 +1,4 @@
-// Capy's Bare worklets: the worker (bus.ts), the codec worklet (src/media/worklet.ts) and the AI's
-// (src/ai/client.ts). Each is started by modules/capy-worklet with Bare Kit's own API, which reads
-// and writes its pipe off the JavaScript thread and tells this thread once per batch of bytes.
-//
-// Why not react-native-bare-kit's Worklet: its binding calls JavaScript back on every wake of the
-// pipe's dispatch source (iOS) or looper (Android), and those wake again and again for as long as
-// the pipe stays readable or writable, i.e. until JavaScript gets to it. So whenever this thread
-// was busy (a screen rendering, a call's 300 messages a second) it was handed thousands of
-// callbacks to run, fell further behind, and the app froze for seconds: measured on the iOS
-// simulator in a call, the JavaScript thread busy 85% of the time and stalls of 5 to 13 s; the
-// same call through this module: 18%. A build without the module (an older native app running a
-// newer bundle) still gets react-native-bare-kit's.
+// react-native-bare-kit's Worklet calls JS on every pipe wake, which froze a busy app for seconds
 import { AppState, Platform } from 'react-native'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { Worklet as BareKitWorklet } from 'react-native-bare-kit'
@@ -23,9 +12,9 @@ type Native = {
   suspend(id: string): void
   resume(id: string): void
   terminate(id: string): void
-  lingerBegin?(): Promise<number> // iOS: a background task's id, -1 for none (builds since 0.0.3)
+  lingerBegin?(): Promise<number>
   lingerEnd?(id: number): Promise<void>
-  wakeIn?(id: number, ms: number): void // Android: onWake after ms, timers or not (since 0.0.3)
+  wakeIn?(id: number, ms: number): void
   cancelWake?(id: number): void
   addListener(event: 'onReadable', fn: (payload: { id: string }) => void): { remove(): void }
   addListener(event: 'onLingerEnd', fn: (payload: { id: number }) => void): { remove(): void }
@@ -36,8 +25,6 @@ const native = requireOptionalNativeModule<Native>('CapyWorklet')
 
 type Fn = (...args: any[]) => void
 
-// The worklet's end of things as FramedStream uses a stream: 'data', 'drain', 'end', 'error' and
-// 'close'; write (never refused: the native side queues, in order), pause, resume and destroy
 export class Pipe {
   private events = new Map<string, Set<Fn>>()
   private paused = false
@@ -84,7 +71,6 @@ export class Pipe {
     this.emit('close')
   }
 
-  // What the worklet wrote since the last time, in one piece
   drain() {
     if (this.paused || this.closed) return
     const bytes = native!.take(this.id)
@@ -95,8 +81,6 @@ export class Pipe {
 const pipes = new Map<string, Pipe>()
 const running = new Map<string, Worklet>()
 
-// The worklets are suspended (Capy in the back, and nothing on its way: linger.ts), all but the
-// worker while Stay connected keeps it (below)
 let away = false
 
 function setAway(on: boolean) {
@@ -104,11 +88,6 @@ function setAway(on: boolean) {
   refreshWorklets()
 }
 
-// Android's Stay connected in the background (src/push/stay.ts): while its foreground service
-// runs, the worker is not suspended with Capy in the back, so it stays connected to the rooms'
-// peers and what they send reaches the phone (src/push/background.ts posts it). 0.0.4 suspended it
-// all the same, a few seconds after Capy left the screen: the service kept an idle process alive,
-// the peers saw the phone go offline and no message ever came (linger.ts `suspends`)
 const keepers = new Set<() => boolean>()
 
 function keptAwake() {
@@ -129,13 +108,11 @@ export function keepWorkerWhile(check: () => boolean) {
   }
 }
 
-// Each worklet suspended or running again as things stand now (Capy in the back, Stay connected)
 export function refreshWorklets() {
   for (const worklet of running.values()) worklet.update()
 }
 
 const ios = Platform.OS === 'ios'
-// Android's timers, woken natively: React Native runs no JavaScript timer in the background
 const wakes = new Map<number, () => void>()
 let nextWake = 0
 const androidTimers = !ios && !!native?.wakeIn
@@ -152,8 +129,6 @@ function cancelWake(id: number) {
   native!.cancelWake?.(id)
 }
 
-// `fn` after `ms`, also with Capy in the background on Android (the native wake, builds since
-// 0.0.3), where a setTimeout waits for Capy to come back to the front. Returns its cancel
 export function wakeAfter(fn: () => void, ms: number): () => void {
   if (!androidTimers) {
     const timer = setTimeout(fn, ms)
@@ -166,8 +141,6 @@ export function wakeAfter(fn: () => void, ms: number): () => void {
 export const linger = createLinger({
   busy,
   away: setAway,
-  // iOS: a background task; Android: its few seconds before the freezer, with the native wake. A
-  // build without them: suspended at once, as before
   begin: () => {
     if (!ios) return Promise.resolve(androidTimers ? 0 : null)
     if (!native?.lingerBegin) return Promise.resolve(null)
@@ -194,8 +167,6 @@ if (native) {
     wakes.delete(id)
     fn?.()
   })
-  // As react-native-bare-kit did: a worklet is suspended with Capy in the back, resumed in front
-  // (a worklet that is busy, a call, cancels its own suspension), once nothing is on its way
   AppState.addEventListener('change', (state) => linger.change(state))
   if (AppState.currentState === 'background') linger.change('background')
 }
@@ -205,8 +176,6 @@ export class Worklet {
   private started = false
   private ended = false
 
-  // id: one worklet per id (a new one ends the one before). dropAbove > 0: writes that would
-  // queue more than that many bytes for a worklet that is behind are dropped whole (media frames)
   constructor(
     private readonly id: string,
     { memoryLimit = 0, dropAbove = 0 }: { memoryLimit?: number; dropAbove?: number } = {}
@@ -247,14 +216,12 @@ export class Worklet {
   }
 }
 
-// What every caller needs of a worklet: start, its pipe, an end
 export type AnyWorklet = {
   start(filename: string, source: string, args?: string[]): void
   readonly IPC: any
   terminate(): void
 }
 
-// The worklet for `id`: this module's, or react-native-bare-kit's in a build without it
 export function createWorklet(
   id: string,
   options: { memoryLimit?: number; dropAbove?: number } = {}
@@ -263,5 +230,4 @@ export function createWorklet(
   return new BareKitWorklet(id, { memoryLimit: options.memoryLimit ?? 0 })
 }
 
-// Whether the worklets' pipes are handled off the JavaScript thread (this module in the build)
 export const offThread = native !== null

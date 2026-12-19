@@ -168,7 +168,7 @@ desktop's: `off`, `light`, `strong`, `image` (four bundled pictures, or up to th
 - **Who it applies to.** Only a lobby's and a call's camera (`holdCamera(…, { effect: true })`):
   `background.ts` tells the engine the pick before that camera opens and turns it off when the last
   one lets go. Photos and video messages go as the camera sees them.
-- **Fail closed, twice.** The call (`call.ts` `cameraFrame`) also refuses any frame without byte
+- **Fail closed, twice.** The call (`call-camera.ts` `frame`) also refuses any frame without byte
   10 = 1 from the moment the pick changes in JavaScript (`background-rules.ts` `frameAllowed`), so
   nothing raw is encoded even before the native side heard of the pick. When the engine stops
   (broken, under 12 frames a second for 5 s, the phone hot for 10 s, or its 2 s check too slow),
@@ -239,7 +239,8 @@ screen is on). Frames are never logged; the dev log counts them.
 
 ## Files
 
-- `index.ts` the call area's API · `chat.ts` the chat's `Media` · `call.ts` lobby + call ·
+- `index.ts` the call area's API · `chat.ts` the chat's `Media` · `lobby.ts` the lobby · `call.ts` the call, with
+  `call-camera.ts`, `call-remote.ts`, `call-route.ts` and `call-counts.ts` ·
   `background.ts` / `background-rules.ts` the background effect's setting, own pictures and engine ·
   `handset.ts` / `handset-rules.ts` / `ear.ts` handset mode's sensor, rules and the lock's side ·
   `devtest.ts` the device check (dev builds) ·

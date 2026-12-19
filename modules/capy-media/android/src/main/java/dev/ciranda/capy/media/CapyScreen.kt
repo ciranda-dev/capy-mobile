@@ -1,12 +1,4 @@
-// Your screen in a call (0.0.4 item 6; the desktop's 6.1 shares a screen or a window the same way):
-// Android's MediaProjection, asked for with the system's own consent dialog each time (Android 14
-// asks "A single app" or "Entire screen"), drawn into a VirtualDisplay at most `longest` pixels on
-// its long side, read from an ImageReader as RGBA and handed to JavaScript as I420 (the camera's
-// frame format, CapyCamera.pack), the newest one only, at most `fps` a second. Nothing is kept or
-// written: the frames go to the codec worklet (VP8, as the desktop's screen) and on to the call.
-// Android docs: MediaProjectionManager.createScreenCaptureIntent, MediaProjection.Callback (required
-// before createVirtualDisplay since Android 14), a foreground service of type mediaProjection
-// started before getMediaProjection (Android 10+, enforced since 14), ImageReader.
+// since Android 14 a MediaProjection.Callback must be registered before createVirtualDisplay
 package dev.ciranda.capy.media
 
 import android.app.Activity
@@ -28,7 +20,7 @@ import android.view.Display
 
 object CapyScreen {
   const val REQUEST = 4209
-  private const val REPEAT_MS = 1000L // a still screen sends its picture again this often
+  private const val REPEAT_MS = 1000L
 
   private var context: Context? = null
   private var thread: HandlerThread? = null
@@ -47,25 +39,20 @@ object CapyScreen {
 
   private val frameLock = Any()
   private var latest: ByteArray? = null
-  private var last: ByteArray? = null // the newest packed, sent again while the screen is still
+  private var last: ByteArray? = null
   private var notified = false
 
   @Volatile var running = false
     private set
-  // Whether JavaScript takes the frames (nobody in the call takes the screen: none is packed)
   @Volatile var wantFrames = true
 
   var onFrame: (() -> Unit)? = null
-  // 'on' once the capture runs; 'off' with why: 'user' (stopped from Capy or its notification),
-  // 'system' (Android ended it: its own stop, another app's projection), 'error'
   var onState: ((String, String) -> Unit)? = null
 
   fun init(context: Context) {
     this.context = context.applicationContext
   }
 
-  // The consent dialog. done(null) once the capture runs, done(why) when it doesn't: 'denied' (the
-  // person said no), or an error's words. On the main thread
   fun ask(activity: Activity, longest: Int, fps: Int, done: (String?) -> Unit) {
     if (running || asking != null) return done("busy")
     val manager = activity.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
@@ -80,8 +67,6 @@ object CapyScreen {
     }
   }
 
-  // The dialog's answer (the module's OnActivityResult): a yes starts the call's service with the
-  // type mediaProjection, which then starts the capture (begin)
   fun answered(resultCode: Int, data: Intent?) {
     val done = asking ?: return
     if (resultCode != Activity.RESULT_OK || data == null) {
@@ -107,7 +92,6 @@ object CapyScreen {
   private var pendingResult = 0
   private var pendingData: Intent? = null
 
-  // The service is in the foreground with the type mediaProjection: the projection may start now
   fun begin(service: Context) {
     val done = asking
     asking = null
@@ -131,7 +115,6 @@ object CapyScreen {
     }
   }
 
-  // The service couldn't take the type mediaProjection (a permission, the system refused)
   fun failed(why: String) {
     val done = asking ?: return
     asking = null
@@ -151,7 +134,6 @@ object CapyScreen {
         h.post { end("system") }
       }
 
-      // Android 14: what is captured changed size ("A single app" resized, the screen turned)
       override fun onCapturedContentResize(width: Int, height: Int) {
         h.post { resize(width, height) }
       }
@@ -169,10 +151,6 @@ object CapyScreen {
       "capy-screen", w, h2, dpiFor(context, w, screenWidth),
       DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, made2.surface, null, h
     )
-    // The screen turned: the picture is made again at its new shape, so a landscape screen goes
-    // upright at its own size, not letterboxed into a portrait one. Android 14 and later say so
-    // through onCapturedContentResize (which also knows "A single app"'s own size); before it, the
-    // display's own change says it (MediaProjection's guide, "Handle orientation changes")
     if (Build.VERSION.SDK_INT < 34) {
       val manager = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
       val turned = object : DisplayManager.DisplayListener {
@@ -196,7 +174,6 @@ object CapyScreen {
   private var displays: DisplayManager? = null
   private var turnedListener: DisplayManager.DisplayListener? = null
 
-  // The whole display as it is turned now (its bars too), so the picture keeps its own shape
   private fun realSize(context: Context): Pair<Int, Int> {
     val metrics = context.resources.displayMetrics
     try {
@@ -210,12 +187,10 @@ object CapyScreen {
     return Pair(metrics.widthPixels, metrics.heightPixels)
   }
 
-  // The density of the picture: the screen's, scaled as the picture is
   private fun dpiFor(context: Context, width: Int, screenWidth: Int): Int {
     return maxOf(1, context.resources.displayMetrics.densityDpi * width / maxOf(1, screenWidth))
   }
 
-  // At most `longest` on the long side, the screen's shape kept, in even numbers (VP8's rule)
   private fun fit(sourceWidth: Int, sourceHeight: Int): Pair<Int, Int> {
     val long = maxOf(sourceWidth, sourceHeight).coerceAtLeast(2)
     val scale = minOf(1.0, longest.toDouble() / long)
@@ -240,7 +215,6 @@ object CapyScreen {
     old?.close()
   }
 
-  // A new picture: taken at once, or once the frame rate allows (the newest then)
   private fun arrived() {
     if (grabbing) return
     val wait = lastAt + 1000L / fps - SystemClock.uptimeMillis()
@@ -284,8 +258,6 @@ object CapyScreen {
     handler?.postDelayed(repeat, REPEAT_MS)
   }
 
-  // A still screen sends nothing new: its last picture goes again, so whoever joins or lost a frame
-  // gets one (the encoder makes it a keyframe when one is due)
   private val repeat = object : Runnable {
     override fun run() {
       if (!running) return
@@ -300,8 +272,6 @@ object CapyScreen {
     }
   }
 
-  // [u16 width][u16 height][u32 at][u8 format 0 = I420][u8 0][u16 0][u32 0], then Y, U and V, each
-  // row packed (CapyCamera.pack's layout). From RGBA, BT.601 limited range, as the camera's YUV is
   private fun pack(image: Image): ByteArray? {
     val plane = image.planes.firstOrNull() ?: return null
     val w = image.width and 1.inv()
@@ -385,11 +355,9 @@ object CapyScreen {
     }
   }
 
-  // Stopped from Capy (the call's Stop, its notification's Stop sharing, leaving the call)
   fun stop() {
     val h = handler
     if (h == null) {
-      // the consent dialog may still be up (the call ended meanwhile): its yes starts nothing
       val done = asking
       asking = null
       pendingData = null
@@ -440,8 +408,6 @@ object CapyScreen {
     handler = null
   }
 
-  // A JavaScript runtime starts or ends (the module's OnCreate/OnDestroy): nothing goes on capturing
-  // with nobody holding it
   fun letGo() {
     asking = null
     pendingData = null

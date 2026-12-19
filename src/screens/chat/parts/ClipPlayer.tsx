@@ -1,7 +1,3 @@
-// A video message in its bubble (3.1, the desktop's clips.js): a frame of it before you press Play,
-// at its own shape, its length, and Play; it plays from its pieces in order, following the pieces
-// as they come while they're on their way. What this phone has of them is said as the files say it
-// (incoming.js), and Play waits while nobody has them. The playing is the media area's.
 import { useEffect, useState } from 'react'
 import { Image, Pressable, View } from 'react-native'
 import { t } from '../../../i18n'
@@ -41,7 +37,6 @@ export function ClipPlayer({
     askClip(roomId, message.id)
   }, [roomId, message.id])
 
-  // the poster once its piece is here or coming
   const first = clip?.links[0] || null
   const state = files?.status?.state
   useEffect(() => {
@@ -76,10 +71,8 @@ export function ClipPlayer({
           : mine
             ? t('Sending…')
             : t('Loading…')
-  // its measured length when the clip carries one; a count of its pieces is no length (P7)
   const length = clip?.meta?.duration ? clock(clip.meta.duration) : ''
 
-  // Download automatically is off (16s), or this sender's clips passed the minute's: it waits
   if (state === 'manual') {
     return (
       <DownloadCard

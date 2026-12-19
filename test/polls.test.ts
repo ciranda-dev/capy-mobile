@@ -1,8 +1,3 @@
-// Polls in the room (0.0.11, src/lib/polls.ts): the poll screen's draft held to the worker's own
-// limits (capy-worker/lib/limits, as the phone requires it), the vote a tap makes, how a card reads
-// the worker's state, and the closes this phone writes for its person's polls once their close time
-// passed: only the author's, once each, only while open and theirs to close. The worker and every
-// device's apply check it all again. Run with `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -54,11 +49,9 @@ test('a draft needs a question and two different options, empty rows left out', 
     multiple: false,
     closesAt: 0
   })
-  // the same option twice, case and spaces aside, is the second one's problem
   const same = draftIssues({ ...two, options: ['Pizza', ' pizza ', 'Sushi'] })
   assert.deepEqual(same.same, [1])
   assert.equal(same.ready, false)
-  // a question of spaces is none
   assert.equal(draftIssues({ ...two, question: '   ' }).ready, false)
 })
 
@@ -205,7 +198,6 @@ test('bars: each option’s share of the people who voted, against the most vote
     barsOf(null, 2).map((bar) => bar.percent),
     [0, 0]
   )
-  // several answers: shares of people, so they can add up past 100 %
   const several = barsOf(pollStateOf({ counts: [2, 2], voted: 2 }, 2), 2)
   assert.deepEqual(
     several.map((bar) => bar.percent),
@@ -228,11 +220,11 @@ test('the eyebrow and the foot follow the state and the clock, never closing by 
 test('this phone closes only its person’s own open polls past their time, once each', () => {
   const polls = [
     { id: 'a', mine: true, closesAt: T0 - 1, open: true, mayClose: true },
-    { id: 'b', mine: false, closesAt: T0 - 1, open: true, mayClose: true }, // an admin: never by itself
+    { id: 'b', mine: false, closesAt: T0 - 1, open: true, mayClose: true },
     { id: 'c', mine: true, closesAt: T0 + 60_000, open: true, mayClose: true },
     { id: 'd', mine: true, closesAt: T0 - 1, open: false, mayClose: false },
     { id: 'e', mine: true, closesAt: 0, open: true, mayClose: true },
-    { id: 'f', mine: true, closesAt: T0 - 5, open: true, mayClose: false }, // muted, gone…
+    { id: 'f', mine: true, closesAt: T0 - 5, open: true, mayClose: false },
     { id: 'g', mine: true, closesAt: T0, open: true, mayClose: true }
   ]
   assert.deepEqual(dueCloses(polls, T0, new Set()), ['a', 'g'])

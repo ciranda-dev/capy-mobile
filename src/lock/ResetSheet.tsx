@@ -1,11 +1,3 @@
-// Reset your PIN (16e), a sheet over the lock: proof only, never an erase.
-// Approve on another device: the worker writes the ask in the account ('pin-reset-ask'), your other
-// devices show "Reset the PIN on …?" and one Accept there is enough. Type your 24 words: checked by
-// the worker against this account's identity and never kept ('pin-reset-words'), the boxes emptied
-// as soon as they go, and out of screenshots, recordings and the app switcher while they show.
-// Either way the worker's 'pin-reset' (src/lock/pin.ts) makes the lock module forget the PIN, and
-// the lock screen goes on to "Choose a new PIN". The wait survives Capy in the background and says
-// the time left when it's back (the ask's end is absolute).
 import { useEffect, useRef, useState } from 'react'
 import { AppState, View } from 'react-native'
 import * as Clipboard from 'expo-clipboard'
@@ -30,7 +22,6 @@ export function ResetSheet({ visible, onClose }: { visible: boolean; onClose: ()
   useEffect(() => {
     if (!visible) setStage('pick')
   }, [visible])
-  // Back to the pick (or out) stops an ask that waits
   const back = () => {
     bus.send({ type: 'pin-reset-stop' })
     if (stage === 'pick') onClose()
@@ -128,7 +119,6 @@ function Pick({
   )
 }
 
-// Approve on another device: the ask goes out, and the sheet waits for an Accept there
 function Approve({ onBack }: { onBack: () => void }) {
   const [asked, setAsked] = useState<{ expires: number; devices: string[]; name: string } | null>(
     null
@@ -201,7 +191,6 @@ function Approve({ onBack }: { onBack: () => void }) {
   )
 }
 
-// Type your 24 words: checked in the worker, never kept here
 function Words({ onBack }: { onBack: () => void }) {
   const theme = useTheme()
   const [typed, setTyped] = useState<string[]>(Array(WORDS).fill(''))
@@ -211,7 +200,6 @@ function Words({ onBack }: { onBack: () => void }) {
   ScreenCapture.usePreventScreenCapture('pin-reset-words')
   useEffect(() => {
     ScreenCapture.enableAppSwitcherProtectionAsync(0.9).catch(() => {})
-    // Gone from the boxes as soon as Capy leaves the front
     const sub = AppState.addEventListener('change', (next) => {
       if (next !== 'active') setTyped(Array(WORDS).fill(''))
     })
@@ -230,12 +218,10 @@ function Words({ onBack }: { onBack: () => void }) {
   const check = async () => {
     if (busy || filled < WORDS) return
     const words = typed.slice()
-    setTyped(Array(WORDS).fill('')) // gone from the screen as soon as they are sent
+    setTyped(Array(WORDS).fill(''))
     setBusy(true)
     setWrong(false)
     try {
-      // Right: the worker says the PIN may go ('pin-reset', then 'pin-reset-status'), and the lock
-      // screen goes on. Wrong: its error, which this says as one sentence, whatever was wrong
       await bus.request({ type: 'pin-reset-words', words }, 'pin-reset-status', { timeout: 15000 })
     } catch {
       setWrong(true)

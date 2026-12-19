@@ -1,7 +1,3 @@
-// The call's Polls (11.16, desktop call/polls.js): the live one (counts live, and who voted what
-// unless it hides it; or a deck of cards hidden until everyone voted or anyone reveals, then shown
-// with their spread), starting another, and what the ones before left. The live card keeps its
-// boxes as votes come in (10.8): bars widen, counts change, nothing moves.
 import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, TextInput, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
@@ -227,7 +223,6 @@ function LiveCard({
   )
 }
 
-// Poker and fist of five: the cards, who has voted, and once revealed the votes with their spread
 function Deck({
   roomId,
   poll,
@@ -339,7 +334,6 @@ function Deck({
           )
         })}
       </View>
-      {/* the stats keep their place from the start, so the reveal moves nothing */}
       <View style={{ minHeight: 54, gap: 2 }}>
         {poll.done ? (
           <>
@@ -363,7 +357,6 @@ function Deck({
   )
 }
 
-// What a closed poll left (pollResultCard), here and in the call's notes
 export function ResultCard({ poll, roomId }: { poll: polls.PollResult; roomId: string }) {
   const theme = useTheme()
   const nameOf = (key: string) => {
@@ -484,8 +477,6 @@ export function ResultCard({ poll, roomId }: { poll: polls.PollResult; roomId: s
   )
 }
 
-// Starting one (desktop composer): a poll with its options, poker on a task of the room or
-// anything, a fist of five
 function Composer({ roomId, again }: { roomId: string; again: boolean }) {
   const theme = useTheme()
   const [kind, setKind] = useState<polls.PollKind>('poll')

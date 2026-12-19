@@ -1,7 +1,3 @@
-// F1 · Settings, the tab's root: your card on top (the desktop's Profile header: avatar with the
-// status dot, name, version and status, the backup chip; no #tag in the test release), then the desktop's menu in its
-// groups, Help & About, and Log out on its own at the end (13.23: it opens a confirm, no page).
-// iOS: the large title and inset-grouped lists; Android: the top app bar and full-bleed rows.
 import { useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -43,7 +39,7 @@ export default function SettingsHome() {
   const devices = useDevices()
   const feedback = useFeedback()
   const update = useUpdate()
-  usePref('backupChecked') // a test of the words redraws the chip
+  usePref('backupChecked')
   const [picking, setPicking] = useState(false)
   useDevPress(t('Your status'), () => setPicking(true))
   const [leaving, setLeaving] = useState(false)
@@ -116,14 +112,11 @@ export default function SettingsHome() {
                 <T size={18} weight={700} numberOfLines={1}>
                   {me.name || t('You')}
                 </T>
-                {/* your own #tag and the app's version (the desktop's 1.0.12 sidebar card): never
-                    anyone else's tag */}
                 <T size={14} mono muted numberOfLines={1}>
                   {[me.tag ? '#' + me.tag : null, 'v' + pkg.version, statusWord(status.now)]
                     .filter(Boolean)
                     .join(' · ')}
                 </T>
-                {/* a linked phone has no words to test (M4·f): the chip keeps its place, empty */}
                 <View style={{ marginTop: 4, opacity: me.words ? 1 : 0 }}>
                   {checked ? (
                     <Chip

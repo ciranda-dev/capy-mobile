@@ -1,8 +1,3 @@
-// Sharing the phone's screen in a call (0.0.4 item 6). What it sends follows the desktop's screen
-// (camera.js SCREEN, adapt.js shareFor and createRate's cap): the bitrate each person gets shrinks
-// as more take the screen, never under SCREEN's min, and a lower ceiling takes it down at once. And
-// the iOS extension the plugin puts in the app (plugins/with-screen-share.js) is a broadcast upload
-// extension in Capy's app group, at the app's version. Run with `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -25,7 +20,6 @@ test('each person who takes the screen gets a share of 8 Mbit/s, between its min
   assert.equal(screenShareFor(4), 2000000)
   assert.equal(screenShareFor(10), 800000)
   assert.equal(screenShareFor(40), 500000)
-  // nobody, or a count that isn't one: as for one (nothing is encoded for nobody anyway)
   assert.equal(screenShareFor(0), 2500000)
   assert.equal(screenShareFor(Number.NaN), 2500000)
 })
@@ -37,7 +31,6 @@ test('a lower ceiling takes the bitrate down at once, a higher one lets it climb
   assert.equal(rate.bitrate, 800000)
   assert.equal(rate.cap(screenShareFor(1)), false)
   assert.equal(rate.bitrate, 800000)
-  // a good link climbs back, a step at a time (adapt.js)
   rate.update('good', 0)
   const next = rate.update('good', 5000)
   assert.ok(next !== null && next > 800000)

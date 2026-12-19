@@ -1,8 +1,3 @@
-// A voice message under review, in the composer's pill (1.0.12, 16q; the phone's M7·e; the desktop's
-// voice.js review): nothing reaches the room until Send. The bin discards it, Play plays it from the
-// pieces still on this phone, the waveform it carries seeks (an adjustable for VoiceOver and
-// TalkBack), and the time is its measured length, or where it plays. Send is the composer's round
-// button.
 import { useEffect, useRef, useState } from 'react'
 import { PanResponder, Pressable, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
@@ -25,7 +20,7 @@ export function VoiceReview({
   const theme = useTheme()
   const player = useRef<AudioPlayer | null>(null)
   const [, redraw] = useState(0)
-  const [offset, setOffset] = useState(0) // 0–1, where playing starts
+  const [offset, setOffset] = useState(0)
   const [width, setWidth] = useState(0)
   const [problem, setProblem] = useState(false)
   const length = recorded.duration
@@ -159,7 +154,6 @@ export function VoiceReview({
         }}
       >
         {plain ? (
-          // no waveform came with it: a plain seek bar, no made-up bars
           <View style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: theme.borderMuted }}>
             <View
               style={{

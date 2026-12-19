@@ -1,21 +1,4 @@
-// F2 · Recovery words, the desktop's credentials card (views/settings/recovery.js) on a phone: the
-// 24 words stay blurred until Face ID, Touch ID or the fingerprint says it's you (or, with none
-// enrolled, a press held for a moment, as the desktop does without Touch ID). Only then are they
-// asked from the worker ('get-words'); they hide again after 60 s with a countdown, and at once
-// when Capy leaves the front, and the page asks to be kept out of screenshots, recordings and the
-// app switcher while it is open (expo-screen-capture). iOS doesn't promise that request (it has no
-// API to block a screenshot), so the words don't rest on it (M5, src/lock/capture.ts): while the
-// screen is recorded, mirrored or shared they hide and Reveal waits, and after a screenshot taken
-// while they showed they hide and the page says to delete it. Copy words, Save as a text file (the share
-// sheet: nothing is written by Capy) and Check 3 words (three of them typed from the paper, the
-// one check there is, optional: 0.0.4 item 16, the desktop's 1.0.17). The words are never logged,
-// kept in a store or put anywhere else. The pill says where the person is on the path (Not saved
-// yet, Shown, Checked; src/store/reminders.ts), and the room list's card opens this page with an
-// intent: 'reveal' (the page as it is) or 'check' (Check 3 words, after the gate).
-// 1.0.12 (16.1, 16d): with Lock Capy on, the lock asks first (the face, or
-// the PIN on request). A phone linked from another device has no words: the page says where
-// they are and shows, copies and saves nothing. The phone that keeps them can forget them here and
-// go on as a linked one (M4·h, 'forget-words-here': it makes a key of its own from the words first).
+// iOS has no API to block a screenshot, so the words hide while recorded and after a screenshot
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState, Pressable, Share, TextInput, View } from 'react-native'
 import { useFocusEffect, useRoute } from '@react-navigation/native'
@@ -55,11 +38,9 @@ import { CaptureNote } from '../../lock/CaptureNote'
 import { gateWhy } from '../../lock/words'
 import { dateOf } from '../onboarding/linking'
 
-const SHOWN_FOR = 60 // seconds
-const CHECK_LABELS = ['Check', 'Type 1 more', 'Type 2 more', 'Type 3 words'] // by words missing
-const COPIED_FOR = 60 // seconds the words stay on this phone's clipboard (0.0.2, item 14)
-// Widths of the blurred placeholders, so the hidden grid looks like words (no real word is on
-// screen until they are revealed)
+const SHOWN_FOR = 60
+const CHECK_LABELS = ['Check', 'Type 1 more', 'Type 2 more', 'Type 3 words']
+const COPIED_FOR = 60
 const PLACEHOLDER = [5, 5, 6, 6, 6, 6, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 4, 6, 6, 6]
 const pad = (n: number) => String(n).padStart(2, '0')
 const WARNING =
@@ -70,7 +51,6 @@ export default function Recovery() {
   return me && !me.words ? <Linked /> : <WordsHere />
 }
 
-// M4·f · On a linked phone: no words, no reveal; who keeps them and since when
 function Linked() {
   const devices = useDevices()
   const keeper = (devices || []).find((device) => device.words && !device.me) || null
@@ -107,7 +87,6 @@ function Linked() {
   )
 }
 
-// M4·g · On the phone that keeps the words
 function WordsHere() {
   const theme = useTheme()
   const { me } = useMe()
@@ -124,16 +103,12 @@ function WordsHere() {
   const [left, setLeft] = useState(0)
   const [note, setNote] = useState<{ copy?: string; save?: string; line?: string }>({})
   const [quiz, setQuiz] = useState<{ all: string[]; positions: number[] } | null>(null)
-  // Copy words only where the phone can keep the copy to itself and clear it (the lock module's
-  // copySecret, 0.0.2): a build from before offers Save as a text file alone
   const canCopy = typeof native?.copySecret === 'function'
 
   useEffect(() => {
     biometricKind().then(setKind)
   }, [])
 
-  // Out of screenshots and recordings while the page is open; the app switcher's card blurred
-  // (iOS; Android's FLAG_SECURE covers the switcher too)
   ScreenCapture.usePreventScreenCapture('recovery-words')
   useEffect(() => {
     ScreenCapture.enableAppSwitcherProtectionAsync(0.9).catch(() => {})
@@ -147,8 +122,6 @@ function WordsHere() {
     setLeft(0)
   }, [])
 
-  // While the screen is recorded, mirrored or shared, the words hide and Reveal waits; a
-  // screenshot taken while they showed hides them too, and the page says what to do with it
   const captured = useCaptured()
   const capturedNow = useRef(captured)
   capturedNow.current = captured
@@ -166,7 +139,6 @@ function WordsHere() {
     }, [conceal])
   )
 
-  // Hidden at once when Capy leaves the front, and when the page does
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
       if (state !== 'active') {
@@ -181,13 +153,12 @@ function WordsHere() {
       () => () => {
         conceal()
         setQuiz(null)
-        cancelLock() // a question of the lock for the words goes with the page
+        cancelLock()
       },
       [conceal]
     )
   )
 
-  // The countdown
   useEffect(() => {
     if (!words) return
     const timer = setInterval(() => {
@@ -208,8 +179,6 @@ function WordsHere() {
     return Array.isArray(reply.words) ? (reply.words as string[]) : []
   }
 
-  // With Lock Capy on, the lock asks (the face, or the PIN on request); without, the face or the
-  // finger where the phone has one, else the hold was the gesture
   function ask(reason: string) {
     if (lockSnapshot().method !== 'off') {
       return askLock(gateWhy(lockSnapshot().bio, 'words'), capital(t(reason)))
@@ -227,12 +196,10 @@ function WordsHere() {
       setQuiz(null)
       setWords(all)
       setLeft(SHOWN_FOR)
-      reminders.markShown(me?.key) // the room list's card softens into "Checked your paper?"
+      reminders.markShown(me?.key)
     } catch {}
   }
 
-  // The copy stays on this phone (never Handoff's Universal Clipboard) and clears by itself after
-  // a minute, both done by the phone (lock/native.ts copySecret); the line under the buttons says so
   async function copy() {
     if (!words || !native?.copySecret) return
     try {
@@ -247,8 +214,6 @@ function WordsHere() {
     setTimeout(() => setNote({}), 4000)
   }
 
-  // The desktop's words file (ui/words-file.js): a title, the warning, then 01–24, through the
-  // share sheet, as the onboarding saves it; Capy writes nothing itself
   async function save() {
     if (!words) return
     const text = [
@@ -267,7 +232,6 @@ function WordsHere() {
     setTimeout(() => setNote({}), 1600)
   }
 
-  // Check 3 words: 3 positions, typed from the paper; the words go away first
   async function startTest() {
     let all = words
     if (!all) {
@@ -285,7 +249,6 @@ function WordsHere() {
     setQuiz({ all, positions: [...chosen].sort((a, b) => a - b) })
   }
 
-  // From the room list's "Check 3 words": the check opens once the page knows how to ask
   const checkAsked = useRef(false)
   useEffect(() => {
     if (intent !== 'check' || kind === 'unknown' || checkAsked.current) return
@@ -317,7 +280,6 @@ function WordsHere() {
           flexWrap: 'wrap'
         }}
       >
-        {/* where the person is on the path (0.0.4): not saved yet, shown here, checked */}
         {checked ? (
           <Chip label={t('Checked {time}', { time: ago(checked) })} kind='ok' />
         ) : seen ? (
@@ -339,7 +301,6 @@ function WordsHere() {
           style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
         >
           <Eyebrow>{t('Recovery') + ' · ' + t('24 words')}</Eyebrow>
-          {/* the name, and in its place while the words show, Hide words (the box keeps its size) */}
           <Widest
             shown={shown ? 1 : 0}
             stretch={false}
@@ -463,9 +424,6 @@ function WordsHere() {
           )}
       </Note>
 
-      {/* Copy and Save are there from the start, off until the words show (the two the same
-          width, stacked when a language's labels don't fit side by side); the warning keeps its
-          place, unseen until then (the desktop's is-off), so nothing below them moves */}
       <View style={{ paddingHorizontal: 16, marginTop: 12, gap: 10 }}>
         <ButtonRow>
           {canCopy ? (
@@ -489,7 +447,6 @@ function WordsHere() {
             onPress={save}
           />
         </ButtonRow>
-        {/* what the copy did: on this phone, for a minute (its line keeps its place) */}
         <T
           size={12.5}
           color={theme.text3}
@@ -525,7 +482,6 @@ function WordsHere() {
         </View>
       )}
 
-      {/* M4·g: keep the words on one device (1.0.12, c9) */}
       <GroupHeader>{t('Keep the words on one device')}</GroupHeader>
       <Group>
         <Cell
@@ -586,8 +542,6 @@ function WordsHere() {
   )
 }
 
-// Three words typed from the paper, checked against the words (the desktop's startTest): the
-// primary says what's missing until it can check (Type 3 words → Type 2 more → Type 1 more → Check)
 function Quiz({
   all,
   positions,

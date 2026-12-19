@@ -1,31 +1,17 @@
 /* global __DEV__ */
-// Dev builds only: a measured run of the phone's transcription, both paths, on a real recording.
-// Put a 16-bit PCM WAV and a request in the app's documents (xcrun simctl get_app_container <udid>
-// dev.ciranda.capy data → Documents/, or adb … run-as dev.ciranda.capy → files/):
-//
-//   capy-ai-test.wav     the speech
-//   capy-ai-test.txt     what to run: "download" first downloads the model if it isn't here;
-//                        "model=WHISPER_SMALL_Q8_0" picks a transcription model; "llm" (or
-//                        "llm=QWEN3_1_7B_INST_Q4", with "download-llm") also writes the minutes of
-//                        what was said and measures the app's footprint around it (a real phone:
-//                        QVAC runs no LLM on a simulator)
-//
-// It runs once per request (the request file is deleted), logs each step and writes
-// capy-ai-test-result.json next to them: the times of each step (Date.now(), to read against the
-// app's memory sampled outside), the words, and how long Whisper and the resampling took.
-//   1. the voice message path: transcribeSamples(all of it, its rate)
-//   2. the call path: the WAV cut into the call's 20 ms pieces at 48 kHz, fed in real time to the
-//      same transcriber a call uses, with a plain energy gate standing in for media's voice
-//      detector (60 ms attack, 300 ms hangover, as the desktop's vad.js)
 import { File, Paths } from 'expo-file-system'
-import * as ai from './index'
+import { MODEL, download } from './index'
+import { downloaded, measure, picked } from './state'
+import { pick, refresh, stop, unload } from './worklet'
+import { transcribe, transcribeSamples } from './voice'
+import { writeMinutes } from './jobs'
 import { createTranscriber, type Segment } from './transcriber'
 import { Decimator } from './pcm'
 
 const REQUEST = 'capy-ai-test.txt'
 const WAV = 'capy-ai-test.wav'
 const RESULT = 'capy-ai-test-result.json'
-const FRAME = 960 // 20 ms at 48 kHz
+const FRAME = 960
 
 function readWav(bytes: Uint8Array) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
@@ -84,26 +70,23 @@ async function run(request: string) {
     mark('wav', { rate: wav.rate, seconds: wav.samples.length / wav.rate })
 
     mark('worklet-start')
-    await ai.refresh()
-    const phone = await ai.measure()
-    mark('status', { asr: ai.picked('asr')?.id || null, phone })
-    // "model=WHISPER_SMALL_Q8_0": that one (downloaded first with "download")
-    const wanted = /model=([A-Z0-9_]+)/.exec(request)?.[1] || ai.picked('asr')?.id || ai.MODEL.id
-    if (!ai.downloaded('asr').includes(wanted) && /download/.test(request)) {
+    await refresh()
+    const phone = await measure()
+    mark('status', { asr: picked('asr')?.id || null, phone })
+    const wanted = /model=([A-Z0-9_]+)/.exec(request)?.[1] || picked('asr')?.id || MODEL.id
+    if (!downloaded('asr').includes(wanted) && /download/.test(request)) {
       mark('download-start', { model: wanted })
-      await ai.download('asr', wanted)
+      await download('asr', wanted)
       mark('download-done', { model: wanted })
     }
-    if (!ai.downloaded('asr').includes(wanted)) throw new Error('No model on this phone')
-    ai.pick('asr', wanted)
+    if (!downloaded('asr').includes(wanted)) throw new Error('No model on this phone')
+    pick('asr', wanted)
 
-    // 1. a voice message
     mark('voice-start')
     const started = Date.now()
-    const text = await ai.transcribeSamples(wav.samples, wav.rate)
+    const text = await transcribeSamples(wav.samples, wav.rate)
     mark('voice-done', { ms: Date.now() - started, text })
 
-    // 2. a call: 48 kHz pieces in real time through the call's transcriber
     let samples = wav.samples
     if (wav.rate !== 48000) throw new Error('the call path needs a 48 kHz WAV')
     const segments: (Segment & { whisperMs: number; wallMs: number })[] = []
@@ -115,7 +98,7 @@ async function run(request: string) {
       transcribing: () => true,
       transcribe: async (pcm) => {
         const at = Date.now()
-        const out = await ai.transcribe(pcm)
+        const out = await transcribe(pcm)
         times.push(out.ms, Date.now() - at)
         return out
       },
@@ -125,7 +108,6 @@ async function run(request: string) {
         mark('segment', { ...segment, whisperMs, wallMs })
       }
     })
-    // the decimator's own cost on this JS thread, measured apart on the same sound
     const probe = new Decimator()
     const probeAt = Date.now()
     for (let from = 0; from + FRAME <= samples.length; from += FRAME) {
@@ -140,7 +122,6 @@ async function run(request: string) {
     await new Promise<void>((resolve) => {
       let from = 0
       const timer = setInterval(() => {
-        // as many pieces as the clock says are due, as a mic gives them
         const due = Math.floor((Date.now() - callStart) / 20)
         while (from / FRAME < due && from + FRAME <= samples.length) {
           const piece = samples.slice(from, from + FRAME)
@@ -163,18 +144,16 @@ async function run(request: string) {
     mark('call-done', { segments: segments.length, text: segments.map((s) => s.text).join(' ') })
     samples = new Float32Array(0)
 
-    // 3. "llm": the minutes of what was said, with the LLM picked (or "llm=<ID>", downloaded first
-    // with "download-llm"), its time and the app's footprint before, at the end and after it goes
     if (/\bllm\b|llm=/.test(request)) {
-      const llm = /llm=([A-Z0-9_]+)/.exec(request)?.[1] || ai.picked('llm')?.id || null
-      if (llm && !ai.downloaded('llm').includes(llm) && /download-llm/.test(request)) {
+      const llm = /llm=([A-Z0-9_]+)/.exec(request)?.[1] || picked('llm')?.id || null
+      if (llm && !downloaded('llm').includes(llm) && /download-llm/.test(request)) {
         mark('llm-download-start', { model: llm })
-        await ai.download('llm', llm)
+        await download('llm', llm)
         mark('llm-download-done', { model: llm })
       }
-      if (!llm || !ai.downloaded('llm').includes(llm)) throw new Error('No LLM on this phone')
-      ai.pick('llm', llm)
-      const before = await ai.measure()
+      if (!llm || !downloaded('llm').includes(llm)) throw new Error('No LLM on this phone')
+      pick('llm', llm)
+      const before = await measure()
       mark('minutes-start', {
         model: llm,
         footprint: before?.footprint,
@@ -182,22 +161,22 @@ async function run(request: string) {
       })
       const at = Date.now()
       const words = segments.length ? segments : [{ startMs: 0, endMs: 1000, text }]
-      const { minutes } = await ai.writeMinutes(
+      const { minutes } = await writeMinutes(
         words.map((segment) => ({ name: 'Ana', startMs: segment.startMs, text: segment.text })),
         ['Ana']
       ).promise
-      const end = await ai.measure()
+      const end = await measure()
       mark('minutes-done', {
         ms: Date.now() - at,
         footprint: end?.footprint,
         allowance: end?.allowance,
         summary: minutes?.summary
       })
-      await ai.unload('llm')
-      const after = await ai.measure()
+      await unload('llm')
+      const after = await measure()
       mark('llm-unloaded', { footprint: after?.footprint, allowance: after?.allowance })
     }
-    await ai.stop()
+    await stop()
     mark('worklet-stopped')
   } catch (err: any) {
     mark('error', { message: String(err?.message ?? err) })
@@ -214,8 +193,6 @@ if (__DEV__) {
       const text = file.textSync().trim()
       const tries = Number(/tries=(\d+)/.exec(text)?.[1] || 0)
       if (tries >= 3) return file.delete()
-      // The request stays until the run is over: a JS reload in the middle of one (another file
-      // saved on the one Metro) starts it again, three times at most
       const request = text.replace(/\s*tries=\d+/, '')
       file.write(`${request} tries=${tries + 1}`)
       busy = true

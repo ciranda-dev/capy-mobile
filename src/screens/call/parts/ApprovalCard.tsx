@@ -1,10 +1,3 @@
-// The Approval card of a call's notes (desktop 1.0.21 approve-minutes.md §9): under the minutes'
-// source title while the room's shared minutes are on screen, never under this phone's own. Who
-// approved these exact words ("Approved by you and Ana", or nobody yet), who approved an earlier
-// version of them, the line that says what an approval is, Approve (it opens the whole text first)
-// or "You approved", and what an older app does. An approval is signed with your identity, seen by
-// everyone in the room, and can't be taken back; nobody is asked twice, nudged or counted for not
-// approving. The worker gives no time for an approval, so none shows. None in a secure room.
 import { View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { Button, Icon, T } from '../../../ui'
@@ -17,13 +10,11 @@ import { approvalsFor, approverOrder, blockOf } from '../../../lib/approvals'
 import { list } from '../lib/next'
 import { nameOf } from '../state/calls'
 
-// "you", Ana, Bruno: the names an approval line lists, you first
 export function approverNames(roomId: string, keys: string[]) {
   const me = getMe()?.key || ''
   return approverOrder(keys, me).map((key) => (key === me ? t('you') : nameOf(roomId, key)))
 }
 
-// "Approved by you and Ana", "Approved by Ana, Bruno and 3 more"
 export function approvedLine(roomId: string, keys: string[]) {
   const names = approverNames(roomId, keys)
   if (names.length <= 3) return t('Approved by {names}', { names: list(names) })
@@ -41,7 +32,7 @@ export function ApprovalCard({
 }: {
   roomId: string
   callId: string
-  minutes: any // the room's shared minutes, as get-notes gave them (with their digest)
+  minutes: any
 }) {
   ballots.useBallots()
   const theme = useTheme()

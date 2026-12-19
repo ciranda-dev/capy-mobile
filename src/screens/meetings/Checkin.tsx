@@ -1,10 +1,3 @@
-// The daily check-in (11.5), the desktop's schedule/checkin.js dialog as a page: before a standup
-// each person writes what they did yesterday, what they'll do today and what is stopping them, for
-// that day's occurrence; it can be changed until the call ends. Under yours, everyone's, one person
-// at a time in an order that doesn't move as answers come, who the room is still waiting for, and
-// a blocker made a task with a tap. What you typed is saved when you leave, as the desktop keeps
-// it when its dialog closes. The draft from your own words and the week's summary need the LLM,
-// which is LATER on phones (spec §2).
 import { useEffect, useRef, useState } from 'react'
 import {
   KeyboardAvoidingView,
@@ -66,13 +59,11 @@ export function Checkin() {
     bus.send({ type: 'get-meetings', roomId })
   }, [roomId])
 
-  // Your own words come in from another of your devices, unless you are in the middle of some
   useEffect(() => {
     if (!mine || dirty) return
     setValues({ yesterday: mine.yesterday, today: mine.today, blockers: mine.blockers })
   }, [mine?.yesterday, mine?.today, mine?.blockers, mine, dirty])
 
-  // What was typed is kept, not lost to a back swipe
   useEffect(
     () => () => {
       const { values: typed, dirty: changed, closed: shut } = latest.current
@@ -151,8 +142,7 @@ export function Checkin() {
       />
       <KeyboardAvoidingView
         style={{ flex: 1, paddingBottom: keyboardInset }}
-        // Android lifts the screen above the keyboard itself (ui/keyboard.ts useKeyboardLift): edge
-        // to edge, the window doesn't resize for it
+        // Android lifts the screen above the keyboard itself: edge to edge, the window doesn't resize
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
@@ -272,7 +262,6 @@ function Heading({ children }: { children: string }) {
   )
 }
 
-// The answers, one person at a time (the desktop's reader()): exported for the call's Agenda tab
 export function Reader({
   roomId,
   meetingId,
@@ -507,7 +496,6 @@ function PersonCard({
   )
 }
 
-// The line under the card: the call can be skipped, or who the room is waiting for
 function Foot({ roomId, found }: { roomId: string; found: ReturnType<typeof progress> }) {
   const theme = useTheme()
   if (found.complete) {

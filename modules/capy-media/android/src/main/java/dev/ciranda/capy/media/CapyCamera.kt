@@ -1,21 +1,3 @@
-// The camera (ios/CapyCamera.swift is the same on iOS): CameraX bound to a lifecycle of its own,
-// so a call's camera doesn't stop when the screen locks (the foreground service of type camera
-// keeps it allowed). Three use cases: Preview for your own picture (CapySelfView), ImageAnalysis for
-// the frames (YUV_420_888, turned upright by CameraX, handed to JavaScript as I420, the newest one
-// only) and ImageCapture for photos. Frames are never mirrored; the codec worklet scales them.
-// Android docs: CameraX ProcessCameraProvider, ImageAnalysis, ImageCapture, Preview, SessionConfig,
-// CameraInfo.getSupportedFrameRateRanges; PowerManager's thermal status.
-//
-// 0.0.4: the session runs at the best frame rate range CameraX says these three use cases support
-// together (up to 60, as iOS), lower while the phone is hot (severe: 30, critical: 15), so your own
-// picture moves smoothly; only the frames the call takes are packed for JavaScript, evenly
-// (setFrameRate). A phone that answers no range, or refuses the one picked, binds as before
-//
-// 1.0.20: the background effect (@ciranda/backdrop-react-native's BackdropEffect, LiteRT). While
-// one is picked, every frame is packed, then drawn by the engine in place before anyone sees it:
-// only what it drew is kept (header byte 10 = 1); a frame it refused is dropped (fail closed), a
-// raw frame packed before a pick is dropped at takeFrame(), and the self views show the processed
-// frames (BackdropFrameView) over the capture preview, at up to 24 a second
 package dev.ciranda.capy.media
 
 import android.content.Context
@@ -65,27 +47,25 @@ object CapyCamera {
   @Volatile private var fps = 15
   private var lastAt = 0L
 
-  // What it did, for the call's log (cameraStats): never a picture, only counts (0.0.4)
   private val statsLock = Any()
-  private var captured = 0 // frames the camera gave since start
-  private var packedCount = 0 // frames packed for JavaScript since start
+  private var captured = 0
+  private var packedCount = 0
   private var startedAt = 0L
   private var firstFrameMs: Long? = null
   private var frameAt = 0L
-  private var cadence = 0.0 // ms between the camera's frames, smoothed
+  private var cadence = 0.0
   private var lastError: String? = null
-  private var range: Range<Int>? = null // the frame rate range the session runs at, null: CameraX's
-  private var heat = 0 // PowerManager's thermal status
+  private var range: Range<Int>? = null
+  private var heat = 0
   private var watchingHeat = false
   private var size = Pair(360, 640)
 
   private val frameLock = Any()
   private var latest: ByteArray? = null
-  private var latestRaw: Int? = null // the effect's generation a raw `latest` was packed under
+  private var latestRaw: Int? = null
   private var notified = false
-  private var selfAt = 0L // when a self view last got a processed frame (1.0.20)
+  private var selfAt = 0L
   var onFrame: (() -> Unit)? = null
-  // Whether JavaScript takes the frames (a call's camera, a video message)
   @Volatile var wantFrames = false
 
   fun init(context: Context) {
@@ -93,9 +73,7 @@ object CapyCamera {
     BackdropEffect.init(context.applicationContext)
   }
 
-  // Your own picture goes to the newest self view on screen, and to none once none is: a Preview
-  // left pointing at a view that is gone has no surface, and then the camera's session doesn't
-  // start at all, so a call's (or a video message's) frames would stop with it. On the main thread
+  // a Preview left on a view that is gone has no surface, and then the camera session doesn't start at all
   private val selfViews = mutableListOf<PreviewView>()
 
   fun showOn(view: PreviewView) {
@@ -110,7 +88,6 @@ object CapyCamera {
     if (shown) preview.setSurfaceProvider(selfViews.lastOrNull()?.surfaceProvider)
   }
 
-  // The self views' processed pictures (1.0.20): the newest on screen gets them
   private val frameViews = mutableListOf<BackdropFrameView>()
   @Volatile private var frameView: BackdropFrameView? = null
 
@@ -130,7 +107,6 @@ object CapyCamera {
     override fun getLifecycle(): Lifecycle = registry
   }
 
-  // done(error message or null), on the main thread
   fun start(facing: String, width: Int, height: Int, fps: Int, done: (String?) -> Unit) {
     val context = context ?: return done("No camera")
     this.fps = fps.coerceIn(1, 30)
@@ -158,7 +134,6 @@ object CapyCamera {
     }
   }
 
-  // How many frames a second go to JavaScript at most, while the camera runs (0.0.4)
   fun setFrameRate(next: Int) {
     fps = next.coerceIn(1, 30)
   }
@@ -177,8 +152,6 @@ object CapyCamera {
     )
   }
 
-  // The most frames a second the phone's heat allows, as on iOS: 60, 30 while severe, 15 from
-  // critical (PowerManager's statuses, Android 10 and later)
   private fun capFor(status: Int): Int = when {
     Build.VERSION.SDK_INT < Build.VERSION_CODES.Q -> 60
     status >= PowerManager.THERMAL_STATUS_CRITICAL -> 15
@@ -197,8 +170,6 @@ object CapyCamera {
     }
   }
 
-  // The phone's heat, watched once: a step that changes the most frames a second binds the camera
-  // again at the new range while it runs (on the main thread, as every bind)
   private fun watchHeat(context: Context) {
     if (watchingHeat || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
     val power = context.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return
@@ -218,9 +189,6 @@ object CapyCamera {
     }
   }
 
-  // The best of the ranges CameraX says this session supports, at most `cap` a second: the highest
-  // top, then the steadiest one that still lets the exposure lengthen down to 30 in a dim room
-  // ([30, 60] before [60, 60]; [30, 30] before [15, 30])
   private fun bestRange(ranges: Set<Range<Int>>, cap: Int): Range<Int>? {
     val fits = ranges.filter { it.upper <= cap && it.lower >= 1 }
     val top = fits.maxOfOrNull { it.upper } ?: return null
@@ -232,7 +200,6 @@ object CapyCamera {
   private fun bind(provider: ProcessCameraProvider, wanted: String, width: Int, height: Int) {
     provider.unbindAll()
     val selector = if (wanted == "back") CameraSelector.DEFAULT_BACK_CAMERA else CameraSelector.DEFAULT_FRONT_CAMERA
-    // The frames: about the size asked for (portrait: the long side is the height)
     val long = maxOf(width, height)
     val short = minOf(width, height)
     val resolution = ResolutionSelector.Builder()
@@ -258,7 +225,6 @@ object CapyCamera {
       bindAt(provider, life, selector, made, photo)
       facing = if (wanted == "back") "back" else "front"
     } catch (err: Exception) {
-      // The other camera, when this phone has only one
       val other = if (wanted == "back") CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
       bindAt(provider, life, other, made, photo)
       facing = if (wanted == "back") "front" else "back"
@@ -267,11 +233,6 @@ object CapyCamera {
     capture = photo
   }
 
-  // The three use cases bound at the best frame rate range this camera supports for them together
-  // (CameraInfo.getSupportedFrameRateRanges(SessionConfig): guaranteed for that session, where the
-  // plain getSupportedFrameRateRanges() isn't for a combination of use cases; a range outside it
-  // throws at bind). SessionConfig is experimental in CameraX 1.5.1, hence the opt-in. None
-  // answered, or the bind refused: as before, CameraX's own rate
   @kotlin.OptIn(ExperimentalSessionConfig::class)
   private fun bindAt(
     provider: ProcessCameraProvider,
@@ -298,7 +259,7 @@ object CapyCamera {
         synchronized(statsLock) { range = picked }
         return
       } catch (_: Exception) {
-        provider.unbindAll() // refused: the same camera at CameraX's own rate, below
+        provider.unbindAll()
       }
     }
     provider.bindToLifecycle(life, selector, preview, made, photo)
@@ -343,10 +304,7 @@ object CapyCamera {
         effectFrame(image, now)
         return
       }
-      // nobody takes frames (a preview alone: the lobby, the composer before recording): none
-      // is packed or told
       if (!wantFrames) return
-      // at most `fps` a second, evenly (of a 30 fps camera every second frame for 15 or 20)
       if (now - lastAt < 900L / fps) return
       lastAt = now
       deliver(pack(image, now), generation)
@@ -355,9 +313,6 @@ object CapyCamera {
     }
   }
 
-  // A frame with the background effect on (1.0.20): packed, then drawn in place by the engine when
-  // the call takes one or a self view shows one (at most 24 a second for the self view); a frame it
-  // refused goes nowhere
   private fun effectFrame(image: ImageProxy, now: Long) {
     val forCall = wantFrames && now - lastAt >= 900L / fps
     val view = frameView
@@ -380,7 +335,6 @@ object CapyCamera {
     }
   }
 
-  // raw: the effect's generation a raw frame was packed under; null for a processed one
   private fun deliver(packed: ByteArray, raw: Int?) {
     synchronized(statsLock) { packedCount++ }
     var notify = false
@@ -395,8 +349,6 @@ object CapyCamera {
     if (notify) onFrame?.invoke()
   }
 
-  // [u16 width][u16 height][u32 at][u8 format 0 = I420][u8 facing 0 front, 1 back][u16 0][u32 0],
-  // then Y, U and V (each row packed)
   private fun pack(image: ImageProxy, now: Long): ByteArray {
     val width = image.width and 1.inv()
     val height = image.height and 1.inv()
@@ -416,7 +368,6 @@ object CapyCamera {
     out[9] = if (facing == "back") 1 else 0
     val planes = image.planes
     var at2 = 16
-    // Y: row by row
     val y = planes[0]
     val yBuffer = y.buffer
     for (row in 0 until height) {
@@ -428,7 +379,6 @@ object CapyCamera {
       }
       at2 += width
     }
-    // U, then V
     for (index in 1..2) {
       val plane = planes[index]
       val buffer = plane.buffer
@@ -457,7 +407,6 @@ object CapyCamera {
       val raw = latestRaw
       latest = null
       latestRaw = null
-      // a raw frame packed before an effect was picked never goes (1.0.20, fail closed)
       if (raw != null && !BackdropEffect.rawAllowed(raw)) return null
       return frame
     }

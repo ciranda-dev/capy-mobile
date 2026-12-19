@@ -1,12 +1,3 @@
-// The rules of notifications while Capy is closed or behind other apps (mobile 0.0.4, item 17;
-// src/push/index.ts), pure so test/push-rules.test.ts checks them:
-// - which push topics this iPhone wants (the worker's, capy-worker push.js, for each room it may be
-//   woken by: never a secure one, never a muted one) and what changes at Firebase;
-// - the table the Notification Service Extension writes a push's words from: the room's name only
-//   when no privacy screen or lock hides it, the words in the app's language, quiet with Do not
-//   disturb, the sound as Settings says, and which topics add one to the icon's number;
-// - Android's notification for messages that came with Capy in the background, and its channel.
-
 export type Kind = 'message' | 'ring'
 export type Topics = { roomId: string; message: string; ring: string }
 export type RoomFacts = { name: string | null; muted: boolean; secure: boolean }
@@ -18,13 +9,11 @@ export type Table = {
   sound: boolean
   names: boolean
   words: Words
-  // badge: a push on this topic adds one to the icon's number while Capy is closed (countsOnIcon;
-  // NotificationService.swift's Badge, src/lib/badge.ts badgeAfterPush)
   topics: Record<string, { room: string; kind: Kind; badge: boolean; name?: string }>
 }
 
 const TOPIC = /^[0-9a-f]{64}$/
-export const MAX_TOPICS = 1000 // Firebase takes 2000 per app instance: two per room
+export const MAX_TOPICS = 1000 // Firebase takes 2000 topics per app instance: two per room
 
 export function isTopics(value: unknown): value is Topics {
   const item = value as Topics
@@ -37,8 +26,6 @@ export function isTopics(value: unknown): value is Topics {
   )
 }
 
-// The topics to be subscribed to: each room the worker named that is on this phone's list, not
-// muted here and not secure, both of its kinds
 export function wantedTopics(topics: unknown, rooms: Map<string, RoomFacts>): Wanted {
   const out: Wanted = new Map()
   if (!Array.isArray(topics)) return out
@@ -52,7 +39,6 @@ export function wantedTopics(topics: unknown, rooms: Map<string, RoomFacts>): Wa
   return out
 }
 
-// What changes at Firebase: the topics to add and the ones to drop
 export function diffTopics(have: readonly string[], want: Iterable<string>) {
   const wanted = new Set(want)
   const held = new Set(have)
@@ -62,16 +48,8 @@ export function diffTopics(have: readonly string[], want: Iterable<string>) {
   }
 }
 
-// Whether a push on a topic of this kind adds one to the icon's number while Capy is closed. The
-// icon counts the messages that wait for you (src/lib/badge.ts), so a room's new messages do and a
-// call that starts doesn't: a call isn't a message, and the app would take that one back off the
-// icon as soon as it opened. The same whatever Do not disturb, the privacy screen or Lock Capy say,
-// as the count is with Capy open: the number names nothing, makes no sound and wakes no screen.
-// A muted or secure room has no topic, so nothing of it reaches the icon either
 export const countsOnIcon = (kind: Kind) => kind === 'message'
 
-// The extension's table. `names` false (the privacy screen, Lock Capy) keeps every room's name off
-// the disk too
 export function tableOf({
   wanted,
   rooms,
@@ -96,9 +74,6 @@ export function tableOf({
   return { v: 1, quiet, sound, names, words, topics }
 }
 
-// Android, with Capy behind other apps and Stay connected on: whether a room's new messages make a
-// notification. Never with Capy in front, Do not disturb on, the room muted or secure, or nothing
-// new since the last one
 export function postsNotice({
   active,
   staying,
@@ -119,31 +94,25 @@ export function postsNotice({
   return unread > shown
 }
 
-// Android's notifications as Capy stays behind other apps (./background.ts), one per room. When
-// Capy leaves the front, what is unread then was already on screen and posts nothing: a room's
-// notification comes when a message arrives after that, and says how many are unread. Capy back in
-// front takes the ones posted away
 export type Posting = Omit<Parameters<typeof postsNotice>[0], 'unread' | 'shown'>
 
 export function createNotices() {
-  const counted = new Map<string, number>() // room id -> the unread count already accounted for
+  const counted = new Map<string, number>()
   const posted = new Set<string>()
   return {
     leave(rooms: Iterable<{ id: string; unread: number }>) {
       counted.clear()
       for (const room of rooms) counted.set(room.id, room.unread)
     },
-    // The notifications to take away
     back() {
       const ids = [...posted]
       posted.clear()
       counted.clear()
       return ids
     },
-    // Whether this room's notification is posted, or replaced with its new count, now
     next(room: { id: string; unread: number }, rules: Posting) {
       const before = counted.get(room.id) ?? 0
-      if (room.unread < before) counted.set(room.id, room.unread) // read on another device meanwhile
+      if (room.unread < before) counted.set(room.id, room.unread)
       if (!postsNotice({ ...rules, unread: room.unread, shown: before })) return false
       counted.set(room.id, room.unread)
       posted.add(room.id)
@@ -152,15 +121,6 @@ export function createNotices() {
   }
 }
 
-// Android's channel for those notifications (./channel.ts), as expo-notifications takes it: one that
-// allows the launcher's badge (0.0.4's didn't, and Android never changes that once a channel
-// exists), and the first time, what the person set for 0.0.4's channel, read back from Android:
-// its importance (off stays off, quieter stays quieter), no sound if it had none (a custom sound
-// can't be carried: the default one) and its vibration. Not what it shows on the lock screen:
-// Android keeps that for itself ("Only modifiable by the system and notification ranker"). The
-// importance is expo-notifications' AndroidImportance. The phone's default sound is no `sound` at
-// all: expo-notifications reads a string there as a sound file of the app's own (and logs an error
-// for 'default', which 0.0.4 passed, before falling back to the default sound)
 export type ChannelBefore = {
   importance: number
   sound: string | null
@@ -168,7 +128,7 @@ export type ChannelBefore = {
   vibrationPattern: number[] | null
 } | null
 
-const NONE = 2 // AndroidImportance.NONE: the person turned the channel off
+const NONE = 2
 const DEFAULT = 5
 const MAX = 7
 
@@ -191,7 +151,6 @@ export function messagesChannelOf(before: ChannelBefore, name: string) {
   return channel
 }
 
-// Its words: the room's name unless names are hidden, and only how many messages came
 export function noticeOf({
   room,
   unread,

@@ -1,8 +1,3 @@
-// The call's agenda (8.1, 11.15), the desktop's renderer/js/views/call/agenda.js without its DOM:
-// the state of each call's agenda as the worker sends it ('agenda', while you're in the call), the
-// votes to move on (each person's call state), this phone's clock for the item on, and the moves,
-// each saved whole to the room ('set-agenda', signed). Nobody runs it: anyone moves it, and when
-// more than half of the people in the call voted to move on, every device writes the same move.
 import * as bus from '../../../worker/bus'
 import { getMe } from '../../../store/me'
 import { createSignal } from './store'
@@ -37,10 +32,10 @@ type CallAgenda = {
   agenda: Agenda | null
 }
 
-const states = new Map<string, CallAgenda>() // call id -> its agenda
+const states = new Map<string, CallAgenda>()
 const pending = new Map<string, ReturnType<typeof setTimeout>>()
 const clocks = new Map<string, { since: number; local: number; exact: boolean }>()
-const JITTER = 400 // ms: devices that all see the vote pass write the move at slightly different times
+const JITTER = 400
 export const signal = createSignal('agenda')
 
 let wired = false
@@ -91,9 +86,6 @@ export function meetingOfCall(callId: string | null | undefined) {
   return callId ? states.get(callId)?.meeting || null : null
 }
 
-// 1.0.8: an item's `since` is on the clock of the device that moved the agenda; the time on an
-// item is read on this phone's clock only, and an item already on when this phone joined shows
-// as approximate ("about 4 min")
 function noteClock(callId: string, agenda: Agenda | null, live: boolean) {
   if (!agenda || agenda.current < 0) {
     clocks.delete(callId)
@@ -123,8 +115,6 @@ export function approximate(callId: string) {
 export function currentTimer(callId: string) {
   return timerOf(states.get(callId)?.agenda, nowOf(callId))
 }
-
-// ---- Votes to move on
 
 function peopleOf(callId: string): InCall[] {
   const state = states.get(callId)
@@ -173,7 +163,6 @@ function consider(callId: string) {
   pending.set(callId, timer)
 }
 
-// Your vote to move on from the item on, or taking it back
 export function vote(callId: string) {
   const state = states.get(callId)
   if (!state?.agenda) return
@@ -195,12 +184,9 @@ export function myVote(callId: string) {
   return !!stint && mine?.moveOn?.item === stint.item && mine?.moveOn?.since === stint.since
 }
 
-// ---- Moving the agenda along: the whole state goes to the room, signed
-
 export function save(callId: string, given: Agenda) {
   const current = states.get(callId)
   if (!current) return
-  // Only rows the room takes go (sendable)
   const agenda = sendable(given)
   if (agenda.current >= 0) {
     clocks.set(callId, { since: agenda.since, local: Date.now(), exact: true })
@@ -213,12 +199,10 @@ export function save(callId: string, given: Agenda) {
   bus.send({ type: 'set-agenda', roomId: current.roomId, callId, agenda })
 }
 
-// A call with no agenda record yet (no meeting): the first item makes one
 export function ensure(roomId: string, callId: string) {
   if (!states.has(callId)) states.set(callId, { roomId, callId, meeting: null, agenda: null })
 }
 
-// The timers redraw every second
 export function tick() {
   if (states.size > 0) signal.changed()
 }

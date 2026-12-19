@@ -1,11 +1,3 @@
-// The cover a log out holds the app under (NEXT-ROUND-MOBILE-0.0.4 item 13; the desktop's 1.0.17
-// views/leaving.js, the splash awake over the whole window): the capybara on the theme's background,
-// what is happening and what stays, over everything but the lock (App.tsx mounts it), with nothing
-// under it reachable (no back, no tab bar, no swipe: it takes every touch, and Android's back is
-// held). It comes LATER ms after the confirm's tap (src/lib/leaving.ts) and lifts once the worker
-// says nobody is signed in, over the first screen. Its quiet line says when it takes longer than
-// usual; the worker's error turns it into a card: what went wrong in its words, that nothing went,
-// Back to Capy and Try again.
 import { useEffect } from 'react'
 import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -18,7 +10,6 @@ import { CapyLogo } from './Capy'
 
 const where = () => t('on this phone')
 
-// What the cover says, for each way of leaving (the desktop's COPY, with "on this phone")
 export function copyOf(kind: Leaving['kind']) {
   if (kind === 'logout') {
     return {
@@ -52,7 +43,6 @@ export function copyOf(kind: Leaving['kind']) {
 export function LeavingCover() {
   const leaving = useLeaving()
   const on = !!leaving
-  // Android's back does nothing while one is under way (the cover itself has no way out)
   useEffect(() => {
     if (!on) return
     const sub = BackHandler.addEventListener('hardwareBackPress', () => true)
@@ -70,7 +60,6 @@ function Cover({ leaving }: { leaving: Leaving }) {
   return (
     <View
       accessibilityViewIsModal
-      // every touch stops here: nothing under it can be reached while it is up
       onStartShouldSetResponder={() => true}
       style={[
         StyleSheet.absoluteFill,
@@ -104,7 +93,6 @@ function Cover({ leaving }: { leaving: Leaving }) {
             {words.failed}
           </T>
           <T size={14.5} color={theme.text2} lineHeight={20}>
-            {/* the worker's sentences are keys of the dictionaries too */}
             {t(leaving.message || 'Something went wrong. Try again.')}
           </T>
           <T size={13.5} color={theme.text3} lineHeight={19}>

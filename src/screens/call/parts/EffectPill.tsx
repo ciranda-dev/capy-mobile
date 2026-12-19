@@ -1,9 +1,3 @@
-// What the background effect is doing, over your self view (1.0.20, background-effects.md §8d): the
-// lobby's preview and your own tile carry one pill at a time, as the tile's "Restarting the
-// camera…" says it (a spinner and 13/600): getting the effect ready, checking this phone, and for
-// 4 s after its check found this phone too slow, that verdict with the p95 it measured (never a
-// number it didn't). While the engine draws rougher to keep up, a small chip (12, stage.sub) says
-// so instead. Nothing here is a guess: each state is the engine's own (media/background.ts).
 import { useEffect, useSyncExternalStore } from 'react'
 import { AccessibilityInfo, ActivityIndicator, Platform, View, type ViewStyle } from 'react-native'
 import { Icon, T } from '../../../ui'
@@ -14,9 +8,6 @@ import { stage } from './colors'
 
 const SLOW_MS = 4000
 
-// The last "too slow" verdict while its 4 s last, kept here rather than in a pill, so it outlives a
-// tile drawn again (grid to strip and back) and the lobby handing its camera to the call. Read
-// after the call's own handler: this one only notes it, on the next turn
 let slow: { ms: number | null } | null = null
 let slowTimer: ReturnType<typeof setTimeout> | null = null
 const slowSignal = createSignal()
@@ -38,7 +29,6 @@ background.onStopped((status) => {
 export function EffectPill({ style }: { style?: ViewStyle }) {
   const status = background.useStatus()
   const verdict = useSyncExternalStore(slowSignal.subscribe, () => slow)
-  // a new pick measures again: its own state comes before the last verdict
   const said =
     status.state === 'starting'
       ? { text: t('Getting the effect ready…'), spin: true }
@@ -54,7 +44,6 @@ export function EffectPill({ style }: { style?: ViewStyle }) {
             }
           : null
   const lower = !said && status.state === 'lower'
-  // a status, read once as it changes (Android reads the live region by itself)
   const spoken = said?.text ?? (lower ? t('Blur at lower quality') : null)
   useEffect(() => {
     if (spoken && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(spoken)

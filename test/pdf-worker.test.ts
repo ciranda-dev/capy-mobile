@@ -1,7 +1,3 @@
-// The phone's client for the PDF worklet (0.0.11, src/pdf/pdfWorker.ts), the desktop's
-// pdf-worker.js: a worklet that is late (a hung document) or whose reader broke (a trap) is
-// terminated, every request waiting on it fails, and the next one starts a fresh worklet; one
-// that ends by itself takes its document with it. Run with `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createPdfWorker, DEADLINE, STARTUP, LOST, type PdfDriver } from '../src/pdf/pdfWorker.ts'
@@ -31,7 +27,6 @@ function clock() {
   }
 }
 
-// A worklet that answers as `reply(msg)` says (null: never)
 function driverOf(
   reply: (msg: any) => any,
   { hello = { available: true } as any, starts = true } = {}

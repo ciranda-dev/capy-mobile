@@ -17,7 +17,6 @@ declare module '*.bundle.js' {
   export default bundle
 }
 
-// The worker's limits table (16w), required as it is: capy-worker exports ./lib/* for the phone
 declare module 'capy-worker/lib/limits' {
   export type Limit = {
     min?: number
@@ -29,8 +28,6 @@ declare module 'capy-worker/lib/limits' {
   }
   export const TEXT: Record<string, Limit>
   export const COUNT: Record<string, number>
-  // Sizes in bytes (1.0.15): file, an ordinary message's file; clip, a video or voice message as
-  // recorded; voice and voiceMs, a voice message's bytes and length
   export const BYTES: Record<string, number> & {
     file: number
     clip: number

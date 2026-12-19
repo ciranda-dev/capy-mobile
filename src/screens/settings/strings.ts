@@ -1,9 +1,5 @@
-// Strings the settings area shows that the desktop's dictionaries (src/i18n/*.js) don't have, keyed by
-// the English text. i18n.ts merges every area's file at load. The words follow
-// the desktop's own translations of the same ideas (Ajustes, palavras de recuperação, كلمات الاستعادة…).
 export default {
   'pt-BR': {
-    // 0.0.4 (J.17): notifications while Capy is closed, stay connected in the background
     'While Capy is closed': 'Com o Capy fechado',
     'In the background': 'Em segundo plano',
     'Notifications while Capy is closed': 'Notificações com o Capy fechado',
@@ -34,7 +30,6 @@ export default {
       'A Apple, o Google (o Firebase dele leva os pushes até a Apple) e o serviço de push do Capy ficam sabendo que este iPhone recebe um push de alguma sala, e quando. Nunca ficam sabendo o que ele diz, quem escreveu nem qual sala.',
     'Nothing goes to Google or any server: this phone listens to your rooms itself, as it does with Capy open. It uses more battery, and Android shows a notification while it runs. After a restart or a force stop, it starts again when you open Capy. Muted rooms post no notification, secure rooms never do, and with the privacy screen on no notification names a room.':
       'Nada vai para o Google nem para servidor nenhum: o próprio celular escuta as suas salas, como faz com o Capy aberto. Gasta mais bateria, e o Android mostra uma notificação enquanto isso roda. Depois de reiniciar o celular ou de uma parada forçada, volta a rodar quando você abre o Capy. Salas silenciadas não geram notificação, salas seguras nunca geram, e com a tela de privacidade ativa nenhuma notificação diz o nome da sala.',
-    // 0.0.4 (fix/android-push): what some phones need for Stay connected to keep running
     'Messages not reaching you in the background?': 'As mensagens não chegam em segundo plano?',
     'Some phones put apps to sleep to save battery, or stop them when they are swiped away from Recents, even with this on.':
       'Alguns celulares põem os apps para dormir para economizar bateria, ou os encerram quando você os desliza para fora dos apps recentes, mesmo com isto ativo.',
@@ -85,7 +80,6 @@ export default {
     'Capy is connected': 'O Capy está conectado',
     'Messages and calls reach you in the background':
       'Mensagens e chamadas chegam em segundo plano',
-    // 0.0.4 item 13: a log out holds the app until the worker answers (the desktop's 1.0.17 words)
     'Logging out…': 'Saindo da conta…',
     'Your rooms stay here for when you log in again.':
       'Suas salas ficam aqui para quando você entrar de novo.',
@@ -104,8 +98,6 @@ export default {
     'This device’s copy is being erased. Your account stays on your other devices.':
       'A cópia deste dispositivo está sendo apagada. Sua conta continua nos seus outros dispositivos.',
     'Back to Capy': 'Voltar ao Capy',
-    // 0.0.4 (item 16): texts the desktop's 1.0.17 dictionaries no longer carry, kept here as
-    // they were translated while the phone still says them
     Original: 'Original',
     Natural: 'Natural',
     'A light touch: no rumble, an even level': 'Um toque leve: sem ronco, volume mais regular',
@@ -113,14 +105,10 @@ export default {
     'Photos, videos, voice messages and files come to this device as you see them. Off, only messages, stickers and GIFs of up to 8 MB come by themselves; everything else waits for you to press Download. Files over 25 MB always wait.':
       'Fotos, vídeos, mensagens de voz e arquivos chegam a este dispositivo conforme você os vê. Desligado, só as mensagens, as figurinhas e os GIFs de até 8 MB chegam sozinhos; todo o resto espera você apertar Baixar. Arquivos acima de 25 MB sempre esperam.',
     'Hold to reveal the 24 words': 'Segure para revelar as 24 palavras',
-    // 0.0.4 (item 16): the first run into Capy first, the words, the lock and a device after
     'You haven’t saved your 24 words on this phone. After Log out nothing here can open this account again until they’re typed, and nobody can reset them.':
       'Você não guardou suas 24 palavras neste celular. Depois de sair da conta, nada aqui abre esta conta de novo até que elas sejam digitadas, e ninguém consegue redefini-las.',
-    // 0.0.3 item 10: when a call can ring
     'Calls that ring': 'Chamadas que tocam',
-    // 0.0.2 (items 4, 5, 9, 14)
     'Back ends it while nobody has used it.': 'Voltar encerra o link enquanto ninguém o usou.',
-    // 0.0.2 (items 4, 5, 9, 14)
     'On this phone only. The clipboard clears in a minute.':
       'Só neste celular. A área de transferência é limpa em um minuto.',
     'Update Capy from the App Store': 'Atualize o Capy pela App Store',
@@ -144,7 +132,6 @@ export default {
     'Keep this screen open.': 'Mantenha esta tela aberta.',
     'Capy can’t use the microphone. Allow it in Settings.':
       'O Capy não pode usar o microfone. Permita nos Ajustes.',
-    // 0.0.4 B2: the big files' size, from the worker's table (BYTES.file, 10 MB since 1.0.15)
     'Photos, videos, voice messages and files come to this device as you see them. Off, only messages, stickers and GIFs of up to 8 MB come by themselves; everything else waits for you to press Download. Files over {size} always wait.':
       'Fotos, vídeos, mensagens de voz e arquivos chegam a este dispositivo conforme você os vê. Desligado, só as mensagens, as figurinhas e os GIFs de até 8 MB chegam sozinhos; todo o resto espera você apertar Baixar. Arquivos acima de {size} sempre esperam.',
     'This build of Capy can’t use the microphone yet. A newer one from the store can.':
@@ -210,7 +197,6 @@ export default {
     'Lock Capy with Face ID': 'Bloquear o Capy com Face ID',
     'Lock Capy with Touch ID': 'Bloquear o Capy com Touch ID',
     'Lock Capy with fingerprint': 'Bloquear o Capy com a digital',
-    // 1.0.12 (16.1, 16d): Devices, Add a device, Recovery words and the lock on a phone
     '{time} left to answer.': 'Faltam {time} para responder.',
     'Waiting for the new device · {time} left.': 'Esperando o novo dispositivo · faltam {time}.',
     'Works once, for {time} more.': 'Funciona uma vez, por mais {time}.',
@@ -253,14 +239,12 @@ export default {
     Unblock: 'Desbloquear',
     'Hidden on all your devices and kept out of the rooms you run':
       'Ocultas em todos os seus aparelhos e fora das salas que você administra',
-    // 1.0.20: Audio & video → Background in calls (design-1.0.20/background-effects.md §8a)
     'Background in calls': 'Fundo nas chamadas',
     'Blurs your room or puts a picture behind you, on this phone, before your picture goes out. It can miss what you hold or what’s close to you. Calls only: photos and video messages go as the camera sees them.':
       'Desfoca o seu ambiente ou coloca uma imagem atrás de você, neste celular, antes de o seu vídeo ser enviado. Pode se confundir com o que você segura ou com o que está perto de você. Só nas chamadas: fotos e mensagens de vídeo são enviadas como a câmera vê.',
     'Not available': 'Indisponível',
     'This phone can’t run the background effect yet.':
       'Este celular ainda não consegue usar o efeito de fundo.',
-    // 1.0.21 / 0.0.11
     'Handset mode': 'Modo ao ouvido',
     'Held to your ear, the call goes to the earpiece and the screen turns off. Away from it, the sound goes back to what you picked.':
       'Encostado no ouvido, a chamada vai para o receptor e a tela se apaga. Longe dele, o som volta para o que você escolheu.',
@@ -272,7 +256,6 @@ export default {
     'Back on Bluetooth': 'De volta ao Bluetooth'
   } as Record<string, string | string[]>,
   es: {
-    // 0.0.4 (J.17): notifications while Capy is closed, stay connected in the background
     'While Capy is closed': 'Con Capy cerrado',
     'In the background': 'En segundo plano',
     'Notifications while Capy is closed': 'Notificaciones con Capy cerrado',
@@ -303,7 +286,6 @@ export default {
       'Apple, Google (su Firebase lleva los push hasta Apple) y el servicio de push de Capy se enteran de que este iPhone recibe un push de alguna sala, y cuándo. Nunca se enteran de lo que dice, de quién lo escribió ni de qué sala.',
     'Nothing goes to Google or any server: this phone listens to your rooms itself, as it does with Capy open. It uses more battery, and Android shows a notification while it runs. After a restart or a force stop, it starts again when you open Capy. Muted rooms post no notification, secure rooms never do, and with the privacy screen on no notification names a room.':
       'Nada va a Google ni a ningún servidor: el propio teléfono escucha tus salas, como lo hace con Capy abierto. Gasta más batería, y Android muestra una notificación mientras corre. Tras un reinicio o una detención forzada, vuelve a arrancar cuando abres Capy. Las salas silenciadas no generan notificación, las salas seguras nunca lo hacen, y con la pantalla de privacidad activada ninguna notificación nombra la sala.',
-    // 0.0.4 (fix/android-push): what some phones need for Stay connected to keep running
     'Messages not reaching you in the background?': '¿No te llegan los mensajes en segundo plano?',
     'Some phones put apps to sleep to save battery, or stop them when they are swiped away from Recents, even with this on.':
       'Algunos teléfonos ponen las apps a dormir para ahorrar batería, o las cierran cuando las deslizas fuera de las apps recientes, aun con esto activado.',
@@ -354,7 +336,6 @@ export default {
     'Capy is connected': 'Capy está conectado',
     'Messages and calls reach you in the background':
       'Los mensajes y las llamadas te llegan en segundo plano',
-    // 0.0.4 item 13: a log out holds the app until the worker answers (the desktop's 1.0.17 words)
     'Logging out…': 'Cerrando sesión…',
     'Your rooms stay here for when you log in again.':
       'Tus salas se quedan aquí para cuando vuelvas a iniciar sesión.',
@@ -373,8 +354,6 @@ export default {
     'This device’s copy is being erased. Your account stays on your other devices.':
       'Se está borrando la copia de este dispositivo. Tu cuenta sigue en tus otros dispositivos.',
     'Back to Capy': 'Volver a Capy',
-    // 0.0.4 (item 16): texts the desktop's 1.0.17 dictionaries no longer carry, kept here as
-    // they were translated while the phone still says them
     Original: 'Original',
     Natural: 'Natural',
     'A light touch: no rumble, an even level': 'Un toque suave: sin retumbos, con un nivel parejo',
@@ -382,14 +361,10 @@ export default {
     'Photos, videos, voice messages and files come to this device as you see them. Off, only messages, stickers and GIFs of up to 8 MB come by themselves; everything else waits for you to press Download. Files over 25 MB always wait.':
       'Las fotos, los videos, los mensajes de voz y los archivos llegan a este dispositivo a medida que los ves. Desactivado, solo llegan solos los mensajes, los stickers y los GIF de hasta 8 MB; todo lo demás espera a que presiones Descargar. Los archivos de más de 25 MB siempre esperan.',
     'Hold to reveal the 24 words': 'Mantén presionado para mostrar las 24 palabras',
-    // 0.0.4 (item 16): the first run into Capy first, the words, the lock and a device after
     'You haven’t saved your 24 words on this phone. After Log out nothing here can open this account again until they’re typed, and nobody can reset them.':
       'No guardaste tus 24 palabras en este teléfono. Después de cerrar sesión, nada aquí puede volver a abrir esta cuenta hasta que se escriban, y nadie puede restablecerlas.',
-    // 0.0.3 item 10: when a call can ring
     'Calls that ring': 'Llamadas que suenan',
-    // 0.0.2 (items 4, 5, 9, 14)
     'Back ends it while nobody has used it.': 'Atrás lo cancela mientras nadie lo haya usado.',
-    // 0.0.2 (items 4, 5, 9, 14)
     'On this phone only. The clipboard clears in a minute.':
       'Solo en este teléfono. El portapapeles se borra en un minuto.',
     'Update Capy from the App Store': 'Actualiza Capy desde la App Store',
@@ -413,7 +388,6 @@ export default {
     'Keep this screen open.': 'Mantén esta pantalla abierta.',
     'Capy can’t use the microphone. Allow it in Settings.':
       'Capy no puede usar el micrófono. Permítelo en Ajustes.',
-    // 0.0.4 B2: the big files' size, from the worker's table (BYTES.file, 10 MB since 1.0.15)
     'Photos, videos, voice messages and files come to this device as you see them. Off, only messages, stickers and GIFs of up to 8 MB come by themselves; everything else waits for you to press Download. Files over {size} always wait.':
       'Las fotos, los videos, los mensajes de voz y los archivos llegan a este dispositivo a medida que los ves. Desactivado, solo llegan solos los mensajes, los stickers y los GIF de hasta 8 MB; todo lo demás espera a que presiones Descargar. Los archivos de más de {size} siempre esperan.',
     'This build of Capy can’t use the microphone yet. A newer one from the store can.':
@@ -522,14 +496,12 @@ export default {
     Unblock: 'Desbloquear',
     'Hidden on all your devices and kept out of the rooms you run':
       'Ocultas en todos tus dispositivos y fuera de las salas que administras',
-    // 1.0.20: Audio & video → Background in calls (design-1.0.20/background-effects.md §8a)
     'Background in calls': 'Fondo en las llamadas',
     'Blurs your room or puts a picture behind you, on this phone, before your picture goes out. It can miss what you hold or what’s close to you. Calls only: photos and video messages go as the camera sees them.':
       'Desenfoca tu entorno o pone una imagen detrás de ti, en este teléfono, antes de que se envíe tu video. Puede confundirse con lo que sostienes o con lo que está cerca de ti. Solo en llamadas: las fotos y los mensajes de video se envían como los ve la cámara.',
     'Not available': 'No disponible',
     'This phone can’t run the background effect yet.':
       'Este teléfono todavía no puede usar el efecto de fondo.',
-    // 1.0.21 / 0.0.11
     'Handset mode': 'Modo auricular',
     'Held to your ear, the call goes to the earpiece and the screen turns off. Away from it, the sound goes back to what you picked.':
       'Junto a tu oído, la llamada pasa al auricular y la pantalla se apaga. Lejos de él, el sonido vuelve a lo que elegiste.',
@@ -541,7 +513,6 @@ export default {
     'Back on Bluetooth': 'De vuelta al Bluetooth'
   } as Record<string, string | string[]>,
   ar: {
-    // 0.0.4 (J.17): notifications while Capy is closed, stay connected in the background
     'While Capy is closed': 'ما دام Capy مغلقًا',
     'In the background': 'في الخلفية',
     'Notifications while Capy is closed': 'الإشعارات عندما يكون Capy مغلقًا',
@@ -572,7 +543,6 @@ export default {
       'تعرف Apple وGoogle (تنقل خدمة Firebase التابعة لها إشعارات الدفع إلى Apple) وخدمة الدفع التابعة لـCapy أن هذا الـ iPhone يتلقى إشعار دفع لغرفة ما، ومتى. ولا تعرف أبدًا ما يقوله، ولا من كتبه، ولا أي غرفة.',
     'Nothing goes to Google or any server: this phone listens to your rooms itself, as it does with Capy open. It uses more battery, and Android shows a notification while it runs. After a restart or a force stop, it starts again when you open Capy. Muted rooms post no notification, secure rooms never do, and with the privacy screen on no notification names a room.':
       'لا يذهب شيء إلى Google ولا إلى أي خادم: هذا الهاتف نفسه يستمع إلى غرفك، كما يفعل عندما يكون Capy مفتوحًا. يستهلك ذلك مزيدًا من البطارية، ويعرض Android إشعارًا ما دام يعمل. بعد إعادة تشغيل الهاتف أو إيقاف التطبيق قسرًا، يعود للعمل عندما تفتح Capy. الغرف المكتومة لا تُنشئ إشعارًا، والغرف الآمنة لا تُنشئ أبدًا، ومع تشغيل شاشة الخصوصية لا يذكر أي إشعار اسم الغرفة.',
-    // 0.0.4 (fix/android-push): what some phones need for Stay connected to keep running
     'Messages not reaching you in the background?': 'ألا تصلك الرسائل في الخلفية؟',
     'Some phones put apps to sleep to save battery, or stop them when they are swiped away from Recents, even with this on.':
       'تُنيم بعض الهواتف التطبيقات لتوفير البطارية، أو توقفها عندما تزيحها من التطبيقات الأخيرة، حتى مع تشغيل هذا الخيار.',
@@ -629,7 +599,6 @@ export default {
     'Connected in the background': 'متصل في الخلفية',
     'Capy is connected': 'Capy متصل',
     'Messages and calls reach you in the background': 'تصلك الرسائل والمكالمات في الخلفية',
-    // 0.0.4 item 13: a log out holds the app until the worker answers (the desktop's 1.0.17 words)
     'Logging out…': 'جارٍ تسجيل الخروج…',
     'Your rooms stay here for when you log in again.': 'تبقى غرفك هنا لحين تسجيل دخولك مجددًا.',
     'Taking longer than usual…': 'يستغرق الأمر وقتًا أطول من المعتاد…',
@@ -647,8 +616,6 @@ export default {
     'This device’s copy is being erased. Your account stays on your other devices.':
       'تُمحى نسخة هذا الجهاز. يبقى حسابك على أجهزتك الأخرى.',
     'Back to Capy': 'العودة إلى Capy',
-    // 0.0.4 (item 16): texts the desktop's 1.0.17 dictionaries no longer carry, kept here as
-    // they were translated while the phone still says them
     Original: 'الأصلي',
     Natural: 'طبيعي',
     'A light touch: no rumble, an even level': 'لمسة خفيفة: بلا هدير، ومستوى متوازن',
@@ -656,14 +623,10 @@ export default {
     'Photos, videos, voice messages and files come to this device as you see them. Off, only messages, stickers and GIFs of up to 8 MB come by themselves; everything else waits for you to press Download. Files over 25 MB always wait.':
       'تصل الصور ومقاطع الفيديو والرسائل الصوتية والملفات إلى هذا الجهاز عندما تراها. عند إيقافه، لا يصل وحده إلا الرسائل والملصقات وصور GIF حتى 8 ميغابايت، وكل ما عدا ذلك ينتظر أن تضغط «تنزيل». أما الملفات التي تتجاوز 25 ميغابايت فتنتظر دائمًا.',
     'Hold to reveal the 24 words': 'اضغط مطولًا لكشف الكلمات الـ24',
-    // 0.0.4 (item 16): the first run into Capy first, the words, the lock and a device after
     'You haven’t saved your 24 words on this phone. After Log out nothing here can open this account again until they’re typed, and nobody can reset them.':
       'لم تحفظ كلماتك الـ24 على هذا الهاتف. بعد تسجيل الخروج لن يفتح شيء هنا هذا الحساب مجددًا حتى تُكتب، ولا أحد يستطيع إعادة تعيينها.',
-    // 0.0.3 item 10: when a call can ring
     'Calls that ring': 'المكالمات التي ترن',
-    // 0.0.2 (items 4, 5, 9, 14)
     'Back ends it while nobody has used it.': 'يُنهي زر الرجوع الرابط ما دام لم يستخدمه أحد.',
-    // 0.0.2 (items 4, 5, 9, 14)
     'On this phone only. The clipboard clears in a minute.':
       'على هذا الهاتف فقط. تُمسح الحافظة بعد دقيقة.',
     'Update Capy from the App Store': 'حدّث Capy من App Store',
@@ -686,7 +649,6 @@ export default {
     'Keep this screen open.': 'أبقِ هذه الشاشة مفتوحة.',
     'Capy can’t use the microphone. Allow it in Settings.':
       'لا يستطيع Capy استخدام الميكروفون. اسمح له في الإعدادات.',
-    // 0.0.4 B2: the big files' size, from the worker's table (BYTES.file, 10 MB since 1.0.15)
     'Photos, videos, voice messages and files come to this device as you see them. Off, only messages, stickers and GIFs of up to 8 MB come by themselves; everything else waits for you to press Download. Files over {size} always wait.':
       'تصل الصور ومقاطع الفيديو والرسائل الصوتية والملفات إلى هذا الجهاز عندما تراها. عند إيقافه، لا يصل وحده إلا الرسائل والملصقات وصور GIF حتى 8 ميغابايت، وكل ما عدا ذلك ينتظر أن تضغط «تنزيل». أما الملفات التي تتجاوز {size} فتنتظر دائمًا.',
     'This build of Capy can’t use the microphone yet. A newer one from the store can.':
@@ -792,14 +754,12 @@ export default {
     Unblock: 'إلغاء الحظر',
     'Hidden on all your devices and kept out of the rooms you run':
       'مخفيّون على كل أجهزتك وخارج الغرف التي تديرها',
-    // 1.0.20: Audio & video → Background in calls (design-1.0.20/background-effects.md §8a)
     'Background in calls': 'الخلفية في المكالمات',
     'Blurs your room or puts a picture behind you, on this phone, before your picture goes out. It can miss what you hold or what’s close to you. Calls only: photos and video messages go as the camera sees them.':
       'يموّه المكان من حولك أو يضع صورة خلفك، على هذا الهاتف، قبل أن تُرسَل صورتك. وقد يخطئ في ما تحمله أو في ما هو قريب منك. في المكالمات فقط: تُرسَل الصور ورسائل الفيديو كما تراها الكاميرا.',
     'Not available': 'غير متاح',
     'This phone can’t run the background effect yet.':
       'لا يستطيع هذا الهاتف تشغيل تأثير الخلفية بعد.',
-    // 1.0.21 / 0.0.11
     'Handset mode': 'وضع سماعة الأذن',
     'Held to your ear, the call goes to the earpiece and the screen turns off. Away from it, the sound goes back to what you picked.':
       'عند وضع الهاتف على أذنك، تنتقل المكالمة إلى سماعة الأذن وتنطفئ الشاشة. وعند إبعاده عنها، يعود الصوت إلى ما اخترته.',

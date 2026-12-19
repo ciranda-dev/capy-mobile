@@ -1,9 +1,3 @@
-// The picker (the desktop's picker.js, S7), in the keyboard's place under the composer: Emoji (all of
-// Unicode's, offline, in the skin tone picked here once and kept on this phone, recent ones first),
-// Capy (10.12: one of Capy's own emoji goes in as its name, `:capy-laugh:`, which every Capy draws),
-// GIFs (9.5: from this phone's photos, sent as files, and the ones you sent before; no web search)
-// and Stickers (10.13: the capybara you pick goes at once). For a reaction it shows Emoji and Capy
-// only, and a pick closes it.
 import { useMemo, useRef, useState } from 'react'
 import { FlatList, Image, Pressable, ScrollView, TextInput, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
@@ -58,10 +52,10 @@ export function Picker({
   onRecentGif
 }: {
   height: number
-  react?: boolean // a reaction: Emoji and Capy only
-  gifs?: boolean // the room takes GIFs (not a secure one, not a thread)
+  react?: boolean
+  gifs?: boolean
   initialTab?: PickerTab
-  onPick: (text: string) => void // an emoji, or a Capy emoji's token (`:capy-…:`, or `capy:…` to react)
+  onPick: (text: string) => void
   onSticker?: (sticker: { id: string; label: string }) => void
   onPickGifs?: () => void
   onRecentGif?: (gif: RecentGif) => void
@@ -143,8 +137,7 @@ export function Picker({
     </View>
   )
 
-  // each tab's list has a key of its own: React Native refuses a FlatList whose numColumns changes,
-  // and the tabs' lists sit in the same place (switching from Emoji to Stickers crashed the app)
+  // each tab's list has its own key: React Native refuses a FlatList whose numColumns changes
   let body = null
   if (tab === 'Emoji') {
     body = (
@@ -185,7 +178,6 @@ export function Picker({
           keyboardShouldPersistTaps='handled'
           onScrollToIndexFailed={() => {}}
           getItemLayout={(_, index) => {
-            // headers and rows are both 40 high, so a shelf is reached by its index
             return { length: 40, offset: 40 * index, index }
           }}
           renderItem={({ item }) =>

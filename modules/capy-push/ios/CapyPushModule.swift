@@ -1,13 +1,3 @@
-// Notifications while Capy is closed, on iOS (mobile 0.0.4, item 17; src/push/index.ts). The way
-// Holepunch does it: blind-push. A member's device asks the room's blind peer for a push, the blind
-// peer seals an encrypted Hypercore proof and hands it to Capy's push gateway (blind-push-gateway),
-// which sends it to a Firebase topic, and Firebase to Apple. The topic is opaque (derived from a
-// room secret and this identity, capy-worker's push.js): nothing readable is in the push, and the
-// words on screen are written here, by the Notification Service Extension
-// (modules/capy-push/notification-service), from the table this module keeps in the App Group's
-// container; beside it (0.0.5) the count the app last put on the icon, which the extension adds a
-// push's one to while Capy is closed (src/store/badge.ts). Only what the stack can't do: Firebase's
-// topics and those two files.
 import ExpoModulesCore
 import Foundation
 
@@ -15,14 +5,10 @@ public class CapyPushModule: Module {
   public func definition() -> ModuleDefinition {
     Name("CapyPush")
 
-    // Firebase Messaging and its GoogleService-Info.plist are in this build, and the App Group the
-    // extension reads is set up
     Function("available") { () -> Bool in
       CapyFirebase.available() && PushTable.url() != nil
     }
 
-    // Started with the APNs token expo-notifications got (hex): Firebase is configured and fetches
-    // the token its topics hang on. Rejects with Firebase's sentence
     AsyncFunction("start") { (apnsHex: String, promise: Promise) in
       guard let token = Data(hex: apnsHex) else {
         return promise.reject("ERR_PUSH", "That is not an APNs token")
@@ -44,14 +30,12 @@ public class CapyPushModule: Module {
       }
     }
 
-    // Turned off, or logged out: Firebase forgets its token, its topics and its installation
     AsyncFunction("stop") { (promise: Promise) in
       CapyFirebase.stop { error in
         if let error { promise.reject("ERR_PUSH", error) } else { promise.resolve(true) }
       }
     }
 
-    // The table the extension writes a notification's words from (src/push/rules.ts tableOf)
     Function("writeTable") { (json: String) -> Bool in
       PushTable.write(json)
     }
@@ -60,18 +44,12 @@ public class CapyPushModule: Module {
       PushTable.clear()
     }
 
-    // The exact count the app just put on the icon (src/store/badge.ts), the one the extension adds
-    // a push's one to while Capy is closed. Kept only while the table is there (push on, someone
-    // signed in): false otherwise, and nothing of it stays
     Function("writeBadge") { (count: Int) -> Bool in
       PushBadge.write(count)
     }
   }
 }
 
-// One JSON file in the App Group's container, which the extension (another process) reads. Kept out
-// of backups as the app's own folders are (capy-lock's BackupExclusion), readable after the first
-// unlock (a push can come while the iPhone is locked), and written whole
 enum PushTable {
   static let name = "capy-push-table.json"
 
@@ -106,15 +84,9 @@ enum PushTable {
   }
 }
 
-// The icon's count for the extension (0.0.5): { "count": n } in a file of its own beside the table,
-// which the extension reads, adds one to for a push that counts and writes back (NotificationService
-// .swift's Badge). Not the group's UserDefaults: a file can be kept out of backups (Apple's
-// isExcludedFromBackup) and given its protection class, as the table is, so the number never leaves
-// this iPhone. Written whole; the app and the extension each write the whole file, the newest wins,
-// and the app puts the exact count back whenever it runs
 enum PushBadge {
   static let name = "capy-badge.json"
-  static let most = 999 // src/lib/badge.ts MAX_BADGE
+  static let most = 999
 
   static func url() -> URL? {
     PushTable.url()?.deletingLastPathComponent().appendingPathComponent(name)
@@ -122,7 +94,6 @@ enum PushBadge {
 
   static func write(_ count: Int) -> Bool {
     guard let table = PushTable.url(), let url = url() else { return false }
-    // No table (push off, nobody signed in): no push to count, so nothing of the count is kept
     guard FileManager.default.fileExists(atPath: table.path) else {
       clear()
       return false

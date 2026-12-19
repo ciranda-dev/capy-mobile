@@ -1,25 +1,3 @@
-// The camera: one AVCaptureSession for a call, the lobby's preview and the composer's camera (video
-// messages and photos). Frames come out upright (the connection turns them to portrait), never
-// mirrored (the desktop sends what its camera sees; only your own preview is a mirror), scaled down
-// with Accelerate to the size the caller asked for and handed to JavaScript as NV12, the newest one
-// only: a JavaScript thread that falls behind skips frames instead of queueing them. Photos are
-// JPEGs at the largest size the active format gives. Apple's docs: AVCaptureSession,
-// AVCaptureVideoDataOutput, AVCapturePhotoOutput, vImageScale_Planar8 / vImageScale_CbCr8,
-// AVCaptureDevice.SystemPressureState.
-//
-// 0.0.4: the sensor runs at the best rate its format has (60 where it has it, else up to 30), so
-// your own picture moves smoothly, and only `fps` of its frames a second go to JavaScript, evenly
-// (every second or third one). 0.0.3 set the sensor itself to the 15 a second it sent, and the
-// preview showed 15 too. The system's heat lowers the sensor's rate (serious: 30, critical: 15),
-// as Apple asks. One preview layer shows your picture, in the newest self view on screen: a second
-// preview layer on the same session got no picture, so a call screen that drew your tile again (the
-// panel opening) left it blank for good.
-//
-// 1.0.20: the background effect (@ciranda/backdrop-react-native's BackdropEffect, Vision + Core
-// Image). While one is picked, every frame goes through it before it is packed, and only what it
-// drew is packed (header byte 10 = 1); a frame it refused is never packed, raw or not (fail closed),
-// a raw frame packed before a pick is dropped at take(), and the self views show the processed
-// frames (BackdropPreviewLayer) instead of the capture preview, at up to 30 a second
 import AVFoundation
 import Accelerate
 import CirandaBackdrop
@@ -27,7 +5,6 @@ import UIKit
 
 final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
   static let shared = CapyCamera()
-  // Where JavaScript's startCamera and flipCamera run (each waits on `queue`): never `queue` itself
   static let calls = DispatchQueue(label: "capy.media.camera.calls", qos: .userInitiated)
 
   let session = AVCaptureSession()
@@ -43,15 +20,13 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
   private var lastAt: CFTimeInterval = 0
   private var configured = false
 
-  // What it did, for the call's log (cameraStats): never a picture, only counts and states, behind
-  // their own lock (JavaScript reads them while the camera's queue may be busy starting or stopping)
   private let statsLock = NSLock()
-  private var captured = 0 // frames the sensor gave since start
-  private var packedCount = 0 // frames packed for JavaScript since start
+  private var captured = 0
+  private var packedCount = 0
   private var startedAt: CFTimeInterval = 0
   private var firstFrameMs: Int?
   private var sensorAt: CFTimeInterval = 0
-  private var cadence: Double = 0 // seconds between the sensor's frames, smoothed
+  private var cadence: Double = 0
   private var interrupted: String?
   private var lastError: String?
   private var pressure: String?
@@ -66,11 +41,11 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
 
   private let frameLock = NSLock()
   private var latest: Data?
-  private var latestRaw: Int? // the effect's generation a raw `latest` was packed under (nil: processed)
+  private var latestRaw: Int?
   private var notified = false
-  private var selfAt: CFTimeInterval = 0 // when the self view last got a processed frame
+  private var selfAt: CFTimeInterval = 0
   private let shownLock = NSLock()
-  private var _selfShown = false // a self view is on screen (read on the camera's queue)
+  private var _selfShown = false
   private var selfShown: Bool {
     get {
       shownLock.lock()
@@ -84,13 +59,11 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     }
   }
   private var effectWatch: Int?
-  private var effectShown = false // the self view shows `processed` (main thread)
+  private var effectShown = false
   private var photoDelegates: [Int64: PhotoDelegate] = [:]
 
   var onFrame: (() -> Void)?
 
-  // Whether JavaScript takes the frames (a call's camera, a video message): while it doesn't, none
-  // is scaled, packed or told (set from any thread; read on the camera's queue)
   private let wantLock = NSLock()
   private var _wantFrames = false
   var wantFrames: Bool {
@@ -106,8 +79,6 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     }
   }
 
-  // width/height: the longest the frames may be on each side (they keep the camera's shape)
-  // On the camera's queue, as everything the frames read (captureOutput and pack run there)
   func start(facing: String, width: Int, height: Int, fps: Int) throws {
     try queue.sync {
       self.width = max(16, width)
@@ -128,8 +99,6 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     }
   }
 
-  // How many frames a second go to JavaScript at most, while the camera runs (the sensor keeps its
-  // own rate: only fewer of its frames are packed)
   func setFrameRate(_ next: Int) {
     queue.async { self.fps = max(1, min(30, next)) }
   }
@@ -149,13 +118,7 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     ]
   }
 
-  // MARK: your own picture
-
-  // One preview layer for the session, joined to it here on the camera's queue once it runs (a
-  // preview layer made with the session on the main thread waited there for the session's
-  // configuration and startRunning, which froze the screen each time a camera opened; Apple: don't
-  // mutate a session from more than one thread, and keep startRunning off the main queue). The self
-  // views take turns showing it (CapySelfView): the newest one on screen has it
+  // a preview layer made on the main thread waited for the session's startRunning and froze the screen
   let preview: AVCaptureVideoPreviewLayer = {
     let layer = AVCaptureVideoPreviewLayer()
     layer.videoGravity = .resizeAspectFill
@@ -163,10 +126,8 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
   }()
   private var previewJoined = false
 
-  // Your picture with the effect drawn: the self view's layer while an effect is on (1.0.20)
   let processed = BackdropPreviewLayer()
 
-  // The self views on screen, oldest first (main thread only)
   private var selfViews: [Weak] = []
 
   private final class Weak {
@@ -174,7 +135,6 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     init(_ view: CapySelfView) { self.view = view }
   }
 
-  // A self view came on screen: it shows your picture now
   func show(in view: CapySelfView) {
     watchEffect()
     selfViews.removeAll { $0.view == nil || $0.view === view }
@@ -185,7 +145,6 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     queue.async { if self.session.isRunning { self.showPreviews() } }
   }
 
-  // A self view left the screen: the one before it, still on screen, shows your picture again
   func hide(from view: CapySelfView) {
     selfViews.removeAll { $0.view == nil || $0.view === view }
     selfShown = !selfViews.isEmpty
@@ -198,8 +157,6 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     selfViews.last?.view?.adopt(layer)
   }
 
-  // The effect turned on or off: the newest self view swaps its layer (the processed frames while
-  // one is on, never the capture preview, so the raw camera doesn't show as if it went out)
   private func watchEffect() {
     if effectWatch != nil { return }
     effectWatch = BackdropEffect.shared.observe { [weak self] status in
@@ -229,7 +186,6 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     previewJoined = true
   }
 
-  // Returns at once: stopRunning blocks for a while, on the camera's queue (in order with a start)
   func stop() {
     queue.async {
       if self.session.isRunning { self.session.stopRunning() }
@@ -263,8 +219,6 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     configured = true
   }
 
-  // What the system does to the session, for the call's log; a session a runtime error stopped
-  // (the media services reset, say) is started again while someone holds the camera
   private func watchSession() {
     let center = NotificationCenter.default
     observers.append(
@@ -341,9 +295,6 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     }
   }
 
-  // The sensor at the best rate its format has: 60 where it has it, else up to 30; lower while the
-  // phone is hot (serious: 30, critical: 15), as Apple asks. Setting a rate the format doesn't have
-  // throws, so only one it has is set
   private func sensorRate(_ device: AVCaptureDevice) {
     let level = device.systemPressureState.level
     noting { pressure = level.rawValue }
@@ -358,8 +309,6 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     device.activeVideoMinFrameDuration = CMTime(value: 1, timescale: CMTimeScale(rate))
     device.unlockForConfiguration()
   }
-
-  // MARK: frames
 
   func captureOutput(
     _ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer,
@@ -381,10 +330,7 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
       effectFrame(sampleBuffer, now)
       return
     }
-    // nobody takes frames (a preview alone: the lobby, the composer before recording): none packed
     if !wantFrames { return }
-    // at most `fps` a second, evenly: of a 60 fps sensor every third frame for 20, of 30 every
-    // second for 15 (the 0.9 lets through a frame that comes a hair early)
     if now - lastAt < 1.0 / Double(fps) * 0.9 { return }
     lastAt = now
     guard let buffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
@@ -392,8 +338,6 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     deliver(packed, raw: generation)
   }
 
-  // A frame with the background effect on (1.0.20): drawn by the engine when the call takes one or a
-  // self view shows one, at most 30 a second for the self view; refused frames go nowhere
   private func effectFrame(_ sampleBuffer: CMSampleBuffer, _ now: CFTimeInterval) {
     let forCall = wantFrames && now - lastAt >= 1.0 / Double(fps) * 0.9
     let forSelf = selfShown && now - selfAt >= 1.0 / 30 * 0.9
@@ -413,7 +357,6 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     }
   }
 
-  // raw: the effect's generation a raw frame was packed under; nil for a processed one
   private func deliver(_ packed: Data, raw: Int?) {
     noting { packedCount += 1 }
     frameLock.lock()
@@ -425,8 +368,6 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     if notify { onFrame?() }
   }
 
-  // The newest frame: [u16 width][u16 height][u32 at][u8 format 1 = NV12][u8 facing 0 front,
-  // 1 back][u16 0][u32 0], then Y (width x height) and interleaved CbCr (width x height / 2)
   func take() -> Data? {
     frameLock.lock()
     defer { frameLock.unlock() }
@@ -435,12 +376,10 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     let raw = latestRaw
     latest = nil
     latestRaw = nil
-    // a raw frame packed before an effect was picked never goes (1.0.20, fail closed)
     if let generation = raw, !BackdropEffect.shared.rawAllowed(since: generation) { return nil }
     return frame
   }
 
-  // processed: the background effect drew this frame (header byte 10 = 1, which the call checks)
   private func pack(_ buffer: CVPixelBuffer, processed: Bool = false) -> Data? {
     CVPixelBufferLockBaseAddress(buffer, .readOnly)
     defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
@@ -486,8 +425,6 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     }
     return ok ? data : nil
   }
-
-  // MARK: photos
 
   func takePhoto(_ done: @escaping (Result<[String: Any], Error>) -> Void) {
     queue.async {

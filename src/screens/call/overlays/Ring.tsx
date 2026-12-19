@@ -1,13 +1,3 @@
-// C1: someone started a call in one of your rooms (desktop call/ring.js): full screen while Capy is
-// open (spec §6: no server wakes a phone): the room's face, its name, who is calling and how many
-// are in it, "End-to-end encrypted, peer to peer", Decline and Join, and Join with camera. Join goes
-// to the lobby, as the desktop's does. A full call's Join is off and says why (1.0.10). A secure
-// room's ring names nobody and no room. It rings and vibrates from state/ring.ts, whatever is drawn.
-// 0.0.5: two rings pulse out of the room's face while it rings (the desktop's call-ripple: 1.8 s,
-// the second 0.9 s behind, its ease), one still ring with Reduce motion on.
-// 15.16: your call on another device is a quiet card at the top instead (your face, "Your call is
-// on another device", the room and how many are in it, you once; Not now and Join), no sound and
-// no pulse.
 import { useEffect, useRef, useState } from 'react'
 import {
   AccessibilityInfo,
@@ -38,7 +28,6 @@ export function Ring() {
   callsSignal.use()
   const { state } = useMe()
   const ringing = ring.ringingNow()
-  // Back declines a ring (the quiet card leaves Back to the screen under it)
   useEffect(() => {
     if (!ringing || ringing.quiet) return
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -52,12 +41,10 @@ export function Ring() {
   return <RingCard roomId={ringing.roomId} />
 }
 
-// 15.16: the quiet card, over the top of whatever screen is up; it lets the rest be touched
 function ElsewhereCard({ roomId }: { roomId: string }) {
   const theme = useTheme()
   const insets = useSafeAreaInsets()
   const { me } = useMe()
-  // 0.0.4 item 6: while you share your screen the card is on it too: no room is named
   const sharing = useSharing()
   const ringing = ring.ringingNow()
   if (!ringing || !me) return null
@@ -139,7 +126,6 @@ function ElsewhereCard({ roomId }: { roomId: string }) {
 function RingCard({ roomId }: { roomId: string }) {
   const theme = useTheme()
   const insets = useSafeAreaInsets()
-  // 0.0.4 item 6: while you share your screen the card is on it too: nobody and no room named
   const sharing = useSharing()
   const ringing = ring.ringingNow()
   if (!ringing) return null
@@ -150,7 +136,6 @@ function RingCard({ roomId }: { roomId: string }) {
   const count = ringing.others.length
   const full = fullOf(roomId, ringing.others)
   const roomName = secret ? t('A call in a secure room') : (!sharing && room?.name) || t('A room')
-  // whoever has been in the call longest is in it, which is all this phone knows (P43)
   const [before, after] = t('{names} is in the call.').split('{names}')
   const join = (camera: boolean) => {
     if (fullOf(roomId)) return
@@ -285,11 +270,6 @@ function RingCard({ roomId }: { roomId: string }) {
   )
 }
 
-// The pulse (the desktop's .ring__face::before/::after, call-ripple): two 2 pt rings the size of the
-// face grow to 1.5× (the desktop's 1.8 would reach the room's name) and fade from 0.6, over 1.8 s
-// on its ease, the second 0.9 s behind; above the halos, under the face. Reduce motion: one still
-// ring at 1.15×, 0.5. It stops with the ring (this unmounts), and while Capy is in the background.
-// Screen readers hear nothing of it
 const PULSE = { size: 120, stroke: 2, from: 1, to: 1.5, opacity: 0.6, ms: 1800, stagger: 900 }
 
 function Pulse() {
@@ -399,7 +379,6 @@ function RoundAction({
           width: 72,
           height: 72,
           borderRadius: 36,
-          // the controls' standard: off is the off fill, pressed a darker fill (M6), never a fade
           backgroundColor: disabled ? '#3a3550' : pressed ? (pressedColor ?? color) : color,
           alignItems: 'center',
           justifyContent: 'center'

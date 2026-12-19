@@ -1,10 +1,3 @@
-// The composer's camera (the desktop's recorder.js, 1.0.4): a panel with a Photo/Video switch, as it
-// was last used on this phone. Video records a video message you check before it goes (Discard ·
-// Record again · Send). Photo takes a still and shows it with Retake and Send, and it goes as a
-// picked photo does. Switch camera flips front and back. Nothing reaches the room until Send. A hold
-// on the composer's camera button is HoldRecorder's (0.0.3 item 5), which opens this on Video when
-// the finger comes off before the camera woke, and in the review with what it recorded once it's
-// let go (0.0.4 item 10). The camera itself is the media area's (parts/media.ts).
 import { useEffect, useRef, useState } from 'react'
 import { Image, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -29,12 +22,8 @@ import { FitText } from './Fit'
 import { tick } from './native'
 
 const MAX_SECONDS = 120
-// bytes: the most a video message holds (the worker's MAX_CLIP, BYTES.clip: 10 MB since 1.0.15),
-// which at the phone's bitrates stops a recording before MAX_SECONDS: media stops taking frames in
-// a little before it (full), and the panel then stops by itself into the review, as the desktop's
-// recorder.js does
 const MAX_BYTES = BYTES.clip
-const bytesOf = (piece: string) => (piece.length * 3) / 4 // a base64 piece's bytes
+const bytesOf = (piece: string) => (piece.length * 3) / 4
 
 type State = 'opening' | 'ready' | 'recording' | 'review' | 'sending'
 
@@ -46,9 +35,9 @@ export function CameraPanel({
   onClose
 }: {
   room: Room
-  video?: boolean // opens on Video (a hold let go before it recorded), else as last used
-  take?: Recorded // a held recording, let go: the panel opens in its review
-  note?: string // why that recording stopped, when it wasn't let go (a limit)
+  video?: boolean
+  take?: Recorded
+  note?: string
   onClose: () => void
 }) {
   const theme = useTheme()
@@ -61,15 +50,14 @@ export function CameraPanel({
   const [facing, setFacing] = useState<CameraFacing>('front')
   const [state, setState] = useState<State>(held ? 'review' : 'opening')
   const [seconds, setSeconds] = useState(0)
-  const [left, setLeft] = useState<number | null>(null) // ms until it stops by itself, once measured
+  const [left, setLeft] = useState<number | null>(null)
   const [problem, setProblem] = useState(note)
   const [photo, setPhoto] = useState<{ uri: string; width: number; height: number } | null>(null)
   const [take, setTake] = useState<Recorded | null>(held ?? null)
   const [preview, setPreview] = useState<string[] | null>(null)
   const recording = useRef<VideoRecording | null>(null)
-  const live = useRef(false) // the camera on screen gave its picture
+  const live = useRef(false)
 
-  // a held recording plays here as the room would play it, before Send
   useEffect(() => {
     if (!held || !media?.localClip) return
     let alive = true
@@ -80,13 +68,10 @@ export function CameraPanel({
     return () => {
       alive = false
     }
-    // the take it opened with, once
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const busy = state === 'recording' || state === 'review' || state === 'sending'
-  // the camera's picture, unless the review shows the photo or the recording in its place (or a
-  // held recording's, still being made ready: no camera opens for it)
   const cameraShown = !(
     state === 'review' &&
     ((mode === 'photo' && photo) || (mode === 'video' && (preview || held)))
@@ -101,7 +86,6 @@ export function CameraPanel({
       const ms = recording.current?.elapsed() || 0
       const elapsed = Math.floor(ms / 1000)
       setSeconds(elapsed)
-      // 1.0.15: the time left, at the rate its pieces really came (media's left), or the time's
       const byBytes = recording.current?.left?.() ?? null
       setLeft(byBytes === null ? null : Math.min(byBytes, MAX_SECONDS * 1000 - ms))
       if (elapsed >= MAX_SECONDS) stop()
@@ -129,7 +113,6 @@ export function CameraPanel({
     }
   }
 
-  // full: it reached the most a video message holds, so it stopped by itself (and says so)
   const stop = async (full = false) => {
     const current = recording.current
     recording.current = null
@@ -139,8 +122,6 @@ export function CameraPanel({
       setState('ready')
       return
     }
-    // Never past MAX_BYTES, whatever the encoder made: the last pieces go (a WebM cut after a
-    // piece still plays), as the desktop's recorder.js does
     let bytes = recorded.pieces.reduce((sum, piece) => sum + bytesOf(piece), 0)
     const over = bytes > MAX_BYTES
     while (bytes > MAX_BYTES && recorded.pieces.length > 1) {
@@ -196,8 +177,6 @@ export function CameraPanel({
     }
   }
 
-  // Record again (or Retake): the camera opens again (unless the review left it on screen), and
-  // its button waits for its picture
   const again = () => {
     setTake(null)
     setPreview(null)
@@ -430,7 +409,6 @@ function PanelButton({
         borderRadius: theme.android ? 24 : 14,
         alignItems: 'center',
         justifyContent: 'center',
-        // over the camera: pressed a fill, off recoloured (M6), never a fade
         backgroundColor: primary
           ? disabled
             ? theme.btnPrimaryBgOff

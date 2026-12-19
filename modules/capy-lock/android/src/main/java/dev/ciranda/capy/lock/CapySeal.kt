@@ -1,9 +1,3 @@
-// What the worker asks main to seal on a computer (capy-worker's seal.js: a secure room's
-// room.json, a linked device's device-identity.json; 0.0.3: the 24 words, words.js), sealed here instead: AES-256-GCM under a key
-// the Android Keystore makes and keeps (it never leaves it: hardware-backed where the phone has
-// it), the Keystore's own random 12-byte IV before the text sealed and its tag. A file sealed here
-// opens only on this phone, with this install of Capy: an uninstall takes the key with it.
-// The documented AndroidKeyStore provider (KeyGenParameterSpec, Cipher "AES/GCM/NoPadding").
 package dev.ciranda.capy.lock
 
 import android.security.keystore.KeyGenParameterSpec
@@ -20,7 +14,6 @@ object CapySeal {
   private const val TRANSFORM = "AES/GCM/NoPadding"
   private const val IV = 12
 
-  // The Keystore key by its alias, made the first time
   @Synchronized
   fun key(alias: String): SecretKey {
     val store = KeyStore.getInstance(STORE).apply { load(null) }

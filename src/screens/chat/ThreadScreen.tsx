@@ -1,9 +1,3 @@
-// B5, a thread (12.10, the desktop's chat/thread.js as a page of its own): the message it hangs from
-// on top, "2 replies", its replies under it (deleted ones too, as the room's list shows them), and a
-// composer of its own with "Also send to the room". A reply is a message of the room like any other
-// (signed, sealed with its own key, deletable, replicated) that names the thread's first message;
-// the room's list doesn't show it unless it was also sent there. Read here, the room's thread line
-// stops saying it's new. Since 1.0.21 your own reply's Edit opens in this composer.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AppState,
@@ -18,21 +12,16 @@ import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/nativ
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../../theme/theme'
 import { t } from '../../i18n'
-import {
-  isBlocked,
-  setThreadRead,
-  startsGroup,
-  threadsOf,
-  useRoom,
-  onEvent
-} from '../../store/rooms'
+import { isBlocked, startsGroup, threadsOf, useRoom, onEvent } from '../../store/rooms'
+import { setThreadRead } from '../../store/roomPrefs'
 import { Icon, Screen, T, TopBar } from '../../ui'
-import { MessageRow, lookOf } from './parts/Bubble'
+import { MessageRow } from './parts/Bubble'
+import { lookOf } from './parts/bubbleLook'
 import { Composer } from './parts/Composer'
 import { ActionsSheet } from './parts/ActionsSheet'
 import { WhoReacted } from './parts/Reactions'
 import { Viewer, type ViewerItem } from './parts/Viewer'
-import { Divider } from './parts/MessageList'
+import { Divider } from './parts/Lines'
 import { PendingFiles } from './parts/PendingFiles'
 import { Toast, useToast } from './parts/Toast'
 import { TranslatePick } from './parts/TranslatePick'
@@ -45,7 +34,7 @@ import { jobs, jobsOf } from './lib/files'
 import { kept } from './lib/kept'
 import { useKeyboardLift } from '../../ui/keyboard'
 
-const END_SLACK = 80 // dp from the end that still counts as showing the last reply
+const END_SLACK = 80
 
 type Row =
   | { kind: 'message'; key: string; message: any; first: boolean; last: boolean }
@@ -71,13 +60,10 @@ export function ThreadScreen() {
   const [keyboard, setKeyboard] = useState(false)
   const texts = pendingTexts.use(roomId)
   const fileJobs = jobs.use(roomId)
-  kept.use(roomId) // your sends no blind peer holds yet: each bubble's look says so (0.0.4 item 9)
-  const held = swiping.use() // a message swiped to reply: the list holds still (0.0.4 item 1)
+  kept.use(roomId)
+  const held = swiping.use()
   const list = useRef<FlatList<any>>(null)
   const atEnd = useRef(true)
-  // A reply was chosen: the list keeps to its last reply until a finger scrolls it, through rows
-  // that render late and the keyboard coming up (a scroll event from a frame of the keyboard's
-  // animation would otherwise say it left the end)
   const toEnd = useRef(false)
   const listHeight = useRef(0)
 
@@ -90,11 +76,8 @@ export function ThreadScreen() {
       Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
       () => setKeyboard(false)
     )
-    // onLayout's scroll to the end comes while the list still shrinks for the keyboard (iOS animates
-    // the padding over several frames), so it stops a keyboard short: once the keyboard is up, the
-    // last reply showing before goes just above the composer again
+    // iOS animates the keyboard's padding over several frames, so onLayout's scroll stops a keyboard short
     const shown = Keyboard.addListener('keyboardDidShow', () => {
-      // the native list's own end: the FlatList's kept a height from a frame of the animation
       if (!atEnd.current) return
       const native = list.current?.getNativeScrollRef() as any
       native?.scrollToEnd({ animated: true })
@@ -138,7 +121,6 @@ export function ThreadScreen() {
             ? t('1 reply')
             : t('{count} replies', { count })
     })
-    // everything that hangs from it, the deleted ones too ("Message deleted")
     const replies = room.history.filter(
       (message) => message.thread === rootId && !isBlocked(room, message)
     )
@@ -195,10 +177,8 @@ export function ThreadScreen() {
       })
     }
     return out
-    // the room is mutable: its revision says it changed
   }, [room, room?.rev, rootId, count, texts, fileJobs, roomId])
 
-  // Read here: the room's thread line stops saying it's new
   const read = useCallback(() => {
     if (!room || !thread || AppState.currentState !== 'active') return
     const newest = thread.replies[thread.replies.length - 1]
@@ -211,7 +191,6 @@ export function ThreadScreen() {
     (message: any) => {
       setSelected(null)
       replyTo(roomId, message, rootId)
-      // the thread's list goes to its newest message, where the composer is
       toEnd.current = true
       atEnd.current = true
       list.current?.scrollToEnd({ animated: false })
@@ -249,8 +228,6 @@ export function ThreadScreen() {
       />
       <KeyboardAvoidingView
         style={{ flex: 1, backgroundColor: theme.bg, paddingBottom: keyboardInset }}
-        // Android lifts the screen above the keyboard itself (ui/keyboard.ts useKeyboardLift): edge
-        // to edge, the window doesn't resize for it
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View style={{ flex: 1, overflow: 'hidden' }}>
@@ -259,8 +236,6 @@ export function ThreadScreen() {
             ref={list}
             data={rows}
             scrollEnabled={!held}
-            // the composer grew or shrank: the list takes the space at once, its last reply kept
-            // just above the composer when it was showing (0.0.4 item 4)
             onScroll={(event) => {
               const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent
               atEnd.current =

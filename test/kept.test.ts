@@ -1,7 +1,3 @@
-// What you sent that no blind peer holds yet (src/screens/chat/lib/keptRules.ts, 0.0.4 item 9): a
-// voice message, a video message or files stay "Sending…", and Capy keeps going in the background,
-// until the worker wrote them and a blind peer connected to this phone holds them, as the worker's
-// get-blind-peers counts say. Run with `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -39,16 +35,14 @@ test('one of two blind peers holding it is enough', () => {
 })
 
 test('already missing bytes before the send: held once it misses no more and gained the send', () => {
-  // it missed 3000 bytes of an old core before; the send added 1200
   const base = baselineOf([peer(10000, 7000)])
-  assert.equal(holds([peer(11200, 7000)], base, 1200), false) // nothing of the send yet
-  assert.equal(holds([peer(11200, 7600)], base, 1200), false) // half of it
-  assert.equal(holds([peer(11200, 8200)], base, 1200), true) // all of it: missing 3000 again
+  assert.equal(holds([peer(11200, 7000)], base, 1200), false)
+  assert.equal(holds([peer(11200, 7600)], base, 1200), false)
+  assert.equal(holds([peer(11200, 8200)], base, 1200), true)
 })
 
 test('catching up on what it missed before is not taken for the send', () => {
   const base = baselineOf([peer(10000, 7000)])
-  // it got 1000 of the old bytes and none of the send: it misses 3200, more than before
   assert.equal(holds([peer(11200, 8000)], base, 1200), false)
 })
 

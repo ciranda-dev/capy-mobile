@@ -1,16 +1,13 @@
-// The line under a message that has replies in a thread (12.10, the desktop's messages.js
-// threadLine): the faces of who replied (up to three), "3 replies · 2 min" and, with news in it,
-// "2 new"; a tap opens the thread. mobile.css .thread
 import { useEffect, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { t } from '../../../i18n'
 import { getMe } from '../../../store/me'
-import { authorOf, threadUnread, type Room, type Thread } from '../../../store/rooms'
+import { authorOf, type Room, type Thread } from '../../../store/rooms'
+import { threadUnread } from '../../../store/roomPrefs'
 import { sinceOf } from '../../../store/format'
 import { Avatar, T } from '../../../ui'
 
-// The thread lines say how long ago their last reply was: they redraw every 30 s
 function useNow(every = 30000) {
   const [now, setNow] = useState(Date.now())
   useEffect(() => {

@@ -1,17 +1,3 @@
-// The pure side of a call's shared notes (11.7), the desktop's renderer/js/views/call/
-// note-model.js: a document of blocks that everyone in the call edits together. A block is
-// { id, kind, text, done, owner, task, pos, deleted, base, at, by } as the worker sends it
-// (workers/lib/account.js getNote): `by` the identity that wrote this version of it, `at` when,
-// `base` the `at` of the version its writer was looking at.
-//
-// How two people typing in the same block are kept from losing words (the desktop's rule):
-//  1. While someone types in a block, their app tells the others over presence; the others' apps
-//     lock that block for LOCK_FOR after the last word.
-//  2. If two start in the same moment, the smaller identity key keeps the block and the other's
-//     words move into a new line right below (`yields`).
-//  3. When two edits of one block still crossed, the room keeps the newer one and the app of the
-//     one that lost puts their words in a new line (`lostEdit`).
-
 export type Kind = 'heading' | 'text' | 'bullet' | 'check'
 export type Block = {
   id: string
@@ -36,7 +22,6 @@ export const DRAFT_EVERY = 150
 
 const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz'
 
-// A place between two others, as the worker's rules.noteBetween; null when the gap is used up
 export function between(before: string | null, after: string | null) {
   const low = before || ''
   const append = typeof after !== 'string'
@@ -56,14 +41,12 @@ export function between(before: string | null, after: string | null) {
   return null
 }
 
-// `count` places in order, none ending in 0 (as rules.noteSpread)
 export function spread(count: number) {
   const places: string[] = []
   for (let i = 0; i < count; i++) places.push((i * 1296 + 1314).toString(36).padStart(4, '0'))
   return places
 }
 
-// The blocks to show: not removed, by place (then id, so every device agrees)
 export function lines<B extends { deleted?: boolean; pos: string; id: string }>(blocks: B[]) {
   return [...blocks]
     .filter((block) => !block.deleted)
@@ -92,7 +75,6 @@ export function covers(block: Record<string, any>, fields: Record<string, any>) 
   return Object.keys(fields).every((key) => block[key] === fields[key])
 }
 
-// '# ' a heading, '- ' or '* ' a bullet, '[] ' or '[ ] ' a checkbox
 export function shortcut(text: string): { kind: Kind; text: string } | null {
   const match = /^(#{1,3} |[-*] |\[ ?\] )/.exec(text)
   if (!match) return null
@@ -135,8 +117,6 @@ export function ownerKept(
   return person?.name && text.includes('@' + person.name) ? owner : ''
 }
 
-// ---- Who is typing where (presence)
-
 export type Draft = { id: string; text: string; until: number }
 
 export function takeDraft(
@@ -162,8 +142,6 @@ export function yields(me: string, other: string) {
   return other < me
 }
 
-// ---- A write that crossed another
-
 export type Written = { text: string; base: number; at: number | null }
 
 export function lostEdit(mine: Written | undefined, block: Block, me: string) {
@@ -177,7 +155,6 @@ export function seenBySomeone(mine: Written | undefined, block: Block, me: strin
   return mine.at !== null ? block.base >= mine.at : block.base > mine.base
 }
 
-// The document as plain text, to copy or save
 export function plainText(
   blocks: Block[],
   nameOf: (key: string) => string,
@@ -196,8 +173,6 @@ export function plainText(
     })
     .join('\n')
 }
-
-// ---- Templates, one per kind of meeting
 
 export const TEMPLATE_IDS = ['daily', 'one-on-one', 'planning', 'interview', 'retro'] as const
 
@@ -253,7 +228,6 @@ export function templates(t: (text: string) => string) {
   } as Record<string, { label: string; hint: string; blocks: Seed[] }>
 }
 
-// The blocks that start a document from a template: the same ids on every device (`tpl-0`…)
 export function startOps(blocks: Seed[]) {
   const places = spread(blocks.length)
   return blocks.map((block, i) => ({
@@ -269,9 +243,7 @@ export function startOps(blocks: Seed[]) {
   }))
 }
 
-// A new block id: nobody else picks the same (the room keeps the first copy of an id). The
-// desktop draws 6 random bytes with crypto.getRandomValues; React Native's Hermes has it only with
-// a polyfill, so Math.random's 6 base-36 pairs stand in (an id only has to differ from the others)
+// Hermes has crypto.getRandomValues only with a polyfill, so Math.random stands in for an id
 export function newId() {
   let out = 'b'
   for (let i = 0; i < 6; i++) {

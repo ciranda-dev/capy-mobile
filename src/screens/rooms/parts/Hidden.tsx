@@ -1,6 +1,3 @@
-// The privacy screen (10.15) over a line of text: while it's on, the words are covered by a quiet
-// bar of the same size (nothing moves when it goes on or off, 10.8) and a screen reader doesn't read
-// them. The desktop blurs with CSS; React Native has no blur without a native module, so a bar.
 import type { ReactNode } from 'react'
 import { View, type ViewStyle } from 'react-native'
 import { useTheme } from '../../../theme/theme'

@@ -1,8 +1,3 @@
-// Room info → Edit: renaming a room (1.0.4, the desktop's chat/rename.js) and its picture (1.0.8,
-// chat/room-photo.js), for its owner or an admin (a secure room's owner alone). The picture is cut
-// on this phone to a small square WebP (src/lib/photo.ts) and shown as the room will look before it
-// goes; Save sends what changed ('rename-room', 'set-room-photo'), and every member's app follows.
-// The worker checks who may, and says why when it refuses.
 import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -32,16 +27,13 @@ export function EditRoomScreen() {
   const navigation = useNavigation<any>()
   const room = useRoom(useRoomId())
   const [name, setName] = useState(room?.name || '')
-  // undefined: the picture as it is; null: taken off; a Photo: a new one
   const [photo, setPhoto] = useState<Photo | null | undefined>(undefined)
   const [menu, setMenu] = useState(false)
   const [problem, setProblem] = useState('')
-  // a picture's row runs once the sheet is gone: the system's picker opens over the screen
   const later = useAfterClose(() => setMenu(false))
   useEffect(() => {
     if ((!room || !mayRun(room)) && navigation.canGoBack()) navigation.goBack()
   }, [room, navigation])
-  // The worker refuses a rename or a picture with a sentence (who may, a name too long…)
   useEffect(
     () =>
       onEvent((event) => {

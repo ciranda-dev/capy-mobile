@@ -1,8 +1,3 @@
-// The call's video on the phone (src/media/rules.ts, used by src/media/call.ts): how often someone's
-// picture is drawn (createDrawGate), what your camera sends each person in a big call (shareFor,
-// the desktop's adapt.js) and its bitrate's ceiling (createRate's cap). Each measured over a
-// minute of frames as they really come: at a camera's pace with the network's jitter.
-// Run with `npm run test:unit` (Node's own test runner, the TypeScript stripped by Node).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -14,8 +9,6 @@ import {
   shareFor
 } from '../src/media/rules.ts'
 
-// Frames of a camera at `fps` over `seconds`, each late by up to `jitter` ms (a fixed sequence, so
-// every run is the same), in the order they come
 function arrivals(fps: number, seconds: number, jitter: number) {
   let seed = 7
   const random = () => {
@@ -27,7 +20,6 @@ function arrivals(fps: number, seconds: number, jitter: number) {
   return out.sort((a, b) => a - b)
 }
 
-// What a gate draws of those frames: how many a second, and the longest wait between two
 function drawn(times: number[], take: (now: number) => boolean) {
   let count = 0
   let last: number | null = null
@@ -42,7 +34,6 @@ function drawn(times: number[], take: (now: number) => boolean) {
   return { perSecond: count / seconds, gap }
 }
 
-// 0.0.3's gate (src/media/call.ts before 0.0.4): drawn once 60 ms passed since the last one drawn
 function before() {
   let shownAt = -Infinity
   return (now: number) => {
@@ -53,7 +44,6 @@ function before() {
 }
 
 test('a desktop camera is drawn at the rate it comes, not halved', () => {
-  // the desktop sends 24 frames a second up to 4 people, 20 up to 8, 15 past that (adapt.js)
   for (const fps of [15, 20, 24]) {
     const times = arrivals(fps, 60, 12)
     const old = drawn(times, before())
@@ -77,7 +67,6 @@ test('two frames that come together after a hiccup are both drawn', () => {
   assert.equal(gate.take(0), true)
   assert.equal(gate.take(42), true)
   assert.equal(gate.take(84), true)
-  // the network held two: they come 2 ms apart
   assert.equal(gate.take(170), true)
   assert.equal(gate.take(172), true)
   assert.equal(gate.take(210), true)
@@ -100,10 +89,8 @@ test('what the camera sends each person shrinks as more take it (adapt.js shareF
   assert.deepEqual(at(9), { max: 266666, longest: 640, framerate: 15 })
   assert.deepEqual(at(13), { max: 184615, longest: 480, framerate: 15 })
   assert.deepEqual(at(40), { max: 150000, longest: 480, framerate: 15 })
-  // nobody, or a count the worker didn't give: as for one
   assert.deepEqual(shareFor(0, CAMERA), at(1))
   assert.deepEqual(shareFor(null, CAMERA), at(1))
-  // the whole send stays under what a phone's uplink is asked to carry, down to the lowest bitrate
   for (let n = 1; n <= 16; n++) {
     assert.ok(at(n).max * n <= Math.max(CAMERA_SEND, CAMERA.min * n), 'people ' + n)
   }
@@ -111,7 +98,7 @@ test('what the camera sends each person shrinks as more take it (adapt.js shareF
 
 test('the camera never sends 30 frames a second: a worker up to 1.0.18 takes at most 60 in 2 s', () => {
   for (let n = 1; n <= 64; n++) assert.ok(shareFor(n, CAMERA).framerate <= 24)
-  assert.equal(keyEveryOf(24), 72) // the desktop's 72 at 24: 3 s
+  assert.equal(keyEveryOf(24), 72)
   assert.equal(keyEveryOf(20), 60)
   assert.equal(keyEveryOf(15), 45)
 })
@@ -122,7 +109,7 @@ test('a lower ceiling takes the bitrate down at once, a higher one lets it climb
   assert.equal(rate.bitrate, 200000)
   assert.equal(rate.cap(150000), true)
   assert.equal(rate.bitrate, 150000)
-  assert.equal(rate.cap(100000), false) // never under the least
+  assert.equal(rate.cap(100000), false)
   assert.equal(rate.cap(600000), false)
   rate.update('good', 0)
   let applied: number = rate.bitrate

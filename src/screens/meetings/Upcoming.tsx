@@ -1,10 +1,3 @@
-// B9 · Upcoming, the second tab (the desktop's schedule/upcoming.js): every room's meetings, day
-// by day from today, each with its time, its room and your answer (Going / Maybe inline, the three
-// behind your answer), Join while its call can be joined; over them a strip of this week and the
-// next, its days dotted where something is, which opens to the whole month to look around in and
-// pick a day. Times are this phone's; a meeting set in another zone says so. Schedule a meeting is
-// the nav bar's button on iOS and the FAB on Android (spec §3). Over the days, the proposals still
-// waiting for a time (1.0.21, find a time), which have no date yet.
 import { useEffect, useMemo, useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -39,7 +32,6 @@ import { MeetingRow } from './parts/MeetingRow'
 import { Glyph } from './parts/Glyph'
 import { WaitingForTime } from './parts/WaitingForTime'
 
-// The occurrences of [from, to): from the list while it reaches, else asked for once
 function useRange(from: number, to: number, list: Item[], enabled = true) {
   const listFrom = startOfDay(Date.now())
   const inside = !enabled || (from >= listFrom && to <= listFrom + WINDOW)
@@ -49,7 +41,7 @@ function useRange(from: number, to: number, list: Item[], enabled = true) {
     if (inside || fetched?.key === key) return
     let live = true
     fetchRange(from, to)
-      .catch(() => [] as Item[]) // no answer: the days show empty, not "Looking…" for ever
+      .catch(() => [] as Item[])
       .then((items) => live && setFetched({ key, items }))
     return () => {
       live = false
@@ -99,7 +91,6 @@ export function Upcoming() {
   const rooms = listedRooms()
   const canSchedule = rooms.length > 0
 
-  // The strip: this week's Monday and two weeks on; the month: its first to the next first
   const monday = mondayOf(now)
   const stripTo = startOfDay(monday + 14 * DAY + DAY / 2)
   const monthEnd = useMemo(() => {
@@ -122,7 +113,6 @@ export function Upcoming() {
       picked !== null ? { date: isoDate(picked) } : undefined
     )
 
-  // From today on: what's on or coming, and today's that ended (their minutes)
   const today = startOfDay(now)
   const coming = list.filter((item) => item.start >= today || item.end > now || item.callId)
   const days = byDay(coming)
@@ -295,7 +285,6 @@ function Day({ title, items, now }: { title: string; items: Item[]; now: number 
   )
 }
 
-// iOS: the nav bar's button
 function ScheduleButton({ disabled, onPress }: { disabled: boolean; onPress: () => void }) {
   const theme = useTheme()
   return (
@@ -320,7 +309,6 @@ function ScheduleButton({ disabled, onPress }: { disabled: boolean; onPress: () 
   )
 }
 
-// Android: the FAB (mobile.css .fab: 56, 16 radius, the accent, at the end corner)
 function Fab({ disabled, onPress }: { disabled: boolean; onPress: () => void }) {
   const theme = useTheme()
   return (

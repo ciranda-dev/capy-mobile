@@ -1,9 +1,4 @@
-// The AI worklet and its pipe: the desktop's workers/qvac.js (README.md) in a second Bare
-// worklet (src/worker/worklet.ts, its pipe handled off the JavaScript thread), started the first time something needs it and let go of when
-// nothing has for a while. In the desktop's dialect (renderer/js/ai.js): one JSON object per frame,
-// `t` the tag; a request is answered by the frame with its id (or, for a load and the status, its
-// kind). It survives a Fast Refresh: the worklet and its pipe live on globalThis, so a module
-// evaluated again finds them instead of starting a second engine on the same files.
+// the worklet lives on globalThis so a Fast Refresh doesn't start a second engine on the same files
 import FramedStream from 'framed-stream'
 import b4a from 'b4a'
 import { Paths } from 'expo-file-system'
@@ -31,9 +26,8 @@ const held: Held = ((globalThis as any)[KEY] ??= {
 const waiting = new Map<string, Waiting>()
 const listeners = new Set<(frame: Frame) => void>()
 let onStart: (() => void) | null = null
-const CLOSE_WAIT = 15000 // ms the worklet gets to let its model go before we stop waiting
+const CLOSE_WAIT = 15000
 
-// Whether this build has the worklet's bundle (npm run bundle:qvac)
 export function built() {
   return typeof bundle === 'string' && bundle.length > 0
 }
@@ -42,9 +36,7 @@ export class AiError extends Error {
   cancelled = false
   noModel = false
   unavailable = false
-  noRoom = false // the model couldn't get the memory it needs on this phone (errors.ts)
-  // 1.0.21: what the worklet says stood in the way, for an answer in Capy's own words (a message's
-  // translation: 'empty', 'language', 'no-pair', 'no-model'), and the Bergamot models it needs
+  noRoom = false
   code: string | null = null
   models: string[] = []
 }
@@ -53,9 +45,6 @@ function errorOf(message: string, flags: Partial<AiError> = {}) {
   return Object.assign(new AiError(message), flags)
 }
 
-// What QVAC gets as its home, as @qvac/sdk's Expo client gives it a directory of the app's: the one
-// device.ts names (out of the backups: iOS the documents with .qvac marked, Android the no-backup
-// files), set before the worklet starts; the documents directory in a build without that module
 let home: string | null = null
 
 export function setHome(path: string | null) {
@@ -68,18 +57,15 @@ export function homeDir() {
   )
 }
 
-// Set to null when it is terminated (Worklet.terminated isn't in bare-kit's type declarations)
 export function running() {
   return held.worklet !== null
 }
 
-// Starts the worklet unless it runs; `configure` sends what it needs first
 export function start() {
   if (running()) return
   if (!built()) throw errorOf('The AI is not in this build', { unavailable: true })
   const worklet = createWorklet('ai')
   worklet.start('/qvac.bundle', bundle, [
-    // the argv QVAC's engine reads under bare-kit (see README.md)
     'react-native-bare-kit',
     'worker.js',
     JSON.stringify({ HOME_DIR: homeDir() })
@@ -110,7 +96,6 @@ export function send(frame: Frame | string) {
   held.pipe?.write(typeof frame === 'string' ? frame : JSON.stringify(frame))
 }
 
-// A request answered by the frame with the same id (`key`)
 export function ask(key: string, frame: Frame): Promise<Frame> {
   return new Promise((resolve, reject) => {
     const before = waiting.get(key)
@@ -173,9 +158,6 @@ held.dispatch = (frame) => {
   }
 }
 
-// Lets the model go and terminates the worklet: 'pear:shutdown' first, and only once it says
-// 'closed' (QVAC let go of everything) is it terminated; a worklet that doesn't answer is left
-// running rather than torn down under an addon (README.md)
 export function stop(): Promise<void> {
   if (!running()) return Promise.resolve()
   if (held.closing) return held.closing

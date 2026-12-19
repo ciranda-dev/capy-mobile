@@ -1,9 +1,3 @@
-// Room info → Meetings: the room's meetings. First what is scheduled (the meetings area's state: each
-// meeting's next occurrence, opening its details, and + to schedule one), then the desktop's
-// Meetings panel (11.4, chat/insights.js): the meetings held, one by one, and a repeating one over
-// time, its latest six against the five before, with who talks and who stays quiet, worked out by
-// the worker ('get-insights', series.js) from when each person's own voice detector heard them, so
-// everyone sees the same numbers. "Your speaking" is yours alone. Never a number for the whole room.
 import { useCallback, useEffect, useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -56,7 +50,6 @@ function Meetings({ room }: { room: Room }) {
       you: records(message.you)
     })
   })
-  // A call ended, or its minutes came: read them again
   bus.useWorker('calls', (message) => {
     if (message.roomId === room.id) ask()
   })
@@ -210,8 +203,6 @@ function Label({ children }: { children: string }) {
   )
 }
 
-// A repeating meeting: its latest six as bars (how long each ran, a line where it was planned to
-// end), the latest against the five before it, and who talks and who stays quiet
 function SeriesCard({
   room,
   series,
@@ -370,7 +361,6 @@ function SeriesCard({
   )
 }
 
-// One held meeting: what it was, when, how long against what was planned, who talked, tasks
 function MeetingRow({
   room,
   item,
@@ -452,7 +442,6 @@ function MeetingRow({
   )
 }
 
-// Your speaking over your latest meetings: yours alone, from your own transcript
 function YourSpeaking({ you, onOpen }: { you: any[]; onOpen: (callId: string) => void }) {
   const theme = useTheme()
   return (

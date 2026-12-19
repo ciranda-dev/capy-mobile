@@ -1,12 +1,4 @@
-// 0.0.3 · Your words didn't open on this phone (NEXT-ROUND-MOBILE-0.0.2 item 15): the worker keeps
-// the 24 words sealed by this phone's keychain (capy-worker's words.js, answered by the lock
-// module's seal), and at this start the keychain didn't open them (its key gone: another install,
-// a reset), so nobody is signed in (the identity's wordsLocked). In the welcome's place, as Removed
-// is: the plain reason, then the way back, Recovery with the 24 words, lit; Try again, for a
-// keychain that may answer now; and a new identity, quiet. Nothing here writes the words anywhere:
-// a Recovery seals them again. No Link to my account (0.0.4 C3, as the desktop's 1.0.15
-// locked.js): the worker's start reads the sealed words before a linked device's file, so a phone
-// linked while they are still here would land on this screen again at its next start
+// no Link here: the worker reads sealed words before a linked device's file, so it would land here again
 import { useState } from 'react'
 import { View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -24,7 +16,6 @@ export function Locked() {
     resetFlow()
     navigation.navigate(screen)
   }
-  // The worker reads the sealed words again and says who is here: in, or still locked
   const retry = async () => {
     if (trying) return
     setTrying(true)

@@ -1,12 +1,5 @@
-// The on-device AI's sentences that only a phone says (0.0.2 item 7: Notes & AI's models and
-// verdicts, what this phone prepares after a call, Ask, caption translation, and the AI worklet's
-// sentences for a phone), keyed by the English text. i18n.ts merges it with the
-// areas' files under the desktop's dictionaries. The words follow the desktop's own translations of
-// the same lines on a computer ("neste computador" → "neste celular", "en esta computadora" → "en
-// este teléfono", "على هذا الكمبيوتر" → "على هذا الهاتف"; ata, acta, محضر).
 export default {
   'pt-BR': {
-    // 0.0.4 item 18: the engine's memory errors as sentences, and what after-call says (errors.ts)
     'This phone ran out of memory for the notes model. A lighter one may fit (Settings → Notes & AI); the minutes a computer in the room writes show here too.':
       'Este celular ficou sem memória para o modelo de notas. Um mais leve pode caber (Ajustes → Notas e IA); a ata que um computador na sala escreve aparece aqui também.',
     'Not tried: the notes model ran out of memory on this phone.':
@@ -17,12 +10,10 @@ export default {
       'Mais pesado que um modelo que fez o Capy fechar neste celular',
     'No model is on this phone yet; {free} is free.':
       'Ainda não há modelo neste celular; {free} estão livres.',
-    // Prepare me (meetings/parts/PrepareCard.tsx)
     'Writing it on this phone…': 'Escrevendo neste celular…',
     'AI · ON THIS PHONE': 'IA · NESTE CELULAR',
     'Download a notes model in Settings → Notes & AI for a short summary.':
       'Baixe um modelo de notas em Ajustes → Notas e IA para ter um resumo curto.',
-    // models.ts
     'Quickest, for a phone short on memory': 'O mais rápido, para um celular com pouca memória',
     'Faster, lighter notes, for a phone short on memory':
       'Notas mais rápidas e leves, para um celular com pouca memória',
@@ -38,7 +29,6 @@ export default {
       'O celular está economizando bateria: as notas esperam isso acabar',
     'The battery is low: the notes wait for a charger':
       'A bateria está fraca: as notas esperam um carregador',
-    // the verdicts (settings/parts/ModelCard.tsx)
     'Runs well on this phone': 'Roda bem neste celular',
     'Should run on this phone: its memory has room for it':
       'Deve rodar neste celular: a memória dele tem espaço para ele',
@@ -53,7 +43,6 @@ export default {
     'Downloaded · tap to use it': 'Baixado · toque para usar',
     'Download {model}': 'Baixar {model}',
     'Remove {model}': 'Remover {model}',
-    // Notes & AI (settings/Notes.tsx)
     'Transcripts and minutes of your calls, written on this phone.':
       'Transcrições e atas das suas chamadas, escritas neste celular.',
     'When a call ends and Capy is open, this phone writes your own minutes, then gets the suggestions and the chapters ready. If the room has no minutes yet, yours are shared with it. Nothing in them becomes a task or a decision until someone adds it.':
@@ -98,7 +87,6 @@ export default {
       'As legendas são traduzidas neste celular com os modelos Bergamot da Mozilla (MPL 2.0), um para cada sentido. Uma legenda dita em outro idioma passa pelo inglês, então também precisa do modelo dela para o inglês. Nada é baixado sozinho.',
     'Asking about a room’s calls uses EmbeddingGemma, a model by Google that downloads once and runs on this phone. Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms.':
       'Perguntar sobre as chamadas de uma sala usa o EmbeddingGemma, um modelo do Google que é baixado uma vez e roda neste celular. O Gemma é fornecido sob e sujeito aos Termos de Uso do Gemma, em ai.google.dev/gemma/terms.',
-    // a call's notes (call/Notes.tsx, call/parts/PhoneNotes.tsx)
     'Written on this phone': 'Escrita neste celular',
     'Write them now, on this phone. If the room has no minutes of this call yet, everyone in it gets yours.':
       'Escreva a ata agora, neste celular. Se a sala ainda não tem ata desta chamada, todos nela recebem a sua.',
@@ -114,14 +102,12 @@ export default {
     'OPEN QUESTION': 'PERGUNTA EM ABERTO',
     'Not enough free memory right now. Close other apps and try again.':
       'Não há memória livre suficiente agora. Feche outros apps e tente de novo.',
-    // Ask (rooms/parts/AskCard.tsx)
     'Search the calls and messages, or press Ask for an answer written on this phone.':
       'Pesquise nas chamadas e mensagens, ou aperte Perguntar para ter uma resposta escrita neste celular.',
     'Ask needs the search model and a notes model on this phone: Settings → Notes & AI.':
       'Perguntar precisa do modelo de pesquisa e de um modelo de notas neste celular: Ajustes → Notas e IA.',
     'Reading the room’s calls on this phone…': 'Lendo as chamadas da sala neste celular…',
     'Nothing in this room’s calls is about that.': 'Nada nas chamadas desta sala fala disso.',
-    // the AI worklet's sentences on a phone (capy-worker lib/phone.js, workers/qvac.js)
     'A phone doesn’t do this: a computer in the room does':
       'Um celular não faz isso: um computador na sala faz',
     'Not during a call on this phone': 'Não durante uma chamada neste celular',
@@ -131,7 +117,6 @@ export default {
     'The AI is not in this build': 'A IA não está nesta versão'
   },
   es: {
-    // 0.0.4 item 18: the engine's memory errors as sentences, and what after-call says (errors.ts)
     'This phone ran out of memory for the notes model. A lighter one may fit (Settings → Notes & AI); the minutes a computer in the room writes show here too.':
       'Este teléfono se quedó sin memoria para el modelo de notas. Uno más liviano puede caber (Configuración → Notas e IA); el acta que escribe una computadora en la sala también aparece aquí.',
     'Not tried: the notes model ran out of memory on this phone.':
@@ -250,7 +235,6 @@ export default {
     'The AI is not in this build': 'La IA no está en esta versión'
   },
   ar: {
-    // 0.0.4 item 18: the engine's memory errors as sentences, and what after-call says (errors.ts)
     'This phone ran out of memory for the notes model. A lighter one may fit (Settings → Notes & AI); the minutes a computer in the room writes show here too.':
       'نفدت ذاكرة هذا الهاتف أمام نموذج الملاحظات. قد يتسع له نموذج أخف (الإعدادات ← الملاحظات والذكاء الاصطناعي)، ويظهر هنا أيضًا المحضر الذي يكتبه كمبيوتر في الغرفة.',
     'Not tried: the notes model ran out of memory on this phone.':
