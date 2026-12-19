@@ -237,6 +237,10 @@ function repositoryOf(pkg, hosts) {
     .replace(/#.*$/, '')
 }
 
+function versionsOf(entry) {
+  return entry.versions || [entry.version]
+}
+
 function addonOf(addons, name) {
   const wild = Object.keys(addons).find(
     (key) => key.endsWith('*') && name.startsWith(key.slice(0, -1))
@@ -299,6 +303,7 @@ module.exports = {
   authorOf,
   repositoryOf,
   addonOf,
+  versionsOf,
   unique,
   readJSON,
   readText
