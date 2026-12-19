@@ -1,4 +1,5 @@
 import { Pressable, View } from 'react-native'
+import { useNavigation } from '@react-navigation/native'
 import { Button, Chip, Icon, T } from '../../../ui'
 import { useTheme } from '../../../theme/theme'
 import { t } from '../../../i18n'
@@ -48,6 +49,7 @@ export function ModelCard({
   onRemove: () => void
 }) {
   const theme = useTheme()
+  const navigation = useNavigation<any>()
   const good = state.verdict === 'runs' || state.verdict === 'fits'
   const warn = state.verdict === 'heavy' || state.verdict === 'closed' || state.verdict === 'bigger'
   const labels = ['Download', 'Try again', 'Cancel', 'Remove']
@@ -195,7 +197,14 @@ export function ModelCard({
               {t("Couldn't download it: {reason}", { reason: t(state.failed) })}
             </T>
           ) : (
-            <T size={12} faint numberOfLines={2}>
+            <T
+              size={12}
+              color={theme.accent}
+              numberOfLines={2}
+              accessibilityRole='link'
+              accessibilityHint={t('Read its license')}
+              onPress={() => navigation.navigate('settings.Licenses', { focus: model.id })}
+            >
               {model.license}
             </T>
           )}

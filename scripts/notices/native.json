@@ -1,0 +1,1210 @@
+{
+  "about": "What the native code Capy's phone app links carries inside its prebuilds, which npm's metadata doesn't say: the Bare addons the worklets load (linked into the app by bare-link), Bare Kit itself (react-native-bare-kit), and capy-worker's PDF reader. Each addon is listed at the version it was read at, from its CMakeLists.txt and cmake/ports (or, for QVAC's, its NOTICE and the build paths its prebuild keeps); scripts/notices.js fails for an addon that isn't here or is at another version. `files` are each library's own license files at that version, saved under native/<id>/ from the address given. `lgpl` marks the libraries whose source scripts/lgpl-sources.js packs, `mpl` the one whose source the notices point at.",
+  "libraries": {
+    "abseil": {
+      "name": "Abseil",
+      "version": "20250814.0",
+      "license": "Apache-2.0",
+      "url": "https://abseil.io",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/abseil/abseil-cpp/20250814.0/LICENSE"
+      }
+    },
+    "abseil-chromium": {
+      "name": "Abseil (Chromium's)",
+      "version": "df548c5",
+      "license": "Apache-2.0",
+      "url": "https://abseil.io",
+      "files": {
+        "LICENSE": {
+          "url": "https://chromium.googlesource.com/chromium/src/third_party/abseil-cpp/+/df548c50b2cda67158364d3d23c63043881b391d/LICENSE?format=TEXT",
+          "base64": true
+        }
+      }
+    },
+    "agg": {
+      "name": "Anti-Grain Geometry (as PDFium carries it)",
+      "version": "2.3",
+      "license": "MIT",
+      "copyright": "Copyright (C) 2002-2005 Maxim Shemanarev",
+      "url": "https://pdfium.googlesource.com/pdfium/+/refs/heads/main/third_party/agg23/",
+      "note": "AGG 2.3's own permissive notice (copy, use, modify, sell and distribute, with the notice kept), which PDFium's README.pdfium declares as MIT.",
+      "files": {
+        "copying": {
+          "url": "https://pdfium.googlesource.com/pdfium/+/2358b16c1947eff67f0732754af6b3c4e1715ff9/third_party/agg23/copying?format=TEXT",
+          "base64": true
+        }
+      }
+    },
+    "bergamot-translator": {
+      "name": "bergamot-translator (forked by Tether)",
+      "version": "277df45",
+      "license": "MPL-2.0",
+      "url": "https://github.com/tetherto/qvac-ext-bergamot-translator",
+      "git": "https://github.com/tetherto/qvac-ext-bergamot-translator.git",
+      "ref": "277df452a2a8f6c2083899e3ac62056fb704836e",
+      "mpl": true,
+      "note": "The revision is the one @qvac/translation-nmtcpp's prebuild names in its build paths. Its source, under the MPL 2.0, is at https://github.com/tetherto/qvac-ext-bergamot-translator/tree/277df452a2a8f6c2083899e3ac62056fb704836e",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/tetherto/qvac-ext-bergamot-translator/277df452a2a8f6c2083899e3ac62056fb704836e/LICENSE"
+      }
+    },
+    "boringssl": {
+      "name": "BoringSSL",
+      "version": "0.20260211.0",
+      "license": "Apache-2.0",
+      "url": "https://boringssl.googlesource.com/boringssl",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/google/boringssl/0.20260211.0/LICENSE"
+      }
+    },
+    "c-ares": {
+      "name": "c-ares",
+      "version": "1.34.9",
+      "license": "MIT",
+      "url": "https://c-ares.org",
+      "files": {
+        "LICENSE.md": "https://raw.githubusercontent.com/c-ares/c-ares/v1.34.9/LICENSE.md"
+      }
+    },
+    "dav1d": {
+      "name": "dav1d",
+      "version": "1.5.4",
+      "license": "BSD-2-Clause",
+      "url": "https://code.videolan.org/videolan/dav1d",
+      "files": {
+        "COPYING": "https://code.videolan.org/videolan/dav1d/-/raw/1.5.4/COPYING"
+      }
+    },
+    "dragonbox": {
+      "name": "Dragonbox",
+      "version": "beeeef9",
+      "license": "Apache-2.0 WITH LLVM-exception OR BSL-1.0",
+      "elected": "Apache-2.0 WITH LLVM-exception",
+      "url": "https://github.com/jk-jeon/dragonbox",
+      "files": {
+        "LICENSE-Apache2-LLVM": "https://raw.githubusercontent.com/jk-jeon/dragonbox/beeeef91cf6fef89a4d4ba5e95d47ca64ccb3a44/LICENSE-Apache2-LLVM"
+      }
+    },
+    "fast-float": {
+      "name": "fast_float",
+      "version": "34164f5",
+      "license": "Apache-2.0 OR BSL-1.0 OR MIT",
+      "elected": "MIT",
+      "url": "https://github.com/fastfloat/fast_float",
+      "files": {
+        "LICENSE-MIT": "https://raw.githubusercontent.com/fastfloat/fast_float/34164f547b7df3f5d794ff67e9f885c36819ebfc/LICENSE-MIT"
+      }
+    },
+    "ffmpeg": {
+      "name": "FFmpeg",
+      "version": "n9.0.1",
+      "license": "LGPL-2.1-or-later",
+      "copyright": "Copyright (c) the FFmpeg developers",
+      "url": "https://ffmpeg.org",
+      "git": "https://github.com/FFmpeg/FFmpeg.git",
+      "ref": "n9.0.1",
+      "lgpl": true,
+      "note": "Built without --enable-gpl and without --enable-nonfree: no GPL code (no libx264) is in it.",
+      "files": {
+        "LICENSE.md": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n9.0.1/LICENSE.md",
+        "COPYING.LGPLv2.1": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n9.0.1/COPYING.LGPLv2.1"
+      }
+    },
+    "freetype": {
+      "name": "FreeType",
+      "version": "2.14.3 (Chromium's 656cb77)",
+      "license": "FTL",
+      "copyright": "Copyright (C) 1996-2026 David Turner, Robert Wilhelm, and Werner Lemberg",
+      "url": "https://freetype.org",
+      "note": "FreeType is dual-licensed under the FreeType License and the GNU GPL 2.0; Capy uses it under the FreeType License (FTL). Portions of this software are copyright © 2026 The FreeType Project (www.freetype.org). All rights reserved.",
+      "files": {
+        "LICENSE.TXT": {
+          "url": "https://chromium.googlesource.com/chromium/src/third_party/freetype2/+/656cb777798fa420a13faba3758779e9ed6c4798/LICENSE.TXT?format=TEXT",
+          "base64": true
+        },
+        "FTL.TXT": {
+          "url": "https://chromium.googlesource.com/chromium/src/third_party/freetype2/+/656cb777798fa420a13faba3758779e9ed6c4798/docs/FTL.TXT?format=TEXT",
+          "base64": true
+        }
+      }
+    },
+    "giflib": {
+      "name": "giflib",
+      "version": "5.2.2",
+      "license": "MIT",
+      "url": "https://giflib.sourceforge.net",
+      "files": {
+        "COPYING": "https://sourceforge.net/p/giflib/code/ci/5.2.2/tree/COPYING?format=raw"
+      }
+    },
+    "gpac": {
+      "name": "GPAC",
+      "version": "26.07.0 (a07cbff)",
+      "license": "LGPL-2.1-or-later",
+      "url": "https://gpac.io",
+      "git": "https://github.com/gpac/gpac.git",
+      "ref": "a07cbfff238a331233e11e916f9fb185d5da8604",
+      "lgpl": true,
+      "files": {
+        "COPYING": "https://raw.githubusercontent.com/gpac/gpac/a07cbfff238a331233e11e916f9fb185d5da8604/COPYING"
+      }
+    },
+    "icu": {
+      "name": "ICU (Chromium's)",
+      "version": "78.2 (d578f2e)",
+      "license": "Unicode-3.0",
+      "url": "https://icu.unicode.org",
+      "note": "Only its character properties and bidirectional text code, with no data file.",
+      "files": {
+        "LICENSE": {
+          "url": "https://chromium.googlesource.com/chromium/deps/icu/+/d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738/LICENSE?format=TEXT",
+          "base64": true
+        }
+      }
+    },
+    "lcms2": {
+      "name": "Little CMS (as PDFium carries it)",
+      "version": "2.19",
+      "license": "MIT",
+      "url": "https://www.littlecms.com",
+      "files": {
+        "LICENSE": {
+          "url": "https://pdfium.googlesource.com/pdfium/+/2358b16c1947eff67f0732754af6b3c4e1715ff9/third_party/lcms/LICENSE?format=TEXT",
+          "base64": true
+        }
+      }
+    },
+    "libcpuinfo": {
+      "name": "libcpuinfo",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/libcpuinfo"
+    },
+    "libcxx": {
+      "name": "libc++ (LLVM)",
+      "version": "as built into the runtime",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "url": "https://libcxx.llvm.org",
+      "files": {
+        "LICENSE.TXT": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-21.1.0/libcxx/LICENSE.TXT"
+      }
+    },
+    "libde265": {
+      "name": "libde265",
+      "version": "1.1.3",
+      "license": "LGPL-3.0-or-later",
+      "url": "https://github.com/strukturag/libde265",
+      "git": "https://github.com/strukturag/libde265.git",
+      "ref": "v1.1.3",
+      "lgpl": true,
+      "files": {
+        "COPYING": "https://raw.githubusercontent.com/strukturag/libde265/v1.1.3/COPYING"
+      }
+    },
+    "libexif": {
+      "name": "libexif",
+      "version": "0.6.26",
+      "license": "LGPL-2.1-or-later",
+      "url": "https://libexif.github.io",
+      "git": "https://github.com/libexif/libexif.git",
+      "ref": "v0.6.26",
+      "lgpl": true,
+      "files": {
+        "COPYING": "https://raw.githubusercontent.com/libexif/libexif/v0.6.26/COPYING"
+      }
+    },
+    "libgpuinfo": {
+      "name": "libgpuinfo",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/libgpuinfo"
+    },
+    "libheif": {
+      "name": "libheif",
+      "version": "1.23.4",
+      "license": "LGPL-3.0-or-later",
+      "url": "https://github.com/strukturag/libheif",
+      "git": "https://github.com/strukturag/libheif.git",
+      "ref": "v1.23.4",
+      "lgpl": true,
+      "files": {
+        "COPYING": "https://raw.githubusercontent.com/strukturag/libheif/v1.23.4/COPYING"
+      }
+    },
+    "libintrusive": {
+      "name": "libintrusive",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/libintrusive"
+    },
+    "libjpeg-turbo": {
+      "name": "libjpeg-turbo",
+      "version": "3.2.0",
+      "license": "IJG AND BSD-3-Clause AND Zlib",
+      "url": "https://libjpeg-turbo.org",
+      "files": {
+        "LICENSE.md": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.2.0/LICENSE.md",
+        "README.ijg": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.2.0/README.ijg"
+      }
+    },
+    "libjpeg-turbo-chromium": {
+      "name": "libjpeg-turbo (Chromium's)",
+      "version": "3.1.0 (640f254)",
+      "license": "IJG AND BSD-3-Clause AND Zlib",
+      "url": "https://libjpeg-turbo.org",
+      "note": "This software is based in part on the work of the Independent JPEG Group.",
+      "files": {
+        "LICENSE.md": {
+          "url": "https://chromium.googlesource.com/chromium/deps/libjpeg_turbo/+/640f254ad0fa03f6b1f29f89b7dd9366f2f6e533/LICENSE.md?format=TEXT",
+          "base64": true
+        },
+        "README.ijg": {
+          "url": "https://chromium.googlesource.com/chromium/deps/libjpeg_turbo/+/640f254ad0fa03f6b1f29f89b7dd9366f2f6e533/README.ijg?format=TEXT",
+          "base64": true
+        }
+      }
+    },
+    "libjs": {
+      "name": "libjs",
+      "license": "Apache-2.0",
+      "copyright": "Copyright 2022 Holepunch Inc",
+      "url": "https://github.com/holepunchto/libjs"
+    },
+    "libjstl": {
+      "name": "libjstl",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/libjstl"
+    },
+    "libnapi": {
+      "name": "libnapi",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/libnapi"
+    },
+    "libpng": {
+      "name": "libpng",
+      "version": "1.6.58",
+      "license": "libpng-2.0",
+      "url": "https://www.libpng.org",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/pnggroup/libpng/v1.6.58/LICENSE"
+      }
+    },
+    "libquickbit": {
+      "name": "libquickbit",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/libquickbit"
+    },
+    "librabin": {
+      "name": "librabin",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/librabin"
+    },
+    "librlimit": {
+      "name": "librlimit",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/librlimit"
+    },
+    "librocksdb": {
+      "name": "librocksdb",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/librocksdb"
+    },
+    "libsimdle": {
+      "name": "libsimdle",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/libsimdle"
+    },
+    "libsodium": {
+      "name": "libsodium",
+      "version": "e18eee6",
+      "license": "ISC",
+      "url": "https://libsodium.org",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/jedisct1/libsodium/e18eee6/LICENSE"
+      }
+    },
+    "libtiff": {
+      "name": "libtiff",
+      "version": "4.7.2",
+      "license": "libtiff",
+      "url": "https://libtiff.gitlab.io/libtiff/",
+      "files": {
+        "LICENSE.md": "https://gitlab.com/libtiff/libtiff/-/raw/v4.7.2/LICENSE.md"
+      }
+    },
+    "libudx": {
+      "name": "libudx",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/libudx"
+    },
+    "libutf": {
+      "name": "libutf",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/libutf"
+    },
+    "libuv-1.51.0": {
+      "name": "libuv",
+      "version": "1.51.0",
+      "license": "MIT",
+      "url": "https://libuv.org",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/libuv/libuv/v1.51.0/LICENSE"
+      }
+    },
+    "libuv-1.52.1": {
+      "name": "libuv",
+      "version": "1.52.1",
+      "license": "MIT",
+      "url": "https://libuv.org",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/libuv/libuv/v1.52.1/LICENSE"
+      }
+    },
+    "libvpx": {
+      "name": "libvpx",
+      "version": "1.15.0",
+      "license": "BSD-3-Clause",
+      "url": "https://chromium.googlesource.com/webm/libvpx",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/webmproject/libvpx/v1.15.0/LICENSE",
+        "PATENTS": "https://raw.githubusercontent.com/webmproject/libvpx/v1.15.0/PATENTS"
+      }
+    },
+    "libwebp": {
+      "name": "libwebp",
+      "version": "1.5.0",
+      "license": "BSD-3-Clause",
+      "url": "https://chromium.googlesource.com/webm/libwebp",
+      "files": {
+        "COPYING": "https://raw.githubusercontent.com/webmproject/libwebp/v1.5.0/COPYING",
+        "PATENTS": "https://raw.githubusercontent.com/webmproject/libwebp/v1.5.0/PATENTS"
+      }
+    },
+    "llvm-runtimes-wasm": {
+      "name": "libc++, libc++abi, libunwind and compiler-rt (LLVM), for WebAssembly",
+      "version": "23.1.2",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "url": "https://llvm.org",
+      "files": {
+        "LICENSE.TXT": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-23.1.2/libcxx/LICENSE.TXT"
+      }
+    },
+    "marian-dev": {
+      "name": "Marian (forked by Tether)",
+      "version": "da6ff8f",
+      "license": "MIT",
+      "url": "https://github.com/tetherto/qvac-ext-marian-dev",
+      "files": {
+        "LICENSE.md": "https://raw.githubusercontent.com/tetherto/qvac-ext-marian-dev/da6ff8fd3b223f12552fb30305cdb6294f5aaa14/LICENSE.md"
+      }
+    },
+    "nlohmann-json": {
+      "name": "JSON for Modern C++ (nlohmann/json)",
+      "version": "as built into @qvac/llm-llamacpp",
+      "license": "MIT",
+      "url": "https://github.com/nlohmann/json",
+      "files": {
+        "LICENSE.MIT": "https://raw.githubusercontent.com/nlohmann/json/develop/LICENSE.MIT"
+      }
+    },
+    "opencl-icd-loader": {
+      "name": "OpenCL ICD Loader",
+      "version": "as built into the QVAC addons",
+      "license": "Apache-2.0",
+      "url": "https://github.com/KhronosGroup/OpenCL-ICD-Loader",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/KhronosGroup/OpenCL-ICD-Loader/main/LICENSE"
+      }
+    },
+    "openjpeg": {
+      "name": "OpenJPEG (as PDFium carries it)",
+      "version": "2.5.4",
+      "license": "BSD-2-Clause",
+      "url": "https://www.openjpeg.org",
+      "files": {
+        "LICENSE": {
+          "url": "https://pdfium.googlesource.com/pdfium/+/2358b16c1947eff67f0732754af6b3c4e1715ff9/third_party/libopenjpeg/LICENSE?format=TEXT",
+          "base64": true
+        }
+      }
+    },
+    "opus": {
+      "name": "Opus",
+      "version": "1.5.2",
+      "license": "BSD-3-Clause",
+      "url": "https://opus-codec.org",
+      "files": {
+        "COPYING": "https://raw.githubusercontent.com/xiph/opus/v1.5.2/COPYING"
+      }
+    },
+    "parakeet-cpp": {
+      "name": "parakeet-cpp (Tether)",
+      "version": "as built into @qvac/asr-ggml",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Tether Data, S.A. de C.V.",
+      "url": "https://github.com/tetherto/qvac-fabric-speech.cpp/tree/master/engines/parakeet"
+    },
+    "pdfium": {
+      "name": "PDFium",
+      "version": "2358b16 (Chrome 154.0.8037.57)",
+      "license": "BSD-3-Clause AND Apache-2.0",
+      "copyright": "Copyright 2014 The PDFium Authors",
+      "url": "https://pdfium.googlesource.com/pdfium/",
+      "note": "Compiled to WebAssembly (wasm32-wasip1) by capy-worker's addons/pdfium, without V8, XFA or Skia, and run by bare-wasm-abi in the worker to present PDFs in calls.",
+      "files": {
+        "LICENSE": {
+          "url": "https://pdfium.googlesource.com/pdfium/+/2358b16c1947eff67f0732754af6b3c4e1715ff9/LICENSE?format=TEXT",
+          "base64": true
+        }
+      }
+    },
+    "picojson": {
+      "name": "picojson",
+      "version": "as built into @qvac/llm-llamacpp",
+      "license": "BSD-2-Clause",
+      "url": "https://github.com/kazuho/picojson",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/kazuho/picojson/master/LICENSE"
+      }
+    },
+    "protobuf": {
+      "name": "Protocol Buffers",
+      "version": "3.21.12",
+      "license": "BSD-3-Clause",
+      "url": "https://protobuf.dev",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/protocolbuffers/protobuf/v3.21.12/LICENSE"
+      }
+    },
+    "qvac-addon-cpp": {
+      "name": "qvac-lib-inference-addon-cpp (Tether)",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Tether Data, S.A. de C.V.",
+      "url": "https://github.com/tetherto/qvac"
+    },
+    "qvac-fabric": {
+      "name": "qvac-fabric (llama.cpp and ggml, forked by Tether)",
+      "version": "11018.2.0",
+      "license": "MIT",
+      "url": "https://github.com/tetherto/qvac-fabric-llm.cpp",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/tetherto/qvac-fabric-llm.cpp/v11018.2.0/LICENSE"
+      }
+    },
+    "qvac-fabric-speech": {
+      "name": "qvac-fabric-speech (whisper.cpp and ggml, forked by Tether)",
+      "version": "as built into @qvac/asr-ggml",
+      "license": "MIT",
+      "url": "https://github.com/tetherto/qvac-fabric-speech.cpp",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/tetherto/qvac-fabric-speech.cpp/master/LICENSE"
+      }
+    },
+    "resvg": {
+      "name": "resvg",
+      "version": "0.46.0",
+      "license": "Apache-2.0 OR MIT",
+      "elected": "MIT",
+      "url": "https://github.com/linebender/resvg",
+      "git": "https://github.com/linebender/resvg.git",
+      "ref": "v0.46.0",
+      "crates": "crates/c-api/Cargo.toml",
+      "files": {
+        "LICENSE-MIT": "https://raw.githubusercontent.com/linebender/resvg/v0.46.0/LICENSE-MIT"
+      }
+    },
+    "rocksdb": {
+      "name": "RocksDB",
+      "version": "10.5.1",
+      "license": "Apache-2.0 AND BSD-3-Clause",
+      "url": "https://rocksdb.org",
+      "note": "RocksDB is dual-licensed under the GPLv2 and the Apache License 2.0; Capy uses it under the Apache License 2.0. Some of its files come from LevelDB, under the BSD 3-Clause license.",
+      "files": {
+        "LICENSE.Apache": "https://raw.githubusercontent.com/facebook/rocksdb/v10.5.1/LICENSE.Apache",
+        "LICENSE.leveldb": "https://raw.githubusercontent.com/facebook/rocksdb/v10.5.1/LICENSE.leveldb"
+      }
+    },
+    "sentencepiece": {
+      "name": "SentencePiece",
+      "version": "as built into @qvac/translation-nmtcpp",
+      "license": "Apache-2.0",
+      "url": "https://github.com/google/sentencepiece",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/google/sentencepiece/master/LICENSE"
+      }
+    },
+    "ssplit-cpp": {
+      "name": "ssplit-cpp",
+      "version": "as built into @qvac/translation-nmtcpp",
+      "license": "Apache-2.0",
+      "url": "https://github.com/browsermt/ssplit-cpp",
+      "files": {
+        "LICENSE.md": "https://raw.githubusercontent.com/browsermt/ssplit-cpp/master/LICENSE.md"
+      }
+    },
+    "stb": {
+      "name": "stb",
+      "version": "802cd45",
+      "license": "MIT OR Unlicense",
+      "elected": "MIT",
+      "url": "https://github.com/nothings/stb",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/nothings/stb/802cd45/LICENSE"
+      }
+    },
+    "svt-av1": {
+      "name": "SVT-AV1",
+      "version": "2.3.0",
+      "license": "BSD-3-Clause-Clear",
+      "url": "https://gitlab.com/AOMediaCodec/SVT-AV1",
+      "files": {
+        "LICENSE.md": "https://gitlab.com/AOMediaCodec/SVT-AV1/-/raw/v2.3.0/LICENSE.md",
+        "PATENTS.md": "https://gitlab.com/AOMediaCodec/SVT-AV1/-/raw/v2.3.0/PATENTS.md"
+      }
+    },
+    "v8": {
+      "name": "V8",
+      "version": "14.8.178.31",
+      "license": "BSD-3-Clause",
+      "url": "https://v8.dev",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/v8/v8/14.8.178.31/LICENSE"
+      }
+    },
+    "wasi-libc": {
+      "name": "wasi-libc",
+      "version": "wasi-sdk-34",
+      "license": "(Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) AND MIT AND BSD-2-Clause AND CC0-1.0",
+      "url": "https://github.com/WebAssembly/wasi-libc",
+      "note": "The C library of the WebAssembly build of PDFium (holepunchto/wasi-sysroot 0.1.1), with parts of musl (MIT), cloudlibc (BSD-2-Clause) and dlmalloc (CC0).",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/wasi-sdk-34/LICENSE",
+        "LICENSE-APACHE-LLVM": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/wasi-sdk-34/LICENSE-APACHE-LLVM",
+        "LICENSE-MIT": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/wasi-sdk-34/LICENSE-MIT",
+        "musl COPYRIGHT": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/wasi-sdk-34/libc-top-half/musl/COPYRIGHT",
+        "cloudlibc LICENSE": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/wasi-sdk-34/libc-bottom-half/cloudlibc/LICENSE"
+      }
+    },
+    "zlib": {
+      "name": "zlib",
+      "version": "1.3.2",
+      "license": "Zlib",
+      "url": "https://zlib.net",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/madler/zlib/v1.3.2/LICENSE"
+      }
+    },
+    "zlib-chromium": {
+      "name": "zlib (Chromium's)",
+      "version": "1.3.2.1-motley (c5cc9ed)",
+      "license": "Zlib",
+      "url": "https://chromium.googlesource.com/chromium/src/third_party/zlib/",
+      "files": {
+        "LICENSE": {
+          "url": "https://chromium.googlesource.com/chromium/src/third_party/zlib/+/c5cc9edf8992ff36dfca3c2c4f6c8327a66b6782/LICENSE?format=TEXT",
+          "base64": true
+        }
+      }
+    },
+    "bare-1.33.4": {
+      "name": "Bare",
+      "version": "1.33.4",
+      "license": "Apache-2.0",
+      "copyright": "Copyright 2022 Holepunch Inc",
+      "url": "https://github.com/holepunchto/bare"
+    },
+    "boringssl-bare-kit": {
+      "name": "BoringSSL",
+      "version": "as built into Bare Kit",
+      "license": "Apache-2.0",
+      "url": "https://boringssl.googlesource.com/boringssl",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/google/boringssl/0.20260211.0/LICENSE"
+      }
+    }
+  },
+  "addons": {
+    "bare-abort": {
+      "version": "2.0.13",
+      "contains": []
+    },
+    "bare-bmp": {
+      "version": "1.1.0",
+      "contains": []
+    },
+    "bare-buffer": {
+      "version": "3.7.0",
+      "contains": []
+    },
+    "bare-crypto": {
+      "version": "1.15.4",
+      "contains": [
+        {
+          "lib": "boringssl",
+          "linking": "static"
+        }
+      ]
+    },
+    "bare-dns": {
+      "version": "2.3.1",
+      "contains": [
+        {
+          "lib": "c-ares",
+          "linking": "static"
+        },
+        {
+          "lib": "libintrusive"
+        }
+      ]
+    },
+    "bare-exif": {
+      "version": "1.2.0",
+      "contains": [
+        {
+          "lib": "libexif",
+          "linking": "static",
+          "port": "cmake/ports/libexif"
+        }
+      ]
+    },
+    "bare-ffmpeg": {
+      "version": "1.6.1",
+      "contains": [
+        {
+          "lib": "ffmpeg",
+          "linking": "static",
+          "port": "cmake/ports/ffmpeg"
+        },
+        {
+          "lib": "dav1d",
+          "linking": "static",
+          "port": "cmake/ports/dav1d"
+        },
+        {
+          "lib": "svt-av1",
+          "linking": "static",
+          "port": "cmake/ports/svt-av1"
+        },
+        {
+          "lib": "libvpx",
+          "linking": "static",
+          "port": "cmake/ports/libvpx"
+        },
+        {
+          "lib": "opus",
+          "linking": "static",
+          "port": "cmake/ports/opus"
+        },
+        {
+          "lib": "libjstl"
+        }
+      ]
+    },
+    "bare-fs": {
+      "version": "4.8.4",
+      "contains": []
+    },
+    "bare-gif": {
+      "version": "1.2.0",
+      "contains": [
+        {
+          "lib": "giflib",
+          "linking": "static"
+        }
+      ]
+    },
+    "bare-gpac": {
+      "version": "0.1.0",
+      "contains": [
+        {
+          "lib": "gpac",
+          "linking": "static",
+          "port": "cmake/ports/libgpac"
+        }
+      ]
+    },
+    "bare-heif": {
+      "version": "1.2.1",
+      "contains": [
+        {
+          "lib": "libheif",
+          "linking": "static",
+          "port": "cmake/ports/libheif"
+        },
+        {
+          "lib": "libde265",
+          "linking": "static",
+          "port": "cmake/ports/libde265"
+        },
+        {
+          "lib": "dav1d",
+          "linking": "static",
+          "port": "cmake/ports/dav1d"
+        }
+      ]
+    },
+    "bare-hrtime": {
+      "version": "2.1.2",
+      "contains": []
+    },
+    "bare-ico": {
+      "version": "1.1.0",
+      "contains": [
+        {
+          "lib": "stb",
+          "linking": "static",
+          "note": "stb's master branch when bare-ico 1.1.0 was built"
+        }
+      ]
+    },
+    "bare-image-resample": {
+      "version": "1.1.0",
+      "contains": [
+        {
+          "lib": "stb",
+          "linking": "static"
+        }
+      ]
+    },
+    "bare-inspect": {
+      "version": "3.1.5",
+      "contains": []
+    },
+    "bare-jpeg": {
+      "version": "1.2.0",
+      "contains": [
+        {
+          "lib": "libjpeg-turbo",
+          "linking": "static"
+        }
+      ]
+    },
+    "bare-os": {
+      "version": "3.9.3",
+      "contains": []
+    },
+    "bare-path": {
+      "version": "3.1.2",
+      "contains": []
+    },
+    "bare-performance": {
+      "version": "2.1.1",
+      "contains": []
+    },
+    "bare-pipe": {
+      "version": "4.2.3",
+      "contains": []
+    },
+    "bare-png": {
+      "version": "1.1.0",
+      "contains": [
+        {
+          "lib": "libpng",
+          "linking": "static"
+        },
+        {
+          "lib": "zlib",
+          "linking": "static"
+        }
+      ]
+    },
+    "bare-posix": {
+      "version": "1.0.1",
+      "contains": []
+    },
+    "bare-signals": {
+      "version": "5.0.0",
+      "contains": []
+    },
+    "bare-stdio": {
+      "version": "1.0.3",
+      "contains": []
+    },
+    "bare-storage": {
+      "version": "1.1.0",
+      "contains": []
+    },
+    "bare-svg": {
+      "version": "1.1.1",
+      "contains": [
+        {
+          "lib": "resvg",
+          "linking": "static"
+        }
+      ]
+    },
+    "bare-tcp": {
+      "version": "2.5.4",
+      "contains": []
+    },
+    "bare-tiff": {
+      "version": "1.1.0",
+      "contains": [
+        {
+          "lib": "libtiff",
+          "linking": "static"
+        },
+        {
+          "lib": "zlib",
+          "linking": "static"
+        }
+      ]
+    },
+    "bare-tls": {
+      "version": "3.1.13",
+      "contains": [
+        {
+          "lib": "boringssl",
+          "linking": "static"
+        }
+      ]
+    },
+    "bare-tty": {
+      "version": "5.1.2",
+      "contains": []
+    },
+    "bare-type": {
+      "version": "1.4.0",
+      "contains": []
+    },
+    "bare-url": {
+      "version": "2.5.2",
+      "contains": []
+    },
+    "bare-webp": {
+      "version": "1.4.1",
+      "contains": [
+        {
+          "lib": "libwebp",
+          "linking": "static"
+        }
+      ]
+    },
+    "bare-zlib": {
+      "version": "1.4.1",
+      "contains": [
+        {
+          "lib": "zlib",
+          "linking": "static"
+        }
+      ]
+    },
+    "fs-native-extensions": {
+      "version": "1.5.0",
+      "contains": [
+        {
+          "lib": "libuv-1.51.0"
+        }
+      ]
+    },
+    "quickbit-native": {
+      "version": "2.4.8",
+      "contains": [
+        {
+          "lib": "libquickbit"
+        },
+        {
+          "lib": "libsimdle"
+        },
+        {
+          "lib": "libjstl"
+        }
+      ]
+    },
+    "rabin-native": {
+      "version": "2.0.0",
+      "contains": [
+        {
+          "lib": "librabin"
+        }
+      ]
+    },
+    "rocksdb-native": {
+      "version": "3.19.1",
+      "contains": [
+        {
+          "lib": "librocksdb"
+        },
+        {
+          "lib": "rocksdb",
+          "linking": "static"
+        },
+        {
+          "lib": "libuv-1.51.0"
+        },
+        {
+          "lib": "libjstl"
+        }
+      ]
+    },
+    "simdle-native": {
+      "version": "1.3.9",
+      "contains": [
+        {
+          "lib": "libsimdle"
+        },
+        {
+          "lib": "libjstl"
+        }
+      ]
+    },
+    "sodium-native": {
+      "version": "5.1.0",
+      "contains": [
+        {
+          "lib": "libsodium",
+          "linking": "static"
+        },
+        {
+          "lib": "libjstl"
+        }
+      ]
+    },
+    "udx-native": {
+      "version": "1.21.1",
+      "contains": [
+        {
+          "lib": "libudx"
+        },
+        {
+          "lib": "libuv-1.51.0"
+        },
+        {
+          "lib": "libjstl"
+        }
+      ]
+    },
+    "bare-cpu-info": {
+      "version": "0.1.1",
+      "contains": [
+        {
+          "lib": "libcpuinfo"
+        }
+      ]
+    },
+    "bare-gpu-info": {
+      "version": "0.1.1",
+      "contains": [
+        {
+          "lib": "libgpuinfo"
+        }
+      ]
+    },
+    "@qvac/fabric-*": {
+      "version": "0.22.0",
+      "contains": [
+        {
+          "lib": "qvac-fabric"
+        },
+        {
+          "lib": "opencl-icd-loader"
+        },
+        {
+          "lib": "libcxx"
+        }
+      ]
+    },
+    "@qvac/llm-llamacpp": {
+      "version": "0.61.2",
+      "contains": [
+        {
+          "lib": "qvac-addon-cpp"
+        },
+        {
+          "lib": "picojson"
+        },
+        {
+          "lib": "stb",
+          "note": "stb_image"
+        },
+        {
+          "lib": "opencl-icd-loader"
+        },
+        {
+          "lib": "libcxx"
+        }
+      ]
+    },
+    "@qvac/embed-llamacpp": {
+      "version": "0.48.2",
+      "contains": [
+        {
+          "lib": "qvac-addon-cpp"
+        },
+        {
+          "lib": "qvac-fabric"
+        },
+        {
+          "lib": "nlohmann-json"
+        },
+        {
+          "lib": "opencl-icd-loader"
+        },
+        {
+          "lib": "libcxx"
+        }
+      ]
+    },
+    "@qvac/asr-ggml-*": {
+      "version": "0.10.0",
+      "contains": [
+        {
+          "lib": "qvac-fabric-speech"
+        },
+        {
+          "lib": "parakeet-cpp"
+        },
+        {
+          "lib": "qvac-addon-cpp"
+        },
+        {
+          "lib": "libcxx"
+        }
+      ]
+    },
+    "@qvac/translation-nmtcpp": {
+      "version": "0.21.1",
+      "contains": [
+        {
+          "lib": "bergamot-translator",
+          "linking": "static"
+        },
+        {
+          "lib": "marian-dev",
+          "linking": "static"
+        },
+        {
+          "lib": "abseil",
+          "linking": "static"
+        },
+        {
+          "lib": "protobuf",
+          "linking": "static"
+        },
+        {
+          "lib": "sentencepiece",
+          "linking": "static"
+        },
+        {
+          "lib": "ssplit-cpp",
+          "linking": "static"
+        },
+        {
+          "lib": "qvac-fabric"
+        },
+        {
+          "lib": "qvac-addon-cpp"
+        },
+        {
+          "lib": "libcxx"
+        }
+      ]
+    },
+    "react-native-bare-kit": {
+      "version": "0.16.0",
+      "contains": [
+        {
+          "lib": "bare-1.33.4"
+        },
+        {
+          "lib": "libuv-1.52.1",
+          "linking": "static"
+        },
+        {
+          "lib": "v8",
+          "linking": "static"
+        },
+        {
+          "lib": "boringssl-bare-kit",
+          "linking": "static"
+        },
+        {
+          "lib": "libcxx",
+          "linking": "static"
+        },
+        {
+          "lib": "libjs"
+        },
+        {
+          "lib": "libnapi"
+        },
+        {
+          "lib": "librlimit"
+        },
+        {
+          "lib": "libutf"
+        }
+      ]
+    }
+  },
+  "worker": {
+    "about": "What capy-worker carries compiled (capy-worker is Capy's own, so no package.json of it is read): its PDF reader, PDFium compiled to WebAssembly, a module's bytes as base64 in a .wasm.js file, in the PDF worklet (Android). Each file is recorded with its SHA-256.",
+    "files": {
+      "workers/pdfium/capy-pdfium.wasm.js": "4f0fa2cf76e022b40be586b09d10dfacd164bb5a42b870c793182d3f087573a2"
+    },
+    "contains": [
+      {
+        "lib": "pdfium",
+        "linking": "static"
+      },
+      {
+        "lib": "freetype",
+        "linking": "static"
+      },
+      {
+        "lib": "agg",
+        "linking": "static"
+      },
+      {
+        "lib": "lcms2",
+        "linking": "static"
+      },
+      {
+        "lib": "openjpeg",
+        "linking": "static"
+      },
+      {
+        "lib": "libjpeg-turbo-chromium",
+        "linking": "static"
+      },
+      {
+        "lib": "zlib-chromium",
+        "linking": "static"
+      },
+      {
+        "lib": "icu",
+        "linking": "static"
+      },
+      {
+        "lib": "abseil-chromium",
+        "linking": "static"
+      },
+      {
+        "lib": "fast-float",
+        "linking": "static"
+      },
+      {
+        "lib": "dragonbox",
+        "linking": "static"
+      },
+      {
+        "lib": "wasi-libc",
+        "linking": "static"
+      },
+      {
+        "lib": "llvm-runtimes-wasm",
+        "linking": "static"
+      }
+    ]
+  }
+}

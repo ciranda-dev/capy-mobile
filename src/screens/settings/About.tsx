@@ -158,6 +158,13 @@ export default function About() {
             onPress={() => openLegal('privacy')}
           />
         ) : null}
+        <Cell
+          icon='doc'
+          title={t('Open-source licenses')}
+          subtitle={t('What Capy includes, and the licenses it comes under.')}
+          chevron
+          onPress={go('settings.Licenses')}
+        />
       </Group>
       <T size={12.5} faint align='center' style={{ marginTop: 20 }}>
         {t('Made by Ciranda')}
