@@ -44,7 +44,7 @@
     "lint": "lunte",
     "format": "prettier . --write",
     "test": "prettier . --check && lunte && node scripts/check-backup.js && npm run test:unit",
-    "test:unit": "node --test --test-timeout=20000 test/*.test.ts",
+    "test:unit": "node --test --experimental-test-module-mocks --test-timeout=20000 test/*.test.ts",
     "check:upgrade": "node scripts/check-upgrade.js"
   },
   "author": "Ciranda",

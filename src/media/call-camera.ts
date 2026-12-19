@@ -162,6 +162,12 @@ export function createCallCamera(roomId: string, count: () => VideoCounts, stopp
           worklet.post({ type: 'cam-close', sid })
           throw err
         }
+        if (stopped()) {
+          release()
+          release = null
+          worklet.post({ type: 'cam-close', sid })
+          return false
+        }
         user = next
         pace()
         watcher.begin(Date.now())
