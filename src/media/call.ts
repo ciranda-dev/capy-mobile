@@ -110,14 +110,14 @@ class CallSession implements Call {
     if (moving) await moving
     this.quiet = setInterval(() => this.remote.fall(), 100)
     perf.mark('call media started')
-    this.secondAt = this.periodAt = Date.now()
+    this.secondAt = this.periodAt = performance.now()
     this.ticker = setInterval(() => this.tick(), COUNT_EVERY)
     this.sound.run()
   }
 
   private tick() {
     if (this.stopped) return
-    const now = Date.now()
+    const now = performance.now()
     const counts = this.second
     const ms = now - this.secondAt
     this.second = noCounts()
@@ -235,7 +235,7 @@ class CallSession implements Call {
 
   private mic(frames: Uint8Array, fed = false) {
     if (this.stopped) return
-    if (!fed && Date.now() < this.fedUntil) return
+    if (!fed && performance.now() < this.fedUntil) return
     worklet.post({ type: 'mic', sid: this.sid, muted: this._muted }, frames)
     if (this._muted || this.samples.size === 0) return
     let wanted = false
@@ -266,7 +266,7 @@ class CallSession implements Call {
 
   devFeed(frames: Uint8Array) {
     if (!__DEV__) return
-    this.fedUntil = Date.now() + 300
+    this.fedUntil = performance.now() + 300
     this.mic(frames, true)
   }
 

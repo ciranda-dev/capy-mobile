@@ -46,7 +46,7 @@ export function createCallRemote(
   const videos = emitter<[string, Track, Size | null]>()
 
   function fall() {
-    const now = Date.now()
+    const now = performance.now()
     for (const [key, voice] of voices) {
       if (voice.level > 0 && now - voice.heardAt > QUIET_AFTER) {
         voice.level = 0
@@ -56,7 +56,7 @@ export function createCallRemote(
   }
 
   function ask(picture: Picture) {
-    const now = Date.now()
+    const now = performance.now()
     if (now - picture.askedAt < ASK_EVERY) return
     picture.askedAt = now
     count().asks++
@@ -96,13 +96,13 @@ export function createCallRemote(
           if (!voice || stopped()) return
           native!.playPcm(h.key, payload)
           voice.level = h.level
-          voice.heardAt = Date.now()
+          voice.heardAt = performance.now()
           level(h.key, h.level)
         }),
         worklet.on('picture', (h, payload) => {
           const picture = pictures.get(h.stream)
           if (!picture || stopped()) return
-          const now = Date.now()
+          const now = performance.now()
           const counts = count()
           counts.drawn++
           const gap = now - picture.drawnAt
@@ -158,7 +158,7 @@ export function createCallRemote(
         picture = {
           seq: null,
           waitKey: true,
-          askedAt: 0,
+          askedAt: -Infinity,
           gate: createDrawGate({ fps: knobs.fps }),
           drawnAt: 0,
           size: null,
@@ -187,7 +187,7 @@ export function createCallRemote(
       }
       picture.waitKey = false
       const want = wantOf(stream)
-      const now = Date.now()
+      const now = performance.now()
       const show = want !== null && AppState.currentState === 'active' && picture.gate.take(now)
       worklet.post({
         type: 'vp8-in',

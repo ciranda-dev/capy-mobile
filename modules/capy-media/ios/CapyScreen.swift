@@ -163,13 +163,13 @@ final class CapyScreen {
   }
 
   private func serve(_ listening: Int32, _ mine: Int, _ path: String) {
-    let deadline = Date().addingTimeInterval(CapyScreen.waitFor)
+    let deadline = DispatchTime.now() + CapyScreen.waitFor
     var fd: Int32 = -1
     while fd < 0 {
       lock.lock()
       let stop = cancelled || generation != mine
       lock.unlock()
-      if stop || Date() > deadline { break }
+      if stop || DispatchTime.now() > deadline { break }
       var poller = pollfd(fd: listening, events: Int16(POLLIN), revents: 0)
       if poll(&poller, 1, 500) > 0 { fd = accept(listening, nil, nil) }
     }

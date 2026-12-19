@@ -97,16 +97,16 @@ export function watch(roomId: string, boardId: string) {
         for (const op of message.ops.slice(0, 1000)) {
           changed = merge(next, op?.id, op?.data, op?.at, from, op?.deleted) || changed
         }
-        next.seen.set(from, Date.now())
+        next.seen.set(from, performance.now())
         if (changed) signal.changed()
       } else if (message.cursor === null) {
         next.seen.delete(from)
         next.leads.delete(from)
         signal.changed()
       } else if (message.cursor && typeof message.cursor === 'object') {
-        next.seen.set(from, Date.now())
+        next.seen.set(from, performance.now())
         const view = viewOf(message.cursor.lead)
-        if (view) next.leads.set(from, { view, at: Date.now() })
+        if (view) next.leads.set(from, { view, at: performance.now() })
         else next.leads.delete(from)
         signal.changed()
       }
@@ -135,7 +135,7 @@ export function elements(): [string, any][] {
 
 export function onIt(): string[] {
   if (!board) return []
-  const now = Date.now()
+  const now = performance.now()
   return [...board.seen.entries()]
     .filter(([, at]) => now - at < ON_FOR)
     .sort((a, b) => b[1] - a[1])
@@ -144,7 +144,7 @@ export function onIt(): string[] {
 
 export function leader(): { key: string; view: View } | null {
   if (!board) return null
-  const now = Date.now()
+  const now = performance.now()
   let best: { key: string; view: View; at: number } | null = null
   for (const [key, lead] of board.leads) {
     if (now - lead.at > LEAD_FOR) continue

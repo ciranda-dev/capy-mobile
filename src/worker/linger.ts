@@ -30,7 +30,7 @@ export type Linger = {
 }
 
 export function createLinger(deps: LingerDeps): Linger {
-  const now = deps.now ?? Date.now
+  const now = deps.now ?? (() => performance.now())
   const later = deps.later ?? ((fn: () => void, ms: number): Timer => setTimeout(fn, ms))
   const cancel = deps.cancel ?? ((timer: Timer) => clearTimeout(timer as any))
   let state: Linger['state'] = 'front'

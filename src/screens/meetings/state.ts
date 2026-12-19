@@ -139,17 +139,17 @@ export function refresh() {
   if (refreshTimer) clearTimeout(refreshTimer)
   refreshTimer = setTimeout(() => {
     const from = startOfDay(Date.now())
-    if (!loaded && !askedAt) askedAt = Date.now()
+    if (!loaded && !askedAt) askedAt = performance.now()
     bus.send({ type: 'get-upcoming', from, to: from + WINDOW, ref: 'upcoming' })
   }, 120)
 }
 
-export function isLate(now = Date.now()) {
+export function isLate(now = performance.now()) {
   return !loaded && askedAt > 0 && now - askedAt >= LATE
 }
 
 export function retry() {
-  askedAt = Date.now()
+  askedAt = performance.now()
   changed()
   refresh()
 }

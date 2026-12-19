@@ -88,7 +88,7 @@ export function useVoice({
       locked: handsFree,
       cancel: false,
       opened: false,
-      pressedAt: Date.now()
+      pressedAt: performance.now()
     }
     if (!media) {
       recState.current.active = false
@@ -200,7 +200,7 @@ export function useVoice({
           const state = recState.current
           if (!state.active || state.locked) return
           if (state.cancel) discardVoice()
-          else if (!state.opened || Date.now() - state.pressedAt < TAP_MS) lockVoice()
+          else if (!state.opened || performance.now() - state.pressedAt < TAP_MS) lockVoice()
           else stopVoice()
         },
         onPanResponderTerminate: () => {

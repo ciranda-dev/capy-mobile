@@ -7,8 +7,7 @@ const DROPPED = FRAME * 1.5
 let running: { name: string; until: number; last: number; gaps: number[] } | null = null
 const renders = new Map<string, number>()
 
-const now = () =>
-  typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()
+const now = () => performance.now()
 
 export function start(name: string, ms = 2000) {
   if (!ON) return

@@ -83,9 +83,9 @@ async function run(request: string) {
     pick('asr', wanted)
 
     mark('voice-start')
-    const started = Date.now()
+    const started = performance.now()
     const text = await transcribeSamples(wav.samples, wav.rate)
-    mark('voice-done', { ms: Date.now() - started, text })
+    mark('voice-done', { ms: performance.now() - started, text })
 
     let samples = wav.samples
     if (wav.rate !== 48000) throw new Error('the call path needs a 48 kHz WAV')
@@ -94,12 +94,12 @@ async function run(request: string) {
     let decimateMs = 0
     const times: number[] = []
     const transcriber = createTranscriber({
-      clock: () => Date.now() - callStart,
+      clock: () => performance.now() - callStart,
       transcribing: () => true,
       transcribe: async (pcm) => {
-        const at = Date.now()
+        const at = performance.now()
         const out = await transcribe(pcm)
-        times.push(out.ms, Date.now() - at)
+        times.push(out.ms, performance.now() - at)
         return out
       },
       onSegment: (segment) => {
@@ -109,20 +109,20 @@ async function run(request: string) {
       }
     })
     const probe = new Decimator()
-    const probeAt = Date.now()
+    const probeAt = performance.now()
     for (let from = 0; from + FRAME <= samples.length; from += FRAME) {
       probe.push(samples.subarray(from, from + FRAME))
     }
-    decimateMs = Date.now() - probeAt
+    decimateMs = performance.now() - probeAt
     mark('call-start', { decimateMs, pieces: Math.floor(samples.length / FRAME) })
-    callStart = Date.now()
+    callStart = performance.now()
     let speech = 0
     let quiet = 0
     let talking = false
     await new Promise<void>((resolve) => {
       let from = 0
       const timer = setInterval(() => {
-        const due = Math.floor((Date.now() - callStart) / 20)
+        const due = Math.floor((performance.now() - callStart) / 20)
         while (from / FRAME < due && from + FRAME <= samples.length) {
           const piece = samples.slice(from, from + FRAME)
           from += FRAME
@@ -159,7 +159,7 @@ async function run(request: string) {
         footprint: before?.footprint,
         allowance: before?.allowance
       })
-      const at = Date.now()
+      const at = performance.now()
       const words = segments.length ? segments : [{ startMs: 0, endMs: 1000, text }]
       const { minutes } = await writeMinutes(
         words.map((segment) => ({ name: 'Ana', startMs: segment.startMs, text: segment.text })),
@@ -167,7 +167,7 @@ async function run(request: string) {
       ).promise
       const end = await measure()
       mark('minutes-done', {
-        ms: Date.now() - at,
+        ms: performance.now() - at,
         footprint: end?.footprint,
         allowance: end?.allowance,
         summary: minutes?.summary

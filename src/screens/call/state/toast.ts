@@ -8,7 +8,7 @@ export const signal = createSignal()
 
 export function toast(text: string, ms = 4500) {
   if (!text) return
-  const item = { id: next++, text, until: Date.now() + ms }
+  const item = { id: next++, text, until: performance.now() + ms }
   items = [...items.filter((other) => other.text !== text), item].slice(-3)
   signal.changed()
   setTimeout(() => {

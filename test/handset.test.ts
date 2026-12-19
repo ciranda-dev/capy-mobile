@@ -104,7 +104,7 @@ test('the lock: back in front from the ear is no time away, a later return is', 
   assert.equal(atEar(), true)
   assert.equal(backFromEar(), true)
   setEar(false)
-  const now = Date.now()
+  const now = performance.now()
   assert.equal(atEar(), false)
   assert.equal(backFromEar(now + 100), true)
   assert.equal(backFromEar(now + EAR_BACK_MS + 1000), false)

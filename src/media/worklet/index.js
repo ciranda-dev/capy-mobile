@@ -174,13 +174,15 @@ const handlers = {
     if (t && Date.now() - t > LATE_AUDIO) return
     let peer = peers.get(key)
     if (!peer) {
-      peer = { decoder: new OpusDecoder(), level: 0, rebuiltAt: 0 }
+      peer = { decoder: new OpusDecoder(), level: 0, rebuilt: false }
       peers.set(key, peer)
     }
     if (!peer.decoder) {
-      const now = Date.now()
-      if (now - peer.rebuiltAt < REBUILD_EVERY) return
-      peer.rebuiltAt = now
+      if (peer.rebuilt) return
+      peer.rebuilt = true
+      setTimeout(() => {
+        peer.rebuilt = false
+      }, REBUILD_EVERY)
       peer.decoder = new OpusDecoder()
     }
     let pcm
