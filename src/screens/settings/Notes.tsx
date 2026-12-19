@@ -537,6 +537,15 @@ function TranslationModels({
           'Captions in calls and messages are translated on this phone with Mozilla’s Bergamot models (MPL 2.0), one for each way. A text in another language goes through English, so it needs its model into English as well. Nothing downloads by itself.'
         )}
       </Note>
+      <T
+        size={12.5}
+        color={theme.accent}
+        accessibilityRole='link'
+        style={{ marginHorizontal: 20, marginTop: 4 }}
+        onPress={() => navigation.navigate('settings.Licenses', { focus: 'BERGAMOT_*' })}
+      >
+        {t('Read its license')}
+      </T>
       <Group style={{ marginTop: 10 }}>
         <Cell
           icon='languages'

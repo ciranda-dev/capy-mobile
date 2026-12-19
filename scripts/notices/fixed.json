@@ -1,0 +1,411 @@
+{
+  "about": "The parts of the phone app's notices that no package.json says, read by scripts/notices.js: the code Capy started from or ported, its data files, the model it includes (`included`, each file checked by its SHA-256), the libraries inside React Native's prebuilt native code (`reactNative`), the CocoaPods that come from no npm package (`ios`, by pod name: `npm` names the package a pod is part of) and the Android libraries by Maven group (`android`, the longest group that matches an artifact wins; `npm`: an npm package's own code, listed with the npm packages; `terms`: a proprietary SDK, listed under its own terms with no text). An artifact or a pod that isn't here fails the notices.",
+  "hosts": {
+    "github": "https://github.com/",
+    "gitlab": "https://gitlab.com/",
+    "bitbucket": "https://bitbucket.org/"
+  },
+  "code": [
+    {
+      "id": "hello-pear-react-native",
+      "name": "hello-pear-react-native (Holepunch)",
+      "license": "Apache-2.0",
+      "copyright": "Copyright 2023-2024 Holepunch Inc",
+      "url": "https://github.com/holepunchto/hello-pear-react-native",
+      "local": "LICENSE-APACHE",
+      "note": "Capy's phone app started from Holepunch's hello-pear-react-native template, under the Apache License 2.0, and Ciranda changed it: the over-the-air updates' native boot, how the worker starts and the build scripts come from it."
+    },
+    {
+      "id": "hello-pear-worker",
+      "name": "hello-pear-worker (Holepunch)",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/hello-pear-worker",
+      "note": "The structure of Capy's worker (capy-worker/workers/main.js) comes from it, changed by Ciranda."
+    },
+    {
+      "id": "hello-pear-qvac-tui",
+      "name": "hello-pear-qvac-tui (Holepunch)",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/hello-pear-qvac-tui",
+      "note": "The pattern of Capy's AI worker (capy-worker/workers/qvac.js) comes from its workers/qvac.js, changed by Ciranda."
+    },
+    {
+      "id": "qr-code-generator",
+      "name": "QR Code generator library (Project Nayuki)",
+      "license": "MIT",
+      "url": "https://www.nayuki.io/page/qr-code-generator-library",
+      "note": "Capy's QR code encoder (capy-worker/workers/lib/qr.js) follows it, cut down to what an invite needs.",
+      "text": "Copyright © 2026 Project Nayuki. (MIT License)\nhttps://www.nayuki.io/page/qr-code-generator-library\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of\nthis software and associated documentation files (the \"Software\"), to deal in\nthe Software without restriction, including without limitation the rights to\nuse, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software is furnished to do so,\nsubject to the following conditions:\n\n* The above copyright notice and this permission notice shall be included in\n  all copies or substantial portions of the Software.\n\n* The Software is provided \"as is\", without warranty of any kind, express or\n  implied, including but not limited to the warranties of merchantability,\n  fitness for a particular purpose and noninfringement. In no event shall the\n  authors or copyright holders be liable for any claim, damages or other\n  liability, whether in an action of contract, tort or otherwise, arising from,\n  out of or in connection with the Software or the use or other dealings in the\n  Software.\n"
+    },
+    {
+      "id": "pear-docs",
+      "name": "Pear documentation examples (Holepunch)",
+      "license": "NONE",
+      "copyright": "Holepunch",
+      "url": "https://docs.pears.com",
+      "note": "Capy's rooms, devices and identity follow the examples of the Pear documentation (its multi-room chat, account and Keet identity guides). The documentation states no license; the patterns are credited to Holepunch."
+    }
+  ],
+  "data": [
+    {
+      "id": "unicode-emoji",
+      "name": "Unicode emoji data and CLDR annotations",
+      "version": "Unicode 17.0",
+      "license": "Unicode-3.0",
+      "copyright": "Copyright © 1991-2026 Unicode, Inc.",
+      "url": "https://www.unicode.org/license.txt",
+      "note": "The emoji picker's list (emoji-test.txt) and its names and search words in English and Portuguese (CLDR), in src/screens/chat/data/emoji.js."
+    },
+    {
+      "id": "bip39-wordlist",
+      "name": "BIP-39 English wordlist",
+      "license": "MIT",
+      "copyright": "Copyright (c) the BIP-39 authors: Marek Palatinus, Pavol Rusnak, Aaron Voisine and Sean Bowe",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki",
+      "note": "The 2,048 words the 24 recovery words are chosen from (capy-worker/workers/lib/wordlist.json)."
+    }
+  ],
+  "included": [
+    {
+      "id": "mediapipe-selfie-segmentation",
+      "name": "MediaPipe Selfie Segmentation model (Google)",
+      "license": "Apache-2.0",
+      "copyright": "Copyright 2021 Google LLC",
+      "url": "https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Selfie%20Segmentation.pdf",
+      "file": "node_modules/@ciranda/backdrop-react-native/assets/models/selfie_segmentation.tflite",
+      "sha256": "9ee168ec7c8f2a16c56fe8e1cfbc514974cbbb7e434051b455635f1bd1462f5c",
+      "platforms": ["android"],
+      "note": "The person mask of the background effects on Android, inside @ciranda/backdrop-react-native, included with Capy (not downloaded) and run on this phone. By Tingbo Hou, Siargey Pisarchyk and Karthik Raveendran (Google), under the Apache License 2.0 per its model card; unmodified. On an iPhone the mask comes from Apple's Vision framework instead."
+    }
+  ],
+  "reactNative": [
+    {
+      "id": "boost",
+      "name": "Boost",
+      "license": "BSL-1.0",
+      "copyright": "Copyright the Boost authors",
+      "url": "https://www.boost.org"
+    },
+    {
+      "id": "folly",
+      "name": "Folly",
+      "license": "Apache-2.0",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+      "url": "https://github.com/facebook/folly"
+    },
+    {
+      "id": "glog",
+      "name": "glog",
+      "license": "BSD-3-Clause",
+      "copyright": "Copyright (c) 2008, Google Inc.",
+      "url": "https://github.com/google/glog"
+    },
+    {
+      "id": "double-conversion",
+      "name": "double-conversion",
+      "license": "BSD-3-Clause",
+      "copyright": "Copyright 2006-2011, the V8 project authors.",
+      "url": "https://github.com/google/double-conversion"
+    },
+    {
+      "id": "fmt",
+      "name": "{fmt}",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2012 - present, Victor Zverovich and {fmt} contributors",
+      "url": "https://github.com/fmtlib/fmt"
+    },
+    {
+      "id": "fast-float-react-native",
+      "name": "fast_float",
+      "license": "MIT",
+      "offered": "Apache-2.0 OR BSL-1.0 OR MIT",
+      "copyright": "Copyright (c) 2021 The fast_float authors",
+      "url": "https://github.com/fastfloat/fast_float"
+    },
+    {
+      "id": "socketrocket",
+      "name": "SocketRocket",
+      "license": "BSD-3-Clause",
+      "copyright": "Copyright (c) 2016-present, Facebook, Inc.",
+      "url": "https://github.com/facebookincubator/SocketRocket",
+      "platforms": ["ios"]
+    }
+  ],
+  "ios": {
+    "React-Core-prebuilt": { "npm": "react-native" },
+    "ReactNativeDependencies": { "npm": "react-native" },
+    "hermes-engine": {
+      "name": "Hermes",
+      "license": "MIT",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+      "url": "https://github.com/facebook/hermes"
+    },
+    "libwebp": {
+      "name": "libwebp",
+      "license": "BSD-3-Clause",
+      "url": "https://chromium.googlesource.com/webm/libwebp"
+    },
+    "SDWebImage": {
+      "name": "SDWebImage",
+      "license": "MIT",
+      "url": "https://github.com/SDWebImage/SDWebImage"
+    },
+    "SDWebImageWebPCoder": {
+      "name": "SDWebImageWebPCoder",
+      "license": "MIT",
+      "url": "https://github.com/SDWebImage/SDWebImageWebPCoder"
+    },
+    "ZXingObjC": {
+      "name": "ZXingObjC",
+      "license": "Apache-2.0",
+      "url": "https://github.com/zxingify/zxingify-objc"
+    }
+  },
+  "android": [
+    {
+      "group": "androidx",
+      "name": "AndroidX (Android Jetpack)",
+      "license": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://developer.android.com/jetpack/androidx"
+    },
+    {
+      "group": "com.google.android.material",
+      "name": "Material Components for Android",
+      "license": "Apache-2.0",
+      "copyright": "Copyright The Android Open Source Project",
+      "url": "https://github.com/material-components/material-components-android"
+    },
+    {
+      "group": "com.facebook.react",
+      "name": "React Native for Android",
+      "license": "MIT",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+      "url": "https://github.com/facebook/react-native",
+      "note": "React Native's own Android build, with the native libraries listed under React Native in Native libraries."
+    },
+    {
+      "group": "com.facebook.hermes",
+      "name": "Hermes",
+      "license": "MIT",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+      "url": "https://github.com/facebook/hermes"
+    },
+    {
+      "group": "com.facebook.yoga",
+      "name": "Yoga",
+      "license": "MIT",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+      "url": "https://github.com/facebook/yoga"
+    },
+    {
+      "group": "com.facebook.fresco",
+      "name": "Fresco",
+      "license": "MIT",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+      "url": "https://github.com/facebook/fresco"
+    },
+    {
+      "group": "com.facebook.fbjni",
+      "name": "fbjni",
+      "license": "Apache-2.0",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+      "url": "https://github.com/facebookincubator/fbjni"
+    },
+    {
+      "group": "com.facebook.soloader",
+      "name": "SoLoader",
+      "license": "Apache-2.0",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+      "url": "https://github.com/facebook/SoLoader"
+    },
+    {
+      "group": "com.facebook.infer.annotation",
+      "name": "Infer annotations",
+      "license": "MIT",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+      "url": "https://github.com/facebook/infer"
+    },
+    {
+      "group": "com.parse.bolts",
+      "name": "Bolts",
+      "license": "BSD-3-Clause",
+      "copyright": "Copyright (c) 2014, Facebook, Inc.",
+      "url": "https://github.com/BoltsFramework/Bolts-Android",
+      "note": "Its BSD license comes with Facebook's additional grant of patent rights (PATENTS, in its repository)."
+    },
+    {
+      "group": "com.github.bumptech.glide",
+      "name": "Glide",
+      "license": "BSD-2-Clause AND MIT AND Apache-2.0",
+      "copyright": "Copyright 2014 Google, Inc.",
+      "url": "https://github.com/bumptech/glide"
+    },
+    {
+      "group": "com.google.ai.edge.litert",
+      "name": "LiteRT",
+      "license": "Apache-2.0",
+      "copyright": "Copyright The TensorFlow Authors",
+      "url": "https://github.com/google-ai-edge/LiteRT",
+      "note": "Runs the background effects' model. It contains XNNPACK (BSD-3-Clause) and Eigen (MPL-2.0), whose notices travel inside it."
+    },
+    {
+      "group": "com.google.android.datatransport",
+      "name": "Google Android data transport",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Google LLC",
+      "url": "https://github.com/firebase/firebase-android-sdk"
+    },
+    {
+      "group": "com.google.firebase",
+      "name": "Firebase Android SDK",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Google LLC",
+      "url": "https://github.com/firebase/firebase-android-sdk"
+    },
+    {
+      "group": "com.google.auto.value",
+      "name": "AutoValue annotations",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Google LLC",
+      "url": "https://github.com/google/auto"
+    },
+    {
+      "group": "com.google.code.findbugs",
+      "name": "JSR 305 annotations",
+      "license": "BSD-3-Clause",
+      "copyright": "Copyright (c) 2007-2009, JSR305 expert group",
+      "url": "https://code.google.com/archive/p/jsr-305/"
+    },
+    {
+      "group": "com.google.code.gson",
+      "name": "Gson",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Google LLC",
+      "url": "https://github.com/google/gson"
+    },
+    {
+      "group": "com.google.errorprone",
+      "name": "Error Prone annotations",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Google LLC",
+      "url": "https://github.com/google/error-prone"
+    },
+    {
+      "group": "com.google.guava",
+      "name": "Guava",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Google LLC",
+      "url": "https://github.com/google/guava"
+    },
+    {
+      "group": "com.squareup.okhttp3",
+      "name": "OkHttp",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Square, Inc.",
+      "url": "https://square.github.io/okhttp/"
+    },
+    {
+      "group": "com.squareup.okio",
+      "name": "Okio",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Square, Inc.",
+      "url": "https://square.github.io/okio/"
+    },
+    {
+      "group": "com.vanniktech",
+      "name": "Android Image Cropper",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Arthur Teplitzki, Niklas Baudy and the contributors",
+      "url": "https://github.com/CanHub/Android-Image-Cropper"
+    },
+    {
+      "group": "commons-codec",
+      "name": "Apache Commons Codec",
+      "license": "Apache-2.0",
+      "copyright": "Copyright The Apache Software Foundation",
+      "url": "https://commons.apache.org/proper/commons-codec/"
+    },
+    {
+      "group": "commons-io",
+      "name": "Apache Commons IO",
+      "license": "Apache-2.0",
+      "copyright": "Copyright The Apache Software Foundation",
+      "url": "https://commons.apache.org/proper/commons-io/"
+    },
+    {
+      "group": "javax.inject",
+      "name": "javax.inject",
+      "license": "Apache-2.0",
+      "copyright": "Copyright The JSR-330 Expert Group",
+      "url": "https://github.com/javax-inject/javax-inject"
+    },
+    {
+      "group": "me.leolin",
+      "name": "ShortcutBadger",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Leo Lin",
+      "url": "https://github.com/leolin310148/ShortcutBadger"
+    },
+    {
+      "group": "org.jetbrains",
+      "name": "JetBrains annotations",
+      "license": "Apache-2.0",
+      "copyright": "Copyright JetBrains s.r.o.",
+      "url": "https://github.com/JetBrains/java-annotations"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "name": "Kotlin standard library",
+      "license": "Apache-2.0",
+      "copyright": "Copyright JetBrains s.r.o. and Kotlin Programming Language contributors",
+      "url": "https://kotlinlang.org"
+    },
+    {
+      "group": "org.jetbrains.kotlinx",
+      "name": "kotlinx (coroutines and serialization)",
+      "license": "Apache-2.0",
+      "copyright": "Copyright JetBrains s.r.o. and contributors",
+      "url": "https://github.com/Kotlin"
+    },
+    {
+      "group": "org.jspecify",
+      "name": "JSpecify",
+      "license": "Apache-2.0",
+      "copyright": "Copyright The JSpecify Authors",
+      "url": "https://jspecify.dev"
+    },
+    { "group": "host.exp.exponent", "npm": true },
+    { "group": "expo.modules", "npm": true },
+    {
+      "group": "com.google.android.gms",
+      "name": "Google Play services",
+      "license": "Android Software Development Kit License",
+      "terms": "https://developer.android.com/studio/terms",
+      "note": "Google's own libraries, not open source, under Google's terms. Their third-party notices travel inside them (third_party_licenses)."
+    },
+    {
+      "group": "com.android.installreferrer",
+      "name": "Play Install Referrer Library",
+      "license": "Android Software Development Kit License",
+      "terms": "https://developer.android.com/studio/terms",
+      "note": "Google's own library, not open source, under Google's terms."
+    },
+    {
+      "group": "com.google.mlkit",
+      "name": "ML Kit barcode scanning",
+      "license": "ML Kit Terms of Service",
+      "terms": "https://developers.google.com/ml-kit/terms",
+      "note": "Google's own libraries, not open source, under Google's terms. They read QR codes with the camera; their third-party notices travel inside them."
+    },
+    {
+      "group": "com.google.android.odml",
+      "name": "ML Kit image",
+      "license": "ML Kit Terms of Service",
+      "terms": "https://developers.google.com/ml-kit/terms",
+      "note": "Google's own library, not open source, under Google's terms."
+    }
+  ]
+}

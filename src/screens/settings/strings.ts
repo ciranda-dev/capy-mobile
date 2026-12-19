@@ -253,7 +253,11 @@ export default {
     'This phone has no proximity sensor.': 'Este celular não tem sensor de proximidade.',
     'Back on speaker': 'De volta ao alto-falante',
     'Back on headphones': 'De volta aos fones',
-    'Back on Bluetooth': 'De volta ao Bluetooth'
+    'Back on Bluetooth': 'De volta ao Bluetooth',
+    'iOS libraries': 'Bibliotecas do iOS',
+    'Android libraries': 'Bibliotecas do Android',
+    'Google’s libraries on Android, under Google’s terms':
+      'Bibliotecas do Google no Android, sob os termos do Google'
   } as Record<string, string | string[]>,
   es: {
     'While Capy is closed': 'Con Capy cerrado',
@@ -510,7 +514,11 @@ export default {
     'This phone has no proximity sensor.': 'Este teléfono no tiene sensor de proximidad.',
     'Back on speaker': 'De vuelta al altavoz',
     'Back on headphones': 'De vuelta a los audífonos',
-    'Back on Bluetooth': 'De vuelta al Bluetooth'
+    'Back on Bluetooth': 'De vuelta al Bluetooth',
+    'iOS libraries': 'Bibliotecas de iOS',
+    'Android libraries': 'Bibliotecas de Android',
+    'Google’s libraries on Android, under Google’s terms':
+      'Bibliotecas de Google en Android, bajo los términos de Google'
   } as Record<string, string | string[]>,
   ar: {
     'While Capy is closed': 'ما دام Capy مغلقًا',
@@ -768,6 +776,10 @@ export default {
     'This phone has no proximity sensor.': 'لا يحتوي هذا الهاتف على مستشعر قرب.',
     'Back on speaker': 'عاد الصوت إلى مكبّر الصوت',
     'Back on headphones': 'عاد الصوت إلى السماعات',
-    'Back on Bluetooth': 'عاد الصوت إلى البلوتوث'
+    'Back on Bluetooth': 'عاد الصوت إلى البلوتوث',
+    'iOS libraries': 'مكتبات iOS',
+    'Android libraries': 'مكتبات Android',
+    'Google’s libraries on Android, under Google’s terms':
+      'مكتبات Google على Android، وفق شروط Google'
   } as Record<string, string | string[]>
 }

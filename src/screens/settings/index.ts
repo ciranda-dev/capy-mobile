@@ -13,6 +13,7 @@ import Network from './Network'
 import Help from './Help'
 import Report from './Report'
 import About from './About'
+import Licenses from './Licenses'
 import AddDevice from './AddDevice'
 import Blocked from './Blocked'
 import { AfterCallHost } from './parts/AfterCallHost'
@@ -31,6 +32,7 @@ export const screens: ScreenDef[] = [
   { name: 'settings.Help', component: Help },
   { name: 'settings.Report', component: Report },
   { name: 'settings.About', component: About },
+  { name: 'settings.Licenses', component: Licenses },
   { name: 'settings.AddDevice', component: AddDevice },
   { name: 'settings.Blocked', component: Blocked }
 ]

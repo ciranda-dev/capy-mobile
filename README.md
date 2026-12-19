@@ -85,6 +85,6 @@ For help or a question, write to support@ciranda.dev. In Capy, **Settings → He
 
 ## License
 
-[AGPL-3.0-only](LICENSE). Third-party code keeps its own license ([`NOTICE`](NOTICE)). The Capy and Myna names and logos are Ciranda's ([TRADEMARKS.md](TRADEMARKS.md)): a fork must use its own. Contributions are accepted under the [CLA](CLA.md).
+[AGPL-3.0-only](LICENSE). Third-party code keeps its own license ([`NOTICE`](NOTICE)), listed in the app under Settings → About → Open-source licenses. `npm run lgpl-sources` packs the source of the LGPL libraries inside the native addons (FFmpeg, GPAC, libexif, libheif, libde265), with how each was built. The Capy and Myna names and logos are Ciranda's ([TRADEMARKS.md](TRADEMARKS.md)): a fork must use its own. Contributions are accepted under the [CLA](CLA.md).
 
 Capy Enterprise is available under a commercial license from Ciranda: https://capy.ciranda.dev/enterprise
