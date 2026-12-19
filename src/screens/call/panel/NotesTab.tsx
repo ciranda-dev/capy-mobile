@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pressable, ScrollView, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, TextInput, View, type TextInputInstance } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { fonts } from '../../../theme/tokens'
 import { Avatar, Button, Icon, T } from '../../../ui'
@@ -49,7 +49,7 @@ export function NotesEditor({ doc }: { doc: NotesDoc }) {
     caret: number
     query: string
   } | null>(null)
-  const inputs = useRef(new Map<string, TextInput | null>()).current
+  const inputs = useRef(new Map<string, TextInputInstance | null>()).current
   const carets = useRef(new Map<string, number>()).current
   const lines = doc.lines()
   useEffect(() => {
@@ -208,7 +208,7 @@ function LineRow({
 }: {
   doc: NotesDoc
   line: Line
-  refOf: (input: TextInput | null) => void
+  refOf: (input: TextInputInstance | null) => void
   onCaret: (caret: number) => void
   onEnter: () => void
   onBackspace: () => void

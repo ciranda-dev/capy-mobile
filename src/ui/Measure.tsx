@@ -1,6 +1,6 @@
 /* global __DEV__ */
 import { useRef, type ReactNode } from 'react'
-import { View, type ViewStyle } from 'react-native'
+import { View, type ViewStyle, type ViewInstance } from 'react-native'
 import { File, Paths } from 'expo-file-system'
 import { lang } from '../i18n'
 
@@ -22,7 +22,7 @@ export function Measure({
   children: ReactNode
   style?: ViewStyle
 }) {
-  const ref = useRef<View>(null)
+  const ref = useRef<ViewInstance>(null)
   return (
     <View
       ref={ref}

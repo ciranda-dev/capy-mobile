@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AppState, FlatList, Pressable, TextInput, View } from 'react-native'
+import {
+  AppState,
+  FlatList,
+  Pressable,
+  TextInput,
+  View,
+  type TextInputInstance
+} from 'react-native'
 import { useIsFocused, useNavigation } from '@react-navigation/native'
 import {
   Avatar,
@@ -204,7 +211,7 @@ export function RoomsScreen() {
               <T muted size={14} align='center' style={{ marginTop: 24, marginHorizontal: 20 }}>
                 {t('No room matches “{query}”.', { query })}
               </T>
-            ) : null
+            ) : undefined
           }
           ListFooterComponent={<OnlineLine held={held} />}
           ListFooterComponentStyle={{ flexGrow: 1, justifyContent: 'flex-end' }}
@@ -271,7 +278,7 @@ function useClock() {
 
 function SearchField({ value, onChange }: { value: string; onChange: (text: string) => void }) {
   const theme = useTheme()
-  const input = useRef<TextInput>(null)
+  const input = useRef<TextInputInstance>(null)
   return (
     <Pressable
       onPress={() => input.current?.focus()}

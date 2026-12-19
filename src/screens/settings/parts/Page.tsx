@@ -1,6 +1,6 @@
 /* global __DEV__ */
 import { useEffect, useRef, type ReactNode } from 'react'
-import { ScrollView, View, type ViewStyle } from 'react-native'
+import { ScrollView, View, type ViewStyle, type ScrollViewInstance } from 'react-native'
 import { useRoute } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Screen, TopBar, T } from '../../../ui'
@@ -24,7 +24,7 @@ export function Page({
   scrollTo?: number | null
 }) {
   const insets = useSafeAreaInsets()
-  const scroller = useRef<ScrollView>(null)
+  const scroller = useRef<ScrollViewInstance>(null)
   const route = useRoute() as any
   const devScroll = Number(route.params?.devScroll)
   const restore = useRef(takeScroll(route.name))

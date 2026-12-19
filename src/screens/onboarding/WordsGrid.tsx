@@ -1,5 +1,5 @@
 import { useImperativeHandle, useRef, useState, type Ref } from 'react'
-import { TextInput, View } from 'react-native'
+import { TextInput, View, type TextInputInstance } from 'react-native'
 import { useTheme } from '../../theme/theme'
 import { fonts } from '../../theme/tokens'
 import { T } from '../../ui'
@@ -26,7 +26,7 @@ export function WordsGrid({
   ref?: Ref<WordsGridHandle>
 }) {
   const theme = useTheme()
-  const inputs = useRef<(TextInput | null)[]>([])
+  const inputs = useRef<(TextInputInstance | null)[]>([])
   const [focused, setFocused] = useState<number | null>(null)
 
   const fillFrom = (start: number, words: string[]) => {

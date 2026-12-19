@@ -98,7 +98,7 @@ export function useSwipeReply({
 
 export function ReplyArrow({ shift }: { shift: Animated.Value }) {
   const theme = useTheme()
-  const pull = useMemo(() => (I18nManager.isRTL ? Animated.multiply(shift, -1) : shift), [shift])
+  const pull = useMemo(() => Animated.multiply(shift, I18nManager.isRTL ? -1 : 1), [shift])
   return (
     <Animated.View
       pointerEvents='none'
