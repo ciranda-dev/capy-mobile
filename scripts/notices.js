@@ -213,10 +213,9 @@ function collect(root = ROOT) {
     })
     if (!read.isNative(dir)) continue
     const entry = read.addonOf(native.addons, pkg.name)
-    const readAt = entry ? read.versionsOf(entry) : []
-    if (!readAt.includes(pkg.version)) {
+    if (!entry || entry.version !== pkg.version) {
       problems.push(
-        `${name} carries native code and native.json ${entry ? `was read at ${readAt.join(' and ')}` : "doesn't list it"}: read what its prebuilds contain, then update native.json`
+        `${name} carries native code and native.json ${entry ? `was read at ${entry.version}` : "doesn't list it"}: read what its prebuilds contain, then update native.json`
       )
     }
     for (const part of entry?.contains || []) use(part, `${pkg.name} ${pkg.version}`, on)

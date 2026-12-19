@@ -92,14 +92,6 @@ test("a Metro source map's packages are the folders its sources come from", () =
   ])
 })
 
-test('an addon read at two versions accepts both, one read at one accepts it', () => {
-  assert.deepEqual(read.versionsOf({ versions: ['4.8.4', '4.10.0'], contains: [] }), [
-    '4.8.4',
-    '4.10.0'
-  ])
-  assert.deepEqual(read.versionsOf({ version: '1.1.1', contains: [] }), ['1.1.1'])
-})
-
 test("Podfile.lock's pods, a subspec as its pod, and where a local one is", () => {
   const lock = [
     'PODS:',
