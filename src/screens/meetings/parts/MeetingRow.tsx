@@ -1,7 +1,3 @@
-// One occurrence on Upcoming (mobile.css .meet, the desktop's upcoming-row): its start and length
-// in the accent box, the title, one line of what matters now (the room, how it repeats or who
-// organizes it, who's going or the agenda's size, your check-in still to write, the minutes of
-// one that ended), and on the end side Join while its call can be joined, your answer otherwise.
 import { Pressable, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { useTheme } from '../../../theme/theme'

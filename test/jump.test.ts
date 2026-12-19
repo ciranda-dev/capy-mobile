@@ -1,8 +1,3 @@
-// Jumping to a message and to the newest (src/screens/chat/lib/jump.ts, run by parts/jumper.ts): a
-// row on screen only glows, a near one gets the system's glide, a far one waits 0.6 of a screen
-// short of it on the side the list comes from and glides the last stretch in, Reduce motion cuts;
-// a row not mounted is looked for where the mounted ones say it is, and the list comes back only
-// over rows already drawn. Run with `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -50,16 +45,14 @@ test('a row showing whole only glows, with or without Reduce motion', () => {
 })
 
 test('a measured row within 1.5 screens of rows glides straight there', () => {
-  const viewable = range(0, 9) // 10 rows a screen: 15 rows is the line
+  const viewable = range(0, 9)
   assert.equal(
     planJump({ target: 9, viewable, fully: range(0, 8), measured: true, calm: false }),
     'glide'
   )
   assert.equal(planJump({ target: 24, viewable, fully: [], measured: true, calm: false }), 'glide')
   assert.equal(planJump({ target: 25, viewable, fully: [], measured: true, calm: false }), 'far')
-  // not mounted: it goes the far way, however near the index says it is
   assert.equal(planJump({ target: 12, viewable, fully: [], measured: false, calm: false }), 'far')
-  // going down (a pin after scrolling far up) the same
   const up = range(80, 89)
   assert.equal(
     planJump({ target: 70, viewable: up, fully: [], measured: true, calm: false }),
@@ -94,35 +87,31 @@ test('offsets stay between the newest and the content’s end', () => {
   assert.equal(clampOffset(-20, 800, 5000), 0)
   assert.equal(clampOffset(9000, 800, 5000), 4200)
   assert.equal(clampOffset(1000, 800, 5000), 1000)
-  assert.equal(clampOffset(300, 800, 500), 0) // content shorter than the list
+  assert.equal(clampOffset(300, 800, 500), 0)
 })
 
 test('a row is centred as far as the ends allow', () => {
   assert.equal(centreOf({ y: 2000, h: 60 }, 800, 10000), 2000 + 30 - 400)
-  assert.equal(centreOf({ y: 100, h: 60 }, 800, 10000), 0) // near the newest
-  assert.equal(centreOf({ y: 9950, h: 40 }, 800, 10000), 9200) // the room's start
+  assert.equal(centreOf({ y: 100, h: 60 }, 800, 10000), 0)
+  assert.equal(centreOf({ y: 9950, h: 40 }, 800, 10000), 9200)
 })
 
 test('a far jump waits 0.6 of a screen short of the row, on the side it comes from', () => {
   const cell = { y: 5000, h: 60 }
   const centre = 5000 + 30 - 400
-  // going up the row is still above the top edge: the list waits nearer the newest
   assert.equal(parkOf(cell, 800, 20000, 'up'), centre - PARK * 800)
   const above = cell.y + cell.h / 2 - parkOf(cell, 800, 20000, 'up')
   assert.ok(above > 800, 'the row’s middle is off the top edge')
-  // going down it is below the bottom edge: the list waits on the older side
   assert.equal(parkOf(cell, 800, 20000, 'down'), centre + PARK * 800)
   assert.ok(cell.y + cell.h / 2 - parkOf(cell, 800, 20000, 'down') < 0)
-  // Reduce motion or a room opened at it: on the row itself
   assert.equal(parkOf(cell, 800, 20000, 'up', true), centre)
-  // and never past the ends
   assert.equal(parkOf({ y: 300, h: 60 }, 800, 20000, 'up'), 0)
   assert.equal(parkOf({ y: 19900, h: 60 }, 800, 20000, 'down'), 19200)
 })
 
 test('Jump to latest waits 0.6 of a screen above the newest', () => {
   assert.equal(latestPark(800, 20000), 480)
-  assert.equal(latestPark(800, 1000), 200) // a short room: as far as it goes
+  assert.equal(latestPark(800, 1000), 200)
 })
 
 test('a row not mounted is looked for between the mounted ones, or on from them', () => {
@@ -130,18 +119,14 @@ test('a row not mounted is looked for between the mounted ones, or on from them'
     ...range(0, 9).map((index) => ({ index, y: 8 + index * 56, h: 50 })),
     ...range(40, 49).map((index) => ({ index, y: 3000 + (index - 40) * 56, h: 50 }))
   ]
-  assert.equal(estimateY(45, cells), 3000 + 5 * 56) // mounted: exact
-  // between row 9 (y 512) and row 40 (y 3000)
+  assert.equal(estimateY(45, cells), 3000 + 5 * 56)
   const mid = estimateY(20, cells)
   assert.ok(mid > 512 && mid < 3000)
   assert.equal(mid, 512 + (11 * (3000 - 512)) / 31)
-  // beyond the oldest mounted: on at their pitch
   const pitch = (3000 + 9 * 56 + 50 - 8) / 50
   assert.equal(estimateY(100, cells), 3000 + 9 * 56 + 51 * pitch)
-  // before the newest mounted (only older ones mounted)
   const older = range(60, 69).map((index) => ({ index, y: 4000 + (index - 60) * 56, h: 50 }))
   assert.equal(estimateY(50, older), 4000 - 10 * ((9 * 56 + 50) / 10))
-  // nothing mounted: the fallback pitch
   assert.equal(estimateY(10, []), 600)
   assert.equal(estimateY(10, [], 40), 400)
 })
@@ -150,19 +135,19 @@ test('the list comes back only over rows drawn, with its own spacing allowed', (
   const cells = range(0, 19).map((index) => ({ y: index * 56, h: 50 }))
   assert.equal(filled(cells, 0, 1100), true)
   assert.equal(filled(cells, 200, 900), true)
-  assert.equal(filled(cells, 0, 2000), false) // past the last drawn row
+  assert.equal(filled(cells, 0, 2000), false)
   const gap = cells.filter((_, i) => i < 5 || i > 8)
-  assert.equal(filled(gap, 0, 1100), false) // rows 5 to 8 not drawn yet
-  assert.equal(filled(gap, 500, 1100), true) // past the gap
-  assert.equal(filled([], 300, 310), true) // nothing to cover
-  assert.equal(filled([{ y: 10, h: 50 }], 0, 55), true) // the list's padding before the first row
+  assert.equal(filled(gap, 0, 1100), false)
+  assert.equal(filled(gap, 500, 1100), true)
+  assert.equal(filled([], 300, 310), true)
+  assert.equal(filled([{ y: 10, h: 50 }], 0, 55), true)
 })
 
 test('a glide that landed far from the row takes one more', () => {
   const cell = { y: 5000, h: 60 }
   const centre = centreOf(cell, 800, 20000)
   assert.equal(landedOff(cell, centre, 800, 20000), false)
-  assert.equal(landedOff(cell, centre + 100, 800, 20000), false) // within 0.15 of a screen
+  assert.equal(landedOff(cell, centre + 100, 800, 20000), false)
   assert.equal(landedOff(cell, centre + 200, 800, 20000), true)
   assert.equal(landedOff(cell, centre - 200, 800, 20000), true)
 })

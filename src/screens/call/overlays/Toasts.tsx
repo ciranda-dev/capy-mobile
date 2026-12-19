@@ -1,5 +1,3 @@
-// The call's short notices (state/toast.ts), over whatever screen is up: a quiet card near the
-// bottom (the platform's snackbar on Android, mobile.css .snack), read out politely
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../../../theme/theme'

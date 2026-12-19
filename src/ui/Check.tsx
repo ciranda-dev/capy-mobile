@@ -1,6 +1,3 @@
-// mobile.css .check: a 24 box (round on iOS, 7 radius on Android) that fills with the accent and a
-// tick when on; as a radio for one-of lists (the languages) and as a checkbox
-// ("I have my 24 words written down")
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../theme/theme'
 import { T } from './Text'
@@ -28,7 +25,6 @@ export function CheckMark({ on, round }: { on: boolean; round?: boolean }) {
   )
 }
 
-// A checkbox with its label, the whole line a target
 export function CheckRow({
   label,
   value,
@@ -38,7 +34,6 @@ export function CheckRow({
   value: boolean
   onChange: (value: boolean) => void
 }) {
-  // Dev builds: capy://dev/press?label=<label> ticks it, as a tap would (src/dev/press.ts)
   useDevPress(label, () => onChange(!value))
   return (
     <Pressable

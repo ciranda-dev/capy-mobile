@@ -1,5 +1,3 @@
-// The phone's model table and its rule (src/ai/models.ts): what this phone can give a model, the
-// verdict per model, the disk, the card recommended, and when the LLM waits for the battery or heat
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -64,13 +62,11 @@ test('the phone offers the research’s models, with the registry’s sizes', ()
   )
   assert.equal(model('WHISPER_BASE_Q8_0').size, 81768585)
   assert.equal(model('QWEN3_4B_INST_Q4_K_M').size, 2497280256)
-  // a Whisper downloads the voice activity model with it; an LLM doesn't
   assert.equal(sizeOf(model('WHISPER_TINY_Q8_0')), 43537433 + VAD_SIZE)
   assert.equal(sizeOf(model('LLAMA_3_2_1B_INST_Q4_0')), 773025824)
   assert.equal(sizeOf(null), 0)
   assert.equal(modelById('PARAKEET_TDT_0_6B_V3_Q8_0'), null, 'no Parakeet on a phone')
   assert.equal(modelById(null), null)
-  // Llama 3.2 doesn't know Arabic, and asks its license to be accepted first
   assert.equal(model('LLAMA_3_2_1B_INST_Q4_0').noArabic, true)
   assert.equal(model('LLAMA_3_2_1B_INST_Q4_0').terms, 'llama')
   assert.equal(model('EMBEDDINGGEMMA_300M_Q4_0').terms, 'gemma')
@@ -105,7 +101,6 @@ test('iOS: the app’s allowance less QVAC’s mobile reserve; no figure, no ver
 })
 
 test('the verdicts on iPhones of the research’s tiers', () => {
-  // a 4 GB iPhone 12 (killed at 2,098 MB): about 1.6 GB to give a model after Capy's own
   const weak = iphone(2.0 * GB)
   assert.equal(verdictOf(model('LLAMA_3_2_1B_INST_Q4_0'), weak), 'fits')
   assert.equal(verdictOf(model('QWEN3_1_7B_INST_Q4'), weak), 'fits')
@@ -113,10 +108,8 @@ test('the verdicts on iPhones of the research’s tiers', () => {
   const weaker = iphone(1.2 * GB)
   assert.equal(verdictOf(model('QWEN3_1_7B_INST_Q4'), weaker), 'heavy')
   assert.equal(verdictOf(model('WHISPER_BASE_Q8_0'), weaker), 'fits')
-  // an 8 GB Pro: about 6,144 MB for the app
   const strong = iphone(5.5 * GB)
   assert.equal(verdictOf(model('QWEN3_4B_INST_Q4_K_M'), strong), 'fits')
-  // what this phone saw of a model decides past its floor
   assert.equal(verdictOf(model('QWEN3_4B_INST_Q4_K_M'), strong, { ran: true }), 'runs')
   assert.equal(verdictOf(model('QWEN3_4B_INST_Q4_K_M'), strong, { closed: true }), 'closed')
   assert.equal(
@@ -133,7 +126,6 @@ const near = (actual: number | null, expected: number, message?: string) =>
   )
 
 test('Android: what is free above the killer’s line less the reserve, at most half the memory, and no LLM on a low-RAM phone or one under 4 GB', () => {
-  // 8 GB, 4 GB free, the killer at 0.2 GB: 3.8 GB less its 20 %
   near(budgetOf(android(8 * GB), 'llm'), 3.8 * GB * 0.8)
   near(budgetOf(android(8 * GB, { available: 7.9 * GB, threshold: 0 }), 'llm'), 4 * GB, 'half')
   assert.equal(budgetOf(android(8 * GB, { available: null }), 'llm'), 4 * GB, 'no figure: half')
@@ -194,7 +186,6 @@ test('the LLM waits for a phone that is hot, saving its battery, or low and unpl
 })
 
 test('a model at least as heavy as one that closed Capy here is never “should run” (0.0.4 item 18)', () => {
-  // the maintainer's iPhone: Llama 3.2 1B closed Capy while Qwen3 1.7B, bigger, read “should run”
   const phone = iphone(2.6 * GB)
   const history = { LLAMA_3_2_1B_INST_Q4_0: { closed: true } }
   const llama = model('LLAMA_3_2_1B_INST_Q4_0')
@@ -204,13 +195,11 @@ test('a model at least as heavy as one that closed Capy here is never “should 
   assert.equal(verdictOf(model('QWEN3_4B_INST_Q4_K_M'), phone, {}, history), 'bigger')
   assert.equal(closedBelow(qwen, phone, history)?.id, 'LLAMA_3_2_1B_INST_Q4_0')
   assert.equal(recommendedOf('llm', phone, history), null, 'none recommended over it')
-  // one that ran here keeps its own word; a lighter one isn't judged by a heavier one's close
   assert.equal(verdictOf(qwen, phone, { ran: true }, history), 'runs')
   const heavy = { QWEN3_4B_INST_Q4_K_M: { closed: true } }
   assert.equal(verdictOf(qwen, phone, {}, heavy), 'fits')
   assert.equal(recommendedOf('llm', phone, heavy)?.id, 'QWEN3_1_7B_INST_Q4')
   assert.equal(closedBelow(qwen, phone), null)
-  // Whisper's kind is judged by its own
   assert.equal(verdictOf(model('WHISPER_BASE_Q8_0'), phone, {}, history), 'fits')
 })
 

@@ -1,5 +1,3 @@
-// The capybara: brand/capy-logo-gradient.svg (the UI's mark) and the brown one, drawn with
-// react-native-svg from the brand's own SVG
 import { SvgXml } from 'react-native-svg'
 
 const GRADIENT =

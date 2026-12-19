@@ -1,6 +1,3 @@
-// What the meetings screens say that the desktop's dictionaries (src/i18n/*.js) don't have, keyed
-// by the English text. i18n.ts merges every area's file under the desktop's.
-// '1 open' is the desktop's own Last time count, missing from its dictionaries.
 export default {
   'pt-BR': {
     'Move up': 'Subir',

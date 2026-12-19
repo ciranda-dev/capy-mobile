@@ -1,4 +1,3 @@
-// The one place confirm() draws its sheet (src/ui/confirm.ts), mounted once over the navigator
 import { useEffect, useState } from 'react'
 import { ConfirmSheet } from './ConfirmSheet'
 import { paragraphs, setConfirmHost, type Ask } from './confirm'
@@ -7,7 +6,6 @@ type Asking = Ask & { answer: (yes: boolean) => void }
 
 export function ConfirmHost() {
   const [asking, setAsking] = useState<Asking | null>(null)
-  // the last question stays drawn while the sheet slides away
   const [shown, setShown] = useState<Asking | null>(null)
   useEffect(() => {
     setConfirmHost(setAsking)

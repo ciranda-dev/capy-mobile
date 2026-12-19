@@ -1,4 +1,3 @@
-// What this phone prepares after a call (src/ai/after-plan.ts, the desktop's after-plan.js rules)
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {

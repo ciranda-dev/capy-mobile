@@ -1,7 +1,3 @@
-// The boot guard's plugin (plugins/with-ota-guard.js): it routes pear-runtime-react-native's pick
-// of the over-the-air bundle through CapyOtaGuard.choose() in both generated files, once however
-// often prebuild runs, and stops the prebuild when pear's boot code no longer has the line.
-// Run with `npm run test:unit` (Node's own test runner, the TypeScript stripped by Node).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -9,7 +5,6 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const { guardMainApplication, guardAppDelegate } = require('../plugins/with-ota-guard.js')
 
-// The lines pear-runtime-react-native's OTA v4 block writes, as a prebuild leaves them
 const KOTLIN = `package dev.ciranda.capy
 
 import android.app.Application

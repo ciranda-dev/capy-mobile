@@ -1,7 +1,3 @@
-// A ringing call's vibration (src/screens/call/lib/ringBuzz.ts), on a clock of its own: iOS buzzes
-// at 0 and 600 ms of every 2.4 s, from the first moment, until stop; Android hands one repeating
-// waveform of 2.4 s to the system and cancels it; a stop leaves no buzz behind. The simulator can't
-// vibrate, so this is where iOS's timing is checked. Run with `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -28,7 +24,6 @@ function fake(os: string) {
     },
     clearTimeout: (id) => timers.delete(id as number)
   })
-  // moves the clock to `to`, running each timer due on the way, in order
   const advance = (to: number) => {
     for (;;) {
       let due: [number, { at: number; run: () => void }] | null = null
@@ -51,8 +46,7 @@ test('the cycle is the ringtone loop, and Android’s pattern fills it exactly',
     ANDROID_PATTERN.reduce((a, b) => a + b, 0),
     BUZZ_CYCLE
   )
-  assert.equal(ANDROID_PATTERN[0], 0) // the first buzz at once
-  // iOS's buzz lasts about 400 ms: the second starts after the first is over, inside the cycle
+  assert.equal(ANDROID_PATTERN[0], 0)
   assert.deepEqual(IOS_TAPS, [0, 600])
   assert.ok(IOS_TAPS[1] - IOS_TAPS[0] > 400)
   assert.ok(IOS_TAPS[IOS_TAPS.length - 1] + 400 < BUZZ_CYCLE)
@@ -76,7 +70,7 @@ test('iOS: a double buzz at 0 and 600 ms of every 2.4 s, the first at once', () 
 test('iOS: stop ends it at once, with nothing left on the clock', () => {
   const { buzzer, calls, advance, timers } = fake('ios')
   buzzer.start()
-  advance(2500) // just after the second cycle's first buzz
+  advance(2500)
   buzzer.stop()
   assert.equal(timers.size, 0)
   const before = calls.length
@@ -92,7 +86,6 @@ test('iOS: 30 s of ringing is 26 buzzes, then none after the stop', () => {
   advance(29999)
   buzzer.stop()
   advance(40000)
-  // cycles start at 0, 2.4 … 28.8 s (13 of them), two buzzes each
   assert.equal(calls.filter((call) => call.what === 'vibrate').length, 26)
 })
 
@@ -102,7 +95,7 @@ test('Android: one repeating waveform, cancelled on stop, no timers', () => {
   assert.deepEqual(calls, [{ at: 0, what: 'vibrate', pattern: ANDROID_PATTERN, repeat: true }])
   assert.equal(timers.size, 0)
   advance(10000)
-  assert.equal(calls.length, 1) // the system repeats it, nothing more from here
+  assert.equal(calls.length, 1)
   buzzer.stop()
   assert.deepEqual(calls[1], { at: 10000, what: 'cancel' })
 })
@@ -134,6 +127,6 @@ test('the phone’s Silent mode and Do Not Disturb keep it still (as the ringer 
   assert.equal(phoneLetsBuzz('vibrate'), true)
   assert.equal(phoneLetsBuzz('volume'), true)
   assert.equal(phoneLetsBuzz('ring'), true)
-  assert.equal(phoneLetsBuzz('none'), true) // no native ringer: nothing said, it buzzes
+  assert.equal(phoneLetsBuzz('none'), true)
   assert.equal(phoneLetsBuzz(undefined), true)
 })

@@ -7,14 +7,12 @@ type Props = TextProps & {
   weight?: Weight
   mono?: boolean
   color?: string
-  muted?: boolean // --text-3
-  faint?: boolean // --text-4
+  muted?: boolean
+  faint?: boolean
   align?: TextStyle['textAlign']
   lineHeight?: number
 }
 
-// Text in Capy's type: Figtree in five weights, JetBrains Mono for times, tags, codes and counts
-// (mobile.css .mono). Defaults to the design's body: 16 px, line height 1.35, --text
 export function T({
   size = 16,
   weight = 400,

@@ -1,10 +1,4 @@
 /* global __DEV__ */
-// What this phone can give the on-device AI, read from its own APIs (modules/capy-device: iOS's
-// os_proc_available_memory and footprint, Android's ActivityManager.MemoryInfo, the power and heat
-// state) and the disk's free space (expo-file-system's Paths.availableDiskSpace). Read on the phone
-// and kept nowhere but in memory: nothing of it goes to a worker or a peer. Null where a build has
-// no module (an update of the JavaScript reaching an older app): then nothing says what the phone
-// can give, and every model reads "Capy can't read this phone's memory".
 import { Platform } from 'react-native'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { Paths } from 'expo-file-system'
@@ -43,12 +37,10 @@ const number = (value: unknown) =>
   typeof value === 'number' && Number.isFinite(value) ? value : null
 
 export type Reading = Device & {
-  footprint: number | null // the app's own, now (iOS phys_footprint, Android PSS)
+  footprint: number | null
   simulator: boolean
 }
 
-// The phone now. A dev build can stand in for a smaller phone (capy://dev/set?aiAllowance=<bytes>),
-// so the verdicts can be seen on a simulator, whose allowance iOS doesn't set
 export async function read(): Promise<Reading | null> {
   if (!native) return null
   let memory: NativeMemory
@@ -99,8 +91,6 @@ export async function power(): Promise<Power | null> {
   }
 }
 
-// QVAC's home: a directory out of the backups (iOS: the documents, its .qvac marked; Android: the
-// no-backup files, the old files/.qvac moved there once). Null without the module
 export async function aiHome(): Promise<string | null> {
   if (!native) return null
   try {
@@ -111,13 +101,12 @@ export async function aiHome(): Promise<string | null> {
   }
 }
 
-// After a download: the mark set again (iOS may reset it on some file operations)
+// iOS may reset the backup exclusion mark on some file operations
 export function keepOutOfBackups(path: string) {
   if (!native || Platform.OS !== 'ios') return
   native.excludeFromBackup(path).catch(() => {})
 }
 
-// The bytes QVAC's folder takes on this phone (its models, its registry store), null when unknown
 export async function qvacSize(): Promise<number | null> {
   if (!native) return null
   try {
@@ -128,7 +117,6 @@ export async function qvacSize(): Promise<number | null> {
   }
 }
 
-// QVAC's whole folder off the phone (the worklet must have let go of it first): true when it's gone
 export async function qvacRemove(): Promise<boolean> {
   if (!native) return false
   try {
@@ -138,9 +126,6 @@ export async function qvacRemove(): Promise<boolean> {
   }
 }
 
-// QVAC's registry store off the phone, with the worklet stopped: a download's bytes stay in it after
-// QVAC's client lets them go (its RocksDB log and blob files), about a model's size each time; the
-// models don't need it, and QVAC makes it again for the next download
 export async function qvacCacheRemove(): Promise<boolean> {
   if (!native?.qvacCacheRemove) return false
   try {

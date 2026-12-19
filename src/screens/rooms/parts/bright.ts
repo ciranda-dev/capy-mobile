@@ -1,11 +1,3 @@
-// A QR code reads best on a bright screen that stays on: while the Invite sheet is open and Capy is
-// in front, the screen goes to full brightness and is kept awake; both are undone when the sheet
-// closes or Capy leaves the front. iOS: setBrightnessAsync changes the screen's own brightness
-// (until the phone locks), so the one it had is put back; Android: it overrides only this
-// activity's, which restoreSystemBrightnessAsync gives back to the system. Capy never touches the
-// system's brightness setting (no WRITE_SETTINGS: app.json blocks it). `bright` says whether the
-// screen really is up, for the line that says so. Source: Expo's expo-brightness and
-// expo-keep-awake docs (the Pear docs don't cover it).
 import { useEffect, useState } from 'react'
 import { AppState, Platform } from 'react-native'
 import * as Brightness from 'expo-brightness'

@@ -1,6 +1,3 @@
-// The signal (mobile.css .sig): four bars, green (good), amber (so-so) or red (poor), lit as the
-// desktop's connection.js lights them (good 4, so-so 2, poor 1), the rest at a quarter. Never colour
-// alone: it carries its words for VoiceOver / TalkBack, and a tap says why (quality.js whyOf)
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { levelOf, litOf } from '../lib/connection'
@@ -18,8 +15,6 @@ export function Signal({
   label?: string
   scale?: number
   onPress?: () => void
-  // With no level known: nothing (a tile's corner), or the four bars unlit in the quiet ink (a
-  // card's tile, which would otherwise be an empty square)
   dim?: boolean
 }) {
   const theme = useTheme()

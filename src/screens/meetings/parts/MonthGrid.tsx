@@ -1,7 +1,3 @@
-// The month to look around in (mobile.css .cal, the desktop's mini-cal in schedule/upcoming.js):
-// weeks from Monday, each day marked with a dot where something is, today in the accent, a day to
-// pick. On Upcoming it starts as a strip of this week and the next; opened, it is the whole month
-// with its name and arrows. The editor's date sheet uses the month alone.
 import { I18nManager, Pressable, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { Icon, T } from '../../../ui'
@@ -18,7 +14,6 @@ const LETTERS = () => [
   t('S|Sunday')
 ]
 
-// The Monday of the week a day is in (local midnight)
 export function mondayOf(at: number) {
   const day = startOfDay(at)
   return startOfDay(day - ((new Date(day).getDay() + 6) % 7) * DAY + DAY / 2)
@@ -30,15 +25,14 @@ function addDays(at: number, days: number) {
 }
 
 type Props = {
-  // 'strip': the two weeks from this one's Monday; 'month': the month of `month`
   mode: 'strip' | 'month'
-  month: number // the first of the month shown (local midnight)
+  month: number
   picked: number | null
-  busy: Map<number, number> // local midnight -> how many meetings
+  busy: Map<number, number>
   onPick: (day: number) => void
-  onShift?: (step: number) => void // the month's arrows
+  onShift?: (step: number) => void
   onToday?: () => void
-  pastOff?: boolean // the editor's date sheet: days before today can't be picked
+  pastOff?: boolean
   now?: number
 }
 
@@ -61,7 +55,7 @@ export function MonthGrid({
     days = Array.from({ length: 14 }, (_, i) => addDays(monday, i))
   } else {
     const first = new Date(month)
-    const lead = (first.getDay() + 6) % 7 // weeks start on Monday
+    const lead = (first.getDay() + 6) % 7
     const count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
     days = [
       ...Array.from({ length: lead }, () => null),
@@ -128,7 +122,6 @@ export function MonthGrid({
               const isPicked = day === picked
               const outside = new Date(day).getMonth() !== new Date(shownMonth).getMonth()
               const off = !!pastOff && day < today
-              // .cal span (--text-2), .muted (--text-3) for a day of another month
               const fg = isToday
                 ? theme.onAccent
                 : isPicked

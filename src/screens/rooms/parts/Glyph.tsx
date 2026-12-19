@@ -1,6 +1,3 @@
-// Icons the rooms area needs that the shared set (src/ui/icons.ts) doesn't have yet, drawn the same
-// way (24 grid, currentColor lines 1.8 wide, round caps), from the desktop's renderer/js/ui/icons.js.
-// Any other name falls through to the shared Icon.
 import { memo } from 'react'
 import { I18nManager, View } from 'react-native'
 import { SvgXml } from 'react-native-svg'
@@ -32,7 +29,6 @@ export const Glyph = memo(function Glyph({
 }) {
   const theme = useTheme()
   const body = EXTRA[name]
-  // icons that point somewhere turn round right to left (the desktop's css/rtl.css)
   if (!body && I18nManager.isRTL && DIRECTIONAL.has(name)) {
     return (
       <View style={{ transform: [{ scaleX: -1 }] }}>

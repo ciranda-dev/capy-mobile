@@ -1,7 +1,4 @@
-// A video message for iOS's player: AVFoundation plays neither WebM nor VP8, so the desktop's
-// WebM (VP8 + Opus) is made an MP4 of H.264 (VideoToolbox, the phone's own encoder, through
-// bare-ffmpeg's h264_videotoolbox) and AAC (FFmpeg's own encoder), fragmented so it is written
-// front to back with no seeking. Android plays the WebM itself and never comes here.
+// AVFoundation plays neither WebM nor VP8, so iOS gets an MP4 of H.264 and AAC
 const ff = require('bare-ffmpeg')
 
 const { sampleFormats, pixelFormats, mediaTypes, formatFlags, codecFlags } = ff.constants

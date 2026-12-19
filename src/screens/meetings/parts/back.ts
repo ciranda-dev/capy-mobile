@@ -1,5 +1,3 @@
-// The back button's label on iOS: the previous screen's title, as a native stack shows it
-// ("Upcoming", "Rooms", the room's name); Android shows the arrow alone (src/ui TopBar)
 import { useNavigation } from '@react-navigation/native'
 import { t } from '../../../i18n'
 import { roomName } from '../state'

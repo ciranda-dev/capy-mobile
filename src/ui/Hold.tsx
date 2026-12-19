@@ -1,8 +1,3 @@
-// A button held for a moment (the desktop's .ob-reveal and .words__reveal: "Hold to reveal", and
-// every other hold). While it is held a fill runs across it from the start, the same time the hold
-// takes (650 ms, the desktop's), the button pressed a little; let go early and the fill drains
-// back and nothing happens; held to the end, a haptic tick and the act. With "Reduce motion" on,
-// nothing slides: the button only darkens while held and the fill shows whole at the end
 import { useEffect, useRef, useState } from 'react'
 import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
@@ -13,7 +8,7 @@ import { Icon } from './Icon'
 import { BUTTON_SIZES } from './Button'
 import { useDevPress } from '../dev/press'
 
-export const HOLD_MS = 650 // how long a hold has to be held (the desktop's)
+export const HOLD_MS = 650
 
 export function HoldButton({
   label,
@@ -41,7 +36,6 @@ export function HoldButton({
   const [calm, setCalm] = useState(false)
   const latest = useRef(onHold)
   latest.current = onHold
-  // Dev builds: capy://dev/press?label=<label> does the hold (a script can't hold a finger down)
   useDevPress(accessibilityLabel ?? label, disabled ? null : onHold)
 
   useEffect(() => {
@@ -79,7 +73,6 @@ export function HoldButton({
       latest.current()
     }, holdMs)
   }
-  // Let go early: the fill drains back and the hold is forgotten
   const stop = () => {
     if (!timer.current) return
     clearTimeout(timer.current)
@@ -124,7 +117,6 @@ export function HoldButton({
           }
         ]}
       >
-        {/* the fill, from the start edge to the end */}
         <Animated.View
           pointerEvents='none'
           style={[

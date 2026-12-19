@@ -1,11 +1,3 @@
-// The microphone and the speaker during a call, a lobby or a recording. The session is
-// AVAudioSession's play-and-record in voice-chat mode, and the engine's input runs Apple's voice
-// processing (echo cancellation, noise suppression, gain control), as the desktop's getUserMedia
-// asks Chromium for them (renderer/js/media/devices.js audioConstraints). The microphone is cut into
-// 20 ms frames of 48 kHz mono (960 samples, one Opus frame: renderer/js/media/worklets/capture.js)
-// that JavaScript drains; each person's decoded voice plays through a jitter buffer of its own
-// (CapyJitter, the desktop's playback.js) mixed in one source node. Apple's docs: AVAudioSession,
-// AVAudioEngine, AVAudioInputNode.setVoiceProcessingEnabled, AVAudioSourceNode.
 import AVFoundation
 import UIKit
 
@@ -14,10 +6,7 @@ final class CapyAudio {
   static let rate = 48000.0
   static let frame = 960
 
-  // The session and the engine are set up, torn down and rerouted here, one thing at a time and
-  // never on the main thread: activating a voice-chat session and starting the voice-processing
-  // engine take hundreds of milliseconds on a phone, which on the main thread froze the screen
-  // (the call's lobby opened with them). Apple: "AVAudioSession.setActive … can block"
+  // activating a voice-chat session and starting voice processing take hundreds of ms and froze the main thread
   let queue = DispatchQueue(label: "capy.media.audio", qos: .userInitiated)
 
   private let engine = AVAudioEngine()
@@ -26,7 +15,6 @@ final class CapyAudio {
   private var source: AVAudioSourceNode?
   private var converter: AVAudioConverter?
   private var tapped = false
-  // Read from any thread (a player asks whether a call's session runs), written on the queue
   private let runningLock = NSLock()
   private var _running = false
   private(set) var running: Bool {
@@ -46,13 +34,11 @@ final class CapyAudio {
   private var backgrounded = false
   private var observers: [NSObjectProtocol] = []
 
-  // Captured frames waiting for JavaScript: [u32 at][960 x i16] each
   private let capturedLock = NSLock()
   private var captured = Data()
   private var notified = false
   private var pending = [Float]()
 
-  // Everyone's voice: identity key -> its jitter buffer (guarded: the render thread reads it)
   private var peersLock = os_unfair_lock()
   private var peers: [String: CapyJitter] = [:]
   private var scratch = [Float](repeating: 0, count: 8192)
@@ -60,8 +46,6 @@ final class CapyAudio {
   var onCaptured: (() -> Void)?
   var onRoute: ((String, [String]) -> Void)?
   var onProblem: ((String) -> Void)?
-
-  // MARK: start and stop (on the queue)
 
   func start(capture: Bool) throws {
     dispatchPrecondition(condition: .onQueue(queue))
@@ -105,7 +89,6 @@ final class CapyAudio {
 
   private func build() throws {
     if capture {
-      // Voice processing can be missing (a simulator with no mic): the call goes on without it
       do { try engine.inputNode.setVoiceProcessingEnabled(true) } catch {
         NSLog("capy-media: no voice processing: \(error.localizedDescription)")
       }
@@ -138,7 +121,6 @@ final class CapyAudio {
       return
     }
     converter = AVAudioConverter(from: inputFormat, to: format)
-    // Voice processing can hand over more than one channel: mixed down to the one a call sends
     converter?.downmix = true
     input.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { [weak self] buffer, _ in
       self?.take(buffer)
@@ -163,8 +145,6 @@ final class CapyAudio {
     teardown()
     try build()
   }
-
-  // MARK: capture
 
   private func take(_ buffer: AVAudioPCMBuffer) {
     guard let converter = converter else { return }
@@ -200,7 +180,6 @@ final class CapyAudio {
       pending.removeFirst(CapyAudio.frame)
       made = true
     }
-    // At most 2 s waiting: a JavaScript thread that stalls doesn't grow this for ever
     let most = (4 + CapyAudio.frame * 2) * 100
     if captured.count > most { captured.removeFirst(captured.count - most) }
     let notify = made && !notified
@@ -209,7 +188,6 @@ final class CapyAudio {
     if notify { onCaptured?() }
   }
 
-  // The frames captured since the last drain, or nil
   func drain() -> Data? {
     capturedLock.lock()
     defer { capturedLock.unlock() }
@@ -219,8 +197,6 @@ final class CapyAudio {
     captured = Data()
     return data
   }
-
-  // MARK: playback
 
   func play(_ key: String, _ pcm: UnsafeRawBufferPointer) {
     let count = pcm.count / 2
@@ -246,8 +222,6 @@ final class CapyAudio {
     os_unfair_lock_unlock(&peersLock)
   }
 
-  // MARK: routes
-
   func routeState() -> (String, [String]) {
     let session = AVAudioSession.sharedInstance()
     var routes: [String] = []
@@ -261,7 +235,7 @@ final class CapyAudio {
       || outputs.contains(.bluetoothA2DP) || outputs.contains(.bluetoothLE)
       || outputs.contains(.bluetoothHFP)
     if wired {
-      routes.removeAll { $0 == "earpiece" } // the system sends a call to the headset instead
+      routes.removeAll { $0 == "earpiece" }
       routes.append("wired")
     }
     if bluetooth { routes.append("bluetooth") }
@@ -308,8 +282,6 @@ final class CapyAudio {
     onRoute?(route, routes)
   }
 
-  // MARK: the system's events
-
   private func observe() {
     let center = NotificationCenter.default
     observers.append(
@@ -329,7 +301,6 @@ final class CapyAudio {
           }
         }
       })
-    // A new route (a headset, Bluetooth) can change the input's format: the tap starts over
     observers.append(
       center.addObserver(
         forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil
@@ -349,7 +320,6 @@ final class CapyAudio {
           do { try self.restart() } catch { self.onProblem?("mic-gone") }
         }
       })
-    // keepAlive off: the engine stops with the app in the back, and iOS suspends it
     observers.append(
       center.addObserver(
         forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil

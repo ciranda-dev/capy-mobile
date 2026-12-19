@@ -5,13 +5,12 @@ import { useTheme } from '../theme/theme'
 
 type Props = {
   name: string
-  size?: number // 22 (svg.i) or 18 (svg.i.s)
+  size?: number
   color?: string
   strokeWidth?: number
-  fill?: boolean // svg.i.f: filled with the colour, no stroke
+  fill?: boolean
 }
 
-// One of the mockup's icons (src/ui/icons.ts), in the text colour unless told otherwise
 export const Icon = memo(function Icon({ name, size = 22, color, strokeWidth = 1.8, fill }: Props) {
   const theme = useTheme()
   const icon = ICONS[name === 'share' ? (theme.android ? 'share-android' : 'share-ios') : name]
