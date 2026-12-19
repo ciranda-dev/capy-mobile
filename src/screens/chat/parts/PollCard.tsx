@@ -1,11 +1,3 @@
-// A poll in its author's bubble (desktop 1.0.21 room-polls.md §2, the phone's §10; the call
-// poll's rows): POLL · 3 voted · open, the question, an option per row (its bar against the most
-// voted, its count, your answer's border), the faces of who voted for it under it (a tap lists
-// them: every vote is named), and the foot: one answer or several, how it closes, how many
-// haven't voted as far as this phone knows. A tap on an option votes (your own answer again takes
-// it back); the counts move once the worker applied it, the row saying it's on its way meanwhile.
-// Its author, the room's owner and admins have Close poll, which lists the votes this phone has.
-// Muted in the room, nothing votes. A secure room has no polls. The long press is the bubble's.
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
@@ -28,14 +20,12 @@ import { Avatar, Icon, Sheet, T, confirm } from '../../../ui'
 import { who } from '../../call/state/calls'
 import { useDevPress } from '../../../dev/press'
 
-const FACES = 6 // faces under an option before +N
+const FACES = 6
 
 export function whenOf(at: number) {
   return t('{day}, {time}', { day: dayName(at), time: timeOf(at) })
 }
 
-// Closing a poll (the card's button, the message's actions): asked first, then the close goes with
-// the votes that reached this phone
 export async function askClosePoll(roomId: string, messageId: string) {
   const ok = await confirm({
     title: t('Close this poll?'),
@@ -55,7 +45,7 @@ export function PollCard({
 }: {
   room: Room
   message: any
-  mine: boolean // on your own bubble: its ink
+  mine: boolean
   onLongPress: () => void
 }) {
   ballots.useBallots()
@@ -64,7 +54,6 @@ export function PollCard({
   const state = ballots.pollState(room.id, message.id)
   const [now, setNow] = useState(Date.now())
   const [voters, setVoters] = useState<number | null>(null)
-  // the card turns when its close time passes on this phone's clock (only what it says of it)
   useEffect(() => {
     if (!poll?.closesAt || state?.closed) return
     const wait = poll.closesAt - Date.now()
@@ -79,7 +68,6 @@ export function PollCard({
   const muted = room.chatMuted || room.banned
   const sending = ballots.isSending(room.id, message.id)
   const refusal = ballots.refusalOf(room.id, message.id)
-  // the worker says who may vote: only people in the room when it was posted (1.0.21)
   const late = open && !!state && state.mayVote === false
   const may = open && !!state && !late && !muted && !room.syncing && !room.refused && !room.waiting
   const bars = barsOf(state, poll.options.length)
@@ -100,8 +88,6 @@ export function PollCard({
         : t('POLL · nobody voted yet')
   return (
     <View style={{ gap: 8, minWidth: 220 }}>
-      {/* the bubble isn't one element for a screen reader here (its options are buttons of their
-          own): the poll's head reads it and carries the message's actions */}
       <View
         accessible
         accessibilityLabel={t('Poll: {question}', { question: poll.question }) + ', ' + eyebrowText}
@@ -181,7 +167,6 @@ export function PollCard({
                   opacity: open && !may && !sending ? 0.7 : 1
                 })}
               >
-                {/* the bar fills from the start, so from the right in Arabic */}
                 <View
                   pointerEvents='none'
                   style={{
@@ -260,8 +245,6 @@ export function PollCard({
   )
 }
 
-// Close poll, outlined as the option rows are: a quiet button shows only its label until it is
-// pressed, which on a phone (no hover) left a bare line of text on the bubble
 function ClosePoll({ mine, onPress }: { mine: boolean; onPress: () => void }) {
   const theme = useTheme()
   const label = t('Close poll')
@@ -397,7 +380,7 @@ export function Faces({
   roomId: string
   keys: string[]
   ink: string
-  ring?: boolean // on your own bubble: a light ring around each face
+  ring?: boolean
 }) {
   return (
     <View
@@ -435,8 +418,6 @@ export function Faces({
   )
 }
 
-// Who voted for an option, or who answered a proposed time (grouped by answer): every vote is
-// named, as the poll said before it was sent. The worker gives no time for a vote, so none shows
 export function PeopleSheet({
   visible,
   roomId,

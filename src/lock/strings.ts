@@ -1,8 +1,3 @@
-// Strings the lock shows (src/lock, src/ui/Pin.tsx) that the desktop's dictionaries (src/i18n/*.js)
-// don't have, keyed by the English text: the phone's own forms of the desktop's lock
-// (Face ID and the fingerprint where the desktop says Touch ID, "this phone" where it says "this
-// computer"). i18n.ts merges it with every area's file, under the desktop's. The words follow the
-// desktop's own translations of the same lines (Touch ID para abrir, Bloquear o Capy, رمز PIN…).
 export default {
   'pt-BR': {
     'The PIN can’t be checked on this phone. “Forgot your PIN?” gets you back in.':
@@ -46,7 +41,6 @@ export default {
     'PIN, {n} of 6 digits': 'PIN, {n} de 6 dígitos',
     'add a device': 'adicionar um dispositivo',
     'approve a PIN reset': 'aprovar a redefinição de um PIN',
-    // M5: the words' screens while the screen is captured, and after a screenshot (src/lock/capture.ts)
     'Your screen is being recorded or shared, so your words stay hidden until it stops.':
       'Sua tela está sendo gravada ou compartilhada, então suas palavras ficam escondidas até isso parar.',
     'A screenshot was taken while your words showed. If it has them, delete it from Photos, then from Recently Deleted.':
@@ -94,7 +88,6 @@ export default {
     'PIN, {n} of 6 digits': 'PIN, {n} de 6 dígitos',
     'add a device': 'agregar un dispositivo',
     'approve a PIN reset': 'aprobar el restablecimiento de un PIN',
-    // M5: the words' screens while the screen is captured, and after a screenshot (src/lock/capture.ts)
     'Your screen is being recorded or shared, so your words stay hidden until it stops.':
       'Tu pantalla se está grabando o compartiendo, así que tus palabras quedan ocultas hasta que pare.',
     'A screenshot was taken while your words showed. If it has them, delete it from Photos, then from Recently Deleted.':
@@ -142,7 +135,6 @@ export default {
     'PIN, {n} of 6 digits': 'رمز PIN، {n} من 6 أرقام',
     'add a device': 'إضافة جهاز',
     'approve a PIN reset': 'الموافقة على إعادة تعيين رمز PIN',
-    // M5: the words' screens while the screen is captured, and after a screenshot (src/lock/capture.ts)
     'Your screen is being recorded or shared, so your words stay hidden until it stops.':
       'تُسجَّل شاشتك أو تُشارَك الآن، لذا تبقى كلماتك مخفية حتى يتوقف ذلك.',
     'A screenshot was taken while your words showed. If it has them, delete it from Photos, then from Recently Deleted.':

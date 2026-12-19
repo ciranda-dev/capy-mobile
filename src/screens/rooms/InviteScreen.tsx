@@ -1,13 +1,4 @@
-// The room's invite as a QR code, the redesign's phone sheet (scratchpad invite-qr/spec.md "Phone
-// sheet", from the desktop's trust.js showInviteQr, 9.3): the room first (its picture or letter with
-// a soft ring of its colour), "Invite to {name}" and what an invite is; the code the worker encodes
-// offline ('get-invite-qr' → rows of 1 and 0, the same encoder as the desktop's), drawn as one path
-// on a white tile with the capybara on a 9×9-module knockout in the middle (never the room's photo:
-// a scanner may read a photo as modules); the invite's two ends with Show for the whole of it in a
-// popover (nothing moves, 10.8); one Copy invite that says "Copied" in place. While it's open the
-// screen is at full brightness and kept awake, and a line under Copy invite says so (parts/bright.ts).
-// No "Save as image": an invite is a standing capability of the room, and a file of it is one more
-// copy nobody can revoke. Never a secure room's (6.3).
+// the capybara in the middle, never the room's photo: a scanner may read a photo as modules
 import { useCallback, useEffect, useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -72,7 +63,6 @@ export function InviteScreen() {
     <View
       style={{ flex: 1, backgroundColor: theme.bg, paddingTop: theme.android ? insets.top : 0 }}
     >
-      {/* a faint wash of the accent at the top */}
       <LinearGradient
         pointerEvents='none'
         colors={[`rgba(${theme.accentRgb},0.14)`, `rgba(${theme.accentRgb},0)`]}
@@ -125,7 +115,6 @@ export function InviteScreen() {
           paddingBottom: insets.bottom + 16
         }}
       >
-        {/* the room, with a soft ring of its colour */}
         <View
           style={{
             marginTop: 18,
@@ -215,7 +204,6 @@ export function InviteScreen() {
           disabled={!room.invite}
           onPress={async () => setCopied(await copyInvite(room))}
         />
-        {/* said only while the screen really is up; its place is kept either way (10.8) */}
         <View
           style={{
             flexDirection: 'row',
@@ -238,8 +226,6 @@ export function InviteScreen() {
   )
 }
 
-// The invite as text: its two ends in groups of four, and Show for the whole of it in a popover
-// over the chip, so nothing under it moves (10.8). Always left to right, in Arabic too
 function InviteChip({
   invite,
   shown,
@@ -336,8 +322,6 @@ function InviteChip({
   )
 }
 
-// Copy invite, the one primary: full width, 52 high, the accent lit from the top with a soft glow
-// (the redesign's .btn--primary); its label keeps the width of the longest it can say (10.8)
 function CopyButton({
   label,
   variants,
@@ -373,7 +357,6 @@ function CopyButton({
     >
       {({ pressed }) => (
         <LinearGradient
-          // the controls' standard: pressed is the primary's pressed fill, off its off fill, never a fade
           colors={
             disabled
               ? [theme.btnPrimaryBgOff, theme.btnPrimaryBgOff]
@@ -409,13 +392,11 @@ function groups(text: string) {
   return text.match(/.{1,4}/g) || []
 }
 
-// A #rrggbb colour at an alpha, for the avatar's ring
 function withAlpha(hex: string, alpha: number) {
   const n = parseInt(hex.slice(1), 16)
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`
 }
 
-// A #rrggbb colour mixed with white (the redesign's color-mix(accent 86%, white))
 function lighten(hex: string, amount: number) {
   const n = parseInt(hex.slice(1), 16)
   const mix = (c: number) => Math.round(c + (255 - c) * amount)

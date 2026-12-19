@@ -1,7 +1,3 @@
-// The PIN's six cells and Capy's own keypad (so the system keyboard never
-// covers the screen and nothing shifts). The digits live only in the screen that draws these, and
-// only until they go to the lock module (src/lock/pin.ts); the cells show dots, never digits. Both
-// stay left to right in Arabic (digits).
 import { Pressable, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import { useTheme } from '../theme/theme'
@@ -12,7 +8,6 @@ import { useDevPress } from '../dev/press'
 
 export const PIN_LENGTH = 6
 
-// .pin: six cells 44 × 52, the next one lit; red when wrong, quiet while a wait runs
 export function PinCells({ count, wrong, off }: { count: number; wrong?: boolean; off?: boolean }) {
   const theme = useTheme()
   return (
@@ -56,10 +51,8 @@ export function PinCells({ count, wrong, off }: { count: number; wrong?: boolean
 }
 
 const LETTERS = ['', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ']
-const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] // a fixed list: the hooks' order
+const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
 
-// .keypad: 3 × 4 keys of 68, the biometric key bottom-left (when there is one), delete
-// bottom-right. off: a wait runs, nothing is taken
 export function Keypad({
   onDigit,
   onDelete,
@@ -75,7 +68,6 @@ export function Keypad({
 }) {
   const theme = useTheme()
   const tap = () => Haptics.selectionAsync().catch(() => {})
-  // Dev builds: capy://dev/keys?digits=… presses these (src/dev/press.ts)
   for (const digit of DIGITS) {
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useDevPress('Keypad ' + digit, off ? null : () => onDigit(digit))

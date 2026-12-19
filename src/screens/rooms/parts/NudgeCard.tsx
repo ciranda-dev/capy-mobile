@@ -1,16 +1,3 @@
-// 0.0.4 (item 16; the desktop's 1.0.17 views/chat/nudges.js): the first run goes into Capy first,
-// and what keeps the account safe comes after, as one quiet card at the top of the room list (the
-// ask cards' slot), never a modal, a toast or anything over the messages:
-// - Save your 24 words, the first time this identity has a room here (made or joined), or
-//   "Checked your paper?" once Settings showed them and three weren't checked. Later brings it
-//   back in 7 days, then every 30, and at once when a second device is added
-// - Lock Capy when it opens, where no lock is set; then Add a device, on the phone that keeps the
-//   words while the account has one. Each once the card before is settled and 3 days after the
-//   first run; Later brings it back in 30 days
-// Each has Don't remind me. The rules and where each stands are src/lib/reminders.ts's and
-// src/store/reminders.ts's, kept on this phone per identity; nothing here carries a word, and
-// nothing goes to the worker or a peer. It waits while the update strip or a device's ask holds
-// the slot, and while you are in a call (a ring covers the screen by itself).
 import { useEffect } from 'react'
 import { View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -38,8 +25,6 @@ export function NudgeCard() {
   const lock = useLock()
   const update = useUpdate()
   const link = useDeviceLink()
-  // the account's devices (asked once this card mounts, as Settings does): a second one added
-  // while the words card is put off brings it back at once
   const devices = useDevices()
   useEffect(() => {
     if (key && Array.isArray(devices)) reminders.sawDevices(key, devices.length)
@@ -55,7 +40,6 @@ export function NudgeCard() {
     update.state === 'store' ||
     phaseOf(link.state.state) === 'asked' ||
     phaseOf(link.state.state) === 'busy'
-  // the rooms: one on the list (the words card comes with the first), and a call you're in
   let hasRoom = false
   let inCall = false
   for (const room of rooms.values()) {
@@ -138,8 +122,6 @@ export function NudgeCard() {
   )
 }
 
-// The card's words. The lock's names the lock this phone has (Face ID, Touch ID, the fingerprint),
-// or only the PIN where it has none
 function copyOf(which: Nudge, bio: 'face' | 'touch' | 'fingerprint' | null) {
   if (which === 'save') {
     return {

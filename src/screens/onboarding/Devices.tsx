@@ -1,9 +1,3 @@
-// A6 · Looking for your other devices (the desktop's onboarding/pairing.js): the words are right and
-// this phone has nothing of the account, so it looks for your other devices; one that's open lets it
-// in by itself. None is needed: after a few seconds it goes on here by itself, as "Continue without
-// my other devices" does. 1.0.12 dropped the link code (a device is added by a link now: Link to my
-// account). The phone's own truth: the search runs only while this screen is open (Capy in the
-// background is suspended)
 import { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -15,7 +9,7 @@ import { t } from '../../i18n'
 import { Frame, Quest } from './Frame'
 import { flow, isRecovering } from './flow'
 
-const GO_ON_AFTER = 10000 // ms this phone looks for your other devices before going on (the desktop's)
+const GO_ON_AFTER = 10000
 const GO_ON = 'Continue without my other devices'
 const OPENING = 'Opening your account here…'
 
@@ -26,7 +20,6 @@ export function Devices() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const navigation = useNavigation<any>()
   const { state } = useMe()
-  // In: Recovery's last card says where the rooms come from (the first run holds for it)
   useEffect(() => {
     if (state === 'ready' && isRecovering()) navigation.replace('onboarding.RecoveryDone')
   }, [state, navigation])
@@ -49,7 +42,6 @@ export function Devices() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // "Use other words": the log out brings the words screen back
   const otherWords = () => {
     if (timer.current) clearTimeout(timer.current)
     flow.otherWords = true

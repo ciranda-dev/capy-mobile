@@ -1,9 +1,4 @@
-// A meeting in the room's messages (8.1), the desktop's schedule/card.js: where someone scheduled,
-// changed or cancelled one, a card with what it is now (title, when, how it repeats, the agenda's
-// size), your answer for its next occurrence (or the one the change was about), Join while it's on,
-// a standup's check-in from two days before, and Add to calendar. The message only says which
-// meeting; the card reads it from the meeting's signed records, so a message another app wrote
-// can't make a card say anything else. The chat area mounts it where the desktop does.
+// the card reads the meeting's signed records, so a message another app wrote can't make it lie
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -57,7 +52,6 @@ export function MeetingCard({
   const mine = message?.meeting && typeof message.meeting === 'object' ? message.meeting : {}
   const id = textOf(mine.id, 300)
   const occurrence = textOf(mine.occurrence, 300)
-  // an action this app doesn't know is read as a new meeting
   const action =
     typeof mine.action === 'string' && Object.prototype.hasOwnProperty.call(VERBS, mine.action)
       ? mine.action

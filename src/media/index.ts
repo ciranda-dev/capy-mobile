@@ -1,11 +1,9 @@
 /* global __DEV__ */
-// Calls' sound and pictures on the phone (README.md): what the call area imports. available() is
-// false in a build without the native module (modules/capy-media) or the codec worklet's bundle
-// (npm run bundle:media), and then every call says so instead of pretending.
 import { Camera } from 'expo-camera'
 import { native } from './native'
 import { hasWorklet } from './worklet'
-import { openPreview as open, startCall as start } from './call'
+import { startCall as start } from './call'
+import { openPreview as open } from './lobby'
 import type { Call, CallOptions, Facing, Permission, Preview } from './types'
 
 export type * from './types'
@@ -51,9 +49,7 @@ export async function permissions(): Promise<{ mic: Permission; camera: Permissi
   return { mic: permissionOf(mic), camera: permissionOf(camera) }
 }
 
-// Asked only when not given yet: on Android, a request for a permission already given still goes
-// through the activity's permission flow (517 ms in a debug build, the JavaScript thread held
-// about a second in a release one, each time a camera opened); reading it takes a few ms
+// on Android a request for a permission already given still runs the permission flow, about a second
 export async function micAllowed(): Promise<boolean> {
   if ((await Camera.getMicrophonePermissionsAsync()).granted) return true
   return (await Camera.requestMicrophonePermissionsAsync()).granted
@@ -77,6 +73,5 @@ export function startCall(roomId: string, opts: CallOptions): Promise<Call> {
   return start(roomId, opts)
 }
 
-// Dev builds: the measured run of devtest.ts, asked for with a file in the app's documents
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 if (__DEV__) require('./devtest')

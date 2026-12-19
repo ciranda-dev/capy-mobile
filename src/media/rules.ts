@@ -1,12 +1,5 @@
-// The desktop's media rules, ported as they are, so a phone in a call behaves as a computer does:
-// - reorder: renderer/js/media/reorder.js, the order someone's voice is decoded in
-// - createRate / keyDue / shareFor: renderer/js/media/adapt.js, the camera's bitrate, its
-//   keyframes and what each person who takes it gets in a big call
-// - decodable: renderer/js/media/guard.js, the keyframes a decoder may be handed
-// and the phone's own: how often someone's picture is drawn (createDrawGate)
 import b4a from 'b4a'
 
-// ---- reorder.js
 const HOLD = 2
 const HOLD_MS = 40
 const RESTART = 50
@@ -57,7 +50,6 @@ export function createReorder<T>(deliver: (item: T, lost: number) => void) {
   }
 }
 
-// ---- adapt.js
 export const RATE_STEP_MS = 2000
 export const RATE_SET_MS = 4000
 export const RATE_UP = 0.1
@@ -78,8 +70,6 @@ export function createRate({ start, min, max }: { start: number; min: number; ma
     ask() {
       asks++
     },
-    // 1.0.15: the ceiling moves (a big call, shareFor); a lower one takes the bitrate down at once,
-    // and says whether it did
     cap(value: number) {
       max = Math.max(min, value)
       target = Math.min(target, max)
@@ -124,11 +114,6 @@ export function keyDue({
   return wanted === true && now - lastKeyAt >= KEY_GAP_MS
 }
 
-// ---- adapt.js shareFor (1.0.15): a big call
-// Every device sends its camera to each person who takes it (a full mesh, no server), so what it
-// sends each of them shrinks as there are more of them: the camera's whole send stays under
-// CAMERA_SEND, with a smaller picture and fewer frames as each gets less. A phone's uplink is the
-// first to give out: without this, five people took 600 kbit/s each from it
 export const CAMERA_SEND = 2400000
 export const CAMERA_STEPS = [
   { bits: 500000, width: 1280, framerate: 24 },
@@ -137,8 +122,6 @@ export const CAMERA_STEPS = [
   { bits: 0, width: 480, framerate: 15 }
 ]
 
-// What the camera sends each of the `audience` people who take it: { max, longest, framerate }
-// (the desktop's width is a landscape picture's long side; a phone's is portrait, so the long side)
 export function shareFor(
   audience: number | null | undefined,
   options: { bitrate: number; min: number; framerate: number; longest: number }
@@ -154,13 +137,6 @@ export function shareFor(
   }
 }
 
-// ---- someone's picture, drawn
-// Each remote picture crosses the JavaScript thread on its way to the native view, so how many a
-// second are drawn is capped. 0.0.3 drew one only once `every` ms had passed since the last one
-// drawn, which halves a camera that comes a little faster than that (a desktop's 20 a second, 50 ms
-// apart, past a 60 ms gate: 10 drawn, one in two). This lets them through at the rate they come up
-// to `fps` a second, a credit that refills with time, so a camera under the cap is drawn whole (two
-// that come together after a hiccup of the network too) and one over it loses frames evenly
 export const DRAW_FPS = 30
 const DRAW_CREDIT = 2
 
@@ -169,7 +145,6 @@ export function createDrawGate({ fps = DRAW_FPS }: { fps?: number } = {}) {
   let credit = 1
   let at: number | null = null
   return {
-    // Whether the picture that came now is drawn (counted if so)
     take(now: number) {
       if (at !== null) credit = Math.min(DRAW_CREDIT, credit + Math.max(0, now - at) / step)
       at = now
@@ -177,7 +152,6 @@ export function createDrawGate({ fps = DRAW_FPS }: { fps?: number } = {}) {
       credit -= 1
       return true
     },
-    // A view appeared: its next picture is drawn whatever came before
     reset() {
       credit = 1
       at = null
@@ -185,11 +159,6 @@ export function createDrawGate({ fps = DRAW_FPS }: { fps?: number } = {}) {
   }
 }
 
-// ---- your camera, watched (0.0.4 item 7)
-// The camera on, Capy in front, and no frame for `stallMs`: it is started again once ('restart'),
-// and if that brings nothing back for `stallMs` more, it isn't sending ('stalled'). Any frame
-// clears it. A camera that stops again within `restartEvery` of a restart goes straight to
-// 'stalled' (no restart loop). The call drives it: frame() on each frame, tick() each second
 export type CameraWatchState = null | 'restarting' | 'stalled'
 
 export function createCameraWatch({
@@ -204,20 +173,17 @@ export function createCameraWatch({
     get state() {
       return state
     },
-    // The camera went on, or Capy came to the front: it has stallMs to give a frame
     begin(now: number) {
       from = now
       frameAt = 0
       state = null
     },
-    // A frame came: whatever was said is over
     frame(now: number) {
       frameAt = now
       const was = state
       state = null
       return was !== null
     },
-    // Each second, while the camera is on and Capy in front: what to do now
     tick(now: number): 'restart' | 'stalled' | null {
       if (now - Math.max(frameAt, from) < stallMs) return null
       if (state === null) {
@@ -239,11 +205,9 @@ export function createCameraWatch({
   }
 }
 
-// ---- guard.js
 export const MAX_SIDE = 4096
 export const MAX_AREA = 1920 * 4096
 
-// The size a VP8 keyframe says it has, from the first bytes of its base64
 function vp8Size(base64: string) {
   if (typeof base64 !== 'string' || base64.length < 16) return null
   let bytes: Uint8Array
@@ -269,12 +233,6 @@ export function decodable(base64: string, key: boolean) {
   return width * height <= MAX_AREA
 }
 
-// ---- the camera's frames at the encoder (camera.js MAX_IN_FLIGHT)
-// The desktop counts with WebCodecs' encodeQueueSize, which always comes back down; here each frame
-// the codec worklet turns into VP8 frees its place, so a frame nothing comes back for (one the
-// encoder made nothing of, a write the native side dropped, a worklet that started over) would hold
-// its place for good and, `most` of them later, stop the camera for the rest of the call. Such a
-// place is given back after `lostAfter` ms
 export const LOST_FRAME_MS = 1000
 
 export function createInFlight({
@@ -284,16 +242,14 @@ export function createInFlight({
   most: number
   lostAfter?: number
 }) {
-  let sent: number[] = [] // when each frame still waiting went, oldest first
+  let sent: number[] = []
   return {
-    // Whether a frame may go now (and it is counted if so)
     take(now: number) {
       while (sent.length > 0 && now - sent[0] >= lostAfter) sent.shift()
       if (sent.length >= most) return false
       sent.push(now)
       return true
     },
-    // The encoder answered the oldest one
     done() {
       sent.shift()
     },
@@ -306,31 +262,21 @@ export function createInFlight({
   }
 }
 
-// The camera on a phone: the desktop's CAMERA (camera.js), at most 640 px on its long side (each
-// frame crosses the JavaScript thread on its way to the encoder: a desktop's 1280 would be four
-// times the bytes). `framerate` is the most it sends (shareFor gives fewer in a big call; the native
-// module takes them evenly from what the sensor gives: 20 of a 60 fps sensor, 15 of a 30), never
-// 30: a worker up to 1.0.18 takes at most 60 frames of one person's camera in 2 s (presence.js
-// MEDIA_IN), so 30 would lose the frames of any 2 s that come a little fast. A keyframe at least
-// every KEY_EVERY_MS
+// never 30 fps: an older worker takes at most 60 frames of one camera in 2 s and would drop the rest
 export const CAMERA = {
   bitrate: 600000,
   start: 300000,
   min: 150000,
   framerate: 24,
-  fps: 24, // the connection test's shape (lib/connection.ts SHAPE): what it sends at best
+  fps: 24,
   longest: 640
 }
 export const KEY_EVERY_MS = 3000
 
-// The frames of the camera's 3 s between keyframes at `framerate` (the desktop's 72 at 24)
 export function keyEveryOf(framerate: number) {
   return Math.max(1, Math.round((framerate * KEY_EVERY_MS) / 1000))
 }
 
-// A shared screen (0.0.4 item 6): the desktop's SCREEN (camera.js), its picture at most `longest`
-// on its long side (a phone's portrait screen keeps its text readable at 1280) and its frames as
-// the desktop's, a keyframe every 30 (3 s at 10 a second)
 export const SCREEN = {
   bitrate: 2500000,
   start: 1200000,
@@ -340,9 +286,6 @@ export const SCREEN = {
   longest: 1280
 }
 
-// adapt.js SCREEN_SEND and shareFor's screen (1.0.15): the screen sends everyone together at most
-// this many bits a second, so each of `audience` people gets a share of it, between SCREEN's min
-// and its bitrate, keeping its size (text must stay readable)
 export const SCREEN_SEND = 8000000
 
 export function screenShareFor(audience: number) {

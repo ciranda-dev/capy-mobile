@@ -1,7 +1,3 @@
-// The stage (mobile.css .stage, desktop call.js draw/gridStage/pinnedStage): everyone's tile in
-// balanced rows (lib/layout.ts); a shared screen or a presented PDF takes the stage with the faces in
-// a film strip under it (C4); with the panel up, a row of small tiles (C5). The tiles' frames are
-// kept for the reactions that float from them.
 import { useRef, useState, type ReactNode } from 'react'
 import { Image, Modal, Platform, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -43,17 +39,16 @@ export function Stage({
   people: Person[]
   compact: boolean
   pinned: string | null
-  share: Share | null // what is shared on the stage now (state/shares.ts onStage)
+  share: Share | null
   onTile: (person: Person) => void
   onTileLong: (person: Person) => void
-  onMinimize: () => void // folds the share back into its chip
+  onMinimize: () => void
   frames: Frames
 }) {
   perf.count('render', 'Stage', 0)
   deckSignal.use()
   const insets = useSafeAreaInsets()
   const [full, setFull] = useState(false)
-  // What takes the stage: the share picked or kept (state/shares.ts), else a tile you hold
   const held =
     pinned?.startsWith('person:') || pinned?.startsWith('device:')
       ? people.find((person) => person.tile === pinned)
@@ -212,12 +207,9 @@ export function Stage({
               onLongPress={() => onTileLong(person)}
               onLayout={(event) => {
                 const { width, height } = event.nativeEvent.layout
-                // the tile's place in the stage: its row's offset, then its own
                 const rowHeight = height
                 const x = event.nativeEvent.layout.x + 10
                 const y = 8 + r * (rowHeight + 8)
-                // a reaction floats from the tile of whoever sent it: yours for your own key,
-                // never your other device's (15.16), which is you too
                 frames.set(person.device ? person.tile : person.key, { x, y, width, height })
               }}
             />
@@ -228,8 +220,6 @@ export function Stage({
   )
 }
 
-// What is shared, on the stage or full screen: a screen in a zoom box, a PDF page by page, the
-// canvas followed view only; its name at the foot
 function SharedTile({
   roomId,
   guest,
@@ -239,7 +229,7 @@ function SharedTile({
   roomId: string
   guest: Exclude<Guest, null | { kind: 'person'; person: Person }>
   corner: ReactNode
-  bare?: boolean // full screen: no frame
+  bare?: boolean
 }) {
   const frame = bare
     ? { flex: 1, backgroundColor: '#000', overflow: 'hidden' as const }
@@ -303,9 +293,6 @@ function NamePill({ icon, text }: { icon?: string; text: string }) {
   )
 }
 
-// A presented PDF (11.18), page by page: the presenter's page while you follow it, any other once
-// you look ahead or back, and "Back to Bruno's page" (deck.js paint); your own (0.0.11) with Stop
-// presenting where the follow pill is
 function DeckTile({ roomId }: { roomId: string }) {
   const theme = useTheme()
   const deck = deckNow()
@@ -331,7 +318,6 @@ function DeckTile({ roomId }: { roomId: string }) {
       }
     >
       {deck.picture ? (
-        // pinch to zoom: iOS's scroll view zooms; Android's has no zoom, so the page shows whole
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{ flexGrow: 1 }}
@@ -407,7 +393,6 @@ function DeckTile({ roomId }: { roomId: string }) {
   )
 }
 
-// The page bar under the strip: back, the page, ahead (deck.js bar)
 function PageBar({ roomId }: { roomId: string }) {
   const deck = deckNow()
   if (!deck || !roomId) return null

@@ -1,10 +1,4 @@
 /* global __DEV__ */
-// About, the desktop's views/settings/about.js on a phone: the version and the update (updates
-// arrive peer to peer on their own, update.ts: Restart applies one; a version that needs a newer
-// native build says to update from the App Store or Google Play, the Pear docs' minver gate), help
-// that opens the other pages, and the website's Terms of Use and Privacy Policy in the browser
-// (src/legal.ts). The desktop's install facts (where the app is, stalls, the restart by itself)
-// and its keyboard shortcuts are desktop machinery (spec §2), so they aren't here.
 import { View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { Button, CapyLogo, Cell, Chip, Group, GroupHeader, T } from '../../ui'
@@ -32,8 +26,7 @@ export default function About() {
             ? t('The update didn’t install. Try again.')
             : update.state === 'store'
               ? t('A new version needs a newer Capy than this one.') + ' ' + store + '.'
-              : // nothing confirms a check on a phone, and a dev build has updates off (P13)
-                __DEV__
+              : __DEV__
                 ? t('Updates are off in this copy of Capy.')
                 : t('Not checked yet. Capy looks for new versions by itself.')
   const pill =

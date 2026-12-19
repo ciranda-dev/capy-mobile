@@ -1,8 +1,3 @@
-// Room info → Decisions (11.8, the desktop's chat/decisions.js): what people marked as decided in the
-// room's calls, meeting by meeting, searchable and narrowed to one meeting. A decision's moment opens
-// its call's notes there; its meeting's title opens that meeting's minutes. Only who marked one edits
-// or withdraws it (the worker checks it again). The worker groups them ('get-decisions'); filtering
-// and searching are done here, on what it sent, and the log is read again when one changes.
 import { useCallback, useEffect, useState } from 'react'
 import { Pressable, ScrollView, TextInput, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -29,7 +24,7 @@ import { SheetItem } from './parts/SheetItem'
 import { Glyph } from './parts/Glyph'
 import { useRoomId } from './parts/roomParam'
 
-const LATE = 20000 // ms to wait for the worker's answer before saying so
+const LATE = 20000
 
 type Decision = { id: string; text?: string; by?: string; momentMs?: number }
 type DecisionGroup = {
@@ -341,7 +336,6 @@ function DecisionRow({
   )
 }
 
-// Your own decision: change its words, or withdraw it
 function EditSheet({
   room,
   editing,
@@ -429,7 +423,6 @@ function EditSheet({
   )
 }
 
-// A scheduled meeting by its title; a call nobody scheduled by its title or its day
 function meetingName(one: MeetingOption) {
   if (typeof one.title === 'string' && one.title) return one.title
   return t('Call, {day}', { day: shortDay(one.startedAt) })

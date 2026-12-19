@@ -1,17 +1,6 @@
-// The phone's client for the PDF worker (11.18, 0.0.11), the desktop's renderer/js/views/call/
-// pdf-worker.js: capy-worker's PDF worker, in a worklet of its own (worklet.ts) that reads a
-// presented PDF with PDFium compiled to WebAssembly and holds nothing else. The main worker never
-// reads a PDF: this phone opens the document in the PDF worklet, asks it for the pages (its own
-// stage's, and those somebody in the call wants, which it hands to the main worker), and terminates
-// it when an answer is late (DEADLINE, the time to read and parse the file included), when the
-// reader broke on the document (a trap), and when presenting stops. A fresh one starts the next
-// time one is needed. What the worker says is one JSON object per frame (capy-worker's
-// lib/pdfservice.js). Pure: the worklet comes in as a driver, so test/pdf-worker.test.ts runs it.
-export const DEADLINE = 5000 // ms the worker has for an answer before it is terminated
-export const STARTUP = 15000 // ms a worklet has to start and say it is ready
+export const DEADLINE = 5000
+export const STARTUP = 15000
 
-// What starts, stops and writes to a worklet: `start` makes one and hands what it says to `data`
-// and its end to `exit`; false when there is none to make
 export type PdfDriver = {
   start(data: (text: string) => void, exit: () => void): boolean
   stop(): void
@@ -25,13 +14,10 @@ type Timers = {
 
 export type PdfFailure = Error & { reason: string }
 
-// The worker's own reasons ('not-pdf', 'too-big', 'password', 'unreadable', 'page', 'slow',
-// 'closed', 'unavailable', 'failed'), or this client's: 'late', 'broken', 'exited', 'stopped'
 export function pdfFailure(reason: string): PdfFailure {
   return Object.assign(new Error('PDF: ' + reason), { reason })
 }
 
-// After these the worklet is gone, and its document with it
 export const LOST = new Set(['late', 'broken', 'exited'])
 
 type Job = { resolve: (msg: any) => void; reject: (err: Error) => void }

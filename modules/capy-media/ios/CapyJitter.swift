@@ -1,9 +1,3 @@
-// One person's voice, played from a small queue: the desktop's renderer/js/media/worklets/
-// playback.js, line for line. Frames arrive unevenly over the network, so playback starts once
-// `prebuffer` is queued and starts over that way after running dry. A queue past prebuffer + SPAN
-// (a burst after a stall) drops its oldest audio back down to prebuffer + TRIM. The buffer follows
-// the link (1.0.9): running dry and refilled within GAP makes it STEP longer, up to MOST; every
-// CALM of playing without running dry makes it EASE shorter, down to LEAST.
 import Foundation
 
 final class CapyJitter {
@@ -18,9 +12,8 @@ final class CapyJitter {
   static let gap = ms(500)
   static let calm = ms(10000)
 
-  // A ring of samples: what is queued, oldest first
   private var ring: [Float]
-  private var head = 0 // read position
+  private var head = 0
   private(set) var queued = 0
   private var playing = false
   private var prebuffer = CapyJitter.least
@@ -49,7 +42,6 @@ final class CapyJitter {
     }
     queued += count
     if queued <= prebuffer + CapyJitter.span { return }
-    // A burst after a stall: back down to prebuffer + TRIM, oldest first
     drop(queued - (prebuffer + CapyJitter.trim))
   }
 
@@ -59,7 +51,6 @@ final class CapyJitter {
     queued -= n
   }
 
-  // Adds this person's next `count` samples into `out` (mixing)
   func pull(into out: UnsafeMutablePointer<Float>, count: Int) {
     clock += count
     if !playing && queued >= prebuffer {
@@ -86,7 +77,7 @@ final class CapyJitter {
     head = read
     queued -= take
     if take < count {
-      playing = false // ran dry: fill up again first
+      playing = false
       dryAt = clock
     }
   }

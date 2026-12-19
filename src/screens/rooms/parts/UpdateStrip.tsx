@@ -1,8 +1,3 @@
-// The update above the rooms (the desktop's update-card.js, as the design's B1 draws it: a quiet card
-// with the download mark, "Update ready v1.0.10 → v1.0.11", what a restart does, and Restart). The
-// state is settings' (src/screens/settings/update.ts, the one OTA state): ready, applying, failed,
-// and 'store' (the update needs a newer app from the store: minver-required). While it downloads it
-// says nothing here, as a phone shouldn't nag.
 import { Platform, View } from 'react-native'
 import { Button, Icon, T } from '../../../ui'
 import { useTheme } from '../../../theme/theme'

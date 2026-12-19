@@ -1,14 +1,3 @@
-// Notes & AI on a phone: the desktop's views/settings/notes.js, its four parts (in calls, after
-// them, the suggestions, the models) with the models a phone runs (src/ai/models.ts): Whisper Tiny,
-// Base and Small to transcribe your own voice; Llama 3.2 1B, Qwen3 1.7B and Qwen3 4B to write your
-// minutes and find the decisions, tasks and questions after a call; EmbeddingGemma for Search & ask;
-// Bergamot models to translate captions and, since 1.0.21, a message's Translate (Translation
-// models, where a bubble's Open Settings lands with the model it needs lit). Each model says
-// whether this phone can run it, from the
-// phone's own memory (src/ai/device.ts: iOS's allowance for this app, Android's memory), whether the
-// disk has room for it, and has a Download of its own that can be cancelled; nothing is picked or
-// downloaded without a tap, and Remove gives the space back. Nothing of the LLM runs during a call on
-// a phone (Catch me up, "so far" and the live suggestions are a computer's).
 import { useCallback, useEffect, useState } from 'react'
 import { AppState, View } from 'react-native'
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native'
@@ -21,82 +10,69 @@ import { Card, Note, Page } from './parts/Page'
 import { ChoiceSheet } from './parts/ChoiceSheet'
 import { ModelCard, type CardState } from './parts/ModelCard'
 import { ram, size } from './parts/sizes'
-import { ai } from './parts/ai'
+import * as ai from '../../ai'
 import { CAPTION_LANGUAGES, labelOf } from '../../ai/captions'
 import { modelRows, targetOf } from '../chat/lib/translateRules'
-import type { Kind, Model } from '../../ai/models'
+import {
+  MODELS,
+  diskOf,
+  recommendedOf,
+  sizeOf,
+  verdictOf,
+  type Kind,
+  type Model
+} from '../../ai/models'
+import { hasModel, language, lastReading, measure, picked, setTranscribing } from '../../ai/state'
+import { pick, refresh } from '../../ai/worklet'
 
 const KEEP_AWAKE = 'capy-ai-download'
 
-// Whisper's languages the app offers (the desktop's ai.js LANGUAGES); picking yours is more
-// accurate than detecting it
 const SPEECH = [{ id: 'auto', label: 'Detect automatically' }, ...CAPTION_LANGUAGES]
 
 export default function Notes() {
-  if (!ai) return <Unavailable />
-  return <NotesPage />
-}
-
-function Unavailable() {
-  return (
-    <Page title={t('Notes & AI')}>
-      <Note style={{ marginTop: 12 }}>{t('This build of Capy can’t transcribe yet.')}</Note>
-    </Page>
-  )
-}
-
-function NotesPage() {
   const theme = useTheme()
-  const api = ai!
-  const state = api.useAi()
+  const state = ai.useAi()
   const transcribe = usePref('transcribe') === true
   const autoMinutes = usePref('autoMinutes') !== false
   const findings = usePref('suggestFindings') !== false
   const questions = usePref('suggestQuestions') !== false
   const captions = usePref('captions') === true
-  // Unset means the app's own language (0.0.3, item 14: speech.ts), never a silent auto-detect
-  const speech = (usePref('speechLanguage') as string) || (ai?.language?.() ?? 'auto')
+  const speech = (usePref('speechLanguage') as string) || language()
   const captionTo = (usePref('captionLanguage') as string) || 'off'
   usePref('asrModel')
   usePref('llmModel')
-  const [reading, setReading] = useState(api.lastReading())
+  const [reading, setReading] = useState(lastReading())
   const [usedBytes, setUsed] = useState<number | null>(null)
   const [picking, setPicking] = useState<'speech' | 'captions' | 'messages' | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
-  // 1.0.21: a bubble's Open Settings names the model its translation needs (route param `model`):
-  // the page goes to the Translation models block, that model's row lit
   const route = useRoute<any>()
   const need = typeof route.params?.model === 'string' ? route.params.model : null
   const [scrollY, setScrollY] = useState<number | null>(null)
   const translateTo = usePref('translateTo')
 
-  // The phone measured each time the page shows, and when Capy comes back to it
   const look = useCallback(() => {
-    api.measure().then(setReading)
-    api.used().then(setUsed)
-  }, [api])
+    measure().then(setReading)
+    ai.used().then(setUsed)
+  }, [])
   useFocusEffect(
     useCallback(() => {
-      api.refresh().catch(() => {})
+      refresh().catch(() => {})
       look()
       const sub = AppState.addEventListener('change', (next) => {
         if (next === 'active') look()
       })
       return () => sub.remove()
-    }, [api, look])
+    }, [look])
   )
 
-  // The space the models take, read again when what is here changes and when the worklet lets
-  // go (it removes QVAC's registry store then: a finished download's second copy goes with it)
   const here = (['asr', 'llm', 'embed'] as Kind[])
     .map((kind) => state.kinds[kind].downloaded.join())
     .join('|')
   useEffect(() => {
-    api.used().then(setUsed)
-  }, [api, here, state.known])
+    ai.used().then(setUsed)
+  }, [here, state.known])
 
-  // A download keeps the screen awake while this page is up: iOS suspends the worklet in the
-  // background, and QVAC's download waits there until Capy is back
+  // iOS suspends the worklet in the background and QVAC's download waits there until Capy is back
   const coming =
     (['asr', 'llm', 'embed'] as Kind[]).some((kind) => state.kinds[kind].coming) ||
     !!state.nmtComing
@@ -109,9 +85,8 @@ function NotesPage() {
     }
   }, [coming, look])
 
-  const asrHere = api.hasModel('asr')
-  const llmHere = api.hasModel('llm')
-  // With no transcription model here the switch can't be on
+  const asrHere = hasModel('asr')
+  const llmHere = hasModel('llm')
   useEffect(() => {
     if (state.known && !asrHere && transcribe) set('transcribe', false)
   }, [state.known, asrHere, transcribe])
@@ -121,18 +96,17 @@ function NotesPage() {
     const here = kind.downloaded.includes(model.id)
     return {
       here,
-      inUse: here && api.picked(model.kind)?.id === model.id,
+      inUse: here && picked(model.kind)?.id === model.id,
       coming: kind.coming === model.id,
       percentage: kind.coming === model.id ? kind.percentage : null,
       bytes: kind.coming === model.id ? kind.bytes : null,
       waiting: kind.coming === model.id && kind.waiting,
       failed: kind.failed === model.id ? kind.error : null,
-      verdict: api.verdictOf(model, reading, state.history[model.id], state.history),
-      disk: api.diskOf(model, reading),
-      // a kind of one model (Search & ask's) recommends nothing: there is no choice to help with
+      verdict: verdictOf(model, reading, state.history[model.id], state.history),
+      disk: diskOf(model, reading),
       recommended:
-        api.MODELS[model.kind].length > 1 &&
-        api.recommendedOf(model.kind, reading, state.history)?.id === model.id,
+        MODELS[model.kind].length > 1 &&
+        recommendedOf(model.kind, reading, state.history)?.id === model.id,
       busy: !!kind.coming && kind.coming !== model.id
     }
   }
@@ -157,7 +131,7 @@ function NotesPage() {
       })
       if (!yes) return
     }
-    api.download(model.kind, model.id).catch((err: any) => {
+    ai.download(model.kind, model.id).catch((err: any) => {
       if (err?.cancelled) return
       if (err?.unavailable) setProblem(t('This build of Capy can’t transcribe yet.'))
     })
@@ -167,14 +141,14 @@ function NotesPage() {
     const yes = await confirm({
       title: t('Remove {model} from this phone?', { model: model.name }),
       message: t('Its {size} come back to the phone. Download it again any time.', {
-        size: size(api.sizeOf(model))
+        size: size(sizeOf(model))
       }),
       action: t('Remove'),
       destructive: true
     })
     if (!yes) return
     try {
-      await api.remove(model.kind, model.id)
+      await ai.remove(model.kind, model.id)
     } catch (err: any) {
       setProblem(t("Couldn't remove it: {reason}", { reason: t(String(err?.message || '')) }))
     }
@@ -193,7 +167,7 @@ function NotesPage() {
     })
     if (!yes) return
     try {
-      await api.removeAll()
+      await ai.removeAll()
     } catch (err: any) {
       setProblem(t("Couldn't remove it: {reason}", { reason: t(String(err?.message || '')) }))
     }
@@ -201,14 +175,14 @@ function NotesPage() {
   }
 
   const kindCards = (kind: Kind) =>
-    api.MODELS[kind].map((model) => (
+    MODELS[kind].map((model) => (
       <ModelCard
         key={model.id}
         model={model}
         state={cardOf(model)}
-        onPick={() => api.pick(kind, model.id)}
+        onPick={() => pick(kind, model.id)}
         onDownload={() => download(model)}
-        onCancel={() => api.cancelDownload(kind)}
+        onCancel={() => ai.cancelDownload(kind)}
         onRemove={() => removeModel(model)}
       />
     ))
@@ -254,7 +228,7 @@ function NotesPage() {
               value={asrHere && transcribe}
               disabled={!asrHere}
               label={t('Transcribe my voice in calls')}
-              onValueChange={(on) => api.setTranscribing(on)}
+              onValueChange={(on) => setTranscribing(on)}
             />
           }
         />
@@ -484,8 +458,6 @@ function NotesPage() {
   )
 }
 
-// The license a model asks its person to accept before it downloads (the desktop's model-terms.js):
-// kept on this phone once accepted
 async function acceptTerms(kind: 'llama' | 'gemma') {
   const all = get('modelTerms') || {}
   if (all[kind] === true) return true
@@ -500,7 +472,7 @@ async function acceptTerms(kind: 'llama' | 'gemma') {
             '\n\n' +
             t('Downloading it means you accept that license and its Acceptable Use Policy.'),
           action: t('Accept and download'),
-          foot: 'Built with Llama' // the credit Llama's license asks for, as it says it
+          foot: 'Built with Llama'
         }
       : {
           title: t('Turn on asking about calls?'),
@@ -520,12 +492,6 @@ async function acceptTerms(kind: 'llama' | 'gemma') {
 const LANGUAGE_IDS = CAPTION_LANGUAGES.map((language) => language.id)
 const FLASH_MS = 1600
 
-// Translation models (the desktop's 1.0.21 block, the phone's caption models before it): the
-// language messages are translated to, and a row for each Bergamot model what this phone translates
-// needs (the messages' language and the captions' when they're on: from English into each, then
-// into English from every other language, which a text goes through), with its size from QVAC's
-// registry, Download, Cancel or Remove. Nothing downloads by itself, and a bubble downloads nothing:
-// its Open Settings lands here with the row it needs lit
 function TranslationModels({
   captionTo,
   need,
@@ -537,10 +503,9 @@ function TranslationModels({
   onMessages: () => void
   onPlace: (y: number) => void
 }) {
-  const api = ai!
   const theme = useTheme()
   const navigation = useNavigation<any>()
-  const state = api.useAi()
+  const state = ai.useAi()
   const picked = usePref('translateTo')
   const messagesTo = targetOf(picked, lang, LANGUAGE_IDS)
   const targets = [messagesTo, ...(captionTo !== 'off' ? [captionTo] : [])]
@@ -548,10 +513,9 @@ function TranslationModels({
   const names = all.map((row) => row.model)
   const key = names.join()
   useEffect(() => {
-    api.nmtStatus(names).catch(() => {})
+    ai.nmtStatus(names).catch(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
-  // the row a bubble sent the person for, lit a moment once the registry said it has it
   const [lit, setLit] = useState<string | null>(null)
   const known = !!(need && state.nmt[need])
   useEffect(() => {
@@ -564,7 +528,7 @@ function TranslationModels({
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [need, known])
-  const rows = all.filter((row) => state.nmt[row.model]) // the pairs QVAC's registry has
+  const rows = all.filter((row) => state.nmt[row.model])
   return (
     <View onLayout={(event) => onPlace(event.nativeEvent.layout.y)}>
       <GroupHeader>{t('Translation models')}</GroupHeader>
@@ -635,7 +599,7 @@ function TranslationModels({
                       said='Cancel'
                       also={['Download', 'Try again', 'Remove']}
                       label={t('Cancel')}
-                      onPress={() => api.cancelNmt()}
+                      onPress={() => ai.cancelNmt()}
                     />
                   ) : info.cached ? (
                     <Button
@@ -646,7 +610,7 @@ function TranslationModels({
                       also={['Download', 'Try again', 'Cancel']}
                       label={t('Remove')}
                       accessibilityLabel={t('Remove') + ': ' + label}
-                      onPress={() => api.nmtRemove(row.model).catch(() => {})}
+                      onPress={() => ai.nmtRemove(row.model).catch(() => {})}
                     />
                   ) : (
                     <Button
@@ -662,7 +626,7 @@ function TranslationModels({
                           : t('Download') + ': ' + label
                       }
                       disabled={!!state.nmtComing}
-                      onPress={() => api.nmtDownload(row.model).catch(() => {})}
+                      onPress={() => ai.nmtDownload(row.model).catch(() => {})}
                     />
                   )
                 }

@@ -1,8 +1,3 @@
-// Your files on their way into the room (the desktop's files.js pendingRow), as your newest message:
-// the photos and videos as this phone has them, the other files as cards, a bar and what the worker
-// said: "Adding report.pdf · 42%", and once it measured the read, "3.2 of 7.6 MB · 38 MB/s · about
-// 5 s left". None of it has reached anyone yet, so it is "adding", never "sending". A send that
-// failed says so, with Retry and Remove.
 import { Image, Pressable, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { t } from '../../../i18n'
@@ -24,7 +19,6 @@ export function PendingFiles({ job }: { job: Job }) {
     (item) => PHOTO.test(item.picked.type) || VIDEO.test(item.picked.type)
   )
   const others = job.items.filter((item) => !media.includes(item))
-  // an unknown size is no 100%: the bar waits at 0 until the worker counts bytes (P6)
   const percent = job.total ? Math.min(100, Math.round((job.sent / job.total) * 100)) : 0
   const what =
     job.items.length === 1

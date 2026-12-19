@@ -1,8 +1,3 @@
-// What the worker asks main to seal on a computer (capy-worker's seal.js: a secure room's
-// room.json, a linked device's device-identity.json; 0.0.3: the 24 words, words.js), sealed here instead: AES-GCM (CryptoKit)
-// under a 256-bit key made on this iPhone the first time and kept in the Keychain, never in a
-// backup and never on another phone. A file sealed here opens only on this iPhone, with this
-// install of Capy: copied anywhere else it is nobody's (the worker then treats it as gone).
 import CryptoKit
 import Foundation
 

@@ -1,10 +1,5 @@
-// What one person sees of a presentation (11.18), the desktop's renderer/js/views/call/
-// deck-state.js: the presenter's page is `shared`; a person looks at `page`, which is the shared
-// one while they follow it and anything else once they look ahead or back; turning to the shared
-// page again follows it again. Since 0.0.11 the phone presents too (its worker reads the PDF, as a
-// computer's does since 1.0.21), and the rules are the desktop's whole.
-export const LOOK_AHEAD = 2 // pages asked for in advance, beyond the one on screen
-export const KEEP = 40 // pages kept as pictures
+export const LOOK_AHEAD = 2
+export const KEEP = 40
 
 export type DeckView = {
   deck: string
@@ -55,7 +50,6 @@ export function back(state: DeckState): DeckState {
   return { ...state, page: state.shared, following: true }
 }
 
-// The pages to have, the one on screen first: what a person asks the presenter for
 export function wanted(state: DeckState, has: (page: number) => boolean) {
   const order = [state.page, state.shared]
   for (let i = 1; i <= LOOK_AHEAD; i++) order.push(state.page + i)
@@ -72,9 +66,6 @@ function clamp(page: number, pages: number) {
   return Math.min(Math.max(1, Math.round(page)), pages)
 }
 
-// Why the PDF worklet couldn't open a PDF, as the desktop says it (renderer/js/views/call/deck.js
-// REASONS; capy-worker's lib/pdf.js reasons, and 'late': it didn't answer in time and was
-// terminated): the English text, which the view puts through t()
 const REASONS: Record<string, string> = {
   'not-pdf': 'That file is not a PDF.',
   'too-big': 'That PDF is too big to present.',

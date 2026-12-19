@@ -1,13 +1,3 @@
-// Times proposed for a meeting, in the room's messages (desktop 1.0.21 find-a-time.md §2, the
-// phone's §10): who proposed it, its title, length and zone, then each time in this phone's clock
-// (with the organizer's when their zone differs) with Yes · If needed · No, its tally and the faces
-// of who answered (a tap lists them: answers are named, as Going / Maybe / Can't are). The worker
-// takes an answer for every time at once, so your marks wait on this phone until each time that
-// hasn't passed has one, then go; after that every tap changes them at once. The organizer alone
-// picks a time, which makes the usual meeting (its card follows in the room); the organizer, the
-// owner or an admin may call it off. It never enters the calendar, reminds or rings. The message
-// only says which proposal: the card reads the proposal's own signed record, so a message another
-// app wrote can't make it say anything else.
 import { useEffect, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -37,7 +27,6 @@ import { Glyph } from './parts/Glyph'
 import { ChoiceSheet } from './parts/Choices'
 import { Faces, PeopleSheet, whenOf } from '../chat/parts/PollCard'
 
-// Yes · If needed · No, as the worker's levels (2, 1, 0), in the order the pills show
 const PILLS: [Level, () => string][] = [
   [2, () => t('Yes')],
   [1, () => t('If needed')],
@@ -48,7 +37,6 @@ function slotWhen(at: number) {
   return Number.isFinite(at) ? dayName(at) + ' · ' + timeOf(at) : ''
 }
 
-// Its time in the meeting's own zone, when that differs from this phone's: "15:00"
 function theirTime(at: number, tz: string) {
   if (!tz || tz === myZone() || !Number.isFinite(at)) return ''
   try {
@@ -96,7 +84,6 @@ export function ProposalCard({
   const [more, setMore] = useState(false)
   const [note, setNote] = useState('')
   const mine = proposal?.answers.mine ?? null
-  // your marks sent and in the room's state: the draft has done its work
   useEffect(() => {
     const sent = draft ? draft.map((mark) => mark ?? 0) : null
     if (sent && mine && sameChoices(mine, sent)) setDraft(null)
@@ -159,7 +146,6 @@ export function ProposalCard({
   const mark = (slot: number, level: Level) => {
     if (!open || locked || passed[slot] || sending) return
     let next = withMark(marks, slot, level)
-    // before anything is sent, a mark tapped again comes off; once sent, a time keeps an answer
     if (marks[slot] === level) {
       if (mine) return
       next = marks.map((value, i) => (i === slot ? null : value))
@@ -471,7 +457,6 @@ export function ProposalCard({
         })}
         onPick={(value) => {
           setPicking(false)
-          // the confirm opens once the sheet is gone (ui/present.ts: one sheet at a time)
           pick(Number(value))
         }}
         onClose={() => setPicking(false)}
@@ -505,7 +490,6 @@ function ByLine({ icon, text }: { icon: string; text: string }) {
   )
 }
 
-// Yes · If needed · No: the meeting's Going / Maybe / Can't looks (green, amber, red)
 function Pill({
   level,
   label,

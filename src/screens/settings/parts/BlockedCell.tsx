@@ -1,5 +1,3 @@
-// Privacy & security's row for the people this account blocked (0.0.4, D2), with how many: it opens
-// settings.Blocked, where each is unblocked. A row of its own so the page only places it
 import { useNavigation } from '@react-navigation/native'
 import { Cell, Group, GroupHeader } from '../../../ui'
 import { t } from '../../../i18n'

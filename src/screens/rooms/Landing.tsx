@@ -1,7 +1,3 @@
-// Where a create or a join ends (the desktop's newroom.js roomsAdded, alreadyIn and failed), mounted
-// once over every screen: a room you made opens; a join that landed opens its room if you were
-// waiting for it (G3 on screen), or says so with Open if you went on to something else; an invite of
-// a room you're in opens that room, saying so (13.18); a join the room refused says why.
 import { useEffect } from 'react'
 import { StackActions } from '@react-navigation/native'
 import { navigationRef } from '../../navigation'
@@ -10,12 +6,10 @@ import { getRoom, onEvent } from '../../store/rooms'
 import { snack } from './parts/Snack'
 import * as bus from '../../worker/bus'
 
-// The screens of the rooms area a landing replaces (the join and create forms, the wait)
 const WAITING = new Set(['rooms.New', 'rooms.Waiting'])
 
 let failure: { message: string; invite: string } | null = null
 
-// G3 reads why its join failed when it's on screen; the join form puts the invite back
 export function takeFailure() {
   const was = failure
   failure = null
@@ -37,8 +31,6 @@ function openRoom(roomId: string) {
 }
 
 export function Landing() {
-  // Once, at a start (13.2): a secure room whose sealed file this phone's keychain can't open any
-  // more was erased here, as one whose time ran out is
   bus.useWorker('secure-unreadable', () =>
     snack(t('A secure room this phone could no longer open was erased here'), { duration: 8000 })
   )
@@ -66,7 +58,6 @@ export function Landing() {
         } else if (event.type === 'join-failed') {
           const route = currentRoute()
           if (route && WAITING.has(route.name)) {
-            // the wait gives way to the form again, with why and the invite in it
             failure = { message: event.message, invite: event.invite }
             navigationRef.dispatch(
               StackActions.replace('rooms.New', { mode: 'join', invite: event.invite, failed: 1 })

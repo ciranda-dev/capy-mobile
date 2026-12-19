@@ -1,9 +1,3 @@
-// Report a message or a person to the room's owner and admins (0.0.4, NEXT-ROUND-MOBILE-0.0.4 D1/D2:
-// as Keet has it, for Apple's 1.2 and Google Play's rules on what people write to each other). From
-// a message's sheet (Report) or a member's card. One reason (the worker's list), a note if you want,
-// and Send: the worker seals it in the room for the devices of the owner and the admins alone
-// (capy-worker's reports.js), never the reported person's. There is no server: it goes in the room,
-// encrypted, like everything else. The page says who can read it and nothing it can't keep.
 import { useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { useNavigation, useRoute } from '@react-navigation/native'
@@ -18,7 +12,6 @@ import { sayError } from './actions'
 import { snack } from './parts/Snack'
 import { useRoomId } from './parts/roomParam'
 
-// What a note may be, as the worker holds it (capy-worker's limits.TEXT.reportNote)
 const NOTE = TEXT.reportNote
 
 export function ReportScreen() {

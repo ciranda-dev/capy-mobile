@@ -1,10 +1,3 @@
-// B6 · Room info: what the desktop keeps in the room's header and its Room menu (chat/header.js),
-// on one page. The room's face, name and who is in it; Copy invite, Show QR and Mute; Search, Tasks
-// (the count of yours open), Decisions, Meetings and Pinned messages; the members with their roles
-// (chat/members.js), each opening their card (B7); and Leave room (9.10). For the owner and the admins
-// of an open room, Reports (0.0.4, D2): what people reported to them, with how many. Edit, for the owner or an
-// admin (a secure room's owner alone), renames it and changes its picture. A secure room keeps none
-// of the records (6.3): its page has the members, the owner's invite and Erase instead of Leave.
 import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -14,16 +7,15 @@ import { Avatar, Cell, Group, GroupHeader, Screen, T, TopBar, Badge, confirm } f
 import { useTheme } from '../../theme/theme'
 import { t } from '../../i18n'
 import {
-  isMuted,
   isOwner,
   mayRun,
   onlineMembers,
   presentMembers,
-  setMuted,
   useRoom,
   type Member,
   type Room
 } from '../../store/rooms'
+import { isMuted, setMuted } from '../../store/roomPrefs'
 import { getMe } from '../../store/me'
 import { RoomAvatar } from './parts/RoomAvatar'
 import { MemberChips, presenceOf } from './parts/Chips'
@@ -42,7 +34,6 @@ import { useReports } from './reports'
 export function RoomInfoScreen() {
   const room = useRoom(useRoomId())
   const navigation = useNavigation<any>()
-  // The room went (left, erased): nothing to show
   useEffect(() => {
     if (!room && navigation.canGoBack()) navigation.goBack()
   }, [room, navigation])
@@ -82,8 +73,6 @@ function Info({ room }: { room: Room }) {
   useMeetings()
   const next = records ? nextMeetingLine(room.id) : ''
   const go = (name: string) => () => navigation.navigate(name, { roomId: room.id })
-  // the room's picture opens full size in the chat's viewer (0.0.3 item 9; pinch, double tap,
-  // drag, swipe down to close); a letter opens nothing, and a secure room keeps its lock
   const picture = usePictureViewer()
   const photo = room.photo && !room.secure ? room.photo : null
   useDevPress(t('Room picture'), photo ? () => picture.open(photo, room.name || '') : null)
@@ -238,7 +227,6 @@ function Info({ room }: { room: Room }) {
   )
 }
 
-// Copy invite (it says "Copied" on itself for a moment, 10.8), Show QR, Mute
 function Actions({ room }: { room: Room }) {
   const navigation = useNavigation<any>()
   const [copied, setCopied] = useState<null | boolean>(null)
@@ -269,7 +257,6 @@ function Actions({ room }: { room: Room }) {
           shown={copied ? t('Copied') : t('Copy invite')}
           onPress={async () => {
             const ok = await copyInvite(room)
-            // a copy that fails says so below, so the button keeps its width (10.8)
             if (ok) setCopied(true)
             else snack(t("Couldn't copy the invite"))
           }}
@@ -304,8 +291,6 @@ function MemberCell({
   onPress: () => void
 }) {
   const theme = useTheme()
-  // "Shown as online" is the only presence word: not being connected to this phone says nothing of
-  // whether someone is online (P45), and your own follows your online status
   const status = member.status || (member.online ? t('Shown as online') : '')
   const name = member.name || t('Unnamed')
   const body = (pressed = false) => (
@@ -365,7 +350,6 @@ function chipWords(member: Member) {
   return words
 }
 
-// Online first, then you, then by name (desktop members.js)
 function sortedMembers(room: Room) {
   const text = (value: unknown) => (typeof value === 'string' ? value : '')
   return presentMembers(room).sort(
@@ -376,7 +360,6 @@ function sortedMembers(room: Room) {
   )
 }
 
-// How many decisions the room's calls marked (11.8), from the worker's log; null until it answers
 function useDecisionCount(room: Room, records: boolean) {
   const [count, setCount] = useState<number | null>(null)
   const ask = () => {
@@ -416,9 +399,6 @@ function LeaveGroup({ room }: { room: Room }) {
   )
 }
 
-// A secure room (6.3; the phone's M11·e): its clock with the whole rule, Erase now for its owner
-// (for everyone), and Erase from this device. What each erase does is said as it is: this phone
-// throws its keys away; the others do as they hear it (P27)
 function EraseGroup({ room }: { room: Room }) {
   const owner = isOwner(room)
   useClockTick(true)

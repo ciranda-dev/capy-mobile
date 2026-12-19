@@ -1,7 +1,3 @@
-// Room info → Pinned messages: the room's pins, most recently pinned first (the desktop's pinned bar,
-// chat/pins.js, as a list a phone can read at once). Each opens the room at that message; Unpin takes
-// it off for everyone in the room ('pin' with pinned: false). With the privacy screen on, the words
-// are hidden as in the list of rooms.
 import { FlatList, Pressable, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { usePreventScreenCapture } from 'expo-screen-capture'
@@ -10,7 +6,8 @@ import { Avatar, Icon, Screen, T, TopBar } from '../../ui'
 import { useTheme } from '../../theme/theme'
 import { t } from '../../i18n'
 import { shortWhen } from '../../store/format'
-import { nameOf, textOf, useRoom, type Room } from '../../store/rooms'
+import { nameOf, useRoom, type Room } from '../../store/rooms'
+import { textOf } from '../../store/roomList'
 import { usePref } from '../settings/prefs'
 import { useSharing } from '../../store/sharing'
 import { Hidden } from './parts/Hidden'
@@ -30,7 +27,7 @@ function SecurePins({ room }: { room: Room }) {
 function Pins({ room }: { room: Room }) {
   const theme = useTheme()
   const navigation = useNavigation<any>()
-  const sharing = useSharing() // 0.0.4 item 6: held on while you share your screen
+  const sharing = useSharing()
   const hidden = usePref('privacyScreen') || sharing
   const pins = room.pins.filter(
     (pin) => pin && typeof pin === 'object' && typeof pin.id === 'string'

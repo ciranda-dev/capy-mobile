@@ -1,8 +1,3 @@
-// The module's views (ios/CapyViews.swift on iOS): someone's picture (RGBA frames from the codec
-// worklet, drawn into a TextureView), your own camera (CameraX's PreviewView, mirrored for the
-// front camera as CameraX does) and a video message playing from a file (MediaPlayer on a
-// TextureView; Android plays WebM with VP8 and Opus itself). Android docs: TextureView,
-// PreviewView, MediaPlayer.
 package dev.ciranda.capy.media
 
 import android.content.Context
@@ -26,7 +21,6 @@ import expo.modules.kotlin.views.ExpoView
 import java.lang.ref.WeakReference
 import java.nio.ByteBuffer
 
-// The pictures by stream ("<identity key>|camera" or "|screen"), and the views showing each
 object CapyFrames {
   private val views = HashMap<String, MutableList<WeakReference<CapyVideoView>>>()
   private val last = HashMap<String, Bitmap>()
@@ -50,13 +44,11 @@ object CapyFrames {
     main.post { for (view in targets) view.blank() }
   }
 
-  // Every stream's picture goes (a new JavaScript runtime shows none of them)
   fun reset() {
     val keys = synchronized(this) { last.keys.toList() }
     for (key in keys) clear(key)
   }
 
-  // An RGBA frame (width x height x 4 bytes), copied into the stream's bitmap before this returns
   fun push(key: String, width: Int, height: Int, bytes: ByteBuffer) {
     if (width < 2 || height < 2 || bytes.remaining() < width * height * 4) return
     val targets: List<CapyVideoView>
@@ -150,9 +142,6 @@ class CapyVideoView(context: Context, appContext: AppContext) : ExpoView(context
   }
 }
 
-// 1.0.20: with a background effect on, the processed frames (BackdropFrameView) show over the
-// capture preview, which is kept on screen but clear: a preview whose view is gone has no surface,
-// and then the camera's session doesn't start at all. Off shows the capture preview as before
 class CapySelfView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
   override val shouldUseAndroidLayout = true
   private val preview = PreviewView(context)

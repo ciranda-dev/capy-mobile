@@ -1,8 +1,4 @@
 /* global __DEV__ */
-// The one pipe between the view and the worker, as the template's src/App.tsx has it: the Bare
-// worklet started with the bundle and the four args (as pear-mobile's PearRuntime.run does, through
-// ./worklet.ts so its pipe is handled off the JavaScript thread), and FramedStream frames its IPC. Messages are JSON objects with a `type` (the desktop's protocol, see
-// workers/lib/ipc.js); the updater's legacy strings stay plain strings, matched exactly.
 import { useEffect, useRef } from 'react'
 import FramedStream from 'framed-stream'
 import b4a from 'b4a'
@@ -23,9 +19,7 @@ const LEGACY = new Set([
   'Hello from worker'
 ])
 
-// Never in the dev log: the words, a call's frames, what the worker asks the keystore to seal (a
-// secure room's key, a linked device's own key, the 24 words) and the device link (it works for whoever has it);
-// nor the blind peers' counts, asked every second while a send waits for them (chat/lib/kept.ts)
+// never in the dev log: the words, call frames, what the keystore seals and the device link
 const QUIET = new Set([
   'blind-peers',
   'uploads',
@@ -46,8 +40,6 @@ const queue: string[] = []
 
 export function start() {
   if (pipe) return
-  // pear-mobile's PearRuntime.run (a worklet started with the bundle and the four args), with the
-  // worklet's pipe handled off the JavaScript thread (./worklet.ts)
   const worklet = createWorklet('worker')
   worklet.start('/worker.bundle', bundle, [
     (!__DEV__).toString(),
@@ -69,7 +61,6 @@ export function start() {
       return
     }
     perf.count('worker>', message.type, data.byteLength)
-    // Dev only, and never what holds the 24 words or a frame of a call
     if (__DEV__ && !QUIET.has(message.type)) console.log('worker →', message.type, short(message))
     for (const fn of listeners) {
       try {
@@ -80,8 +71,6 @@ export function start() {
     }
   })
   pipe.on('error', (err) => console.error('worker pipe:', err))
-  // The keys the app ships with (package.json#capy), sent as the desktop's main sends them
-  // push: the ones that forward a push to the push gateway (0.0.4, item 17; capy-worker blind.js)
   send({ type: 'blind-peers', keys: pkg.capy.blindPeers, push: pkg.capy.pushPeers })
   send({ type: 'blind-relays', keys: pkg.capy.blindRelays })
   send({ type: 'feedback-key', key: pkg.capy.feedbackKey })
@@ -95,7 +84,6 @@ export function send(message: Message) {
   else queue.push(text)
 }
 
-// The updater's plain strings (the template's protocol): pear:applyUpdate
 export function sendLegacy(text: string) {
   if (pipe) pipe.write(text)
 }
@@ -114,7 +102,6 @@ export function onLegacy(fn: LegacyListener) {
   }
 }
 
-// Waits for the first message that matches, e.g. the answer to a request
 export function once(match: (message: Message) => boolean, timeout = 30000): Promise<Message> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
@@ -130,12 +117,6 @@ export function once(match: (message: Message) => boolean, timeout = 30000): Pro
   })
 }
 
-// Sends a request and resolves with the worker's answer: the first message of the type it
-// answers with (`answer`, or a function that picks it), for the same room when the request names
-// one. Rejects with the worker's own sentence when it answers { type: 'error', request } (ipc.js),
-// or when nothing comes in `timeout` ms. E.g.
-//   const { words } = await request({ type: 'new-words' }, 'new-words')
-//   const qr = await request({ type: 'get-invite-qr', roomId }, 'invite-qr')
 export function request(
   message: Message,
   answer: string | ((reply: Message) => boolean),
@@ -168,8 +149,6 @@ export function request(
   })
 }
 
-// A command the worker answers only when it fails (add-message, typing, read, set-reaction…):
-// resolves once the worker took it without an error for `wait` ms, rejects with its sentence
 export function command(message: Message, { wait = 1500 }: { wait?: number } = {}) {
   return new Promise<void>((resolve, reject) => {
     const timer = setTimeout(() => {
@@ -195,8 +174,6 @@ export class WorkerError extends Error {
   }
 }
 
-// Every message of a type while the component is on screen:
-//   useWorker('typing', (m) => m.roomId === roomId && setTyping(m.keys))
 export function useWorker(type: string | string[], handler: (message: Message) => void) {
   const latest = useRef(handler)
   latest.current = handler

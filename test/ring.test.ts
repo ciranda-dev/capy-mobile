@@ -1,7 +1,3 @@
-// When a call rings on the phone (src/screens/call/lib/ringRules.ts, the desktop's call/ring.js):
-// once, only while fresh, never for a call you're in here or on another device of yours (15.16),
-// quiet when Do not disturb is on or the room is muted, and a ring answered on another device turns
-// into the quiet card. Run with `npm run test:unit` (Node's own test runner, TypeScript stripped).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {

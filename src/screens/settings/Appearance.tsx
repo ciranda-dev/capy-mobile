@@ -1,10 +1,4 @@
 /* global __DEV__ */
-// F6 · Appearance, the desktop's views/settings/appearance.js on a phone: the theme (Dark, Light,
-// System, applied at once by the foundation's ThemeProvider), the five accents ('accent' 0-4), and
-// the language (11.26: a row per language with its flag, "Match my phone", In use on the one the
-// app speaks). A pick goes through the foundation's setLanguage: the app redraws in it, and a change
-// of direction (Arabic is right to left) reloads the JS, the worker going on. A call holds a pick
-// back until it ends, as the desktop's language-switch.js does. Text size is the system's.
 import { useEffect, useSyncExternalStore } from 'react'
 import { Pressable, View } from 'react-native'
 import { SvgXml } from 'react-native-svg'
@@ -14,7 +8,8 @@ import { useTheme } from '../../theme/theme'
 import * as settings from '../../store/settings'
 import { useMe } from '../../store/me'
 import { LANGUAGES, lang, setLanguage, wanted, t } from '../../i18n'
-import { state as call, signal as callSignal } from '../call/state/session'
+import { state as call } from '../call/state/session'
+import { signal as callSignal } from '../call/state/sessionSignal'
 import { set, usePref } from './prefs'
 import { Note, Page } from './parts/Page'
 import { CheckMark } from './parts/Check'
@@ -27,14 +22,12 @@ const THEMES: [string, () => string, string | null][] = [
 ]
 const ACCENTS = () => [t('Lavender'), t('Mint'), t('Amber'), t('Sky'), t('Rose')]
 
-// A pick made while a call is on waits for the call to end (the desktop's language-switch.js)
 let pending: string | null = null
 const pendingListeners = new Set<() => void>()
 let offCall: (() => void) | null = null
 function setPending(code: string | null) {
   pending = code
   for (const fn of pendingListeners) fn()
-  // Listened to only while a pick waits (and never at import: the call's module may be loading)
   if (code && !offCall) {
     offCall = callSignal.subscribe(() => {
       if (!pending || call.roomId) return
@@ -79,8 +72,6 @@ export default function Appearance() {
   )
   const letter = me?.name || 'A'
   const accents = ACCENTS()
-  // Dev builds only: capy://dev/settings.Appearance?devLang=ar&devTheme=light picks as a tap would,
-  // so a simulator nobody can tap can be checked in every language and theme
   const route = useRoute<any>()
   const devLang = route.params?.devLang
   const devTheme = route.params?.devTheme
@@ -205,7 +196,6 @@ export default function Appearance() {
           label={t('Match my phone')}
           onValueChange={(on) => {
             if (call.roomId) return
-            // Off: stay with the language the phone gave
             setLanguage(on ? wanted() : lang, { auto: on })
           }}
         />

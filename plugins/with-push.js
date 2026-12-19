@@ -1,22 +1,3 @@
-// iOS: notifications while Capy is closed (mobile 0.0.4, item 17; src/push/index.ts), built only
-// when the maintainer's GoogleService-Info.plist is there (push-config.js). Holepunch's way:
-// blind-push through blind-push-gateway, which sends through Firebase Cloud Messaging to Apple.
-// What it adds to the build:
-// - the Firebase config file in the app (Expo's own ios.googleServicesFile) and Firebase Messaging's
-//   pods with module maps (Capy's static pods: no use_frameworks), which modules/capy-push links in
-//   only then (capy.push in Podfile.properties.json);
-// - Firebase kept dormant until the person turns it on: no app delegate swizzling, no token fetched
-//   by itself, no data collection by default (Info.plist);
-// - the push entitlement (expo-notifications writes it; with-no-push.js leaves it) and an App Group
-//   shared with the Notification Service Extension;
-// - the extension target (modules/capy-push/notification-service), which writes a push's words on
-//   the iPhone from the table the app keeps in the group's container, and (0.0.5) adds one to the
-//   icon's number for a room's new messages, from the count the app keeps beside the table.
-// Android: nothing here. It never has Firebase; it stays connected with a foreground service
-// instead (modules/capy-stay).
-// Expo's config plugins (withInfoPlist, withEntitlementsPlist, withPodfileProperties,
-// withDangerousMod, withXcodeProject), as the Expo docs show them; the target is added with the
-// xcode project API the way Expo's own notification-extension examples do.
 const fs = require('fs')
 const path = require('path')
 const {
@@ -30,8 +11,7 @@ const { pushPlist, APP_GROUP, EXTENSION } = require('./push-config')
 
 const SOURCE = path.join(__dirname, '..', 'modules', 'capy-push', 'notification-service')
 const DEPLOYMENT_TARGET = '15.1'
-// Firebase's pods with module maps: its Swift pods (FirebaseCoreInternal) import the Objective-C
-// ones, which a build of static libraries without use_frameworks can only do with modular headers
+// Firebase's Swift pods import the Objective-C ones, which static pods without use_frameworks need modular headers for
 const PODS = [
   'FirebaseCore',
   'FirebaseCoreInternal',
@@ -75,14 +55,12 @@ module.exports = function withPush(config) {
     'ios',
     (config) => {
       const ios = config.modRequest.platformProjectRoot
-      // The extension's files, from the module's sources
       const dir = path.join(ios, EXTENSION)
       fs.mkdirSync(dir, { recursive: true })
       for (const name of ['NotificationService.swift', 'Info.plist']) {
         fs.copyFileSync(path.join(SOURCE, name), path.join(dir, name))
       }
       fs.writeFileSync(path.join(dir, EXTENSION + '.entitlements'), entitlements())
-      // Firebase's pods with module maps, in the app's target
       const podfile = path.join(ios, 'Podfile')
       fs.writeFileSync(podfile, addFirebasePods(fs.readFileSync(podfile, 'utf8')))
       return config
@@ -93,7 +71,6 @@ module.exports = function withPush(config) {
     const project = config.modResults
     if (project.pbxTargetByName(EXTENSION)) return config
     const bundleId = config.ios.bundleIdentifier + '.NotificationService'
-    // The sections addTarget writes the app's dependency on the extension into
     const objects = project.hash.project.objects
     objects.PBXTargetDependency = objects.PBXTargetDependency || {}
     objects.PBXContainerItemProxy = objects.PBXContainerItemProxy || {}
@@ -126,7 +103,6 @@ module.exports = function withPush(config) {
         TARGETED_DEVICE_FAMILY: '"1,2"',
         SWIFT_VERSION: '5.0',
         GENERATE_INFOPLIST_FILE: 'NO',
-        // The extension's version is the app's, as App Store Connect wants
         MARKETING_VERSION: config.version,
         CURRENT_PROJECT_VERSION: config.ios.buildNumber || '1',
         CAPY_APP_GROUP: APP_GROUP,
@@ -139,7 +115,6 @@ module.exports = function withPush(config) {
   })
 }
 
-// The app target's Podfile with Firebase's pods (modular headers) after use_expo_modules!, once
 function addFirebasePods(text) {
   if (text.includes(MARK)) return text
   const lines = PODS.map((pod) => `  pod '${pod}', :modular_headers => true`).join('\n')

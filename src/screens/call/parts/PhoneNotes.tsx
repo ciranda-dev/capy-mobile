@@ -1,8 +1,3 @@
-// What this phone prepares of a call's notes by itself (src/ai/after-call.ts), as the desktop's
-// notes.js preparingCard, foundView and chapters show it: a row per helper (your minutes, the
-// decisions and tasks, the open questions, the chapters) with its own state, "Write the notes now"
-// for a call nobody prepared here, the suggestions the AI found (nothing is saved until a tap), and
-// the chapters this phone kept. Your own minutes, written here, show first (useMyMinutes).
 import { useEffect, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
@@ -10,22 +5,21 @@ import { AiNotice, Button, Chip, Icon, T } from '../../../ui'
 import { t } from '../../../i18n'
 import { useMe } from '../../../store/me'
 import * as ai from '../../../ai'
+import { snapshot } from '../../../ai/state'
+import { chapters, myMinutes } from '../../../ai/jobs'
 import * as afterCall from '../../../ai/after-call'
 import * as found from '../../../ai/found'
 import { shareOf, ROWS, type Row, type RowName } from '../../../ai/after-plan'
 import { clock } from '../lib/clock'
 
-// Your minutes of a call, as this phone kept them ({ minutes, model, at } or null), read again when
-// this phone writes them
 export function useMyMinutes(roomId: string, callId: string) {
   const { me } = useMe()
   const [mine, setMine] = useState<any>(null)
   useEffect(() => {
-    if (!me || !roomId || !callId || !ai.snapshot().available) return
+    if (!me || !roomId || !callId || !snapshot().available) return
     let live = true
     const read = () =>
-      ai
-        .myMinutes(me.key + '/' + roomId, callId)
+      myMinutes(me.key + '/' + roomId, callId)
         .then((kept) => live && setMine(kept))
         .catch(() => {})
     read()
@@ -83,7 +77,6 @@ function rowLine(name: RowName, row: Row) {
   return t('Waiting')
 }
 
-// The card while (and after) this phone prepares the notes: every row keeps one height (10.8)
 export function PreparedCard({ roomId, callId }: { roomId: string; callId: string }) {
   const theme = useTheme()
   const state = afterCall.useAfterCall(callId)
@@ -219,8 +212,6 @@ export function PreparedCard({ roomId, callId }: { roomId: string; callId: strin
   )
 }
 
-// "Write the notes now": a tap prepares this call's notes on this phone at once (past the battery
-// and the heat, never in a call). `again`: your minutes are here; it writes them again
 export function WriteNow({
   roomId,
   callId,
@@ -254,7 +245,6 @@ export function WriteNow({
   )
 }
 
-// What the AI found in the call, on this phone: decisions and tasks to add, questions left open
 export function FoundSection({
   roomId,
   callId,
@@ -380,7 +370,6 @@ function FoundCard({ roomId, callId, item }: { roomId: string; callId: string; i
   )
 }
 
-// The chapters this phone kept of a call (11.24): a tap opens the transcript at its moment
 export function ChaptersSection({
   roomId,
   callId,
@@ -398,9 +387,9 @@ export function ChaptersSection({
   const [list, setList] = useState<{ startMs: number; title: string }[] | null>(null)
   const done = state?.rows?.chapters?.state === 'done'
   useEffect(() => {
-    if (!me || !roomId || !callId || !ai.snapshot().available) return
+    if (!me || !roomId || !callId || !snapshot().available) return
     let live = true
-    ai.chapters(me.key + '/' + roomId, callId, transcript, { mode: 'cached' })
+    chapters(me.key + '/' + roomId, callId, transcript, { mode: 'cached' })
       .promise.then((answer) => {
         if (live) setList(Array.isArray(answer?.chapters) ? answer.chapters : null)
       })

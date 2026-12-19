@@ -1,12 +1,3 @@
-// Photos, videos and files in the chat (7.2), as the desktop's views/chat/files.js does them.
-// Sending: what the + menu, the camera or the GIFs tab picked goes to the worker one file after the
-// other, by its path (the worker streams it off the phone's disk, as the docs' file sharing does:
-// file-add, answered by file-progress and file-done), then one message shares them (add-files,
-// answered by files-added); until the room has that message it shows as yours with how far the
-// worker read them in ("Adding … 42%"). A file over BYTES.file (10 MB since 1.0.15) would be a big
-// file (13.20), which is the desktop's: the phone doesn't send one. Showing: the worker gives each message's files their
-// blob-server links (get-files → 'files'), and while a message is on screen it measures what this
-// phone has of them (watch-files / unwatch-files → 'file-progress'), as the desktop's incoming.js.
 import { Directory, File, Paths } from 'expo-file-system'
 import * as bus from '../../../worker/bus'
 import { getRoom } from '../../../store/rooms'
@@ -16,17 +7,17 @@ import type { Incoming } from './words'
 import { onMoved, rebase } from '../../../lib/blobOrigin'
 import { BYTES } from '../../../lib/limits'
 
-export const MAX_FILE = BYTES.file // bytes: the worker's SEND_FILE (files.js), 10 MB since 1.0.15
-export const MAX_FILES = 10 // files in one message
+export const MAX_FILE = BYTES.file
+export const MAX_FILES = 10
 
 export type Picked = {
-  uri: string // file:// on this phone
+  uri: string
   name: string
   size: number
   type: string
   width?: number
   height?: number
-  duration?: number // s, a video's
+  duration?: number
 }
 
 type Item = { picked: Picked; record: any }
@@ -45,12 +36,10 @@ export type Job = {
   messageId: string | null
 }
 
-// roomId -> its sends, oldest first
 export const jobs = keyed<Job[]>()
 let running = false
 const sharedListeners = new Set<(job: Job) => void>()
 
-// fn(job): a send's files are in a message now (the GIFs tab remembers its GIFs)
 export function onShared(fn: (job: Job) => void) {
   sharedListeners.add(fn)
   return () => {
@@ -59,7 +48,6 @@ export function onShared(fn: (job: Job) => void) {
 }
 let nextRef = 0
 
-// The path the worker reads a picked file from
 export function pathOf(uri: string) {
   const path = uri.replace(/^file:\/\//, '')
   try {
@@ -69,8 +57,6 @@ export function pathOf(uri: string) {
   }
 }
 
-// Shares `picked` in the room with `caption` and the message's extras (a reply, mentions, a
-// thread). The ones over MAX_FILE are left out (the composer said so before)
 export function sendFiles(
   roomId: string,
   picked: Picked[],
@@ -114,8 +100,6 @@ async function run() {
   running = true
   for (let job = sending(); job; job = sending()) {
     try {
-      // what the blind peers held before these files: they're followed until one holds them too
-      // (0.0.4 item 9, lib/kept.ts)
       const base = await keptSends.baseline()
       const records = []
       for (const item of job.items) {
@@ -180,11 +164,7 @@ async function upload(job: Job, item: Item) {
   }
 }
 
-// The worker names a shared file after the last part of its path (capy-worker's files.js), and a
-// phone's pickers hand over a copy in the cache under a made-up name (DocumentPicker's and
-// ImagePicker's UUIDs): the room showed "3d754e45-a5….txt". So a file whose path doesn't end in
-// its own name goes to the worker from a folder of its own, under that name, and the copy is
-// removed once the worker has read it (or gave up)
+// pickers hand over copies under UUID names, so a file goes to the worker from a folder under its own name
 let copies = 0
 export function named(picked: Picked): { path: string; done: () => void } {
   const path = pathOf(picked.uri)
@@ -206,7 +186,6 @@ export function named(picked: Picked): { path: string; done: () => void } {
   }
 }
 
-// A name that is one part of a path: no slashes or control characters, not empty, not '.' or '..'
 function cleanName(name: string) {
   const clean = String(name || '')
     // eslint-disable-next-line no-control-regex
@@ -216,7 +195,6 @@ function cleanName(name: string) {
   return clean === '.' || clean === '..' ? '' : clean
 }
 
-// The worker's answer with `ref`, or its error for `request`
 function answer(type: string, ref: string, request: string): Promise<bus.Message> {
   return new Promise((resolve, reject) => {
     const off = bus.on((message) => {
@@ -240,7 +218,6 @@ export function removeJob(job: Job) {
   jobs.update(job.roomId, (list = []) => list.filter((other) => other.ref !== job.ref))
 }
 
-// A room's sends that aren't in its history yet: those of its chat, or of one thread
 export function jobsOf(roomId: string, thread: string | null = null) {
   const room = getRoom(roomId)
   const list = jobs.get(roomId) || []
@@ -251,8 +228,6 @@ export function jobsOf(roomId: string, thread: string | null = null) {
   )
 }
 
-// ---- Showing a message's files
-
 export type FilesState = {
   links: (string | null)[] | null
   asked: boolean
@@ -260,7 +235,6 @@ export type FilesState = {
   tries: number
 }
 
-// roomId/messageId -> what the worker said of that message's files (or recording)
 export const shown = keyed<FilesState>()
 
 const keyOf = (roomId: string, messageId: string) => roomId + '/' + messageId
@@ -269,7 +243,6 @@ export function useFiles(roomId: string, messageId: string) {
   return shown.use(keyOf(roomId, messageId))
 }
 
-// The links of a message's files, asked once
 export function askLinks(roomId: string, messageId: string) {
   const key = keyOf(roomId, messageId)
   const state = shown.get(key)
@@ -282,7 +255,6 @@ export function statusOf(roomId: string, messageId: string) {
   return shown.get(keyOf(roomId, messageId))?.status ?? null
 }
 
-// Try again, after the worker said it couldn't download them
 export function retryFiles(roomId: string, messageId: string) {
   shown.update(keyOf(roomId, messageId), (state) => ({
     links: null,
@@ -294,8 +266,6 @@ export function retryFiles(roomId: string, messageId: string) {
   bus.send({ type: 'retry-files', roomId, messageId })
 }
 
-// Download, on a message's card (1.0.12, 16s: Download automatically is off, or a clip past the
-// minute's): its attachments come now. The worker answers files-asked, and the links are asked again
 export function downloadFiles(roomId: string, messageId: string) {
   shown.update(keyOf(roomId, messageId), (state) => ({
     links: null,
@@ -307,11 +277,8 @@ export function downloadFiles(roomId: string, messageId: string) {
   bus.send({ type: 'download-files', roomId, messageId })
 }
 
-// ---- What is on screen: the worker downloads and measures only what someone looks at
+const watching = new Map<string, Set<string>>()
 
-const watching = new Map<string, Set<string>>() // roomId -> message ids watched
-
-// The messages with files or a recording now on screen in a room (the list's viewable items)
 export function setOnScreen(roomId: string, ids: string[]) {
   const before = watching.get(roomId) || new Set<string>()
   const now = new Set(ids)
@@ -324,20 +291,16 @@ export function setOnScreen(roomId: string, ids: string[]) {
   watching.set(roomId, now)
 }
 
-// A clip that ended while on screen: it has pieces to measure now
 export function rewatch(roomId: string, messageId: string) {
   if (watching.get(roomId)?.has(messageId)) {
     bus.send({ type: 'watch-files', roomId, messageId })
   }
 }
 
-// ---- Saving a file: its bytes from the blob server into the phone's cache, then the share sheet
-// (spec §7: "Files: share sheet / Files app"); nothing opens it
 export function saveToCache(link: string, name: string) {
   const safe = String(name || 'file')
     .replace(/[/\\:*?"<>|\u0000-\u001f]+/g, '_')
     .slice(0, 120)
-  // a folder of its own, so the share sheet (and the app it goes to) gets the file's own name
   const dir = new Directory(Paths.cache, 'capy-save', String(Date.now()))
   dir.create({ intermediates: true, idempotent: true })
   return File.downloadFileAsync(link, new File(dir, safe || 'file'), { idempotent: true })
@@ -347,7 +310,6 @@ let wired = false
 export function wire() {
   if (wired) return
   wired = true
-  // the blob server listens somewhere else since Capy came back: the links held move with it
   onMoved((from, to) => {
     for (const key of shown.keys()) {
       const state = shown.get(key)
@@ -373,7 +335,6 @@ export function wire() {
         break
       }
       case 'file-progress': {
-        // an upload's (it has a ref) is the sends'; this is what the phone has of a message's
         if (message.ref || typeof message.messageId !== 'string') return
         const { type: _type, roomId, messageId, ...status } = message
         shown.update(keyOf(roomId, messageId), (state) => ({
@@ -386,7 +347,6 @@ export function wire() {
         break
       }
       case 'error': {
-        // errors don't say which message: the room's views still waiting are asked again
         if (message.request !== 'get-files' || typeof message.roomId !== 'string') return
         for (const key of shown.keys()) {
           if (!key.startsWith(message.roomId + '/')) continue

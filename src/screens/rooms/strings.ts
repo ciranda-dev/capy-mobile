@@ -1,8 +1,5 @@
-// Strings the rooms area shows that the desktop's dictionaries (src/i18n/*.js) don't have, keyed by
-// the English text. i18n.ts merges every area's file at load.
 export default {
   'pt-BR': {
-    // 0.0.4 (item 16): the first run into Capy first, the words, the lock and a device after
     'Now you have a room, keep the key to it: your 24 words are the only way back into this account if this phone is lost or wiped. Nobody can reset them, not even us. It takes a minute, on paper.':
       'Agora que você tem uma sala, guarde a chave dela: suas 24 palavras são o único jeito de voltar para esta conta se este celular for perdido ou apagado. Ninguém consegue redefini-las, nem nós. Leva um minuto, no papel.',
     'Capy opens straight into your rooms. {lock} or a six-digit PIN can ask first, for a phone that is lent or lost. It locks Capy on this phone; it doesn’t encrypt what it keeps.':
@@ -183,7 +180,6 @@ export default {
     'That isn’t a report Capy sends': 'Isso não é uma denúncia que o Capy envia'
   } as Record<string, string | string[]>,
   es: {
-    // 0.0.4 (item 16): the first run into Capy first, the words, the lock and a device after
     'Now you have a room, keep the key to it: your 24 words are the only way back into this account if this phone is lost or wiped. Nobody can reset them, not even us. It takes a minute, on paper.':
       'Ahora que tienes una sala, guarda su llave: tus 24 palabras son la única forma de volver a esta cuenta si pierdes este teléfono o se borra. Nadie puede restablecerlas, ni siquiera nosotros. Toma un minuto, en papel.',
     'Capy opens straight into your rooms. {lock} or a six-digit PIN can ask first, for a phone that is lent or lost. It locks Capy on this phone; it doesn’t encrypt what it keeps.':
@@ -364,7 +360,6 @@ export default {
     'That isn’t a report Capy sends': 'Eso no es un reporte que Capy envíe'
   } as Record<string, string | string[]>,
   ar: {
-    // 0.0.4 (item 16): the first run into Capy first, the words, the lock and a device after
     'Now you have a room, keep the key to it: your 24 words are the only way back into this account if this phone is lost or wiped. Nobody can reset them, not even us. It takes a minute, on paper.':
       'صارت لديك غرفة، فاحتفظ بمفتاحها: كلماتك الـ24 هي الطريق الوحيد للعودة إلى هذا الحساب إذا ضاع هذا الهاتف أو مُسح. لا أحد يستطيع إعادة تعيينها، ولا حتى نحن. يستغرق الأمر دقيقة، على ورقة.',
     'Capy opens straight into your rooms. {lock} or a six-digit PIN can ask first, for a phone that is lent or lost. It locks Capy on this phone; it doesn’t encrypt what it keeps.':

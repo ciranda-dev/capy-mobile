@@ -1,9 +1,3 @@
-// B8 · Search (the desktop's Search & ask, chat/ask.js, 8.4): every word typed is looked for at once
-// in the room's messages, its calls' transcripts and minutes and the decisions marked in them; the
-// worker searches ('search', workers/lib/search.js) and says where the words are, which are marked
-// here. Each result opens its moment: a message in the room, a call's notes at that line. Ask, the
-// answer written on this phone by its models from the room's calls, is parts/AskCard.tsx (0.0.2;
-// never during a call). A secure room keeps none of it (6.3).
 import { useEffect, useRef, useState } from 'react'
 import { FlatList, Pressable, TextInput, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -22,20 +16,19 @@ import { Hidden } from './parts/Hidden'
 import { AskCard } from './parts/AskCard'
 import { useRoomId } from './parts/roomParam'
 
-const SEARCH_DELAY = 150 // ms after the last key before the worker searches
+const SEARCH_DELAY = 150
 
 type Kind = 'all' | 'messages' | 'calls' | 'decisions'
 type Hit = {
   id: string
   kind: 'message' | 'segment' | 'minutes' | 'decision'
-  ts: string // the chip: a time in the call, or when
+  ts: string
   who: string
   text: string
   ranges: [number, number][]
   open: () => void
 }
 
-// The minutes' fields, as the desktop names them
 const FIELDS: Record<string, () => string> = {
   title: () => t('Title'),
   summary: () => t('Summary'),
@@ -55,7 +48,7 @@ export function SearchScreen() {
 function Search({ room }: { room: Room }) {
   const theme = useTheme()
   const navigation = useNavigation<any>()
-  const sharing = useSharing() // 0.0.4 item 6: held on while you share your screen
+  const sharing = useSharing()
   const hidden = usePref('privacyScreen') || sharing
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState<Kind>('all')
@@ -219,7 +212,6 @@ function Search({ room }: { room: Room }) {
   )
 }
 
-// A snippet with the words found in it marked (the desktop's <mark>, as text runs)
 function Marked({ text, ranges }: { text: string; ranges: [number, number][] }) {
   const theme = useTheme()
   const merged: [number, number][] = []
@@ -254,8 +246,6 @@ function Marked({ text, ranges }: { text: string; ranges: [number, number][] }) 
   )
 }
 
-// The worker's results as one list: each call's lines (minutes, decisions, what was said), then the
-// messages, as they came (newest calls first)
 function hitsOf(room: Room, message: bus.Message, navigation: any): Hit[] {
   const records = (list: unknown): any[] =>
     Array.isArray(list) ? list.filter((item) => item && typeof item === 'object') : []

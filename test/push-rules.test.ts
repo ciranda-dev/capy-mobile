@@ -79,8 +79,6 @@ test('the table names a room only when nothing hides names, and keeps no name ot
   assert.equal(hidden.quiet, true)
 })
 
-// The icon's number while Capy is closed (0.0.5, NotificationService.swift's Badge): what the table
-// says each topic adds, as the count with Capy open does (src/lib/badge.ts)
 test("a room's new messages add one to the icon, a call that starts doesn't", () => {
   assert.equal(countsOnIcon('message'), true)
   assert.equal(countsOnIcon('ring'), false, 'a call is not a message: the app would take it back')
@@ -90,13 +88,11 @@ test("a room's new messages add one to the icon, a call that starts doesn't", ()
     { roomId: 'r3', message: hex(5), ring: hex(6) }
   ]
   const wanted = wantedTopics(topics, rooms)
-  // Do not disturb, the privacy screen and Lock Capy keep it quiet and nameless, never uncounted
   for (const names of [true, false]) {
     for (const quiet of [true, false]) {
       const table = tableOf({ wanted, rooms, names, quiet, sound: !quiet, words })
       assert.equal(table.topics[hex(1)].badge, true, `names ${names}, quiet ${quiet}`)
       assert.equal(table.topics[hex(2)].badge, false)
-      // a muted or a secure room has no topic: a push for one is unknown, and leaves the icon alone
       for (const topic of [hex(3), hex(4), hex(5), hex(6)]) {
         assert.equal(table.topics[topic], undefined)
       }
@@ -127,8 +123,6 @@ test('Android posts for new messages only behind other apps, staying, not muted,
   })
 })
 
-// Android's notifications as Capy stays behind other apps (src/push/background.ts): what was
-// unread when Capy left the front posts nothing; a message after that does, and more replace it
 test('Android posts only what came after Capy left the front, and takes it away in front', () => {
   const notices = createNotices()
   const rules = { active: false, staying: true, dnd: false, room: rooms.get('r1')! }
@@ -147,22 +141,17 @@ test('Android posts only what came after Capy left the front, and takes it away 
     true,
     'a room joined meanwhile'
   )
-  // read on another device: the next message posts again
   assert.equal(notices.next({ id: 'r1', unread: 0 }, rules), false)
   assert.equal(notices.next({ id: 'r1', unread: 1 }, rules), true)
   assert.equal(notices.next({ id: 'r1', unread: 2 }, { ...rules, dnd: true }), false, 'quiet')
   assert.deepEqual(notices.back().sort(), ['r1', 'r9'])
   assert.deepEqual(notices.back(), [], 'taken away once')
-  // after coming back, leaving again counts from what is unread then
   notices.leave([{ id: 'r1', unread: 2 }])
   assert.equal(notices.next({ id: 'r1', unread: 2 }, rules), false)
   assert.equal(notices.next({ id: 'r1', unread: 3 }, { ...rules, active: true }), false, 'in front')
 })
 
-// Android's channel for those notifications (src/push/channel.ts, 0.0.5): it allows the launcher's
-// badge, and the first time keeps what the person set for 0.0.4's channel, which Android can't change
 test("Android's messages channel shows the badge and keeps what the person set before", () => {
-  // the phone's default sound is no `sound` at all (a string is a sound file of the app's own)
   assert.deepEqual(messagesChannelOf(null, 'New messages'), {
     name: 'New messages',
     importance: 5,
@@ -180,7 +169,6 @@ test("Android's messages channel shows the badge and keeps what the person set b
     showBadge: true,
     enableVibrate: false
   })
-  // turned off, made silent, vibrating
   assert.deepEqual(
     messagesChannelOf(
       {

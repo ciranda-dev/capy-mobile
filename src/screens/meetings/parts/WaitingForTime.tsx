@@ -1,7 +1,3 @@
-// Upcoming's "Waiting for a time" (1.0.21, find a time): every room's proposals still open, at the
-// top of the list, each with its title, its room, how many times and how many answered, and Answer
-// (Pick a time for its organizer), which opens the room at the proposal's card. Not in the
-// calendar: nothing has a date yet. Hidden when there are none.
 import { useEffect } from 'react'
 import { Pressable, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -20,7 +16,6 @@ export function WaitingForTime({ now }: { now: number }) {
   const navigation = useNavigation<any>()
   const rooms = listedRooms()
   const ids = rooms.map((room) => room.id).join('\n')
-  // every room's proposals, asked once the tab shows (the worker pushes them as they change)
   useEffect(() => {
     for (const id of ids ? ids.split('\n') : []) ballots.ask(id)
   }, [ids])

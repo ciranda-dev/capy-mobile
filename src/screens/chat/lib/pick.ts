@@ -1,11 +1,3 @@
-// Picking what to share (7.2): photos and videos from the library or the camera (expo-image-picker:
-// launchImageLibraryAsync / launchCameraAsync, as its docs show), any file (expo-document-picker:
-// getDocumentAsync, copied to the cache so the worker can read it by its path), and GIFs from the
-// photos (9.5). Each becomes a Picked the files' queue sends; what doesn't fit is said, in the
-// desktop's words where it has them. Each picker opens once every sheet is gone and one at a time
-// (src/ui/present.ts: on iOS a picker asked for while the "+" menu still slid away never showed,
-// and the file picker then refused every later pick); a picker that fails says so in a plain
-// sentence, and what the system said goes only to the error log (redacted, for reports).
 import { File } from 'expo-file-system'
 import { t } from '../../../i18n'
 import { opened, PickError } from '../../../lib/picking'
@@ -40,7 +32,6 @@ function sizeOfFile(uri: string, size?: number | null) {
   }
 }
 
-// Files that fit, and what's said about the ones that don't (the desktop's addFiles)
 export function fit(list: Picked[], already = 0): Picks {
   const picked: Picked[] = []
   const problems: string[] = []
@@ -55,7 +46,6 @@ export function fit(list: Picked[], already = 0): Picks {
       break
     }
     if (file.size > MAX_FILE) {
-      // over MAX_FILE (10 MB) a file is a big one (13.20), which only a computer sends
       problems.push(
         t('{name} is over {size}, which only Capy on a computer can send.', {
           name: file.name,
@@ -89,7 +79,6 @@ function fromAsset(asset: any): Picked {
   }
 }
 
-// Photos and videos from the library, as many as a message takes
 export async function fromLibrary(left = MAX_FILES): Promise<Picked[]> {
   const result = await opened(
     'photo picker',
@@ -99,7 +88,6 @@ export async function fromLibrary(left = MAX_FILES): Promise<Picked[]> {
         allowsMultipleSelection: true,
         selectionLimit: Math.max(1, left),
         quality: 1,
-        // a GIF stays a GIF, a photo isn't made into another kind (iOS 14+)
         preferredAssetRepresentationMode:
           ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Current
       }),
@@ -109,7 +97,6 @@ export async function fromLibrary(left = MAX_FILES): Promise<Picked[]> {
   return result.assets.map(fromAsset)
 }
 
-// A photo or a video from the camera, as the system's camera takes it
 export async function fromCamera(): Promise<Picked[]> {
   const result = await opened(
     'camera',
@@ -130,7 +117,6 @@ export async function fromCamera(): Promise<Picked[]> {
   return result.assets.map(fromAsset)
 }
 
-// Any file
 export async function fromFiles(): Promise<Picked[]> {
   const result = await opened(
     'file picker',
@@ -146,7 +132,6 @@ export async function fromFiles(): Promise<Picked[]> {
   }))
 }
 
-// GIFs from the photos: only the GIFs of what was picked go
 export async function gifsFromLibrary(): Promise<Picks> {
   const result = await opened(
     'gif picker',

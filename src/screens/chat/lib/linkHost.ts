@@ -1,14 +1,9 @@
-// What "Open this link?" says of an address (1.0.12, 16h; the desktop's renderer/js/link-host.js on
-// a phone): its host as the browser will ask for it (punycode, so the host shown is the real one),
-// what it reads as decoded, and whether it is a lookalike's (written in punycode, or a label mixing
-// alphabets). The desktop leans on its URL parser to write the host in punycode; React Native's
-// URL doesn't, so the host's labels are encoded here (RFC 3492), and the alphabets are told by
-// their Unicode blocks (Hermes has no \p{Script=…}). Pure.
+// React Native's URL doesn't punycode hosts and Hermes has no \p{Script=…}, so both are done here
 
 export type LinkInfo = {
-  host: string // as the browser asks for it: ASCII, punycode for any other letter
+  host: string
   href: string
-  shown: string // the host as it reads
+  shown: string
   punycode: boolean
   mixed: boolean
 }
@@ -34,7 +29,6 @@ export function describeLink(href: string): LinkInfo | null {
       shown.push(decoded ?? label)
       if (decoded !== null && mixesScripts(decoded)) mixed = true
     } else if (/[^\x00-\x7f]/.test(label)) {
-      // a label typed in another alphabet: the browser asks for its punycode
       punycode = true
       const encoded = encodeLabel(label)
       if (encoded === null) return null
@@ -51,13 +45,10 @@ export function describeLink(href: string): LinkInfo | null {
   return { host, href: scheme + '://' + host + rest, shown: shown.join('.'), punycode, mixed }
 }
 
-// Whether opening it should always ask, whatever "Don't ask again" said: a lookalike's host
 export function looksLikeAnother(info: LinkInfo | null) {
   return !!info && (info.punycode || info.mixed)
 }
 
-// The alphabets a label's letters come from, by block. Han, Hiragana and Katakana are one
-// (Japanese writes them together), as Han and Hangul are (Korean); digits and hyphens belong to none
 const SCRIPTS: [string, RegExp][] = [
   ['latin', /[A-Za-zÀ-ɏḀ-ỿ]/],
   ['cyrillic', /[Ѐ-ԯⷠ-ⷿꙀ-ꚟ]/],
@@ -82,8 +73,6 @@ export function mixesScripts(label: string) {
   }
   return false
 }
-
-// ---- RFC 3492, one label
 
 const BASE = 36
 const T_MIN = 1

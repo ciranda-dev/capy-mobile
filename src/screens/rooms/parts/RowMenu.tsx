@@ -1,18 +1,9 @@
-// A room's menu from its row's long press (the desktop's sidebar.js roomMenu, as the design's B1
-// puts it on a phone: Pin, Mute, Mark read, Leave room). A sheet with the drag handle on both
-// platforms, as the message actions' sheet (B4) is.
 import { View } from 'react-native'
 import { MenuCancel, MenuSeparator, Sheet, T } from '../../../ui'
 import { t } from '../../../i18n'
-import {
-  isMuted,
-  isPinnedRoom,
-  markRead,
-  setMuted,
-  setPinnedRoom,
-  unreadCount,
-  type Room
-} from '../../../store/rooms'
+import { markRead, type Room } from '../../../store/rooms'
+import { isMuted, isPinnedRoom, setMuted, setPinnedRoom } from '../../../store/roomPrefs'
+import { unreadCount } from '../../../store/roomList'
 import { confirmLeave } from '../actions'
 import { SheetItem } from './SheetItem'
 import { RoomAvatar } from './RoomAvatar'
@@ -67,7 +58,7 @@ export function RowMenu({ room, onClose }: { room: Room | null; onClose: () => v
                 icon='logout'
                 title={t('Leave room')}
                 danger
-                // the confirm waits for this sheet to go: iOS shows no modal over a closing one
+                // iOS shows no modal over a closing one, so the confirm waits for this sheet to go
                 onPress={run(() => setTimeout(() => confirmLeave(room), 400))}
               />
             </>

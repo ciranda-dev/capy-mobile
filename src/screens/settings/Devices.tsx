@@ -1,12 +1,3 @@
-// M2·a / M2·b · Settings → Devices (5.0, 1.0.12 16.1; the desktop's settings/devices.js): the
-// devices your account is on, each with only what is truly known (device-facts): the name and
-// platform it gave of itself, when it was added and from where, when it last wrote that it was open
-// (an hourly mark, never "online"), whether it keeps the 24 words. New devices are added from the
-// device that keeps the words (Add a device, AddDevice.tsx); any device removes another. A row
-// opens its sheet (M3·a: the facts, each with where it comes from, and the red row apart: no swipe
-// to delete, the wrong speed for an act that signs out a computer); the red row opens the confirm
-// with the desktop's honest bodies (M3·b a linked device, M3·c the words device with its tick). This
-// phone's own row reads "Log out and erase" on a linked phone (M3·e), "Log out" on the words one.
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -39,15 +30,12 @@ import { useDevPress } from '../../dev/press'
 
 const HOUR = 60 * 60 * 1000
 
-// A phone, a Mac or a laptop, a Windows or Linux computer
 export function deviceTile(platform: string) {
   if (platform === 'ios' || platform === 'android') return 'smartphone'
   if (platform === 'win32' || platform === 'linux') return 'monitor'
   return 'laptop'
 }
 
-// "Open now" (this phone), "Open in the last hour", "Last open 3 days ago", or nothing for a
-// device that was added and never opened (its pill says so)
 export function openText(device: Device, now = Date.now()) {
   if (device.me) return t('Open now')
   if (!device.opened || device.seen === null) return ''
@@ -55,7 +43,6 @@ export function openText(device: Device, now = Date.now()) {
   return t('Last open {when}', { when: ago(device.seen) })
 }
 
-// "macOS · Added 12 Oct 2026 from Daniel’s iPhone · Open in the last hour"
 export function lineOf(device: Device) {
   const date = dateOf(device.at)
   const added = device.by
@@ -64,7 +51,6 @@ export function lineOf(device: Device) {
   return [platformName(device.platform), added, openText(device)].filter(Boolean).join(' · ')
 }
 
-// This phone's row first, then the others oldest first
 function ordered(list: Device[]) {
   return [
     ...list.filter((d) => d.me),
@@ -72,8 +58,6 @@ function ordered(list: Device[]) {
   ]
 }
 
-// What the remove confirm says of a device: a 1.0.12 one is signed out and erases itself, an older
-// one forgets the words and keeps its data; one that keeps the words gets the warning and the tick
 function removeTextOf(device: Device) {
   const name = device.name || t('Unnamed device')
   const body = device.current
@@ -102,7 +86,7 @@ export default function Devices() {
   const devices = useDevices()
   const [open, setOpen] = useState<Device | null>(null)
   const [removing, setRemoving] = useState<Device | null>(null)
-  const [gone, setGone] = useState<Set<string>>(new Set()) // removals sent, until the list says
+  const [gone, setGone] = useState<Set<string>>(new Set())
   const [cleaning, setCleaning] = useState(false)
   const [leaving, setLeaving] = useState(false)
   useCloseOnBlur(
@@ -142,7 +126,6 @@ export default function Devices() {
           />
         ))}
       </Group>
-      {/* keeps its place whether or not there are any (10.8): it only turns off and goes quiet */}
       <View
         style={{ paddingHorizontal: 16, marginTop: 10, opacity: never.length > 0 ? 1 : 0 }}
         pointerEvents={never.length > 0 ? 'auto' : 'none'}
@@ -216,7 +199,6 @@ export default function Devices() {
       </CapySays>
 
       <DeviceSheet
-        // the list's own copy, so a rename (or anything else the worker says again) shows here too
         device={open ? (devices || []).find((device) => device.key === open.key) || open : null}
         onClose={() => setOpen(null)}
         onRemove={(device) => {
@@ -273,7 +255,6 @@ export default function Devices() {
   )
 }
 
-// A device's row: its tile from the platform, the name and its pills as text, the two-line line
 function DeviceRow({
   device,
   removing,
@@ -285,7 +266,6 @@ function DeviceRow({
 }) {
   const theme = useTheme()
   const name = device.name || t('Unnamed device')
-  // Dev builds: capy://dev/press?label=Device <name> (src/dev/press.ts)
   useDevPress('Device ' + name, onPress)
   const pills = [
     device.me ? <Chip key='me' label={t('This device')} kind='accent' small /> : null,
@@ -343,8 +323,6 @@ function DeviceRow({
   )
 }
 
-// M3·a · A device's sheet: what is truly known of it, each fact with where it comes from, and the
-// red row apart (Remove device, or for this phone Log out and erase / Log out)
 function DeviceSheet({
   device,
   onClose,
@@ -356,7 +334,6 @@ function DeviceSheet({
 }) {
   const theme = useTheme()
   const [renaming, setRenaming] = useState(false)
-  // Dev builds: the sheet's red row (src/dev/press.ts)
   useDevPress('Sheet ' + t('Remove device'), device ? () => onRemove(device) : null)
   if (!device) return null
   if (renaming) {
@@ -420,8 +397,6 @@ function DeviceSheet({
               t('From the hourly mark it writes; Capy never says “online” here')
             )
           : null}
-        {/* 1.0.12 device codes: a name of your own, shown with the code; only a worker that
-            sends codes takes it */}
         {device.code ? (
           <MenuRow
             item={{
@@ -457,10 +432,6 @@ function DeviceSheet({
   )
 }
 
-// Rename a device (1.0.12; the desktop's settings/device-rename.js): a name of your own, at most
-// 40 characters, shown with its code ("Work phone · i1hp55"); empty, it goes back to its type. The
-// worker signs it in your account, where only your devices read it. The line under the field says
-// how it will show
 function RenameSheet({ device, onClose }: { device: Device; onClose: () => void }) {
   const theme = useTheme()
   const [name, setName] = useState(device.nickname)

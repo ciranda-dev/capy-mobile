@@ -1,11 +1,3 @@
-// Nothing moves (the desktop's 10.8, ui/fit.js): a box that says one of a few things takes the
-// size of the largest of them from the start, so a switch, Copy → Copied ✓, Show → Hide or a
-// result line never resizes a box or shifts what is next to it.
-// - Widest: the width of the widest variant (a button's or a chip's label). Every variant is laid
-//   out in the same column; all but the one shown are cut to no height, so the column is as wide
-//   as the widest and as tall as the one shown, which stretches to that width.
-// - Tallest: the height of the tallest variant (a hint line that wraps). Every variant is laid out
-//   unseen over the one shown, at the same width, and the box keeps the tallest height measured.
 import { Children, useState, type ReactNode } from 'react'
 import { View, type ViewStyle } from 'react-native'
 

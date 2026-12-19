@@ -1,5 +1,3 @@
-// A short line over the composer that goes by itself (Copied, a task added, a refusal the worker
-// worded): the desktop's toast, laid over the chat so nothing under it moves.
 import { useCallback, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
@@ -8,7 +6,6 @@ import { T } from '../../../ui'
 export function useToast() {
   const [text, setText] = useState('')
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  // `ms`: how long it stays (a bubble's "Edited" says when for 2 s, 1.0.21)
   const show = useCallback((words: string, ms = 2600) => {
     if (timer.current) clearTimeout(timer.current)
     setText(words)

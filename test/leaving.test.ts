@@ -1,7 +1,3 @@
-// A log out holds the app until the worker answers (src/lib/leaving.ts; NEXT-ROUND-MOBILE-0.0.4 item
-// 13, the desktop's 1.0.17 leaving.js): the confirm is busy at once, the cover comes a moment later,
-// a second tap does nothing, a failure becomes a card with Back to Capy and Try again, and it lifts
-// once nobody is signed in. Run with `npm run test:unit` (Node's own test runner).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createLeaving, LATER, SLOW_MS, type Leaving } from '../src/lib/leaving.ts'
@@ -26,7 +22,6 @@ function make() {
       timer.cleared = true
     }
   })
-  // runs the timers set for `ms` that weren't cleared
   const run = (ms: number) => {
     for (const timer of timers) if (timer.ms === ms && !timer.cleared) timer.fn()
   }

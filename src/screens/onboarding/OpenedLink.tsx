@@ -1,10 +1,3 @@
-// A capy:// link the system opened Capy with (1.0.12, M1·k; the desktop's electron/link.js and
-// onboarding.js takeDeviceLink): a device link while nobody is signed in here goes into Link to my
-// account's field; on a phone that is signed in it opens nothing, and a sheet says why (to add this
-// phone to another account, log out first; to add a device to this one, Add a device here). A room's
-// invite link (capy://join/…) opens the Join screen with the invite in the field once someone is
-// signed in; nothing is joined until the person presses Join. capy://dev/… is the dev builds' own
-// (Navigator.tsx). The link itself is never logged. Mounted once by App.tsx
 import { useEffect, useState } from 'react'
 import { Linking, View } from 'react-native'
 import { Button, Sheet, T } from '../../ui'
@@ -27,8 +20,6 @@ export function OpenedLink() {
           return
         }
         const link = deviceLinkOf(url)
-        // 0.0.4 C3: with sealed words here that didn't open, a link would land on their screen
-        // again at the next start (onboarding/Locked.tsx offers Recovery instead)
         if (!link || snapshot().state === 'linking' || snapshot().wordsLocked) return
         flow.link = link
         navigate('onboarding.Link')

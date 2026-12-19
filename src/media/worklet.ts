@@ -1,8 +1,3 @@
-// The codec worklet (src/media/worklet/index.js): a second Bare worklet (src/worker/worklet.ts,
-// its pipe handled off the JavaScript thread), started the first time media needs it, as the Bare
-// Kit docs start one from a bare-pack bundle (worklet.start('/media.bundle', bundle)). Frames on
-// its IPC are FramedStream frames of [u32 header length][header JSON][payload]; a request carries
-// an id and its answer `re`.
 import FramedStream from 'framed-stream'
 import b4a from 'b4a'
 import { Platform } from 'react-native'
@@ -34,8 +29,6 @@ export function hasWorklet() {
 function start() {
   if (pipe) return pipe
   if (!hasWorklet()) throw new Error('No codec worklet in this build')
-  // An id of its own: a reloaded app's new worklet ends the one before. A worklet that falls behind
-  // (a burst) drops whole frames past 8 MB rather than queue the camera's for ever
   const started = perf.sync('media worklet start', () => {
     const made = createWorklet('capy-media', { dropAbove: 8 * 1024 * 1024 })
     made.start('/media.bundle', bundle!, [])
@@ -56,8 +49,6 @@ function start() {
   return framed
 }
 
-// Starts it ahead of a first use (0.0.4 item 10: a held mic records at once, not once the worklet
-// has loaded); nothing is recorded or opened by it
 export function warm() {
   if (!hasWorklet()) return
   try {
@@ -67,9 +58,7 @@ export function warm() {
   }
 }
 
-// Ends the codec worklet while this JS still runs: a reload (a new language's direction,
-// src/i18n.ts) would otherwise tear it down with the JS runtime, its pipe's callbacks into a
-// runtime that is going away. What waits on it fails; the next request starts a new one
+// ended while this JS still runs: a reload would tear it down with its pipe's callbacks into a dying runtime
 export function stop() {
   if (!worklet) return
   const ending = worklet
@@ -132,14 +121,12 @@ function frame(header: Header, payload?: Uint8Array | null): Uint8Array {
   return out
 }
 
-// Fire and forget
 export function post(header: Header, payload?: Uint8Array | null) {
   const bytes = frame(header, payload)
   perf.count('media<', header.type, bytes.byteLength)
   start().write(bytes as any)
 }
 
-// A request; resolves with the answer's header and its payload
 export function request(
   header: Header,
   payload?: Uint8Array | null,

@@ -1,20 +1,3 @@
-// Background effects in calls (1.0.20, design-1.0.20/background-effects.md §8): blur or a picture
-// behind you, drawn on this phone by @ciranda/backdrop-react-native before your camera's frames are
-// packed (modules/capy-media calls its engine, Vision on iOS, LiteRT on Android). This file is the
-// one place the app keeps what the person picked and tells the engine:
-// - the pick is this phone's setting `background` (store/settings.ts), the desktop's shape:
-//   { mode: 'off' | 'blur' | 'image', strength: 'light' | 'strong', image: 'mist' | … | 'own:<id>' }
-// - it reaches the engine only while a lobby or a call holds the camera (holdEffect, native.ts):
-//   photos and video messages go as the camera sees them (spec §2, "Calls only")
-// - the engine's state comes back here (one listener), and a stop is handed to the call first
-//   (onStopped) so its camera is off for the others before anything else changes
-// - your own pictures (up to 3) are this phone's, per identity, in the app's documents
-//   (capy-backgrounds/<identity>/<id>.jpg, re-encoded with no metadata), never in the account,
-//   never replicated, never in a bug report, and erased with Log out and erase (eraseOwnPictures)
-//
-// Fail closed is the engine's (it never passes a raw frame while an effect is picked) and the
-// camera's (capy-media packs nothing the engine refused); this file never turns an effect off by
-// itself while a call's camera may be sending, only after the call let go of it (a 'too-slow' check).
 import { useSyncExternalStore } from 'react'
 import { Directory, File, Paths } from 'expo-file-system'
 import * as backdrop from '@ciranda/backdrop-react-native'
@@ -43,15 +26,12 @@ export type OwnPicture = { id: string; uri: string; addedAt: number }
 export const KEY = 'background'
 export const MAX_OWN = 3
 
-// The bundled pictures, in the picker's order, with the English name t() reads aloud (spec §4)
 export const BUNDLED: { id: backdrop.BundledPicture; name: string; thumbnail: number }[] =
   backdrop.pictures.map((picture) => ({
     id: picture.id,
     name: { mist: 'Mist', linen: 'Linen', lamp: 'Lamp light', dusk: 'Dusk' }[picture.id],
     thumbnail: picture.thumbnail
   }))
-
-// ---- what is picked
 
 export function supported(): boolean {
   return backdrop.isSupported()
@@ -81,8 +61,6 @@ export function usePick(): BackgroundPick {
   )
 }
 
-// Picks one (the sheet's rows and tiles; a stop's "turn the camera on without the effect"). Applies
-// at once to a lobby's or a call's camera; an own picture that is gone picks Off instead
 export function setPick(next: Partial<BackgroundPick>) {
   const pick = pickOf({ ...pickNow, ...next })
   if (pick.mode === 'image' && pick.image.startsWith('own:') && !ownFile(pick.image.slice(4))) {
@@ -96,8 +74,6 @@ function sameModeAndPicture(a: BackgroundPick, b: BackgroundPick) {
   return moduleModeOf(a) === moduleModeOf(b) && (moduleModeOf(a) !== 'image' || a.image === b.image)
 }
 
-// ---- the engine, while a lobby or a call holds the camera
-
 let holders = 0
 let applied: { mode: backdrop.BackdropMode; picture: string | null } = {
   mode: 'off',
@@ -105,8 +81,6 @@ let applied: { mode: backdrop.BackdropMode; picture: string | null } = {
 }
 let applying: Promise<void> = Promise.resolve()
 
-// A lobby or a call holds the camera with the effect (src/media/native.ts holdCamera's `effect`).
-// Resolves once the engine has the pick, so the first frame the camera hands over is processed
 export function holdEffect(): { ready: Promise<void>; release: () => void } {
   holders++
   let released = false
@@ -125,9 +99,6 @@ export function effectHeld() {
   return holders > 0
 }
 
-// Whether a camera frame may be encoded for a call: always while Off; while an effect is picked,
-// only one the engine processed (capy-media marks it in the frame's header, byte 10 = 1). Read
-// from the pick itself, so from the tap on nothing raw goes, even before the engine heard of it
 export function frameAllowed(frame: Uint8Array): boolean {
   return allowedFor(moduleModeOf(pickNow), applied.mode, frame)
 }
@@ -139,14 +110,13 @@ function pictureOf(pick: BackgroundPick): backdrop.BackdropPicture | null {
   return file ? { uri: file.uri } : null
 }
 
-// Tells the engine what applies now, one change at a time and only when it changed
 function apply(): Promise<void> {
   applying = applying.then(async () => {
     const pick = holders > 0 ? pickNow : DEFAULT_PICK
     const picture = pictureOf(pick)
     const mode = picture || pick.mode !== 'image' ? moduleModeOf(pick) : 'off'
     const ref = picture ? backdrop.pictureRef(picture) : null
-    // a stopped engine is told again even with the same pick: setEffect is what lets it go on
+    // a stopped engine resumes only on setEffect, so it is told again even with the same pick
     const stopped = statusNow.state === 'stopped'
     if (!stopped && applied.mode === mode && applied.picture === ref) return
     if (mode !== 'off' && !supported()) return
@@ -155,7 +125,6 @@ function apply(): Promise<void> {
       applied = { mode, picture: ref }
     } catch (err: any) {
       console.warn('background:', err?.code, err?.message)
-      // the picture can't be read any more: Off, said by the sheet as a pick that went back
       if (mode !== 'off') {
         settings.set(KEY, { ...pickNow, mode: 'off' })
         try {
@@ -168,23 +137,18 @@ function apply(): Promise<void> {
   return applying
 }
 
-// ---- what the engine says
-
 let statusNow: BackgroundStatus = backdrop.status()
 const statusListeners = new Set<() => void>()
 const stopHandlers = new Set<(status: BackgroundStatus) => void>()
-// The modes a check found too slow this session, with the p95 it measured (the sheet's hint)
 let verdicts: Partial<Record<backdrop.BackdropMode, number>> = {}
 
 backdrop.onStatus((status) => {
   statusNow = status
-  // picking a refused mode again measures again (spec §10.2): its hint stays until a check passes
   if ((status.state === 'on' || status.state === 'lower') && status.mode in verdicts) {
     const { [status.mode]: _passed, ...rest } = verdicts
     verdicts = rest
   }
   if (status.state === 'stopped') {
-    // the call first: its camera off for the others before anything else here changes
     for (const fn of [...stopHandlers]) {
       try {
         fn(status)
@@ -194,8 +158,6 @@ backdrop.onStatus((status) => {
     }
     if (status.reason === 'too-slow') {
       verdicts = { ...verdicts, [status.mode]: status.p95Ms ?? 0 }
-      // the pick goes back to Off (spec §8d); the engine was told nothing yet, so it keeps
-      // refusing frames until apply() below, after the call let go of its camera
       settings.set(KEY, { ...pickNow, mode: 'off' })
     }
   }
@@ -216,7 +178,6 @@ export function useStatus(): BackgroundStatus {
   )
 }
 
-// The call registers here: run first, synchronously, on every stop of the engine
 export function onStopped(fn: (status: BackgroundStatus) => void): () => void {
   stopHandlers.add(fn)
   return () => {
@@ -224,7 +185,6 @@ export function onStopped(fn: (status: BackgroundStatus) => void): () => void {
   }
 }
 
-// A mode a check refused this session, with its measured p95 (null: none refused it)
 export function tooSlow(mode: backdrop.BackdropMode): number | null {
   const ms = verdicts[mode]
   return typeof ms === 'number' ? ms : null
@@ -235,12 +195,9 @@ export function useTooSlow(mode: backdrop.BackdropMode): number | null {
   return tooSlow(mode)
 }
 
-// Counts for the call log (never a frame)
 export function stats() {
   return backdrop.stats()
 }
-
-// ---- your own pictures (per identity, on this phone only)
 
 const ROOT = 'capy-backgrounds'
 const ownListeners = new Set<() => void>()
@@ -318,10 +275,6 @@ export function useOwnPictures(): OwnPicture[] {
   }, ownPictures)
 }
 
-// "Add your picture…": the photo library (no camera), then the still re-encoded on this phone by
-// the backdrop module (upright, at most 1280 on its long side and 720 on its short one, its own
-// shape kept, a JPEG with no metadata at all), kept, and picked. The picker's own copy is deleted.
-// 'cancelled' when nothing was picked; throws an Error with t('Couldn’t read that picture.')
 export async function addOwnPicture(): Promise<'added' | 'cancelled'> {
   const key = identity()
   if (!key || ownPictures().length >= MAX_OWN) return 'cancelled'
@@ -359,7 +312,6 @@ export async function addOwnPicture(): Promise<'added' | 'cancelled'> {
   return 'added'
 }
 
-// ×: removed at once, no confirm; the one in use sets Background to Off
 export function removeOwnPicture(id: string) {
   const key = identity()
   if (!key) return
@@ -380,7 +332,6 @@ export function removeOwnPicture(id: string) {
   }
 }
 
-// Log out and erase (and a linked phone's Log out): this identity's pictures go from this phone
 export function eraseOwnPictures(key: string) {
   if (!/^[0-9a-f]{16,128}$/.test(key)) return
   try {

@@ -1,9 +1,3 @@
-// The reminders after the first run (src/lib/reminders.ts, the desktop's 1.0.17 js/reminders.js):
-// the words card comes with the first room, Later puts it off 7 days then 30, a second device
-// brings it back, Settings showing the words softens it into "Checked your paper?", the three-word
-// check or Don't remind me ends it; Lock Capy and Add a device follow, one at a time, 3 days after
-// the first run; an identity with no record (one from before 0.0.4) gets nothing; a linked phone
-// gets no words card. Run with `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -59,7 +53,6 @@ test('Later: 7 days the first time, then every 30', () => {
   record = putOffEntry(record, 'words', second)
   assert.equal(record.words?.until, second + LATER)
   assert.equal(record.words?.first, T0, 'the first put-off is remembered')
-  // a put-off words card comes back even with no room (it had one when it was shown)
   assert.equal(nextNudge({ ...base, record, now: second + LATER, hasRoom: false }), 'save')
 })
 
@@ -72,9 +65,7 @@ test('a second device added while the card is put off brings it back at once', (
   record = sawDevicesRecord(record, 2, added)
   assert.equal(record.words?.until, added)
   assert.equal(nextNudge({ ...base, record, now: added, hasRoom: true, devices: 2 }), 'save')
-  // the same count again changes nothing
   assert.equal(sawDevicesRecord(record, 2, added + 1), record)
-  // a count below one is nobody's list
   assert.equal(sawDevicesRecord(record, 0, added + 1), record)
 })
 
@@ -106,13 +97,11 @@ test('the later cards wait 3 days after the first run, and for the words to sett
   const fresh = startRecord('done', T0)
   assert.equal(nextNudge({ ...base, record: fresh, now: T0 + QUIET_START - 1 }), null)
   assert.equal(nextNudge({ ...base, record: fresh, now: T0 + QUIET_START }), 'lock')
-  // the words put off but not for 30 days yet: nothing else comes meanwhile
   let record = startRecord('new', T0)
   record = putOffEntry(record, 'words', T0)
   assert.equal(nextNudge({ ...base, record, now: T0 + 4 * DAY, hasRoom: true }), null)
   assert.equal(nextNudge({ ...base, record, now: T0 + SETTLE, hasRoom: true }), 'save')
   record = putOffEntry(record, 'words', T0 + FIRST_LATER)
-  // put off 30 days ago: the words card isn't due, so the next one comes
   const settled = T0 + SETTLE
   assert.equal(record.words!.until > settled, true)
   assert.equal(nextNudge({ ...base, record, now: settled, hasRoom: true }), 'lock')

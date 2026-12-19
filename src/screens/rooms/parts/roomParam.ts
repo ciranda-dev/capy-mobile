@@ -1,9 +1,7 @@
 /* global __DEV__ */
-// The room a screen of this area shows, from its route's roomId. In a dev build a dev link can name
-// a room by its place in the Rooms list ('@0' the top one, '@1' the next), since nobody reading a
-// simulator's screen knows a room's id (capy://dev/rooms.Info?roomId=@0)
 import { useRoute } from '@react-navigation/native'
-import { listedRooms, roomOrder, useRevision } from '../../../store/rooms'
+import { listedRooms, useRevision } from '../../../store/rooms'
+import { roomOrder } from '../../../store/roomList'
 
 export function useRoomId(): string | undefined {
   const route = useRoute<any>()

@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-// Fails when anything of Capy could go into a backup again (0.0.2: the words and the worker's
-// storage were in Android's Auto Backup and in iCloud backups). Run by `npm test`, so CI fails too.
-//   node scripts/check-backup.js                  the config, the plugin and the iOS exclusion
-//   node scripts/check-backup.js path/to/app.apk  also the merged manifest of a built APK (aapt2)
-// Android: app.json's android.allowBackup is false, plugins/with-no-backup is in the plugins, and
-// Expo's own evaluation of the config (`expo config --type introspect`, the manifest every prebuild
-// writes) has allowBackup="false" with both rule files, which exclude every domain; a prebuilt
-// android/ is checked the same way when it's there. iOS: the lock module marks Application Support
-// and Documents excluded from backups when it's created.
 const fs = require('fs')
 const path = require('path')
 const { execFileSync } = require('child_process')
@@ -20,7 +11,6 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8')
 const plugin = require('../plugins/with-no-backup')
 const { ATTRIBUTES, CLOUD_DOMAINS } = plugin
 
-// app.json
 const app = JSON.parse(read('app.json')).expo
 if (app.android?.allowBackup !== false) fail('app.json: expo.android.allowBackup must be false')
 const plugins = (app.plugins || []).map((entry) => (Array.isArray(entry) ? entry[0] : entry))
@@ -28,7 +18,6 @@ if (!plugins.includes('./plugins/with-no-backup')) {
   fail('app.json: ./plugins/with-no-backup is missing from expo.plugins')
 }
 
-// The plugin's own values
 if (ATTRIBUTES['android:allowBackup'] !== 'false') fail('with-no-backup: allowBackup is not false')
 for (const domain of ['root', 'file', 'database', 'sharedpref', 'external']) {
   if (!CLOUD_DOMAINS.includes(domain)) fail(`with-no-backup: the ${domain} domain isn't excluded`)
@@ -61,7 +50,6 @@ function checkRules(where, xml, sections) {
   }
 }
 
-// What every prebuild writes: Expo's evaluation of the config's mods
 try {
   const out = execFileSync('npx', ['expo', 'config', '--type', 'introspect', '--json'], {
     cwd: root,
@@ -79,7 +67,6 @@ try {
   fail(`expo config --type introspect failed: ${String(err.message || err).split('\n')[0]}`)
 }
 
-// A prebuilt android/ (gitignored), when there is one
 const manifestFile = 'android/app/src/main/AndroidManifest.xml'
 if (fs.existsSync(path.join(root, manifestFile))) {
   const xml = read(manifestFile)
@@ -97,7 +84,6 @@ if (fs.existsSync(path.join(root, manifestFile))) {
   }
 }
 
-// A built APK's merged manifest (every library's manifest merged in), when one is given
 const apk = process.argv[2]
 if (apk) {
   const sdk = process.env.ANDROID_HOME || path.join(process.env.HOME || '', 'Library/Android/sdk')
@@ -117,7 +103,6 @@ if (apk) {
   if (!value('dataExtractionRules')) fail(`${apk}: no dataExtractionRules`)
 }
 
-// iOS: Application Support and Documents out of iCloud and computer backups
 const swift = read('modules/capy-lock/ios/BackupExclusion.swift')
 if (!/isExcludedFromBackup = true/.test(swift)) fail('BackupExclusion.swift no longer excludes')
 for (const folder of ['.applicationSupportDirectory', '.documentDirectory']) {

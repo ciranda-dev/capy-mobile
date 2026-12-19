@@ -1,7 +1,3 @@
-// Your own other devices in a call on the phone (NEXT-ROUND-MOBILE-0.0.4 items 12 and 5; the
-// desktop's 15.16): each is a tile of yours, the call isn't "alone" while one is in it, and what they
-// send from your own identity key (voice, camera, screen) is kept, not let go of every second as
-// before. Run with `npm run test:unit` (Node's own test runner, TypeScript stripped).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { aloneIn, deviceTiles } from '../src/screens/call/lib/devices.ts'

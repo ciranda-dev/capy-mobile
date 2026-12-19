@@ -1,5 +1,3 @@
-// Capy's shared components (foundation-owned). Each mirrors a class of the design's mobile.css,
-// named in its comment, with the iOS and Android variants spec §7 asks for.
 export { T } from './Text'
 export { Icon } from './Icon'
 export { Button, ButtonRow, IconButton, Row, BUTTON_SIZES } from './Button'

@@ -1,11 +1,3 @@
-// What the phone knows of scheduled meetings (8.1), as the desktop's
-// renderer/js/views/schedule/state.js keeps it: each room's meetings as the worker sends them
-// ('meetings'), the occurrences coming up across rooms ('upcoming', whose dates the worker works
-// out) and the rooms' daily check-ins (11.5). The rooms themselves, their members, calls and the
-// call each has now come from the one rooms store (src/store/rooms.ts). It listens from the moment
-// it is imported, so nothing the worker says at boot is missed; screens read it through
-// useMeetings(), which redraws on every change. Everything a peer wrote is read as the type it
-// should be (sane.ts) before a screen draws it.
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import * as bus from '../../worker/bus'
 import * as meStore from '../../store/me'
@@ -14,9 +6,9 @@ import { t } from '../../i18n'
 import { DAY, startOfDay } from './time'
 import { saneItem, saneMeeting, saneEntry, type Item, type Meeting, type Entry } from './sane'
 
-export const JOIN_EARLY = 10 * 60 * 1000 // Join turns on this long before a meeting starts
-export const WINDOW = 42 * DAY // how far ahead the Upcoming list looks
-const LATE = 25 * 1000 // after this long without an answer the list says so
+export const JOIN_EARLY = 10 * 60 * 1000
+export const WINDOW = 42 * DAY
+const LATE = 25 * 1000
 
 export type Member = roomsStore.Member
 
@@ -25,7 +17,7 @@ const callIds = new Map<string, string | null>()
 const checkins = new Map<string, { entries: Entry[]; closed: string[] }>()
 let upcoming: Item[] = []
 let loaded = false
-let askedAt = 0 // when the list was first asked for and hasn't come
+let askedAt = 0
 let version = 0
 const listeners = new Set<() => void>()
 let refreshTimer: ReturnType<typeof setTimeout> | null = null
@@ -35,7 +27,6 @@ function records(list: unknown): any[] {
   return Array.isArray(list) ? list.filter((item) => item !== null && typeof item === 'object') : []
 }
 
-// Each record that is one, the others left out (a peer's broken record draws nothing here)
 function each<T>(list: unknown, read: (raw: any) => T): T[] {
   const out: T[] = []
   for (const raw of records(list)) {
@@ -68,14 +59,12 @@ export function getVersion() {
   return version
 }
 
-// A screen that calls it redraws when the meetings, the rooms or who's signed in change
 export function useMeetings() {
   useSyncExternalStore(subscribe, getVersion)
   roomsStore.useRevision()
   useSyncExternalStore(meStore.subscribe, meStore.snapshot)
 }
 
-// A clock that ticks every `ms` while the screen is on: Join turns on, "in 5 min" counts down
 export function useNow(ms = 20000) {
   const [now, setNow] = useState(Date.now())
   useEffect(() => {
@@ -123,7 +112,6 @@ bus.on((message) => {
       changed()
       break
     case 'call': {
-      // A call that starts or ends changes which occurrence is on
       const callId = typeof message.callId === 'string' ? message.callId : null
       if (callIds.get(message.roomId) === callId) return
       callIds.set(message.roomId, callId)
@@ -143,12 +131,10 @@ bus.on((message) => {
   }
 })
 
-// The window rolls on: today becomes yesterday, an occurrence ends
 setInterval(() => {
   if (meStore.getMe()) refresh()
 }, 60 * 1000)
 
-// Asks the worker for what's coming up again (a few changes at once make one ask)
 export function refresh() {
   if (refreshTimer) clearTimeout(refreshTimer)
   refreshTimer = setTimeout(() => {
@@ -158,7 +144,6 @@ export function refresh() {
   }, 120)
 }
 
-// The list was asked for LATE ago and hasn't come
 export function isLate(now = Date.now()) {
   return !loaded && askedAt > 0 && now - askedAt >= LATE
 }
@@ -169,7 +154,6 @@ export function retry() {
   refresh()
 }
 
-// The occurrences in [from, to), for a month the list doesn't reach
 export async function fetchRange(from: number, to: number): Promise<Item[]> {
   const ref = 'range:' + ++nextRef
   const message = await bus.request(
@@ -200,13 +184,10 @@ export function roomName(roomId: string) {
   return roomsStore.getRoom(roomId)?.name || t('a room')
 }
 
-// The rooms a meeting can be scheduled in: every room on the list but the secure ones (6.3: they
-// keep nothing but their chat)
 export function listedRooms() {
   return roomsStore.listedRooms().filter((room) => !room.secure)
 }
 
-// Why this phone can't answer in a room now, in the desktop's words, or null
 export function lockedOut(roomId: string) {
   const room = roomsStore.getRoom(roomId)
   if (room?.waiting) return t('Waiting for a member to let this device in')
@@ -219,7 +200,6 @@ export function roomMembers(roomId: string): Member[] {
   return room ? [...room.members.values()] : []
 }
 
-// Someone in a room by identity key: { key, tag, name, look, photo, me }
 export function person(roomId: string, key: string): Member {
   const me = meStore.getMe()
   if (me && key === me.key) return { ...me, me: true }
@@ -234,13 +214,11 @@ function named(who: Member, key: string) {
   )
 }
 
-// "You", their name, or their #tag
 export function whoName(roomId: string, key: string) {
   const who = person(roomId, key)
   return who.me ? t('You') : named(who, key)
 }
 
-// lower case "you" in the middle of a line, as the desktop's nameOf
 export function nameOf(roomId: string, key: string) {
   const who = person(roomId, key)
   return who.me ? t('you') : named(who, key)
@@ -249,8 +227,6 @@ export function nameOf(roomId: string, key: string) {
 export function myKey() {
   return meStore.getMe()?.key ?? null
 }
-
-// ---- Occurrences
 
 export function findItem(roomId: string, meetingId: string, occurrence: string) {
   return (
@@ -261,7 +237,6 @@ export function findItem(roomId: string, meetingId: string, occurrence: string) 
   )
 }
 
-// The meeting's next occurrence that isn't over or cancelled (or the one whose call is on)
 export function nextOfMeeting(roomId: string, meetingId: string, now = Date.now()) {
   return (
     upcoming.find(
@@ -274,7 +249,6 @@ export function nextOfMeeting(roomId: string, meetingId: string, now = Date.now(
   )
 }
 
-// From JOIN_EARLY before it starts until it ends, or while the call that is it goes on
 export function joinable(item: Item | null, now = Date.now()) {
   if (!item || item.cancelled) return false
   return !!item.callId || (now >= item.start - JOIN_EARLY && now < item.end)
@@ -288,8 +262,6 @@ export function repeats(meeting: { repeat?: { freq?: string } } | null) {
   return !!meeting?.repeat?.freq && meeting.repeat.freq !== 'none'
 }
 
-// Going, maybe or can't: for yourself, on this occurrence. The list shows it at once; the worker
-// says when the room refused it
 export function answer(item: Item, value: 'yes' | 'maybe' | 'no') {
   const me = meStore.getMe()
   const before = upcoming
@@ -315,7 +287,6 @@ export function answer(item: Item, value: 'yes' | 'maybe' | 'no') {
   changed()
 }
 
-// Who answered what: { yes: [keys], maybe: [keys], no: [keys] }
 export function answersOf(item: Item) {
   const out: Record<'yes' | 'maybe' | 'no', string[]> = { yes: [], maybe: [], no: [] }
   for (const [key, value] of Object.entries(item.rsvps || {})) out[value]?.push(key)
@@ -326,8 +297,6 @@ export function agendaMinutes(agenda: { minutes?: number }[] | undefined) {
   return (agenda || []).reduce((sum, item) => sum + (item.minutes || 0), 0)
 }
 
-// The call that was this occurrence, once it ended and left its recap (11.20): the row says its
-// minutes are ready, and the details open its notes
 export function callOf(item: Item) {
   const calls = roomsStore.getRoom(item.roomId)?.calls || []
   return (
@@ -337,8 +306,6 @@ export function callOf(item: Item) {
     ) || null
   )
 }
-
-// ---- Daily check-ins (11.5)
 
 export function entriesOf(roomId: string, meetingId: string, occurrence: string) {
   return (checkins.get(roomId)?.entries || []).filter(

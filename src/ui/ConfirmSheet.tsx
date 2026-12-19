@@ -1,10 +1,3 @@
-// The dialog as a bottom sheet, in the controls' standard (16.7, the phone's M6·d/e; the desktop's
-// settings/dialog.js): the title is the question, its lines say what truly happens, the warm
-// warning box, an optional box to tick before the act turns on, then Cancel (quiet, the way out,
-// first) and the act (danger: a tonal red block; else the primary), equal widths, and a footnote
-// under them. Three or four answers stack (M8·b): the primary first, then the others, the way out
-// last. While its tick is on, a tap on the dim doesn't close it (a slip doesn't lose the reading).
-// A one-line yes/no keeps the platform's alert (src/ui/confirm.ts, M6·f/g).
 import { useEffect, useState, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { useTheme } from '../theme/theme'
@@ -14,7 +7,6 @@ import { Button, type ButtonKind } from './Button'
 import { Sheet } from './Chrome'
 import { CheckRow } from './Check'
 
-// gated: this answer waits for the tick (the act a stacked sheet guards with its box, 0.0.4)
 export type SheetAnswer = { label: string; kind?: ButtonKind; gated?: boolean; onPress: () => void }
 
 export function ConfirmSheet({
@@ -43,10 +35,10 @@ export function ConfirmSheet({
   danger?: boolean
   busy?: boolean
   disabled?: boolean
-  foot?: string | null // the small print under the actions
-  children?: ReactNode // between the lines and the actions
+  foot?: string | null
+  children?: ReactNode
   cancelLabel?: string
-  stack?: SheetAnswer[] // three or four answers, stacked, Cancel after them
+  stack?: SheetAnswer[]
   onConfirm?: () => void
   onClose: () => void
 }) {
@@ -93,7 +85,6 @@ export function ConfirmSheet({
             <Button
               label={cancelLabel ?? t('Cancel')}
               kind='quiet'
-              // busy: the act is under way, and nothing in the sheet answers until it is over
               disabled={busy}
               onPress={onClose}
               shrink
@@ -120,7 +111,6 @@ export function ConfirmSheet({
   )
 }
 
-// .warn: the warm box with its round "!" mark
 export function Warning({ text }: { text: string }) {
   const theme = useTheme()
   return (

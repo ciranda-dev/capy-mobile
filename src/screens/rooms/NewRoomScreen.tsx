@@ -1,10 +1,4 @@
 /* global __DEV__ */
-// B2 · Join a room and E1 · New room, one screen with the design's switch at the top (the desktop's
-// + menu and its two dialogs, chat/newroom.js). New room: a name and the kind, a room or a secure
-// room (6.3: 2 to 8 people, chat and one call, erased after it; with what this phone can and can't
-// keep out of screenshots). Join: the camera scans the invite's QR code (the desktop draws one in its
-// invite menu, trust.js showInviteQr) or the invite is pasted; the join then waits for a member to
-// let this phone in (G3). The worker's answers land in Landing.tsx.
 import { useEffect, useRef, useState } from 'react'
 import { Linking, Platform, Pressable, ScrollView, View } from 'react-native'
 import { StackActions, useNavigation, useRoute } from '@react-navigation/native'
@@ -33,7 +27,7 @@ import { takeFailure } from './Landing'
 import { Glyph } from './parts/Glyph'
 
 const CAPACITIES = [2, 3, 4, 5, 6, 7, 8]
-const SHADE = 'rgba(0,0,0,0.55)' // around the scanner's frame, as mobile.css shades it
+const SHADE = 'rgba(0,0,0,0.55)'
 
 type Mode = 'create' | 'join'
 
@@ -63,7 +57,6 @@ export function NewRoomScreen() {
         <Join
           invite={typeof params.invite === 'string' ? params.invite : ''}
           failed={!!params.failed}
-          // a dev link's start=1 presses Join itself, for checks nobody can tap (dev builds only)
           start={__DEV__ && params.start === '1'}
         />
       )}
@@ -71,7 +64,6 @@ export function NewRoomScreen() {
   )
 }
 
-// The bar's Cancel (the accent word, on both platforms as the design draws it)
 function CancelAction({ onPress }: { onPress: () => void }) {
   const theme = useTheme()
   return (
@@ -87,8 +79,6 @@ function CancelAction({ onPress }: { onPress: () => void }) {
     </Pressable>
   )
 }
-
-// ---- New room ----------------------------------------------------------------------------------
 
 function Create({ secure: startSecure }: { secure: boolean }) {
   const theme = useTheme()
@@ -298,7 +288,6 @@ function KindCell({
   )
 }
 
-// mobile.css .check: round on iOS, a rounded square on Android; the accent with a tick when on
 export function Check({ on }: { on: boolean }) {
   const theme = useTheme()
   return (
@@ -318,8 +307,6 @@ export function Check({ on }: { on: boolean }) {
     </View>
   )
 }
-
-// ---- Join a room --------------------------------------------------------------------------------
 
 function Join({
   invite: given,
@@ -343,7 +330,6 @@ function Join({
       setProblem(why.message)
     }
   }, [failed])
-  // the desktop's own hints for the field (newroom.js check), read by src/lib/invite.ts
   const found = checkInvite(invite)
   const ok = found.state === 'ok'
   const hint =
@@ -441,7 +427,6 @@ function Join({
               ? theme.success
               : theme.text3
         }
-        // two lines kept for it, so a longer hint never moves the button under it (10.8)
         style={{ marginHorizontal: 20, marginTop: 6, minHeight: 36 }}
         accessibilityLiveRegion='polite'
       >
@@ -465,8 +450,6 @@ function Join({
   )
 }
 
-// The camera, looking for a QR code (expo-camera's CameraView with barcodeScannerSettings, as its
-// docs show): the first invite it reads goes up once
 function Scanner({ active, onInvite }: { active: boolean; onInvite: (invite: string) => void }) {
   const theme = useTheme()
   const [permission, ask] = useCameraPermissions()
@@ -503,7 +486,6 @@ function Scanner({ active, onInvite }: { active: boolean; onInvite: (invite: str
           }}
         />
       ) : null}
-      {/* the frame to aim with, the rest dimmed (mobile.css .scan .box and its shade) */}
       <View
         pointerEvents='none'
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}

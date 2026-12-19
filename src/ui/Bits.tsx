@@ -1,5 +1,3 @@
-// The small pieces the mockup reuses: chips, badges, strips, inputs, the step dashes, a spinner,
-// the segmented control, the Capy bubble and empty states
 import { useState, type ReactNode } from 'react'
 import {
   ActivityIndicator,
@@ -17,7 +15,6 @@ import { CapyLogo } from './Capy'
 import { useDevPress } from '../dev/press'
 import { limitCount, limitLine, limitState, maxLengthOf, type Limit } from '../lib/limits'
 
-// .chip, .chip.ok, .chip.warn, .chip.acc, .chip.mono
 export function Chip({
   label,
   kind,
@@ -71,7 +68,6 @@ export function Chip({
   )
 }
 
-// .badge: the unread count (accent) or the call chip (green with the phone)
 export function Badge({ count, call }: { count: number | string; call?: boolean }) {
   const theme = useTheme()
   return (
@@ -98,7 +94,6 @@ export function Badge({ count, call }: { count: number | string; call?: boolean 
   )
 }
 
-// .strip: a quiet line of news over a list (warn, ok, accent)
 export function Strip({
   children,
   kind,
@@ -160,9 +155,6 @@ export function Strip({
   )
 }
 
-// .input (M6·c): 48 high, 14 radius (8 on Android), one accent line while focused (nothing else
-// moves); with a limit (16w), the counter at its end ("52 left" near it, "12 over" in red past it)
-// and the reserved hint line under it saying it in words, a polite live region
 export function Input({
   icon,
   right,
@@ -178,7 +170,7 @@ export function Input({
   mono?: boolean
   style?: ViewStyle
   limit?: Limit
-  hint?: string | null // the line under the field (a problem with what was typed)
+  hint?: string | null
   bad?: boolean
 }) {
   const theme = useTheme()
@@ -241,7 +233,6 @@ export function Input({
   return (
     <View>
       {field}
-      {/* the line has its place before it says anything (10.8) */}
       <T
         size={13}
         color={red ? theme.danger : theme.text3}
@@ -254,7 +245,6 @@ export function Input({
   )
 }
 
-// .steps: the desktop's four dashes over a quest
 export function Steps({ count, done }: { count: number; done: number }) {
   const theme = useTheme()
   return (
@@ -279,7 +269,6 @@ export function Spinner({ size = 42 }: { size?: number }) {
   return <ActivityIndicator size={size > 30 ? 'large' : 'small'} color={theme.accent} />
 }
 
-// .seg: the segmented control (iOS) / connected buttons (Android)
 export function Segmented({
   options,
   value,
@@ -348,7 +337,6 @@ function Segment({ label, on, onPress }: { label: string; on: boolean; onPress: 
   )
 }
 
-// .capy-say: Capy's speech bubble, the capybara beside it
 export function CapySays({ children, style }: { children: string; style?: ViewStyle }) {
   const theme = useTheme()
   return (
@@ -380,7 +368,6 @@ export function CapySays({ children, style }: { children: string; style?: ViewSt
   )
 }
 
-// .empty: the capybara, a bold line and a muted one, centred
 export function EmptyState({
   title,
   text,
@@ -415,7 +402,6 @@ export function EmptyState({
   )
 }
 
-// .dot: online (green), away (amber) or nobody
 export function Dot({ kind }: { kind?: 'on' | 'away' }) {
   const theme = useTheme()
   return (
@@ -431,7 +417,6 @@ export function Dot({ kind }: { kind?: 'on' | 'away' }) {
   )
 }
 
-// .eyebrow: the mono uppercase label over a card
 export function Eyebrow({ children, color }: { children: string; color?: string }) {
   const theme = useTheme()
   return (

@@ -1,9 +1,3 @@
-// Voice and video messages' recorders and players for the chat area: the `Media` type of
-// src/screens/chat/parts/media.ts. The formats are the desktop's (renderer/js/views/chat/voice.js
-// and recorder.js): a voice message is WebM/Opus at 48 kbps, a video message WebM VP8 + Opus, both
-// a piece a second (base64) for the chat's clip-start / clip-chunk / clip-end; the codec worklet
-// writes them from the phone's microphone and camera, and turns received ones into files the
-// phone's players play (a WAV for a voice message; the WebM itself on Android, an MP4 on iOS).
 import {
   createElement,
   forwardRef,
@@ -30,11 +24,9 @@ import type {
   VoiceRecording
 } from '../screens/chat/parts/media'
 
-const MIN_MS = 600 // shorter is a slip of the finger, not a message (voice.js)
-// recorder.js STOP_AT: the frames stop going in past this, leaving room for the last piece under
-// the most a video message holds (BYTES.clip, 10 MB since 1.0.15)
+const MIN_MS = 600
 const MAX_CLIP_BYTES = BYTES.clip - 1e6
-const MEASURE_PIECES = 2 // pieces that came before the time left is worked out from them
+const MEASURE_PIECES = 2
 
 let count = 0
 
@@ -42,8 +34,7 @@ class NotAllowedError extends Error {
   name = 'NotAllowedError'
 }
 
-// Read first, asked only when not given yet (index.ts micAllowed: a request on Android goes
-// through the activity even when the permission is there)
+// a permission request on Android goes through the activity even when it is granted
 async function micAllowed() {
   let { granted } = await ExpoCamera.getMicrophonePermissionsAsync()
   if (!granted) granted = (await ExpoCamera.requestMicrophonePermissionsAsync()).granted
@@ -56,7 +47,6 @@ async function cameraAllowed() {
   return granted
 }
 
-// The pieces a recording hands out, in order
 function collect(rid: string) {
   const pieces: string[] = []
   const off = worklet.on('piece', (header) => {
@@ -65,7 +55,6 @@ function collect(rid: string) {
   return { pieces, off }
 }
 
-// Which finished video recordings are still on the phone (their first piece → the worklet's id)
 const localRecordings = new Map<string, string>()
 
 async function startVoice(): Promise<VoiceRecording> {
@@ -121,9 +110,7 @@ async function startVoice(): Promise<VoiceRecording> {
   }
 }
 
-// ---- voice messages playing
-
-let playing: PlayerImpl | null = null // one voice message at a time
+let playing: PlayerImpl | null = null
 
 class PlayerImpl implements AudioPlayer {
   private id = 'player:' + ++count
@@ -244,8 +231,6 @@ class PlayerImpl implements AudioPlayer {
   }
 }
 
-// ---- the composer's camera: video messages and photos
-
 const Camera = forwardRef<CameraHandle, CameraProps>(function Camera(
   { facing, style, onReady, onError },
   ref
@@ -276,7 +261,6 @@ const Camera = forwardRef<CameraHandle, CameraProps>(function Camera(
       releaseRef.current?.()
       releaseRef.current = null
     }
-    // the facing is followed below, without closing the camera
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -305,7 +289,7 @@ export async function startClip(): Promise<VideoRecording> {
   const rid = 'clip:' + ++count
   const { pieces, off } = collect(rid)
   let bytes = 0
-  let at = 0 // when the worklet last said it has more bytes (a piece came)
+  let at = 0
   const offLevel = worklet.on('rec-level', (header) => {
     if (header.rid !== rid || typeof header.bytes !== 'number') return
     if (header.bytes > bytes) at = Date.now()
@@ -316,7 +300,6 @@ export async function startClip(): Promise<VideoRecording> {
   let releaseCamera: (() => void) | null = null
   let releaseAudio: (() => void) | null = null
   let size: { width: number; height: number } | null = null
-  // The clip opens with the first frame's size; sound before it waits for it
   const early: Uint8Array[] = []
   const finish = () => {
     ended = true
@@ -359,12 +342,9 @@ export async function startClip(): Promise<VideoRecording> {
   return {
     elapsed: () => Date.now() - started,
     full: () => bytes >= MAX_CLIP_BYTES,
-    // The desktop's timeLeft (recorder.js): until MAX_CLIP_BYTES at the rate the pieces came so
-    // far (their bytes over the time they took, as the encoder really made them); nothing before
-    // MEASURE_PIECES came, since nothing is measured yet
     left: () => {
       if (pieces.length < MEASURE_PIECES || at <= started) return null
-      const rate = bytes / (at - started) // bytes a ms
+      const rate = bytes / (at - started)
       return Math.max(0, (MAX_CLIP_BYTES - bytes) / rate - (Date.now() - at))
     },
     async stop(): Promise<Recorded | null> {
@@ -394,8 +374,6 @@ export async function startClip(): Promise<VideoRecording> {
     }
   }
 }
-
-// ---- video messages playing
 
 function ClipVideo({
   links,
@@ -430,7 +408,6 @@ function ClipVideo({
     return () => {
       alive = false
       setFile(null)
-      // the decoded copy goes with the bubble that played it
       if (made) worklet.post({ type: 'drop', file: made })
     }
   }, [key])
@@ -454,9 +431,6 @@ async function posterOf(link: string) {
   }
 }
 
-// Pieces still on the phone, played before (or without) being sent: a recording made here is
-// known by its first piece; any other pieces (a WebM handed over whole) are kept by the
-// codec worklet for as long as the app runs
 async function localClip(pieces: string[]): Promise<string[]> {
   let rid = pieces.length > 0 ? localRecordings.get(pieces[0]) : undefined
   if (!rid) {
@@ -468,7 +442,6 @@ async function localClip(pieces: string[]): Promise<string[]> {
   return ['capy-local:' + rid]
 }
 
-// A clip's sound for a transcript on this phone (the asr area): mono samples at `rate`
 export async function decodeClip(
   links: string[],
   rate = 16000

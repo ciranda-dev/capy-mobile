@@ -1,10 +1,4 @@
 /* global __DEV__ */
-// How smooth the JavaScript thread kept a motion (0.0.3 item 12): for `ms` after start(name), each
-// requestAnimationFrame's distance from the one before. A frame that comes later than 1.5 frames
-// (25 ms at 60 Hz) is a dropped one: the screen waited on JavaScript (a list redrawing, a sheet's
-// first render). Logs one [frames] line: the frames, the dropped ones, the worst gap and the 95th
-// percentile, and how many times each part rendered meanwhile (count). Dev builds, or a release built
-// with EXPO_PUBLIC_CAPY_PERF=1; nothing runs otherwise. Numbers and part names only.
 const ON = __DEV__ || process.env.EXPO_PUBLIC_CAPY_PERF === '1'
 
 const FRAME = 1000 / 60
@@ -32,7 +26,6 @@ export function start(name: string, ms = 2000) {
   requestAnimationFrame(step)
 }
 
-// A part rendered (while a measure runs)
 export function count(part: string) {
   if (!ON || !running) return
   renders.set(part, (renders.get(part) || 0) + 1)

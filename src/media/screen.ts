@@ -1,35 +1,19 @@
 /* global __DEV__ */
-// Your screen in the call you're in (0.0.4 item 6), as the desktop's call.js startScreen and
-// camera.js startVideo(…, SCREEN) send theirs (6.1): the native side captures it (Android's
-// MediaProjection, iOS's ReplayKit broadcast extension: modules/capy-media CapyScreen), the codec
-// worklet turns each picture into VP8 at the screen's settings (up to 10 a second, sharp text over
-// smooth motion), and the worker gets `screen` { roomId, on } and `video` { …, track: 'screen' },
-// the desktop's own messages, so a desktop (1.0.18) or another phone shows it as anyone's shared
-// screen, with their own Minimize (14.27). A keyframe asked for with track 'screen' is this
-// share's; the bitrate follows this device's worst link and how many people take the screen (the
-// worker's `audience`), and nothing is encoded while nobody does. Never in a secure room: the call
-// area doesn't offer it there and start() refuses one. No sound is shared, as on the desktop.
 import * as bus from '../worker/bus'
 import { native } from './native'
 import * as worklet from './worklet'
 import { createInFlight, createRate, screenShareFor, KEY_GAP_MS, SCREEN } from './rules'
 
 export type ScreenState = 'off' | 'on'
-// Why it ended: 'user' (stopped from Capy), 'system' (the phone ended it: iOS's status bar or
-// Control Center, Android's own stop), 'error' (it stopped working), 'left' (the call ended)
 export type ScreenEnd = 'user' | 'system' | 'error' | 'left'
-// The words the phone's own parts say, in the app's language: Android's ongoing notification and
-// its action; iOS's alert when Capy ends the broadcast
 export type ScreenWords = { notification: string; stop: string; ended: string }
 
 type Listener = (state: ScreenState, why: ScreenEnd | null) => void
 
-const MAX_IN_FLIGHT = 2 // pictures at the encoder before the next is dropped (camera.js)
+const MAX_IN_FLIGHT = 2
 const listeners = new Set<Listener>()
 let current: Share | null = null
 
-// This build and this phone can share a screen: the module has it, and (iOS) the extension and its
-// app group are in the app
 export function screenSupported(): boolean {
   try {
     return native?.screenSupported?.() === true
@@ -38,8 +22,6 @@ export function screenSupported(): boolean {
   }
 }
 
-// What the call's More offers: 'yes'; 'no' (this build has it, this phone can't: a simulator, an
-// extension iOS didn't load), shown off with its reason; 'none' (a build before 0.0.4), not shown
 export function screenSupport(): 'yes' | 'no' | 'none' {
   if (!native?.screenSupported || !native.startScreen) return 'none'
   return screenSupported() ? 'yes' : 'no'
@@ -66,9 +48,6 @@ function emit(state: ScreenState, why: ScreenEnd | null) {
   }
 }
 
-// Asks the phone for the screen (its own sheet or dialog): 'on' once Android's capture runs,
-// 'asked' once iOS's broadcast sheet is up (the share starts when the person taps Start Broadcast,
-// onScreen 'on'), 'denied' when the person said no. Throws when the phone couldn't start it
 export async function startScreen(
   roomId: string,
   { secure, words }: { secure: boolean; words: ScreenWords }
@@ -93,7 +72,6 @@ export async function startScreen(
   return answer === 'on' ? 'on' : 'asked'
 }
 
-// Stopped from Capy (Stop, leaving the call, a secure room opened): why says which
 export function stopScreen(why: ScreenEnd = 'user') {
   if (!current) {
     native?.stopScreen?.()
@@ -105,7 +83,7 @@ export function stopScreen(why: ScreenEnd = 'user') {
 class Share {
   readonly roomId: string
   readonly sid: string
-  live = false // the phone captures it and the worker was told
+  live = false
   private starting = false
   private offs: (() => void)[] = []
   private opened = false
@@ -123,11 +101,10 @@ class Share {
     this.sid = 'screen:' + roomId
   }
 
-  // Listens for the phone's capture before it is asked, so its 'on' and first frames aren't missed
   open() {
     if (this.opened) return
     this.opened = true
-    native?.wantScreenFrames?.(true) // a share before may have ended with nobody taking it
+    native?.wantScreenFrames?.(true)
     const { roomId, sid } = this
     const frames = native!.addListener('onScreenFrame', () => this.frame())
     const states = native!.addListener('onScreen', ({ state, why }) => {
@@ -137,7 +114,6 @@ class Share {
     this.offs.push(
       () => frames.remove(),
       () => states.remove(),
-      // the encoder answers each picture: its VP8, or 'cam-none' when nothing came of it
       worklet.on('cam-none', (h) => {
         if (h.sid === sid) this.inFlight.done()
       }),
@@ -165,7 +141,6 @@ class Share {
   private fromWorker(message: bus.Message) {
     if (message.roomId !== this.roomId) return
     if (message.type === 'keyframe' && message.track === 'screen') {
-      // someone lost a picture of yours: the next one is a keyframe (at most one every KEY_GAP_MS)
       this.wantKey = true
       this.rate.ask()
       this.stats.asks++
@@ -181,8 +156,6 @@ class Share {
     }
   }
 
-  // 1.0.15: how many take the screen. Nobody: nothing is packed nor encoded until someone does,
-  // who gets a keyframe first; each gets less as there are more (adapt.js shareFor)
   private audience(count: number) {
     const was = this.idle
     this.idle = count === 0
@@ -227,7 +200,7 @@ class Share {
     const buffer = native?.takeScreenFrame?.()
     if (!buffer || buffer.byteLength < 16 || !this.live || this.idle) return
     const now = Date.now()
-    if (!this.inFlight.take(now)) return // behind: dropped rather than fall further behind
+    if (!this.inFlight.take(now)) return
     this.stats.pictures++
     const key = this.lastKeyAt === null || (this.wantKey && now - this.lastKeyAt >= KEY_GAP_MS)
     if (key) {

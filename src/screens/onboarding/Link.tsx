@@ -1,10 +1,3 @@
-// M1·c / M1·d · Link to my account (the desktop's onboarding/link.js linkStep, the phone's camera
-// first): the device that keeps the 24 words shows a code and a link (Settings → Devices → Add a
-// device); this phone reads the code with its camera (expo-camera's scanner, as the Join screen's,
-// with the bundled model: no Google module), or takes the link pasted under "or". Link stays off
-// until the text is a device link; what it is said only once it was pasted, scanned or Link was
-// pressed, never while it's typed. Nothing of the account travels until the person accepts this
-// phone there. The finder keeps its 300 px in every state, the hint line its place (10.8).
 /* global __DEV__ */
 import { useEffect, useRef, useState } from 'react'
 import { Linking, Platform, TextInput, View } from 'react-native'
@@ -24,7 +17,6 @@ const NOT_DEVICE = 'That isn’t a device link.'
 const INVITE = 'That’s a room invite. Open it once you’re signed in.'
 const ALREADY = 'This phone is already signed in'
 
-// What the worker says of a link it won't ask with, in the app's language
 function linkError(message: string) {
   if (message.startsWith('That isn’t a device link')) return t(NOT_DEVICE)
   if (message.startsWith('This computer is already signed in')) return t(ALREADY)
@@ -34,8 +26,6 @@ function linkError(message: string) {
 export function Link() {
   const theme = useTheme()
   const navigation = useNavigation<any>()
-  // Dev builds only: capy://dev/onboarding.Link?link=… puts a link in the field, as a paste would
-  // (a simulator's paste asks the person first, and nobody can answer it from a script)
   const devLink = useRoute<any>().params?.link
   const [text, setText] = useState(
     flow.link || (__DEV__ && typeof devLink === 'string' ? devLink : '')
@@ -45,7 +35,6 @@ export function Link() {
   const field = useRef<TextInput>(null)
   const ready = deviceLinkOf(text)
 
-  // A capy://device link opened Capy, or came while this screen was up: into the field
   useEffect(() => {
     const fill = (url: string) => {
       const link = deviceLinkOf(url)
@@ -58,7 +47,6 @@ export function Link() {
     return () => sub.remove()
   }, [])
 
-  // What the text is, said once it was pasted or scanned, or Link was pressed
   const judge = (value: string) => {
     const tidy = value.trim()
     const problem =
@@ -74,7 +62,6 @@ export function Link() {
     setBusy(true)
     try {
       flow.linkStatus = null
-      // The request is out once the worker says where it stands; it refuses a link it won't take
       const status = await bus.request({ type: 'link-device', link }, 'link-status', {
         timeout: 20000
       })
@@ -192,7 +179,6 @@ export function Link() {
           </View>
           <IconButton name='paste' label={t('Paste')} onPress={paste} size={44} />
         </View>
-        {/* the hint line keeps its place, said or not (10.8) */}
         <View style={{ minHeight: 22, marginTop: 6 }} accessibilityLiveRegion='polite'>
           <T size={12.5} color={theme.danger}>
             {problem}
@@ -210,8 +196,6 @@ export function Link() {
   )
 }
 
-// The camera, looking for the code (300 px, its corners and one line at the foot); the first
-// text it reads goes up once. Without the camera, the same box says so with Open Settings
 function Finder({ onRead, paused }: { onRead: (data: string) => void; paused: boolean }) {
   const theme = useTheme()
   const focused = useIsFocused()

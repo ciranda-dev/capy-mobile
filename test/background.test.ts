@@ -1,6 +1,3 @@
-// The background effect's setting and its fail-closed check (src/media/background-rules.ts;
-// design-1.0.20 background-effects.md): the desktop's shape, the engine's four modes, and no raw
-// camera frame encoded once an effect is picked. Run with `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -42,15 +39,11 @@ test('the engine gets one of four modes', () => {
 
 test('no raw frame is encoded once an effect is picked, even before the engine heard of it', () => {
   assert.equal(frameAllowed('off', 'off', frame(false)), true)
-  // the tap: picked, the engine not told yet
   assert.equal(frameAllowed('light', 'off', frame(false)), false)
   assert.equal(frameAllowed('light', 'off', frame(true)), true)
-  // on
   assert.equal(frameAllowed('image', 'image', frame(false)), false)
   assert.equal(frameAllowed('strong', 'strong', frame(true)), true)
-  // back to Off: the engine still draws until it's told, and a raw frame waits for that
   assert.equal(frameAllowed('off', 'strong', frame(false)), false)
   assert.equal(frameAllowed('off', 'strong', frame(true)), true)
-  // a frame too short to carry the header never goes while an effect is on
   assert.equal(frameAllowed('light', 'light', new Uint8Array(4)), false)
 })

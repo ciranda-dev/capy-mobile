@@ -1,6 +1,3 @@
-// A round control of the call's bar (mobile.css .cb): 54 round on the dark stage; off (a red
-// tint: the mic or the camera off), on (accent: a raised hand, captions), leave (red, 64 wide), and
-// a small caret badge on its corner (the camera's flip)
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { Icon } from '../../../ui'
@@ -40,7 +37,6 @@ export function CallButton({
         : kind === 'leave'
           ? stage.leave
           : stage.button
-  // pressed is a fill (M6·b2): each of the bar's fills has its own pressed tone
   const pressedOf = (fill: string) =>
     kind === 'on'
       ? theme.btnPrimaryBgActive

@@ -1,9 +1,3 @@
-// What a call keeps of the voices and pictures that come in (media/call.ts), from the worker's `call`
-// every second: anything that came from a key it doesn't list is let go of. 15.16: your other devices
-// in the call (its `mine`) send from your own identity key, so that key is kept too while one of them
-// is in the call, with its camera or its screen while one of them sends it. Pure: the unit tests run
-// it in Node (test/call-devices.test.ts).
-
 type Mine = { video?: unknown; screen?: unknown }
 
 type Sent = { key?: unknown; me?: unknown; video?: unknown; screen?: unknown }

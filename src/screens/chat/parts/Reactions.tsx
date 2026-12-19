@@ -1,7 +1,3 @@
-// Reactions on a message (9.1, the desktop's reactions.js): chips under its bubble, the emoji (or
-// Capy's face, 10.12) and how many; yours lit, a tap takes yours back or adds it (set-reaction, a
-// signed record the worker pushes back as 'reactions'). A long press on a chip shows who reacted
-// (who.js): you first, then the others, the first to react first. mobile.css .reacts / .react
 import { useState } from 'react'
 import { FlatList, Pressable, View } from 'react-native'
 import * as bus from '../../../worker/bus'
@@ -17,7 +13,7 @@ import { tick } from './native'
 
 export type Reaction = { emoji: string; count: number; keys: string[]; mine: boolean }
 
-const NAMED = 10 // people a label names before "and N more"
+const NAMED = 10
 
 export function reactionsOf(room: Room, id: string): Reaction[] {
   const list = room.reactions?.[id]
@@ -40,7 +36,6 @@ function isMe(room: Room, key: string) {
   return key === getMe()?.key || !!room.members.get(key)?.me
 }
 
-// Who reacted with one emoji: you first, then the others in the order they reacted
 export function peopleOf(room: Room, reaction: Reaction) {
   const keys = (Array.isArray(reaction.keys) ? reaction.keys : []).filter(
     (key) => typeof key === 'string'
@@ -144,7 +139,6 @@ export function ReactionRow({
   )
 }
 
-// Who reacted, for one emoji or (null) every emoji at once, as the desktop's who.js card
 export function WhoReacted({
   room,
   messageId,

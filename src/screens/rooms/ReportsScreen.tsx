@@ -1,12 +1,3 @@
-// Room info → Reports, for the room's owner and admins (0.0.4, NEXT-ROUND-MOBILE-0.0.4 D2): what the
-// people in the room reported to them, newest first, each with who reported whom, why, their note
-// and the message while it's there; and what to do about it, as the members list says this phone
-// may (reportRules.reportActions): delete the message for everyone, mute the person (which deletes
-// all they wrote in the room, so it asks first, as their card does), remove them from the room, or
-// let the report go on this phone (Dismiss). Each goes to the worker, which checks it again. The
-// desktop lists the same reports for admins on a computer. Since 1.0.21 a report keeps the text as
-// it was when it was sent, so an edit after it hides nothing: the card says what the text is and,
-// under it, "Edited since", with a tap to what the message says now.
 import { useEffect, useState } from 'react'
 import { I18nManager, Pressable, ScrollView, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -62,7 +53,6 @@ function ReportCard({ room, report }: { room: Room; report: Report }) {
   const theme = useTheme()
   const target = report.target.name || t('Unnamed')
   const from = report.from.name || t('Unnamed')
-  // whether this phone may mute or remove them, as the worker's members list says it
   const runs = !!room.members.get(report.target.key)?.runs
   const actions = reportActions(report, runs)
   const ids = { roomId: room.id, key: report.target.key }
@@ -161,7 +151,6 @@ function ReportCard({ room, report }: { room: Room; report: Report }) {
           </View>
         ) : null}
         {since ? (
-          // edited after the report (1.0.21): the report keeps its text; a tap shows what it says now
           <Pressable
             accessibilityRole='button'
             accessibilityState={{ expanded: showNow }}

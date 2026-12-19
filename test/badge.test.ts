@@ -1,9 +1,3 @@
-// The number on the home-screen icon (src/lib/badge.ts, 0.0.4 item 20): every listed room's unread
-// messages, a muted room only its mentions, a secure room nothing, none when all is read, and never
-// past what a launcher shows; and (0.0.5) how each platform carries that one count where the app's
-// JavaScript can't set it: on Android the numbers the rooms' notifications carry, which Android's
-// launchers add up, and on iOS what a closed iPhone's Notification Service Extension does to it for
-// each push, until the app sets the exact count again. Run with `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -67,8 +61,6 @@ test('what each room adds is what the icon adds up', () => {
   assert.equal(countOf(room({ listed: false, unread: 3 })), 0)
 })
 
-// Android's launchers (8.0+) add up the numbers of an app's notifications on a badge channel, each
-// counting 1 unless it says its own (Launcher3's NotificationKeyData: max(1, number))
 const launcher = (numbers: Map<string, number>) =>
   Math.min(
     MAX_BADGE,
@@ -82,7 +74,6 @@ const notice = (id: string, own: number, number = 0, fresh = false): Notice => (
 })
 
 test('the first notification after Capy left the front carries the whole count', () => {
-  // three messages in Design; Ops still had 4 unread from before (on screen then: no notification)
   const plan = carry(7, [notice('design', 3, 0, true)])
   assert.deepEqual([...plan.numbers], [['design', 7]])
   assert.deepEqual(plan.again, [])
@@ -91,7 +82,6 @@ test('the first notification after Capy left the front carries the whole count',
 })
 
 test('each room carries its own count, and a new message moves nothing else', () => {
-  // Design carries its 3 and Ops's 4; two messages in Bugs
   let plan = carry(9, [notice('design', 3, 7), notice('bugs', 2, 0, true)])
   assert.deepEqual(
     [...plan.numbers],
@@ -102,7 +92,6 @@ test('each room carries its own count, and a new message moves nothing else', ()
   )
   assert.deepEqual(plan.again, [], 'Design keeps what it carries: nothing posted again')
   assert.equal(launcher(plan.numbers), 9)
-  // one more in Design: posted with its alert, still carrying the rest
   plan = carry(10, [notice('bugs', 2, 2), notice('design', 4, 7, true)])
   assert.deepEqual(plan.numbers.get('design'), 8)
   assert.deepEqual(plan.numbers.get('bugs'), 2)
@@ -123,7 +112,6 @@ test('nothing to carry: each notification says its own room', () => {
 })
 
 test("a muted room's mention rides on a notification, posted again silently", () => {
-  // A is up with 3; a mention in a muted room adds 1 with no notification of its own
   const plan = carry(4, [notice('a', 3, 3)])
   assert.deepEqual([...plan.numbers], [['a', 4]])
   assert.deepEqual(plan.again, ['a'])
@@ -131,16 +119,13 @@ test("a muted room's mention rides on a notification, posted again silently", ()
 })
 
 test('a room read on another device: its notification goes, the others keep the count', () => {
-  // B is read; A carries its 1 and the 4 of a room still unread from before Capy left the front
   let plan = carry(5, [notice('a', 1, 5), notice('b', 0, 2)])
   assert.deepEqual(plan.gone, ['b'])
   assert.deepEqual([...plan.numbers], [['a', 5]])
   assert.deepEqual(plan.again, [])
-  // the room A carried is read: A drops to its own
   plan = carry(1, [notice('a', 1, 5)])
   assert.deepEqual([...plan.numbers], [['a', 1]])
   assert.deepEqual(plan.again, ['a'])
-  // the room that carries is read: the newest left takes the rest
   plan = carry(6, [notice('a', 0, 5), notice('b', 2, 2), notice('c', 1, 1)])
   assert.deepEqual(plan.gone, ['a'])
   assert.deepEqual(
@@ -162,7 +147,6 @@ test('all read: every notification goes', () => {
 })
 
 test('a secure room or a muted one never has a notification to carry', () => {
-  // only rooms whose notifications are up or posted now are in the plan: none up, nothing shows
   const plan = carry(2, [])
   assert.equal(plan.numbers.size, 0)
   assert.deepEqual(plan.gone, [])
@@ -180,7 +164,6 @@ test('the numbers never add up past what a launcher shows', () => {
   assert.equal(launcher(plan.numbers), MAX_BADGE)
 })
 
-// NotificationService.swift's Badge.after, the same rule
 test('a push that counts adds one to what the app last set', () => {
   assert.equal(badgeAfterPush(0, true), 1)
   assert.equal(badgeAfterPush(4, true), 5)
@@ -194,32 +177,23 @@ test("a push that doesn't count, or nothing written yet, leaves the icon as it i
   assert.equal(badgeAfterPush(2.5, true), null)
 })
 
-// What the icon shows through a night with Capy closed: the app's exact count, one more per push
-// that counts, and the exact count again (lower or higher) once Capy runs, the base of what follows
 test('closed, the pushes count up from the exact count; open, the exact count comes back', () => {
   let stored: number | null = badgeCount([room({ unread: 2 }), room({ muted: true, unread: 5 })])
   let icon = stored
   assert.equal(icon, 2)
   for (const counts of [true, true, false, true]) {
     const next = badgeAfterPush(stored, counts)
-    if (next === null) continue // content.badge nil: the icon stays
+    if (next === null) continue
     stored = next
     icon = next
   }
   assert.equal(icon, 5, 'three pushes of messages, one of a call')
-  // Capy opens and counts what the rooms hold: a push was a burst of several messages, and a room
-  // was read on the laptop meanwhile
   stored = icon = badgeCount([room({ unread: 4 }), room({ unread: 0 })])
   assert.equal(icon, 4)
   assert.equal(badgeAfterPush(stored, true), 5, 'the next push adds to the exact count')
 })
 
-// Both platforms start from the one count of badgeCount: Android's notifications share it out
-// exactly, and a closed iPhone's next push adds one to it; neither goes past what a launcher shows
 test("Android's notifications and iOS's pushes carry the same count", () => {
-  // the rooms, and on Android the notifications up (each with what it carries) then the one posted
-  // now: a muted room's mention, a secure room, a room not on the list and one unread from before
-  // Capy left the front have none of their own
   const cases: [BadgeRoom[], Notice[]][] = [
     [
       [room({ unread: 2 }), room({ unread: 3 }), room({ muted: true, unread: 9, mentions: 1 })],

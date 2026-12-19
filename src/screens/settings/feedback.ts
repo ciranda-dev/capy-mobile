@@ -1,6 +1,3 @@
-// Feedback and bug reports to the Capy team (9.7): whether this build has an inbox to send to
-// (the key the bus sends at start, package.json#capy.feedbackKey) and the reports sent from this
-// phone, as the worker says them: 'get-feedback' → { type: 'feedback-reports', ready, reports }.
 import { useEffect, useSyncExternalStore } from 'react'
 import * as bus from '../../worker/bus'
 

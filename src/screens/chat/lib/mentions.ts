@@ -1,19 +1,14 @@
-// @mentions in the composer (9.1, the desktop's mentions.js createMentions): '@' at the start of a
-// word opens a list of the room's people (not you, not who left) to pick from; what you picked goes
-// with the message as { key, start, end } ranges of its text, signed with it (actions.mentionsOf).
-// An '@' in code is code (15.5).
 import { inCode, inCodeAt, codeRanges } from './code'
 import type { Member, Room } from '../../../store/rooms'
 
-const MAX_MENTIONS = 20 // as the worker takes them (actions.MAX_MENTIONS)
+const MAX_MENTIONS = 20
 const SHOWN = 6
-const TYPED = /(?:^|\s)@([^\s@]{0,24})$/ // an '@word' that ends at the caret
+const TYPED = /(?:^|\s)@([^\s@]{0,24})$/
 
 export type Picked = { key: string; token: string }
 
 export const nameOfMember = (member: Member) => member.name || member.tag
 
-// The people to offer for what's typed before the caret, and where the '@' is; null for no list
 export function candidates(room: Room | null, value: string, caret: number) {
   if (!room) return null
   const typed = TYPED.exec(value.slice(0, caret))
@@ -38,8 +33,6 @@ export function candidates(room: Room | null, value: string, caret: number) {
   return { start: caret - typed[1].length - 1, items }
 }
 
-// The ranges of what was picked, as they are in the text that goes (trimmed): each pick claims the
-// first '@name' of it that starts a word, isn't in code and no other claimed
 export function mentionsIn(text: string, picked: Picked[]) {
   const ranges: { key: string; start: number; end: number }[] = []
   const code = codeRanges(text)

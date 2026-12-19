@@ -65,19 +65,15 @@ ai.download(): Promise<void>               // downloads (progress in useModel), 
                                            // with err.cancelled after cancelDownload()
 ai.cancelDownload(): void
 ai.remove(): Promise<void>                 // deletes the model from the phone
-ai.tooBig(memory?): boolean                // the desktop's rule (over half the memory); Whisper Base has no
-                                           // memory figure there, so it is false
 
 // "Transcribe my voice": opt-in, off by default (settings key 'transcribe', the desktop's key;
 // the desktop defaults it on, a phone off). Whisper's language is 'speechLanguage' (Settings →
 // Notes & AI, "The language I speak"), else the app's (pt-BR → pt); 'auto' only when picked
-ai.LANGUAGES                               // [{ id: 'auto' | Whisper code, label }], the desktop's
-ai.speechLanguage(): string                // 'pt', 'en'…, or 'auto'
-ai.useSpeechLanguage(): string
-ai.setSpeechLanguage(id: string): void
-ai.transcribing(): boolean
-ai.setTranscribing(on: boolean): void
-ai.useTranscribing(): boolean
+// These four are state.ts's
+state.language(): string                   // 'pt', 'en'…, or 'auto'
+state.transcribing(): boolean
+state.setTranscribing(on: boolean): void
+state.useTranscribing(): boolean
 ```
 
 ## What runs where
@@ -134,28 +130,32 @@ ai.useTranscribing(): boolean
 - **Memory**: a model loads when a job needs it; the worklet goes a minute after the last use; the LLM
   is unloaded after each after-call step, when Capy leaves the screen and on iOS's memory warning.
 
-## API: `import * as ai from '../../ai'`
+## API
 
 ```ts
-ai.MODELS, ai.KEYS                                  // models.ts: the table, the settings keys
-ai.useAi(): AiState                                 // React: { available, known, kinds: { asr, llm, embed:
+// models.ts
+MODELS, KEYS, verdictOf(model, reading, history), diskOf(model, reading), recommendedOf(kind, reading, history)
+// index.ts: what the screens read, and Settings' downloads
+useAi(): AiState                                    // React: { available, known, kinds: { asr, llm, embed:
                                                     //   { model, loaded, downloaded[], coming, percentage, bytes,
                                                     //   waiting, error, failed } }, nmt, history }
-ai.measure(): Promise<Reading>, ai.lastReading()    // the phone now (device.ts)
-ai.verdictOf(model, reading, history), ai.diskOf(model, reading), ai.recommendedOf(kind, reading, history)
-ai.picked(kind), ai.hasModel(kind), ai.pick(kind, id), ai.downloaded(kind)
-ai.download(kind, id), ai.cancelDownload(kind), ai.remove(kind, id), ai.removeAll(), ai.used()
-ai.nmtStatus(models), ai.nmtDownload(model), ai.cancelNmt(), ai.nmtRemove(model), ai.translate(text, { from, to })
-ai.translateMessage(text, { to, from, secure, mentions })// { promise, cancel }; an AiError's code and models say why not
-ai.setInCall(on)                                    // after-call.ts follows the call area's session
-ai.writeMinutes(…), ai.myMinutes(space, callId), ai.detect(kind, payload), ai.chapters(space, callId, transcript, { mode })
-ai.index(space, docs), ai.askMeetings(space, question, { onDelta, today })
-ai.prepareSummary(facts), ai.summarizeWeek(days)    // the worker takes them; no phone screen asks yet
-// transcription
-ai.transcribing(), ai.setTranscribing(on), ai.useTranscribing(), ai.prepare()
-ai.startCallTranscript({ roomId, callId, clock, call, onSegment }), ai.transcribeSamples(samples, rate)
-ai.useModel(): ModelState                           // the old one-model shape, of the transcription model in use
-ai.stop()                                           // lets the models go and terminates the worklet
+useModel(): ModelState                              // the one-model shape, of the transcription model in use
+download(kind, id), cancelDownload(kind), remove(kind, id), removeAll(), used()
+nmtStatus(models), nmtDownload(model), cancelNmt(), nmtRemove(model), translate(text, { from, to })
+translateMessage(text, { to, from, secure, mentions }) // { promise, cancel }; an AiError's code and models say why not
+// state.ts
+snapshot(), measure(): Promise<Reading>, lastReading() // the phone now (device.ts)
+picked(kind), hasModel(kind), downloaded(kind), mayHave(kind), verdictNow(kind)
+transcribing(), setTranscribing(on), useTranscribing(), language()
+// worklet.ts
+refresh(), ready(kind), pick(kind, id), smallerContext(), unload(kind)
+setInCall(on)                                       // after-call.ts follows the call area's session
+stop()                                              // lets the models go and terminates the worklet
+// jobs.ts
+writeMinutes(…), myMinutes(space, callId), detect(kind, payload), chapters(space, callId, transcript, { mode })
+index(space, docs), askMeetings(space, question, { onDelta, today }), prepareSummary(facts)
+// voice.ts
+prepare(), startCallTranscript({ roomId, callId, clock, call, onSegment }), transcribeSamples(samples, rate)
 ```
 
 Kept in this phone's settings (`src/store/settings.ts`): `asrModel`, `llmModel`, `speechLanguage`,

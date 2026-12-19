@@ -1,6 +1,3 @@
-// The quote at the top of a reply's bubble (9.1, the desktop's replies.js quoteBlock): the message
-// it answers, live from the room when it's loaded here (else as the worker quoted it), its author
-// and one line of it; a tap jumps to it. mobile.css .quote
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { t } from '../../../i18n'
@@ -9,7 +6,6 @@ import { nameOf, type Room } from '../../../store/rooms'
 import { summaryOf } from '../lib/words'
 import { useChatColors } from './colors'
 
-// A loaded message by id: the history is sorted by id
 export function findMessage(room: Room, id: unknown) {
   if (typeof id !== 'string') return null
   const history = room.history

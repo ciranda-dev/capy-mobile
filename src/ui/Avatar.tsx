@@ -6,31 +6,25 @@ export type Presence = 'active' | 'away' | 'busy' | 'invisible' | 'offline' | nu
 
 type Props = {
   name?: string | null
-  look?: number // 0-4, the five looks (mobile.css .av, .l1-.l4)
-  photo?: string | null // a data: URL the worker checked (trust.photoUrl), else the letter
-  size?: number // 24 xs, 34 sm, 44, 50 room, 64 lg, 96 xl
-  // the dot (.st): green while active, amber while away, red while busy (the desktop's 10.7 dot),
-  // grey offline, and (1.0.12) Invisible's hollow grey ring, only ever on your own avatar
+  look?: number
+  photo?: string | null
+  size?: number
   presence?: Presence
-  ring?: boolean // .ring: talking in a call
-  background?: string // the dot's border (the surface it sits on)
+  ring?: boolean
+  background?: string
 }
 
-// The first letter of a name, as the desktop's ui/avatar.js takes it
 export function initialOf(name?: string | null) {
   const first = Array.from(String(name || '?').trim())[0] || '?'
   return first.toUpperCase()
 }
 
-// The look of a room or a key with no profile, the desktop's lookOf (FNV-1a), so a room has the
-// same colour on every device
 export function lookOf(seed?: string | null) {
   let h = 2166136261
   for (const char of String(seed || '')) h = Math.imul(h ^ char.charCodeAt(0), 16777619)
   return (h >>> 0) % 5
 }
 
-// What a photo may be: a WebP data URL, as the worker checks it (anything else shows the letter)
 export const isPhoto = (url: unknown): url is string =>
   typeof url === 'string' && /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(url)
 

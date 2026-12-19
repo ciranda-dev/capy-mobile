@@ -1,10 +1,3 @@
-// Your status (10.7), the desktop's picker (views/chat/status.js) as a bottom sheet: Active, Away,
-// Busy or (1.0.12) Invisible, only what you pick (never worked out on its own), each Capy's face
-// wearing the dot others see by your name (Invisible's a hollow grey ring: only you see it, others
-// see no dot), its name and what it does; the picked row is tinted with a check, and for Away,
-// Busy and Invisible "Lasts" sits inside it (Until I change it, For 1 hour, Until tomorrow).
-// Opened from your avatar on Rooms (rooms area) and in Settings. The worker keeps the pick; the
-// sheet follows what it says (status.ts).
 import { Pressable, View } from 'react-native'
 import { CapyLogo, Icon, Segmented, Sheet, T } from '../../ui'
 import { useTheme } from '../../theme/theme'
@@ -31,7 +24,6 @@ const PICKS: { value: Status; label: () => string; line: () => string }[] = [
 
 const TIMED: Status[] = ['away', 'busy', 'invisible']
 
-// What the status says, in a word
 export function statusWord(now: string) {
   return now === 'busy'
     ? t('Busy')
@@ -163,7 +155,6 @@ export function StatusSheet({ visible, onClose }: { visible: boolean; onClose: (
   )
 }
 
-// Invisible's dot: a hollow grey ring inside the dot's border (the desktop's inset ring)
 function HollowRing() {
   const theme = useTheme()
   return (

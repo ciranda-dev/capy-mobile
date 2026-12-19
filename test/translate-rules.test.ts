@@ -1,7 +1,3 @@
-// Translating a message on the phone (1.0.21, src/screens/chat/lib/translateRules.ts): which
-// messages offer it, the language it goes to, what each of the AI worklet's answers says, which
-// missing model the bubble names, and the Bergamot models Settings lists. Run with
-// `npm run test:unit`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -117,7 +113,6 @@ test('Settings lists the models what this phone translates into needs', () => {
   )
   assert.deepEqual(rows[0], { model: 'BERGAMOT_EN_PT', side: 'to', code: 'pt' })
   assert.deepEqual(rows[1], { model: 'BERGAMOT_ES_EN', side: 'from', code: 'es' })
-  // messages to Português, captions to Español: a Português caption goes through English
   assert.deepEqual(
     modelRows(['pt', 'es'], IDS).map((row) => row.model),
     [

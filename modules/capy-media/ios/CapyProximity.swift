@@ -1,20 +1,8 @@
-// Handset mode (0.0.11, design-1.0.21/handset-mode.md): the proximity sensor, read only while a
-// call asks for it (src/media/call.ts: the call runs, Settings' Handset mode is on, the camera is
-// off). UIDevice's proximity monitoring turns the screen off at the ear and on again by itself, the
-// system's own behaviour; its proximityStateDidChangeNotification says near or far to JavaScript,
-// which moves the sound to the earpiece and back. Nothing is kept: no reading is stored, logged or
-// sent anywhere. Monitoring is on only while JavaScript asks and Capy is in front: with Capy in the
-// back it is off ('away'), and back in front the state as it stands is said again. No CallKit, no
-// permission. Apple's docs: UIDevice.isProximityMonitoringEnabled ("If the device does not have a
-// proximity sensor, this property remains false"), UIDevice.proximityState,
-// UIDevice.proximityStateDidChangeNotification. Everything here runs on the main thread.
 import UIKit
 
 final class CapyProximity {
   static let shared = CapyProximity()
 
-  // 'near', 'far', 'away' (Capy left the front: nothing is read until it is back), 'error' (it
-  // couldn't be turned on again: the call stops asking)
   var onState: ((String) -> Void)?
 
   private var known: Bool?
@@ -25,8 +13,6 @@ final class CapyProximity {
   private var observers: [NSObjectProtocol] = []
   private var lifecycle: [NSObjectProtocol] = []
 
-  // Whether this device has the sensor, as UIDevice says: monitoring turned on stays off where
-  // there is none (an iPad). Asked once, and turned off again at once
   func supported() -> Bool {
     dispatchPrecondition(condition: .onQueue(.main))
     if let known = known { return known }
@@ -42,7 +28,6 @@ final class CapyProximity {
     return has
   }
 
-  // JavaScript asks for the sensor: false when this device has none or it didn't turn on
   func start() -> Bool {
     dispatchPrecondition(condition: .onQueue(.main))
     if !supported() { return false }
@@ -54,8 +39,6 @@ final class CapyProximity {
     return false
   }
 
-  // The call let go (it ended, the switch went off, the camera came on): the screen comes back on
-  // at once, also at the ear
   func stop() {
     dispatchPrecondition(condition: .onQueue(.main))
     wanted = false
@@ -77,8 +60,7 @@ final class CapyProximity {
       NotificationCenter.default.addObserver(
         forName: UIDevice.proximityStateDidChangeNotification, object: device, queue: .main
       ) { [weak self] _ in self?.tell() })
-    // iOS says nothing until the state changes, so the state as it stands is told a moment after
-    // monitoring starts (read at once, it can still be the one from before)
+    // iOS says nothing until the proximity state changes, and a read right at start can be stale
     DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(300)) { [weak self] in
       guard let self = self, self.reading, self.turn == now, !self.told else { return }
       self.tell()

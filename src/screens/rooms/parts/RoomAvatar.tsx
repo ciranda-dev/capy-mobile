@@ -1,5 +1,3 @@
-// A room's face: its picture (1.0.8) or its letter on the colour of its name; a secure room is the
-// red lock on the quiet surface (the design's B1), and a dot says someone else in it is online
 import { View } from 'react-native'
 import { Avatar, Icon } from '../../../ui'
 import { useTheme } from '../../../theme/theme'
@@ -45,7 +43,6 @@ export function RoomAvatar({
   )
 }
 
-// The quiet round mark of a row that isn't a room yet (a join that waits): a clock, or a spinner
 export function MarkAvatar({ children, size = 50 }: { children: React.ReactNode; size?: number }) {
   const theme = useTheme()
   return (

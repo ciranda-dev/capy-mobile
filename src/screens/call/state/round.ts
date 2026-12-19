@@ -1,12 +1,8 @@
-// The call's round (11.6), the desktop's renderer/js/views/call/round.js without its DOM: everyone
-// in the call speaks in turn for 1, 1:30 or 2 minutes, in an order drawn at random that is the same
-// on every device; anyone presses Next, Skip, pause or End. The worker keeps the state in the call's
-// presence (workers/lib/round.js) and sends it as 'round'; this only reads it and asks.
 import * as bus from '../../../worker/bus'
 import { createSignal } from './store'
 import { listOf, numberOf, textOf } from '../lib/safe'
 
-export const CHOICES = [60, 90, 120] // seconds each, as workers/lib/round.js offers them
+export const CHOICES = [60, 90, 120]
 const MAX_ORDER = 200
 const MAX_SECS = 3600
 
@@ -63,7 +59,6 @@ export function roundOf(roomId: string | null | undefined) {
   return roomId ? rounds.get(roomId) || null : null
 }
 
-// How the timer stands: { elapsed, total, left, phase: 'ok' | 'warn' | 'over' } or null
 export function timerOf(round: Round | null, now = Date.now()) {
   if (!round || round.finished) return null
   const elapsed = round.paused ? round.elapsed : Math.max(0, now - round.since)

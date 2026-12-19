@@ -12,7 +12,6 @@ Pod::Spec.new do |s|
   s.static_framework = true
 
   s.dependency 'ExpoModulesCore'
-  # 1.0.20: the background effect's engine, which CapyCamera calls before it packs a frame
   s.dependency 'CirandaBackdrop'
 
   s.frameworks = 'AVFoundation', 'Accelerate', 'AudioToolbox', 'CoreMedia', 'CoreVideo', 'ReplayKit'

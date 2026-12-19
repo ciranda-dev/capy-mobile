@@ -1,8 +1,3 @@
-// G3 · Waiting to be let in (the desktop's join dialog while it waits, chat/newroom.js showWaiting):
-// someone in the room has to let this phone in, whenever they're online. After 10 s, or on "Wait in
-// the background", it tucks into the Joining… row of the Rooms list (13.19); Cancel joining calls it
-// off and the worker leaves nothing of it. The phone's own truth is said too: in the background the
-// ask pauses (react-native-bare-kit suspends the worklet) and goes on when Capy is back in front.
 import { useEffect } from 'react'
 import { Pressable, View } from 'react-native'
 import { useIsFocused, useNavigation } from '@react-navigation/native'
@@ -11,14 +6,13 @@ import { useTheme } from '../../theme/theme'
 import { t } from '../../i18n'
 import { cancelJoin, useJoining } from '../../store/rooms'
 
-const TUCK_AFTER = 10 * 1000 // ms the wait stays on screen before it goes to the list by itself
+const TUCK_AFTER = 10 * 1000
 
 export function WaitingScreen() {
   const theme = useTheme()
   const navigation = useNavigation<any>()
   const focused = useIsFocused()
   const joining = useJoining()
-  // Nothing waits (it landed, failed or was called off elsewhere): back to the rooms
   useEffect(() => {
     if (!joining && focused && navigation.canGoBack()) navigation.goBack()
   }, [joining, focused, navigation])

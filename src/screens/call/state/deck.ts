@@ -1,15 +1,3 @@
-// A PDF presented in the call (11.18), the desktop's renderer/js/views/call/deck.js. Watching: the
-// worker's view of the presentation ('deck'), the pages this phone asks the presenter for
-// ('deck-want', the one on screen first), the pictures that come back ('deck-page', a JPEG each,
-// kept up to KEEP), and following the presenter or looking ahead and back. Presenting (0.0.11): a
-// PDF picked with the system's document picker is read by the PDF worklet (src/pdf: capy-worker's
-// PDF worker, PDFium compiled to WebAssembly, in a worklet of its own that holds nothing else and is
-// terminated when an answer is late), never by the main worker: this phone asks it for its own
-// pages and for those somebody in the call wants ('deck-want'), and hands those to the main worker
-// ('deck-send'), as the desktop's window does. Nothing is uploaded or kept: the picker's copy of
-// the file is removed once the PDF worklet has read it. Android only (an iPhone's Bare has no
-// WebAssembly), never in a secure room, and while Capy is in front: the PDF worklet is suspended in
-// the background like the AI's, so presenting stops then.
 import { AppState } from 'react-native'
 import { File } from 'expo-file-system'
 import * as DocumentPicker from 'expo-document-picker'
@@ -36,9 +24,9 @@ import { LOST } from '../../../pdf/pdfWorker'
 import { nameOf } from './calls'
 import { toast } from './toast'
 
-const ASK_AGAIN = 5000 // ms before a page that has not come is asked for again
+const ASK_AGAIN = 5000
 const MAX_PAGES = 5000
-const MAX_PICTURE = 16 * 1024 * 1024 // characters of a page's picture as base64
+const MAX_PICTURE = 16 * 1024 * 1024
 
 export type Picture = { uri: string; width: number; height: number }
 
@@ -46,10 +34,10 @@ let roomId: string | null = null
 let view: DeckView | null = null
 let state: DeckState | null = null
 let timer: ReturnType<typeof setInterval> | null = null
-let holding = false // this phone's document is open in the PDF worklet
+let holding = false
 let starting = false
 const pending = new Map<number, number>()
-const pictures = new Map<number, Picture>() // the least recently used first
+const pictures = new Map<number, Picture>()
 const drawing = new Map<number, Promise<{ width: number; height: number; data: string }>>()
 export const signal = createSignal('deck')
 
@@ -76,7 +64,6 @@ export function init() {
     else if (message.type === 'deck-page') onPage(message)
     else if (message.type === 'deck-want') onWant(message)
   })
-  // the PDF worklet is suspended in the background: a presentation of this phone's stops then
   AppState.addEventListener('change', (next) => {
     if (next !== 'background' || !holding) return
     stop()
@@ -84,13 +71,11 @@ export function init() {
   })
 }
 
-// The call you're in: the presentation's messages are that room's
 export function follow(id: string | null) {
   if (roomId !== id) drop()
   roomId = id
 }
 
-// Whether this phone can present a PDF (its PDF worklet reads one)
 export function canPresent() {
   return available()
 }
@@ -103,9 +88,8 @@ function onView(sent: any) {
   const next = cleanView(sent)
   const before = view
   view = next
-  if (!next || !next.mine) letGo() // stopped, or somebody else's took its place
+  if (!next || !next.mine) letGo()
   if (next?.mine && !holding) {
-    // this phone's own, which it no longer holds (Capy started again): it ends
     if (roomId) bus.send({ type: 'deck-stop', roomId })
     view = null
     state = null
@@ -121,8 +105,6 @@ function onView(sent: any) {
     if (before) signal.changed()
     return
   }
-  // a PDF your other device presents (15.16, item 5) is not `mine`: a worker that tells devices
-  // apart says so
   if (!before || before.deck !== next.deck || before.mine !== next.mine) {
     pictures.clear()
     pending.clear()
@@ -162,8 +144,6 @@ function keep(sent: unknown, data: unknown, width: unknown, height: unknown) {
   signal.changed()
 }
 
-// A page of this phone's document, from the PDF worklet (once at a time). One that is lost (late:
-// the worklet was terminated; or the reader broke) ends the presentation
 function draw(page: number) {
   const have = drawing.get(page)
   if (have) return have
@@ -178,8 +158,6 @@ function draw(page: number) {
   return job
 }
 
-// Somebody in the call wants a page of this phone's presentation: drawn by the PDF worklet, handed
-// to the main worker, which sends it to the one who asked
 function onWant({ from, deck, page }: any) {
   if (!holding || !view?.mine || view.deck !== deck || typeof from !== 'string') return
   if (!Number.isInteger(page) || page < 1 || page > view.pages) return
@@ -188,11 +166,9 @@ function onWant({ from, deck, page }: any) {
       if (!holding || view?.deck !== deck || !roomId) return
       bus.send({ type: 'deck-send', roomId, to: from, deck, page, ...picture })
     })
-    .catch(() => {}) // not drawn: whoever asked asks again later
+    .catch(() => {})
 }
 
-// Asks for the pages this person is missing, the one on screen first: of the presenter, or of
-// the PDF worklet when the presentation is this phone's own
 function ensurePages() {
   if (!view || !state || !roomId) return
   const now = Date.now()
@@ -227,7 +203,6 @@ export function go(delta: number) {
   if (!state) return
   const step = turn(state, state.page + delta)
   state = step.state
-  // the presenter turns the page for everyone
   if (step.go !== null && roomId) bus.send({ type: 'deck-go', roomId, page: step.go })
   ensurePages()
   signal.changed()
@@ -240,9 +215,6 @@ export function comeBack() {
   signal.changed()
 }
 
-// Present a PDF: the system's document picker, then the PDF worklet opens it and the call hears
-// of it. The picker's copy goes once the worklet has read it (or gave up), and what went wrong is
-// said in a toast
 export async function present() {
   const room = roomId
   if (!room || starting || !available()) return
@@ -282,8 +254,6 @@ export async function present() {
   }
 }
 
-// The PDF worklet was terminated or went (a page too slow, a reader that broke): the document went
-// with it, so this presentation ends for everyone, and the presenter hears why
 function lost(reason: string) {
   stop()
   toast(
@@ -293,7 +263,6 @@ function lost(reason: string) {
   )
 }
 
-// This phone's document goes: the PDF worklet is terminated
 function letGo() {
   if (!holding && !pdfWorker.running) return
   holding = false
@@ -301,16 +270,12 @@ function letGo() {
   pdfWorker.close()
 }
 
-// The presenter stops: it ends for everyone
 export function stop() {
   const room = roomId
   letGo()
   if (room && view?.mine) bus.send({ type: 'deck-stop', roomId: room })
 }
 
-// Who presents, as the call says it: "You" for this phone's own, "You (other device)" for a PDF your
-// other device presents (15.16: it comes from your own identity key, and it is not this phone's),
-// and a name for anyone else
 export function presenterOf(roomId: string | null, by: string, mine = false) {
   if (mine) return t('You')
   const me = getMe()

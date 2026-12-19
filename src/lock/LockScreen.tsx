@@ -1,15 +1,3 @@
-// The lock (15.14; 1.0.12 16d, 16e): mounted once over everything
-// (App.tsx) while someone is signed in here. Face ID or the fingerprint first, everywhere a lock
-// asks (the maintainer's rule): its system prompt opens by itself and nothing of Capy takes the
-// focus meanwhile; a cancelled or unknown face never touches the PIN's tries. The PIN on request,
-// typed on Capy's own keypad, so the system keyboard never covers anything and nothing shifts; it
-// goes to the lock module (src/lock/pin.ts), which counts the tries, keeps the waits across
-// restarts and answers only { ok, waitMs, left }. "Forgot your PIN?" opens Reset your PIN (proof
-// only, never an erase); once the worker says the proof held, the old PIN is gone and "Choose a
-// new PIN" offers a new one, with Skip. The same screen answers a screen's askLock() (its gate
-// form, with Cancel), and covers Capy while it is away so the app switcher shows nothing.
-// Nothing moves between states (10.8): the way box (92), the PIN line, the keypad and the alt area
-// (96) keep their places.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AccessibilityInfo, AppState, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -26,8 +14,6 @@ import { ResetSheet } from './ResetSheet'
 
 export function LockScreen() {
   const lock = useLock()
-  // Someone is signed in here (an identity, even one still waiting for its account): a new device
-  // asking with a link, or nobody, has nothing to lock
   const { me } = useMe()
   const signedIn = me !== null
   if (!signedIn || !lock.known) return lock.away && lock.method !== 'off' ? <Cover /> : null
@@ -38,7 +24,6 @@ export function LockScreen() {
   return null
 }
 
-// While Capy is away: the logo on the background, nothing of the rooms
 function Cover() {
   const theme = useTheme()
   return (
@@ -52,7 +37,6 @@ function Cover() {
   )
 }
 
-// The frame every lock state draws into
 function Frame({
   title,
   sub,
@@ -138,7 +122,6 @@ function Frame({
   )
 }
 
-// The biometric's glyph and its line, in the way box
 function Bio({ glyph, line, bad }: { glyph: string; line: string; bad?: boolean }) {
   const theme = useTheme()
   return (
@@ -162,7 +145,6 @@ function Bio({ glyph, line, bad }: { glyph: string; line: string; bad?: boolean 
   )
 }
 
-// What the PIN line says of the module's answer, and whether it's a fault
 function lineOf(answer: Answer | null, waitLeft: number): { text: string; bad: boolean } | null {
   if (waitLeft > 0) {
     return { text: t('Try again in {time}', { time: waitTime(waitLeft) }), bad: false }
@@ -187,7 +169,6 @@ function lineOf(answer: Answer | null, waitLeft: number): { text: string; bad: b
   return null
 }
 
-// A wait's end, counted down once a second; 0 when none runs
 function useWait(until: number) {
   const [now, setNow] = useState(Date.now())
   useEffect(() => {
@@ -202,7 +183,6 @@ function useWait(until: number) {
   return Math.max(0, until - now)
 }
 
-// The app's lock (or, with gate, a screen's ask of it)
 function Locked({ gate = false }: { gate?: boolean }) {
   const lock = useLock()
   const bio = lock.bio ? bioWords(lock.bio) : null
@@ -243,12 +223,10 @@ function Locked({ gate = false }: { gate?: boolean }) {
     AccessibilityInfo.announceForAccessibility(bio.failed)
   }, [bio, finish, gate, withPin])
 
-  // Face ID first, at once, and again when Capy comes back to the front still locked on it
   const wayNow = useRef(way)
   wayNow.current = way
   useEffect(() => {
     if (bio) askBio()
-    // (from the background only: the face's own prompt makes iOS inactive and active again)
     let away = false
     const sub = AppState.addEventListener('change', (next) => {
       if (next === 'background') away = true
@@ -261,7 +239,6 @@ function Locked({ gate = false }: { gate?: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // The PIN's wait (or a record that can't be read) is there from the start
   useEffect(() => {
     if (way !== 'pin' || !withPin) return
     pinStatus().then((status) => {
@@ -270,7 +247,6 @@ function Locked({ gate = false }: { gate?: boolean }) {
     })
   }, [way, withPin])
 
-  // A reset another device approved, or the words checked: the PIN went
   useEffect(
     () =>
       onPinReset((why) => {
@@ -395,8 +371,6 @@ function Locked({ gate = false }: { gate?: boolean }) {
   )
 }
 
-// Choose a new PIN (M5·j): the old one is gone and Capy is open; six digits typed twice set a new
-// one, Skip leaves Capy unlocked
 function ChoosePin() {
   const [first, setFirst] = useState<string | null>(null)
   const [digits, setDigits] = useState('')

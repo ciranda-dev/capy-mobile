@@ -1,7 +1,3 @@
-// Help & feedback (9.7), the desktop's views/settings/feedback.js: write to the Capy team
-// (feedback, or a bug report), "Your reports" with each one's state, and the error log of this
-// phone with whether its reports go on their own. Reports go peer to peer to the team's inbox,
-// sealed; the page that writes them is Report.tsx.
 import { View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { Button, CapySays, Cell, Chip, Group, GroupHeader, Icon, T } from '../../ui'

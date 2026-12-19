@@ -1,9 +1,3 @@
-// A voice message in its bubble (7.1, the desktop's voice.js): Play, the waveform the message carries
-// (the played part lit, a tap or a drag on it seeks), the time (its length, or where it is while it
-// plays) and the speed (1×, 1.5×, 2×). One voice message plays at a time. It plays from all of its
-// pieces, so Play waits until the worker says every one is on this phone; while it isn't, a line
-// says why in the files' own words (incoming.js). The recording and the playing are the media
-// area's (parts/media.ts). mobile.css .voice
 import { useEffect, useRef, useState } from 'react'
 import { PanResponder, Pressable, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
@@ -17,11 +11,12 @@ import { getMedia, type AudioPlayer } from './media'
 import { FitText } from './Fit'
 import { DownloadCard } from './DownloadCard'
 import * as ai from '../../../ai'
+import { transcribeSamples } from '../../../ai/voice'
 
-const BARS = 28 // the bars a phone's bubble has room for, read from the message's 48
+const BARS = 28
 const SPEEDS = [1, 1.5, 2]
-let playing: { stop: () => void } | null = null // the one voice message playing now
-const transcripts = new Map<string, string>() // clip id -> its words, for as long as the app runs
+let playing: { stop: () => void } | null = null
+const transcripts = new Map<string, string>()
 
 export function VoicePlayer({
   roomId,
@@ -42,12 +37,10 @@ export function VoicePlayer({
   const player = useRef<AudioPlayer | null>(null)
   const [, redraw] = useState(0)
   const [rate, setRate] = useState(1)
-  const [position, setPosition] = useState(0) // 0–1, where playing starts
+  const [position, setPosition] = useState(0)
   const [problem, setProblem] = useState('')
   const [width, setWidth] = useState(0)
   const model = ai.useModel()
-  // Whisper on this phone, on request (the desktop's voice.js transcribeIt): '' none yet, 'busy',
-  // or the words; `open` whether they show
   const [words, setWords] = useState(transcripts.get(message.id) || '')
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -72,7 +65,6 @@ export function VoicePlayer({
   const at = isPlaying && audio ? audio.position() : position * length
   const fraction = length ? Math.min(1, at / length) : 0
   const waveform = clip?.meta?.waveform || message.meta?.waveform || []
-  // with no waveform the message carries, a plain seek bar: no made-up bars (P9)
   const plain = waveform.length === 0
   const bars = plain
     ? []
@@ -103,7 +95,7 @@ export function VoicePlayer({
       stop()
       return
     }
-    if (playing) playing.stop() // one voice message at a time
+    if (playing) playing.stop()
     try {
       if (!player.current) {
         const made = media.audioPlayer()
@@ -137,7 +129,6 @@ export function VoicePlayer({
     if (current && current.duration()) current.seek(next * current.duration())
     redraw((n) => n + 1)
   }
-  // the waveform's own drag seeks: the row's swipe to reply leaves it alone (lib/swipe.ts)
   const seeking = useRef<(() => void) | null>(null)
   const letGo = () => {
     seeking.current?.()
@@ -162,7 +153,6 @@ export function VoicePlayer({
   const seekRef = useRef(seekTo)
   seekRef.current = seekTo
 
-  // the position moves while it plays
   useEffect(() => {
     if (!isPlaying) return
     const timer = setInterval(() => redraw((n) => n + 1), 250)
@@ -183,7 +173,7 @@ export function VoicePlayer({
       const { samples, rate: sampleRate } = await media.decodeClip(
         clip.links.filter((link): link is string => !!link)
       )
-      const text = (await ai.transcribeSamples(samples, sampleRate)) || t('No words were heard.')
+      const text = (await transcribeSamples(samples, sampleRate)) || t('No words were heard.')
       transcripts.set(message.id, text)
       setWords(text)
       setOpen(true)
@@ -198,7 +188,6 @@ export function VoicePlayer({
     }
   }
 
-  // Download automatically is off (16s), or this sender's clips passed the minute's: it waits
   if (status?.state === 'manual') {
     return (
       <DownloadCard
@@ -230,7 +219,6 @@ export function VoicePlayer({
             borderRadius: 17,
             alignItems: 'center',
             justifyContent: 'center',
-            // not playable yet: the off fill, never a fade (M6)
             backgroundColor:
               ready || !clip?.known
                 ? mine
@@ -264,8 +252,6 @@ export function VoicePlayer({
             gap: 2
           }}
         >
-          {/* each bar gives way (down to 1 px) rather than run under the time: on Android the
-              time's reserved width left the 28 bars less room than they take */}
           {plain ? (
             <View
               style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: ink, opacity: 0.4 }}

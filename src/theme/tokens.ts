@@ -1,7 +1,3 @@
-// Capy's tokens, the values of the mobile design's mobile.css (copied there from the desktop's
-// renderer/css/tokens.css: dark and light, lavender accent), so the phone is the same product.
-// Sizes are the CSS pixels of the design's 393×852 iPhone frame, which are iOS points.
-
 export const dark = {
   bg: '#0a0912',
   panel: '#0f0d1a',
@@ -30,9 +26,6 @@ export const dark = {
   accentSoft: '#2a1850',
   accentBorder: '#4a3a7a',
   onAccent: '#1a1030',
-  // The two ticks of a message that was seen, on your own bubble (0.0.4 item 8): that bubble is the
-  // accent, so they take the other theme's (its strong tone by night, on the pale bubble; its accent
-  // by day, on the solid one), which shows on it apart from the bubble's own ink
   tickSeen: '#5a2fc0',
   success: '#5fd4a0',
   successSoft: '#123326',
@@ -54,7 +47,6 @@ export const dark = {
   connPoor: '#ff8f8f',
   connPoorSoft: '#2a1519',
   dim: 'rgba(5,4,12,0.55)',
-  // the onboarding's sky (mobile.css .onb) and its quest card
   onbTop: '#2a1d5c',
   onbA: '#0a0912',
   onbB: '#120d2a',
@@ -62,9 +54,6 @@ export const dark = {
   quest: 'rgba(20,18,31,0.92)',
   langs: 'rgba(20,18,31,0.85)',
   patternOpacity: 0.55,
-  // The controls' standard (1.0.12, 16.7: the desktop's buttons-1012/css/tokens-add.css, the
-  // phone's M6): every fill opaque, the ways out quiet, a destructive act a tonal red, solid red
-  // and green only on a call. The primary's pressed and off fills follow the accent (controls())
   btnPrimaryBgActive: '#9b6cf0',
   btnPrimaryBgOff: '#2b2544',
   btnPrimaryInkOff: '#8e88a8',
@@ -91,7 +80,6 @@ export const dark = {
   btnStageBg: '#252237',
   btnStageBgActive: '#332f4a',
   btnStageInk: '#ece9f7',
-  // a row, a list cell or a menu's row while a finger is on it: a fill, never a fade (M6·b2)
   rowPressed: '#1f1d2e',
   inputBg: '#0f0d1a',
   inputLine: '#2a2640',
@@ -151,7 +139,7 @@ export const light: Palette = {
   connPoor: '#c4323d',
   connPoorSoft: '#fde9eb',
   quest: 'rgba(255,255,255,0.9)',
-  langs: 'rgba(20,18,31,0.85)', // the first run's sky stays the night one in both themes
+  langs: 'rgba(20,18,31,0.85)',
   patternOpacity: 0.35,
   btnPrimaryBgActive: '#57339f',
   btnPrimaryBgOff: '#e4dbf8',
@@ -173,7 +161,6 @@ export const light: Palette = {
   btnJoinBg: '#1a7a50',
   btnJoinBgActive: '#115a3d',
   btnJoinInk: '#ffffff',
-  // the stage stays dark by day: video is dark
   btnStageBg: '#2a2640',
   btnStageBgActive: '#3a3550',
   btnStageInk: '#ece9f7',
@@ -188,8 +175,7 @@ export const light: Palette = {
 
 export const radius = { sm: 8, md: 12, lg: 16, pill: 999 }
 
-// Figtree and JetBrains Mono, the desktop's fonts (renderer/fonts), as static faces: iOS can't
-// load the desktop's variable woff2, so the same families come as TTFs from @expo-google-fonts
+// iOS can't load the desktop's variable woff2, so the same families come as static TTFs
 export const fonts = {
   400: 'Figtree_400Regular',
   500: 'Figtree_500Medium',
@@ -204,9 +190,6 @@ export const fonts = {
 
 export type Weight = 400 | 500 | 600 | 700 | 800
 
-// The desktop's five accents (Settings → Appearance, renderer/css/tokens.css data-accent 0-4):
-// Lavender (the tokens above), Mint, Amber, Sky, Rose. Dark and light each have their own; the soft,
-// border and selected tones are the desktop's color-mix(in oklab, accent N%, bg or surface)
 export const ACCENT_NAMES = ['Lavender', 'Mint', 'Amber', 'Sky', 'Rose']
 
 const ACCENTS_DARK = [
@@ -307,8 +290,6 @@ export function withAccent(base: Palette, index: number): Palette {
   return { ...next, ...controls(next) }
 }
 
-// The primary's fills that read the accent in use (tokens-add.css): pressed, the accent's strong
-// tone by night and the accent darkened by day; off, the accent mixed into the surface
 function controls(p: Palette) {
   return p.scheme === 'dark'
     ? {
@@ -321,7 +302,6 @@ function controls(p: Palette) {
       }
 }
 
-// CSS color-mix(in oklab, a p, b): https://www.w3.org/TR/css-color-5/#color-mix
 function mixOklab(a: string, b: string, p: number) {
   const x = toOklab(a)
   const y = toOklab(b)

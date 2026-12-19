@@ -1,7 +1,3 @@
-// A secure room's screenshots (spec E2): iOS can't keep one from being taken, it only says one was,
-// so the phone tells the room ('secure-screenshot' { roomId }) and the room says it in red, a line
-// among the messages: "Dana took a screenshot · 09:06". Nothing is kept: the lines live as long as
-// the app does. Off while lib/release.ts SCREENSHOT_LINE is (the worker doesn't carry it yet)
 import * as bus from '../../../worker/bus'
 import { keyed } from './live'
 import { SCREENSHOT_LINE } from './release'

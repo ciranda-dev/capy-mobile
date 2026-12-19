@@ -1,7 +1,3 @@
-// The call's round (11.6, desktop call/round.js): everyone in the call speaks in turn for 1 to 2
-// minutes each, in an order drawn at random that is the same on every device; anyone presses Next,
-// Skip, pause or End. The timer goes green, amber with 20 s left (and says "20 s left": colour is
-// never alone, spec §8) and red once the time is up. The card keeps its boxes whatever it says.
 import { Pressable, View } from 'react-native'
 import { useSyncExternalStore } from 'react'
 import { useTheme } from '../../../theme/theme'
@@ -19,7 +15,6 @@ function timeLabel(secs: number) {
   return secs === 90 ? '1:30' : t('{minutes} min', { minutes: secs / 60 })
 }
 
-// The blockers this person wrote in the daily check-in (11.5) for the call's meeting
 function blockerOf(roomId: string, meeting: MeetingOfCall | null, key: string) {
   if (!meeting || !key) return null
   try {

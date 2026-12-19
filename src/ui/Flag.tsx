@@ -1,7 +1,3 @@
-// The language flags: the desktop's own SVG art (renderer/js/views/settings/flags.js, 11.26), one
-// per language on a 48 × 48 board, drawn with react-native-svg and clipped to a circle. Never a flag
-// emoji and never an image from the web. Arabic has no country's flag (Modern Standard belongs to
-// none): it is the Arab League's, and it says what it stands for, in English as the desktop does
 import { View } from 'react-native'
 import { SvgXml } from 'react-native-svg'
 

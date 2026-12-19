@@ -1,12 +1,3 @@
-// Step 2 of 2 · Pick a name and a look (the desktop's onboarding/name.js), the design's layout: the
-// avatar as people will see it, the nickname, the five looks, and a photo instead (cut to a small
-// square on the phone, src/lib/photo.ts). In this release no #tag shows after a name (the desktop's
-// simple.css hides it, and the nickname's hint unless it's an error).
-// Two uses: the first run (0.0.4 item 16, the desktop's 1.0.17: Enter Capy is the moment the worker
-// makes the identity, new-words then create-identity, nothing of the words kept here; Skip keeps
-// "capy"; then the photo with set-profile once the identity is ready; the words come later, as a
-// card in the room list) and a restore whose identity has no name on this phone yet (set-profile,
-// "One last thing")
 import { useEffect, useRef, useState } from 'react'
 import { Pressable, TextInput, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -38,7 +29,6 @@ export function Name() {
   const theme = useTheme()
   const navigation = useNavigation<any>()
   const { state, me } = useMe()
-  // A restore that found the identity with no name here: the desktop's 'restore-name' step
   const restoring = state === 'ready' && !!me && !me.name
   const [name, setName] = useState(flow.name)
   const [look, setLook] = useState(flow.look)
@@ -48,7 +38,6 @@ export function Name() {
   const [verdict, setVerdict] = useState<{ name: string; reason: string | null } | null>(null)
   const check = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // The worker checks the length too (check-name), as the desktop asks it
   useEffect(() => {
     if (check.current) clearTimeout(check.current)
     if (problemOf(name)) return
@@ -90,13 +79,11 @@ export function Name() {
           (m) => m.type === 'identity' && !!m.me?.name
         )
       } else {
-        // The worker makes the words now and keeps them to itself (its reply isn't kept)
         await bus.request({ type: 'new-words' }, 'new-words')
         const reply = await bus.request(
           { type: 'create-identity', name: chosen, look },
           (m) => m.type === 'identity' && m.state === 'ready'
         )
-        // the path after the first run starts: the words card comes with the first room
         reminders.start(reply.me?.key, 'new')
         if (photo) {
           await bus.command({
@@ -108,7 +95,6 @@ export function Name() {
           })
         }
       }
-      // The navigator goes to the app once the identity is ready and named
     } catch (err) {
       setBusy(false)
       setError(t(err instanceof Error ? err.message : String(err)))
@@ -223,7 +209,6 @@ export function Name() {
             }}
           />
         </View>
-        {/* the hint shows only when it's an error (simple.css), in a line that keeps its place */}
         <Fit
           style={{ marginTop: 6, opacity: shown || error ? 1 : 0 }}
           show={shown ? { key: shown, vars: { count } } : { key: SHORT, vars: { count: MIN } }}

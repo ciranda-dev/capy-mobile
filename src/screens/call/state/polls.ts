@@ -1,7 +1,3 @@
-// The call's polls (11.16), the desktop's renderer/js/views/call/polls.js without its DOM: a quick
-// poll, a planning poker round or a fist of five. Anyone in the call starts one and nobody hosts
-// it; the worker keeps the live state in the call's presence (workers/lib/poll.js) and sends it as
-// 'poll'; what a closed poll leaves is a signed record under the call, sent as 'polls'.
 import * as bus from '../../../worker/bus'
 import { t } from '../../../i18n'
 import { createSignal } from './store'
@@ -63,9 +59,9 @@ export type PollResult = {
   consensus: string | null
 }
 
-const lives = new Map<string, LivePoll>() // room id -> the live poll
-const results = new Map<string, any[]>() // call id -> the call's kept results
-const seenDone = new Map<string, string>() // room id -> the poll the tab last showed
+const lives = new Map<string, LivePoll>()
+const results = new Map<string, any[]>()
+const seenDone = new Map<string, string>()
 export const signal = createSignal('polls')
 let activity = false
 
@@ -161,7 +157,6 @@ export function init() {
       const clean = cleanPoll(message.poll)
       if (clean) lives.set(message.roomId, clean)
       else lives.delete(message.roomId)
-      // a poll started or closed: the tab lights up unless it's on screen
       if (clean && (clean.done || clean.mine === null)) {
         const key = clean.id + ':' + clean.done
         if (seenDone.get(message.roomId) !== key && !watching) activity = true
@@ -223,8 +218,6 @@ export function drop(roomId: string) {
   activity = false
   signal.changed()
 }
-
-// ---- Words (polls.js)
 
 export function kindLabel(kind: PollKind) {
   if (kind === 'poker') return t('PLANNING POKER')

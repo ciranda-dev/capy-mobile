@@ -1,6 +1,3 @@
-// M1·b · How do you want to sign in? (the desktop's onboarding/link.js signIn): the two ways in for
-// someone who already uses Capy. Link is the usual one: the device that keeps the 24 words shows a
-// code, and they stay where they are. Recovery is for when no device of theirs opens Capy any more.
 import { View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { Button, Chip, ChoiceRow, Fit, T } from '../../ui'

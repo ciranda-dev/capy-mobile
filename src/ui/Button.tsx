@@ -14,42 +14,30 @@ import { Icon } from './Icon'
 import { Fit, type Said } from './Fit'
 import { useDevPress } from '../dev/press'
 
-// The kinds of the controls' standard (1.0.12, 16.7; the phone's M6): 'default' the secondary (a tonal fill), 'primary' one per view (the accent, flat),
-// 'quiet' the ways out (Cancel, Back, Skip: text-2 ink, a fill only while pressed), 'danger' what
-// destroys or removes (a tonal red block, never solid), and for calls only 'hangup' (Leave,
-// Decline: solid red), 'join' (Join call: solid green) and 'stage' (the call bar's circles over
-// video). 'green' is 'join' by its old name, 'ghost' the accent outline; both kept as they were
 export type ButtonKind =
   'default' | 'primary' | 'green' | 'danger' | 'ghost' | 'quiet' | 'hangup' | 'join' | 'stage'
 
 type Props = {
   label: string
   onPress?: () => void
-  kind?: ButtonKind // .btn, .btn--p, .btn--q, .btn--d, .btn--hang, .btn--join, .btn--stage
-  small?: boolean // .btn--sm: 36 high, in dense rows and never alone
-  xl?: boolean // .btn--xl: 56 high, a card's one action
-  wide?: boolean // .btn--wide
+  kind?: ButtonKind
+  small?: boolean
+  xl?: boolean
+  wide?: boolean
   icon?: string
   iconAfter?: string
-  // Recoloured to the off tokens, never faded (a line beside it says why)
   disabled?: boolean
-  // The label stays in the box, unseen, under a ring: the width never changes
   busy?: boolean
   style?: ViewStyle
   accessibilityLabel?: string
   accessibilityHint?: string
-  // Keeps the button the size of its longest label in every state (10.8): the English keys of what
-  // it says now (said) and may say (also); label is then t(said)
   said?: Said
   also?: Said[]
-  // Two side by side in a sheet: the label may shrink a little rather than be cut (a long act
-  // in a narrow half, or a longer language)
   shrink?: boolean
 }
 
 type Look = { bg: string; pressed: string; fg: string; border: string }
 
-// What each kind paints, on, pressed and off
 function looks(theme: Theme, kind: ButtonKind, off: boolean): Look {
   const solid = (bg: string, pressed: string, fg: string): Look => ({
     bg,
@@ -112,20 +100,12 @@ function looks(theme: Theme, kind: ButtonKind, off: boolean): Look {
     : { bg: theme.btn2Bg, pressed: theme.btn2BgActive, fg: theme.text, border: theme.btn2Line }
 }
 
-// One anatomy per size (mobile.css .btn, .btn--sm, .btn--xl; the desktop's buttons.css): the
-// height, the side padding, the radius (a pill on Android), the label's size, the icon's size and
-// the fixed gap between the icon and the label
 export const BUTTON_SIZES = {
   sm: { height: 36, padding: 12, radius: 10, font: 14, icon: 16, gap: 6 },
   md: { height: 48, padding: 20, radius: 14, font: 16, icon: 20, gap: 8 },
   xl: { height: 56, padding: 26, radius: 16, font: 17, icon: 22, gap: 10 }
 } as const
 
-// .btn: 48 high (36 small, 56 xl), 14 radius (10 small, 16 xl; a pill on Android), 16/600 label
-// (14, 17); pressed is a fill, never opacity. The icon and the label are one group, centred
-// together with the size's gap (the desktop's inline-flex): the box keeps the width of the widest
-// state it may show (said / also), and the group of the moment sits in the middle of it. A label
-// too long for its box is cut (or shrunk a little with shrink), never drawn past the edge
 export function Button({
   label,
   onPress,
@@ -149,7 +129,6 @@ export function Button({
   const look = looks(theme, kind, !!disabled)
   const size = BUTTON_SIZES[small ? 'sm' : xl ? 'xl' : 'md']
   const radius = theme.android ? 999 : size.radius
-  // The group: the icon(s) and the label, as one row; the hidden states draw the same row
   const group = (value: string) => (
     <View style={[styles.group, { gap: size.gap }]}>
       {icon ? <Icon name={icon} size={size.icon} color={look.fg} /> : null}
@@ -209,7 +188,6 @@ export function Button({
   )
 }
 
-// mobile.css .ib: a 40×40 icon button (12 radius; round on Android), hit 44; .on and .acc variants
 export function IconButton({
   name,
   onPress,
@@ -221,7 +199,7 @@ export function IconButton({
 }: {
   name: string
   onPress?: () => void
-  label: string // what VoiceOver / TalkBack says
+  label: string
   variant?: 'on' | 'accent'
   color?: string
   size?: number
@@ -247,7 +225,6 @@ export function IconButton({
         width: size,
         height: size,
         borderRadius: theme.android ? size / 2 : 12,
-        // pressed is a fill (M6·b2): the plain one's tonal, the accent's its pressed accent
         backgroundColor:
           pressed && !disabled
             ? variant === 'accent'
@@ -279,10 +256,6 @@ export function Row({
   )
 }
 
-// A row of equal buttons (the desktop's .actions--fill): each takes the same width, side by
-// side, the way out first and the one that commits last. When their labels don't fit side by side
-// (a long act, a longer language) they stack, each as wide as the row, the one that commits on
-// top of its way out. The buttons are given without a style of their own: the row sizes them
 export function ButtonRow({
   children,
   gap = 8,
@@ -297,14 +270,10 @@ export function ButtonRow({
   const items = flatten(children)
   const natural = widths.slice(0, items.length).reduce((sum, w) => sum + (w || 0), 0)
   const stacked = width > 0 && natural > 0 && natural + gap * (items.length - 1) > width + 0.5
-  // Stacked, the one that commits goes on top and the way out (a quiet first button) under it;
-  // two equal acts keep their order
   const waysOutFirst = (items[0]?.props as { kind?: string } | undefined)?.kind === 'quiet'
   const ordered = stacked && waysOutFirst ? [...items].reverse() : items
   return (
     <View style={style} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-      {/* the same buttons at their own width, unseen, on a row wider than any phone (a box no
-          wider than its parent would never say it needs more): what each needs side by side */}
       <View
         pointerEvents='none'
         accessibilityElementsHidden
@@ -339,7 +308,6 @@ export function ButtonRow({
   )
 }
 
-// The row's buttons, out of any fragment they came in (a screen's `actions` is often a <>…</>)
 function flatten(children: ReactNode): ReactElement[] {
   const out: ReactElement[] = []
   for (const child of Children.toArray(children)) {

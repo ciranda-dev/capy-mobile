@@ -1,18 +1,4 @@
 /* global __DEV__ */
-// B7 · A member's card, the desktop's redesigned card (scratchpad member-card/spec.md, from
-// renderer/js/ui/trust.js showPerson) as a page. Who: their face, name, the member list's chips, one
-// presence word and their own status line, and the other rooms you share. Then one row each, its
-// action at the end: their role here and what it may do (a verb, or "Change role" when there are
-// two), whether they can post (Mute / Unmute, for whoever runs the room; 1.0.12: a mute deletes all
-// they wrote in the room, so it asks first) or removed (Let back in). Remove from room comes last,
-// apart, and asks first. The card never works out rights: it draws what the worker's members list
-// says (grants, runs). As on the desktop, the card has no #tag (nor its copy, which the test release
-// hides: renderer/css/simple.css) and no safety code or Verify. Since 0.0.4 (NEXT-ROUND-MOBILE-0.0.4
-// D1/D2, as Keet has them, for the stores' rules on what people write to each other) someone else's
-// card in an open room has Report (to the room's owner and admins, ReportScreen) and Block / Unblock
-// on the phone: the account's block the worker always kept (9.3), which hides their messages and
-// calls on all your devices and keeps them out of the rooms you own or run, so it asks first. A
-// block shows as the head's chip too. The desktop's test release still shows no Block.
 import { useEffect, useRef, useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { useNavigation, useRoute } from '@react-navigation/native'
@@ -49,7 +35,6 @@ export function MemberScreen() {
   const navigation = useNavigation<any>()
   const room = useRoom(useRoomId())
   const asked = String(route.params?.key || '')
-  // a dev link names a member by place ('@0'), as roomParam.ts does a room
   const key =
     __DEV__ && room && /^@\d+$/.test(asked)
       ? ([...room.members.keys()][Number(asked.slice(1))] ?? asked)
@@ -76,8 +61,6 @@ function Card({ room, member }: { room: Room; member: Member }) {
     pending.start(type)
     bus.send({ type, roomId: room.id, key: member.key, ...fields })
   }
-  // their photo opens full size in the chat's viewer (0.0.3 item 9); a letter opens nothing, and
-  // a secure room shows nothing of anyone full size
   const picture = usePictureViewer()
   const photo = isPhoto(member.photo) && !secure ? member.photo : null
   useDevPress(t('Photo of {name}', { name }), photo ? () => picture.open(photo, name) : null)
@@ -133,7 +116,6 @@ function Card({ room, member }: { room: Room; member: Member }) {
               justifyContent: 'center'
             }}
           >
-            {/* the #tag and its copy go here once the test release shows them (simple.css) */}
             <T size={14} muted>
               {presenceWord(member)}
               {member.status ? ' · ' + member.status : ''}
@@ -192,8 +174,6 @@ function Card({ room, member }: { room: Room; member: Member }) {
                     shown={member.muted ? t('Unmute|chat') : t('Mute|chat')}
                     disabled={pending.busy}
                     onPress={async () => {
-                      // 1.0.12 (16bb): muting deletes all they wrote in the room, for everyone, so
-                      // it asks first; an unmute gives back only the right to post
                       if (member.muted) return send('set-muted', { muted: false })
                       const ok = await confirm({
                         title: t(
@@ -316,8 +296,6 @@ function Card({ room, member }: { room: Room; member: Member }) {
   )
 }
 
-// The role row: what they are and what that may do (workers/lib/roles.js may), with the verb you
-// may use on it, or "Change role" when you may use two (never three buttons in a row)
 function RoleRow({
   member,
   grants,
@@ -387,7 +365,6 @@ function RoleRow({
   )
 }
 
-// A row of the card (the Settings row pattern: the tile, a title, one line, the action at the end)
 function Row({
   icon,
   title,
@@ -499,7 +476,6 @@ function DangerRow({
   )
 }
 
-// "Also with you in Design and Ops": the rooms you share other than this one
 function alsoWith(names: string[]) {
   if (names.length === 1) return t('Also with you in {room}', { room: names[0] })
   if (names.length === 2) {
@@ -512,8 +488,6 @@ function alsoWith(names: string[]) {
   })
 }
 
-// The worker's contact for this person (9.3: a block held from before 1.0.12, the rooms you share),
-// kept fresh
 function useContact(key: string, wanted: boolean) {
   const [contact, setContact] = useState<Contact | null>(null)
   const pick = (list: unknown) => {
@@ -534,11 +508,8 @@ function useContact(key: string, wanted: boolean) {
   return contact
 }
 
-// A click turns the card's actions off until the lists that answer it come (members, contacts),
-// or the worker says why it didn't (an error for that request turns them back on, with the reason)
 function usePending(room: Room, member: Member) {
   const [busy, setBusy] = useState<string | null>(null)
-  // the members list comes again as new records: this person's record changing is the answer
   const seen = useRef(member)
   useEffect(() => {
     if (busy && member !== seen.current && busy !== 'set-contact') setBusy(null)

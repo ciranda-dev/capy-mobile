@@ -1,8 +1,3 @@
-// Privacy & security → Blocked people (0.0.4, NEXT-ROUND-MOBILE-0.0.4 D1/D2: Block on the phone, as
-// Keet has it, for the stores' rules on what people write to each other): who this account blocked
-// (the worker's contacts, 9.3, kept in the account for all your devices), each with the rooms you
-// share and Unblock. A block hides their messages and calls on all your devices and keeps them out
-// of the rooms you own or run; one is made from the person's card. No safety code or #tag here.
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import * as bus from '../../worker/bus'
@@ -12,7 +7,6 @@ import { t } from '../../i18n'
 import { blockedOf, type Blocked as Person } from '../rooms/lib/blockRules'
 import { Note, Page } from './parts/Page'
 
-// The people this account blocked, kept fresh as the worker's contacts change
 export function useBlocked() {
   const [people, setPeople] = useState<Person[] | null>(null)
   useEffect(() => {

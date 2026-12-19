@@ -1,6 +1,3 @@
-// The line Room info's Meetings row says (the design's B6: "Standup · every weekday 09:30"): the
-// room's next scheduled meeting, read from the meetings area's own state (src/screens/meetings),
-// in its words (repeatLabel, as the desktop's schedule/state.js says a repeat)
 import { roomMeetings, nextOfMeeting, repeats } from '../meetings/state'
 import { dayName, midLine, repeatLabel, timeOf } from '../meetings/time'
 

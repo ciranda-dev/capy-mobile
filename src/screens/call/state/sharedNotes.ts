@@ -1,10 +1,3 @@
-// A call's shared notes (11.7), the desktop's renderer/js/views/call/shared-notes.js without its
-// DOM: one document of that meeting that everyone in the call edits together (heading, text,
-// bullet and checkbox lines). What you type goes to the others over presence as you type
-// ('note-live'), and into the room as a signed record of the line once you pause ('note-save'); a
-// checkbox becomes one of the room's tasks with a tap ('note-task'), and an @name makes that
-// person its owner. lib/noteModel.ts says how two people in one line are kept from losing words.
-// The Notes tab draws it (panel/NotesTab.tsx); the call's notes (D2) read it read-only.
 import * as bus from '../../../worker/bus'
 import { getMe } from '../../../store/me'
 import { getRoom } from '../../../store/rooms'
@@ -14,13 +7,13 @@ import { createSignal } from './store'
 import { toast } from './toast'
 import { who, nameOf } from './calls'
 
-const MAX_OPS = 50 // blocks in one save (the worker's MAX_NOTE_OPS)
-const IDLE = 4000 // ms without a word before the others are told you left the line
+const MAX_OPS = 50
+const IDLE = 4000
 
 export type Line = model.Block & {
-  lock: { from: string; text: string } | null // someone else is typing in it
+  lock: { from: string; text: string } | null
   shownText: string
-  doneNow: boolean // a checkbox's done, its task's when it has one
+  doneNow: boolean
 }
 
 export type NotesDoc = ReturnType<typeof createNotesDoc>
@@ -59,8 +52,8 @@ export function createNotesDoc({
   let expiry: ReturnType<typeof setTimeout> | null = null
   let active: string | null = null
   let destroyed = false
-  let activity = false // someone else wrote while the tab was out of sight
-  let watching = false // the Notes tab is on screen
+  let activity = false
+  let watching = false
 
   const off = bus.on((message) => {
     if (message.roomId !== roomId) return
@@ -88,8 +81,6 @@ export function createNotesDoc({
     }
     return list.filter((person) => !person.left)
   }
-
-  // ---- What the room says
 
   function take(blocks: model.Block[]) {
     let others = false
@@ -155,8 +146,6 @@ export function createNotesDoc({
     return block.task && taskDone.has(block.task) ? !!taskDone.get(block.task) : !!block.done
   }
 
-  // ---- Presence: who is typing where
-
   function heard(from: string, note: { id: string; text: string } | null) {
     if (typeof from !== 'string' || from === me) return
     if (note !== null && (typeof note !== 'object' || typeof note.id !== 'string')) return
@@ -209,8 +198,6 @@ export function createNotesDoc({
     typing.id = null
     if (was !== null) bus.send({ type: 'note-live', roomId, callId, note: null })
   }
-
-  // ---- What you change
 
   function edit(id: string, fields: Partial<model.Block>, { now = false } = {}) {
     let entry = overlay.get(id)
@@ -277,7 +264,6 @@ export function createNotesDoc({
     signal.changed()
   }
 
-  // A new line after `after` (null: first). Returns its id, or null when the document is full
   function add({
     after = null,
     kind = 'text',
@@ -344,7 +330,6 @@ export function createNotesDoc({
     edit(id, { deleted: true, text: '' }, { now: true })
   }
 
-  // The checkbox becomes a task of the room (8.4): what you changed is written first
   function makeTask(id: string) {
     const ask = () => bus.send({ type: 'note-task', roomId, callId, id })
     const ref = model.newId()
@@ -358,7 +343,6 @@ export function createNotesDoc({
       .catch(() => {})
   }
 
-  // What was typed in a line (the field's whole text)
   function typed(id: string, raw: string) {
     let value = raw.replace(/[\r\n]+/g, ' ')
     const block = shown(id)
@@ -378,8 +362,6 @@ export function createNotesDoc({
     return value
   }
 
-  // Return pressed in a line: the next line, carrying what follows the caret; on an empty bullet
-  // or checkbox it ends the list instead. Returns the id to put the caret in
   function enter(id: string, caret: number) {
     const block = shown(id)
     if (!block) return null
@@ -396,8 +378,6 @@ export function createNotesDoc({
     return add({ after: block, kind })
   }
 
-  // Backspace in an empty line: a bullet, heading or checkbox goes back to text, then the line
-  // goes. Returns the id of the line to go to, or null when nothing happened
   function backspace(id: string) {
     const block = shown(id)
     if (!block) return null
@@ -415,7 +395,6 @@ export function createNotesDoc({
     return null
   }
 
-  // An @name picked: the name goes in the words; on a checkbox the person becomes its owner
   function mention(
     id: string,
     text: string,
@@ -484,7 +463,6 @@ export function createNotesDoc({
     startFrom,
     focus,
     blur,
-    // The tab is on screen or not: what someone else wrote meanwhile lights its dot
     setWatching(on: boolean) {
       watching = on
       if (on) activity = false
@@ -511,20 +489,17 @@ export function createNotesDoc({
   }
 }
 
-// ---- The call's own document, started as soon as its id is known (desktop call.js startNotes)
-
 let live: NotesDoc | null = null
 export const liveSignal = createSignal('live')
 let suggestedOf: ((callId: string) => string | null) | null = null
 
-// The agenda module says which meeting a call is, for the template its notes start from
 export function setSuggested(fn: (callId: string) => string | null) {
   suggestedOf = fn
 }
 
 export function startNotesDoc(roomId: string, callId: string) {
   if (live?.callId === callId) return
-  if (getRoom(roomId)?.secure) return // a secure room's call keeps no notes (6.3)
+  if (getRoom(roomId)?.secure) return
   stopNotesDoc()
   live = createNotesDoc({
     roomId,

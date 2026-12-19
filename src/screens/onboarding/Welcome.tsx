@@ -1,9 +1,3 @@
-// A1 · Welcome: Capy's greeting, the card (what happens next, the Terms) and the language select.
-// As the desktop's onboarding/create.js welcome() since 1.0.17 (0.0.4 item 16): two short steps,
-// this one and the name; the 24 words, Lock Capy and a second device come after, as quiet cards at
-// the top of the room list (rooms/parts/NudgeCard.tsx), never as a wall. A language redraws the
-// app at once, and nothing on the screen moves when it does (Frame, Fit: every text keeps its
-// longest size)
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -26,14 +20,10 @@ const NEXT = ['Pick the name people see', 'Open your first room']
 export function Welcome() {
   const theme = useTheme()
   const navigation = useNavigation<any>()
-  // A device another one removed (and Capy erased here) says who and when first, in this screen's
-  // place (M3·d): the worker says it was removed after it says nobody is signed in, when this
-  // screen is already up, and the stack can't take a navigation while it's first mounting
+  // the stack can't take a navigation while it's first mounting
   const [removed, setRemoved] = useState(flow.removed && flow.erased)
   bus.useWorker('device-removed', (message) => setRemoved(message.erased === true))
-  // 0.0.3: the words here are sealed and the keychain didn't open them: Recovery, in this place
   const { wordsLocked } = useMe()
-  // "Use other words" on A6 logs out and lands here: on to the words
   useEffect(() => {
     if (!flow.otherWords) return
     flow.otherWords = false
@@ -112,8 +102,6 @@ export function Welcome() {
   )
 }
 
-// "By continuing you agree to the {terms} and the {privacy}.", each link underlined; the box
-// keeps the size of the longest language's sentence, as Fit does
 const AGREEMENT = 'By continuing you agree to the {terms} and the {privacy}.'
 
 function Agreement() {
@@ -160,8 +148,6 @@ function Agreement() {
   )
 }
 
-// Under the card: the language, a select with flags (src/ui/LanguageSelect.tsx), on the night sky,
-// with the lagoon showing under it (the design's A1)
 function Languages() {
   return (
     <View style={{ marginTop: 12, marginHorizontal: 16, height: 84 }}>

@@ -1,10 +1,3 @@
-// Approve these minutes? (desktop 1.0.21 approve-minutes.md §2 and §9): the room's shared minutes of
-// a call, whole, read-only, opening with whose computer's AI wrote them, then their digest with
-// Copy, and Approve, which turns on only once the text was scrolled to its end (or fits). A
-// reading guard, not a proof: it stops the reflex tap. The approval names the digest get-notes gave
-// with this text, so it covers exactly these words; if the room's minutes changed meanwhile the
-// worker refuses it and the new text loads here to be read again. Signed with your identity, seen by
-// everyone in the room, never taken back. Route: call.ApproveMinutes { roomId, callId }.
 import { useEffect, useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -24,7 +17,6 @@ import { tick } from '../chat/parts/native'
 
 const CHANGED = 'The minutes changed. Read them again before you approve them'
 
-// The words as the record has them, never cut: the approval covers all of them
 const whole = (value: unknown) => (typeof value === 'string' ? value : '')
 
 export function ApproveMinutes({
@@ -45,9 +37,8 @@ export function ApproveMinutes({
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
   const size = useRef({ viewport: 0, content: 0, offset: 0 })
-  const shown = useRef('') // the digest of the words on screen
+  const shown = useRef('')
 
-  // The room's shared minutes as get-notes gives them, with the digest an approval names
   const read = () => bus.send({ type: 'get-notes', roomId, callId })
   useEffect(() => {
     if (!roomId || !callId) return
@@ -55,7 +46,6 @@ export function ApproveMinutes({
       if (message.type !== 'notes' || message.roomId !== roomId || message.callId !== callId) return
       const next = isObject(message.minutes) ? message.minutes : null
       const digest = typeof next?.digest === 'string' ? next.digest : ''
-      // other words than the ones on screen: read again from the top
       if (shown.current && digest !== shown.current) {
         setReached(false)
         size.current = { viewport: 0, content: 0, offset: 0 }

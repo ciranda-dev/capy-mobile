@@ -1,11 +1,3 @@
-// "Last time" (11.19), the desktop's call/last-time.js: a repeating meeting opens with what its
-// previous occurrence left in the room. No AI: the decisions that were marked, the tasks still
-// open, the notes and what the agenda never got to, all read from what the room holds
-// (workers/lib/recap.js, asked with 'get-last-time'). Folded until someone opens it (this phone
-// remembers the choice); its header already says what it holds. A meeting that doesn't repeat has
-// none, and a secure room has no meetings at all.
-// Shared: the call area's lobby and Agenda tab use it too (agendaTitles + onAdd there, to put what
-// the agenda left out on this one).
 import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import * as bus from '../../../worker/bus'
@@ -16,7 +8,7 @@ import { t, lang, capital } from '../../../i18n'
 import { meetingOf, person, repeats, useMeetings } from '../state'
 import { dayOfDate } from '../time'
 
-const WAIT = 20000 // ms the room gets to answer before the card says it didn't
+const WAIT = 20000
 const FOLDED = 'lastTimeFolded'
 const KEY = /^[0-9a-f]{64}$/
 
@@ -37,7 +29,6 @@ const text = (value: unknown, max: number) => (typeof value === 'string' ? value
 const list = (value: unknown): any[] =>
   Array.isArray(value) ? value.filter((one) => one && typeof one === 'object') : []
 
-// Whether a card is worth making for this occurrence: it belongs to a meeting that repeats
 export function hasLastTime(roomId: string, meetingId: string | null | undefined) {
   const meeting = meetingId ? meetingOf(roomId, meetingId) : null
   return !!meeting && repeats(meeting)
@@ -123,7 +114,7 @@ export function LastTime({
 
   const toggle = () => {
     setFolded(!folded)
-    settings.set(FOLDED, !folded) // what this person chose, on this phone only
+    settings.set(FOLDED, !folded)
   }
 
   return (

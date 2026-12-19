@@ -1,11 +1,3 @@
-// A new poll in the room (desktop 1.0.21 room-polls.md §10, the composer's + sheet → Poll): Cancel
-// · New poll · Send, the honest line first (everyone in the room, now and later, sees who voted for
-// what), the question, two to ten options (the first two only emptied, the rest with an ×), one
-// answer or several, when it closes, and what an older app shows. The poll is a message of the
-// room's list, sealed as any text, so Delete for everyone destroys the key to its question and
-// options. Its close time closes nothing by a clock: this phone writes the close the first time
-// Capy is open here after it (src/store/ballots.ts). Never in a secure room or a thread. Route:
-// chat.Poll { roomId }.
 import { useState } from 'react'
 import {
   I18nManager,

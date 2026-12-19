@@ -1,15 +1,3 @@
-// iOS: sharing your screen in a call (0.0.4 item 6) needs a ReplayKit Broadcast Upload Extension, a
-// target of its own in the Xcode project that `expo prebuild` regenerates, so this plugin puts it
-// there each time: the extension's code (modules/capy-media/broadcast/SampleHandler.swift) copied
-// into ios/CapyBroadcast/ with its Info.plist and entitlements, a target `CapyBroadcast`
-// (com.apple.product-type.app-extension, `<bundle id>.broadcast`) embedded in the app, and an App
-// Group (`group.<bundle id>`) on both, whose container holds the Unix socket the extension hands
-// the frames to Capy through (modules/capy-media/ios/CapyScreen.swift). Both read the group's name
-// from their Info.plist (`CapyAppGroup`). Android needs nothing here: the mediaProjection service
-// type and its permission are in modules/capy-media's own manifest.
-// Sources: Apple's "App Extension Programming Guide" and RPBroadcastSampleHandler; Expo's config
-// plugins (withXcodeProject, withEntitlementsPlist, withInfoPlist, withDangerousMod); the `xcode`
-// package's PBXProject (addTarget 'app_extension' embeds the product and adds the dependency).
 const fs = require('fs')
 const path = require('path')
 const {
@@ -21,7 +9,7 @@ const {
 
 const TARGET = 'CapyBroadcast'
 const SOURCE = path.join(__dirname, '..', 'modules', 'capy-media', 'broadcast')
-const DEPLOYMENT_TARGET = '15.1' // the app's (Expo SDK 55), and CapyMedia's podspec
+const DEPLOYMENT_TARGET = '15.1'
 
 function groupOf(config) {
   return 'group.' + config.ios.bundleIdentifier
@@ -69,8 +57,7 @@ function withAppGroup(config) {
   })
 }
 
-// The extension's Info.plist: a broadcast upload extension whose SampleHandler takes the frames,
-// at the app's own version and build (App Store Connect refuses an extension whose differ)
+// App Store Connect refuses an extension whose version and build differ from the app's
 function infoPlistOf(config) {
   return plist({
     CFBundleDevelopmentRegion: '$(DEVELOPMENT_LANGUAGE)',
@@ -91,7 +78,6 @@ function infoPlistOf(config) {
   })
 }
 
-// The group and nothing else: the extension needs no other entitlement
 function entitlementsOf(config) {
   return plist({ 'com.apple.security.application-groups': [groupOf(config)] })
 }
@@ -116,9 +102,9 @@ function withExtensionFiles(config) {
 function withExtensionTarget(config) {
   return withXcodeProject(config, (mod) => {
     const project = mod.modResults
-    if (project.pbxTargetByName(TARGET)) return mod // prebuild without --clean: already there
+    if (project.pbxTargetByName(TARGET)) return mod
     const objects = project.hash.project.objects
-    // the `xcode` package writes these sections only when they exist (an Expo project has none)
+    // the xcode package writes these sections only when they exist, and an Expo project has none
     objects.PBXTargetDependency = objects.PBXTargetDependency || {}
     objects.PBXContainerItemProxy = objects.PBXContainerItemProxy || {}
 
@@ -141,7 +127,6 @@ function withExtensionTarget(config) {
     project.addBuildPhase([], 'PBXResourcesBuildPhase', 'Resources', target.uuid)
     project.addBuildPhase([], 'PBXFrameworksBuildPhase', 'Frameworks', target.uuid)
 
-    // The app's own team, when the project has one, so both are signed alike
     let team = null
     const configurations = project.pbxXCBuildConfigurationSection()
     for (const key of Object.keys(configurations)) {
@@ -171,9 +156,6 @@ function withExtensionTarget(config) {
   })
 }
 
-// addPbxGroup gives every file a build file (only the Swift one is built: the Info.plist and the
-// entitlements are read through the build settings) and writes the fields it left unset as the
-// word `undefined`: both taken out, as Xcode itself would write the group
 function tidy(project, group) {
   const objects = project.hash.project.objects
   const refs = new Set(group.pbxGroup.children.map((child) => child.value))

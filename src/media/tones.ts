@@ -1,12 +1,7 @@
-// The sounds of a call, made as the desktop's renderer/js/media/tones.js makes them with Web Audio
-// (so the app ships no audio files): the same notes, envelopes and loop times, rendered once into
-// 48 kHz PCM here and played by the native module, once or looped. Each loop returns its stop.
 import { native, type RingDoes } from './native'
 
 const RATE = 48000
 
-// A soft bell: a sine with a little of its octave, a quick attack (12 ms) and an exponential fall
-// to 0.0001 at `length`, the oscillators stopping 50 ms after (tones.js note)
 function note(out: Float32Array, at: number, freq: number, length: number, gain: number) {
   const start = Math.floor(at * RATE)
   const attack = 0.012
@@ -22,7 +17,6 @@ function note(out: Float32Array, at: number, freq: number, length: number, gain:
   }
 }
 
-// A steady tone with soft edges: 80 ms in, 120 ms out (tones.js hum)
 function hum(out: Float32Array, at: number, freqs: number[], length: number, gain: number) {
   const start = Math.floor(at * RATE)
   const end = Math.min(out.length, Math.floor((at + length) * RATE))
@@ -73,8 +67,8 @@ function play(name: string, bytes: Uint8Array, loop: boolean, ring: boolean): ()
   return () => native?.stopTone(id)
 }
 
-const RING = [659.25, 830.61, 987.77, 1318.51] // E5 G#5 B5 E6
-const RING_PERIOD = 2.4 // s, one loop of the ringtone
+const RING = [659.25, 830.61, 987.77, 1318.51]
+const RING_PERIOD = 2.4
 
 function ringtoneBytes() {
   return rendered('ringtone', RING_PERIOD, (out) => {
@@ -89,7 +83,6 @@ let ringWired = false
 function wireRing() {
   if (ringWired || !native) return
   ringWired = true
-  // the native side's own end of a ring (timeoutMs), when JavaScript's timers were held back
   native.addListener('onRingEnded', ({ id }: { id: string }) => {
     const ended = ringEnded.get(id)
     ringEnded.delete(id)
@@ -98,20 +91,13 @@ function wireRing() {
 }
 
 export const tones = {
-  // While your call waits for someone to join: a low two-tone hum every 3 s
   ringback(): () => void {
     const bytes = rendered('ringback', 3, (out) => hum(out, 0.05, [440, 480], 1.1, 0.05))
     return play('ringback', bytes, true, false)
   },
-  // Someone is calling you: a rising four-note chime every 2.4 s
   ringtone(): () => void {
     return play('ringtone', ringtoneBytes(), true, true)
   },
-  // A call ringing (0.0.3): the ringtone with a vibration on each loop, as far as the phone allows
-  // (Android: Do Not Disturb and the ringer mode; iOS: Silent mode silences the sound), for at most
-  // timeoutMs even while JavaScript is held back; ended() hears that end. A build without the
-  // native ring plays the ringtone alone. The call area's ring (0.0.5) asks for no vibration here
-  // and buzzes from JavaScript instead (call/lib/ringBuzz.ts), reading `does.why`
   ring({
     sound,
     vibrate,
@@ -128,8 +114,6 @@ export const tones = {
       does: { sound: false, vibrate: false, why: 'none' } as RingDoes
     }
     if (!native) return nothing
-    // a ring with neither still asks the native side, which says what the phone lets it do (`why`:
-    // Android's Do Not Disturb and ringer mode) and ends it by itself after timeoutMs
     if (!native.startRing) {
       if (!sound) return nothing
       return {
@@ -155,20 +139,18 @@ export const tones = {
       does
     }
   },
-  // Someone joined (up) or left (down) the call you're in
   chime(kind: 'join' | 'leave'): void {
-    const [first, second] = kind === 'join' ? [523.25, 783.99] : [783.99, 523.25] // C5 G5
+    const [first, second] = kind === 'join' ? [523.25, 783.99] : [783.99, 523.25]
     const bytes = rendered('chime-' + kind, 1.2, (out) => {
       note(out, 0.02, first, 0.5, 0.08)
       note(out, 0.14, second, 0.6, 0.08)
     })
     play('chime', bytes, false, false)
   },
-  // A hand went up in your call: two quick bright bells
   handUp(): void {
     const bytes = rendered('hand', 1.2, (out) => {
-      note(out, 0.02, 1046.5, 0.45, 0.09) // C6
-      note(out, 0.12, 1318.51, 0.6, 0.09) // E6
+      note(out, 0.02, 1046.5, 0.45, 0.09)
+      note(out, 0.12, 1318.51, 0.6, 0.09)
     })
     play('hand', bytes, false, false)
   }

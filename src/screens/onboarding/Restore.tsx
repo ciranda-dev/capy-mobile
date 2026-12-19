@@ -1,16 +1,3 @@
-// M4·b–d · Type your 24 words (the desktop's onboarding/restore.js, Recovery's second step): 24
-// boxes, three a row (WordsGrid). Several words at once (typed or pasted) fill the boxes from there,
-// 24 fill them all; "Paste 24 words" reads the clipboard. Or the file Capy saved them in: the
-// system's document picker gives a copy of it, the worker reads it ('restore-from-file' with its
-// path), so the words never pass through this screen, and the copy is deleted as soon as it's read.
-// The picker opens one at a time with every other (src/lib/picking.ts); when it can't open, the
-// line under the boxes says so and typing the words stays the way on.
-// Nothing here knows the word list or says anything about a word while it's typed (desktop 15.12,
-// privacy first): no suggestion, no box that turns green or red, no count of words that aren't on
-// it. The count is of boxes with something in them, Restore asks the worker once all 24 have, and
-// its only verdict is one sentence, the same whatever was wrong. Once the words open an identity,
-// the first run holds (flow.holdRecovery) for Recovery · Done; words new to this phone first look
-// for your other devices (A6)
 /* global __DEV__ */
 import { useRef, useState } from 'react'
 import { View } from 'react-native'
@@ -34,28 +21,20 @@ const SAY_START = 'Welcome back. Type your words and I’ll find your identity.'
 const SAY_OOPS = 'Hmm, I couldn’t open an identity with those. Check your paper, no rush.'
 const SAY_FILE = 'Reading the file you picked. The words don’t go through this window.'
 const WRONG = 'Those words don’t open an identity. Check the order and the spelling.'
-// What the worker answers for words that make no identity (capy-worker's identity.js checkWords):
-// it names the boxes, which this screen never repeats
 const WORDS_REFUSED = /^(Not a recovery word|Type all \d+ words)/
 const FILE_UNREAD = 'That file could not be read'
 
 export function Restore() {
   const theme = useTheme()
   const navigation = useNavigation<any>()
-  // Dev builds only: capy://dev/onboarding.Restore?words=… types a test identity's words into the
-  // boxes, as fingers would (a simulator's paste asks first, and nobody can answer it from a
-  // script); never in a release build, which ignores the parameter
   const devWords = useRoute<any>().params?.words
   const [typed, setTyped] = useState<string[]>(() => {
     const words = __DEV__ && typeof devWords === 'string' ? splitWords(devWords) : []
     return words.length === WORDS ? words : Array(WORDS).fill('')
   })
   const [busy, setBusy] = useState(false)
-  const [reading, setReading] = useState<string | null>(null) // the file's name, while it's read
-  // After Restore only: the one sentence for words that open nothing, or the worker's own for
-  // anything else (it can't open its store)
+  const [reading, setReading] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  // The saved file's picker couldn't open: said in the same line, the words still to be typed
   const [fileProblem, setFileProblem] = useState<string | null>(null)
   const grid = useRef<WordsGridHandle>(null)
 
@@ -72,9 +51,7 @@ export function Restore() {
 
   const filled = typed.filter((word) => word.length > 0).length
 
-  // The identity opened: words new here look for your other devices first (A6), else it's done
   const opened = (reply: bus.Message) => {
-    // the words were typed here (or their file read): nothing to remind of them (0.0.4, item 16)
     reminders.start(reply.me?.key, 'done')
     navigation.replace(reply.state === 'pairing' ? 'onboarding.Devices' : 'onboarding.RecoveryDone')
   }
@@ -82,8 +59,6 @@ export function Restore() {
   const refused = (err: unknown) => {
     releaseRecovery()
     const message = err instanceof Error ? err.message : String(err)
-    // One sentence for any words that open nothing: never which box, never whether a word is a
-    // word. Anything else the worker says is said as it is
     setError(
       WORDS_REFUSED.test(message)
         ? t(WRONG)
@@ -111,7 +86,6 @@ export function Restore() {
     }
   }
 
-  // The saved file, picked in the system's documents and read by the worker
   const fromFile = async () => {
     if (busy) return
     setFileProblem(null)
@@ -135,7 +109,7 @@ export function Restore() {
     if (!result || result.canceled || !result.assets?.[0]) return
     const asset = result.assets[0]
     const path = decodeURI(asset.uri.replace(/^file:\/\//, ''))
-    setTyped(Array(WORDS).fill('')) // the grid stays empty while the file is read
+    setTyped(Array(WORDS).fill(''))
     setBusy(true)
     setError(null)
     setReading(baseName(asset.name || path))
@@ -151,7 +125,6 @@ export function Restore() {
       refused(err)
     } finally {
       setReading(null)
-      // The picker's copy of the words goes as soon as the worker read it
       try {
         new File(asset.uri).delete()
       } catch {}
@@ -245,7 +218,6 @@ export function Restore() {
           }}
         >
           <Chip mono label={t('{count} of 24', { count: reading ? 0 : filled })} />
-          {/* after Restore only: why the words opened nothing; its place is kept (10.8) */}
           <View style={{ flex: 1 }} accessibilityLiveRegion='polite'>
             <T
               size={12.5}

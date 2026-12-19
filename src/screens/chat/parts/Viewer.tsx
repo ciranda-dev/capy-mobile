@@ -1,10 +1,3 @@
-// A message's photos full size, one at a time (the desktop's ui/viewer.js): swipe between them,
-// pinch to zoom and drag the zoomed photo, a double tap zooms in or back, a swipe down (while it
-// isn't zoomed) pulls the photo away and closes; Save puts the photo in the share sheet (spec §7).
-// Videos open here too, playing with the system's controls (expo-video, its VideoView and
-// useVideoPlayer as the docs show), from the room's blob server, which answers range requests. The
-// same viewer opens a room's picture (Room info) and a person's photo (their card), 0.0.3 item 9:
-// one item, its name under it, nothing to save.
 import { useMemo, useRef, useState } from 'react'
 import {
   Animated,
@@ -27,18 +20,18 @@ import { Sharing } from './native'
 import { useDevPress } from '../../../dev/press'
 
 export type ViewerItem = {
-  uri: string // the full file's link, or its preview while that isn't here
+  uri: string
   video?: boolean
   name: string
   width?: number
   height?: number
   size?: number
-  link?: string | null // what Save downloads
+  link?: string | null
 }
 
 const MAX_ZOOM = 4
-const PULL_CLOSE = 110 // dp down that closes on letting go
-const PULL_FLICK = 0.7 // dp/ms: a flick down closes sooner
+const PULL_CLOSE = 110
+const PULL_FLICK = 0.7
 
 function distance(event: GestureResponderEvent) {
   const [a, b] = event.nativeEvent.touches
@@ -47,8 +40,8 @@ function distance(event: GestureResponderEvent) {
 }
 
 type Pull = {
-  move: (dy: number) => void // the finger pulling the photo down, while it isn't zoomed
-  end: (dy: number, vy: number) => void // let go: close, or back into place
+  move: (dy: number) => void
+  end: (dy: number, vy: number) => void
 }
 
 function ZoomImage({
@@ -83,7 +76,6 @@ function ZoomImage({
 
   const set = (next: { scale: number; x: number; y: number }, animate = false) => {
     const s = Math.max(1, Math.min(MAX_ZOOM, next.scale))
-    // the photo never leaves the screen: at most half of what it grew, each way
     const mx = ((s - 1) * width) / 2
     const my = ((s - 1) * height) / 2
     const nx = Math.max(-mx, Math.min(mx, next.x))
@@ -109,8 +101,6 @@ function ZoomImage({
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: (event) => event.nativeEvent.touches.length === 2,
-        // two fingers (a pinch), a drag of the zoomed photo, or one finger pulling down (swipe to
-        // close) while it isn't zoomed; a sideways drag stays the list's (the next photo)
         onMoveShouldSetPanResponder: (event, gesture) =>
           event.nativeEvent.touches.length === 2 ||
           (state.current.scale > 1.01 && (Math.abs(gesture.dx) > 4 || Math.abs(gesture.dy) > 4)) ||
@@ -167,7 +157,6 @@ function ZoomImage({
     [width, height]
   )
 
-  // A double tap zooms in where it is, or back out
   const tap = (event: GestureResponderEvent) => {
     const s = state.current
     const now = Date.now()
@@ -234,11 +223,8 @@ export function Viewer({
   const [failed, setFailed] = useState(false)
   const list = items || []
   const item = list[index] || list[0]
-  useDevPress(t('Close'), items ? onClose : null) // a dev build's press with no tap
+  useDevPress(t('Close'), items ? onClose : null)
 
-  // Swipe down to close: the photo follows the finger down, shrinking a little, while the black
-  // behind it and the chrome fade; past PULL_CLOSE (or a flick) it goes on down and closes, else
-  // it springs back into place
   const pulled = useRef(new Animated.Value(0)).current
   const closing = useRef(false)
   const pull = useMemo<Pull>(
@@ -420,8 +406,6 @@ export function Viewer({
   )
 }
 
-// A picture of its own (a room's, a person's) full size, in the one viewer: a tap on the avatar
-// opens it, with the name under it and nothing to save
 export function usePictureViewer() {
   const [open, setOpen] = useState<ViewerItem | null>(null)
   const viewer = open ? <Viewer items={[open]} at={0} onClose={() => setOpen(null)} /> : null

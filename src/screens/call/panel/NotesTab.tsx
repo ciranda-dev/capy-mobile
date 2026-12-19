@@ -1,9 +1,3 @@
-// The call's Notes (11.7, desktop call/shared-notes.js): one document of that meeting that everyone
-// in the call edits together, line by line (spec §2: a phone keyboard edits one line at a time). A
-// line someone else is typing in is locked, with "Ana is typing…"; each line shows who last edited
-// it; '# ', '- ' and '[] ' at a line's start make a heading, a bullet or a checkbox; a checkbox's
-// menu makes it a task of the room; @name picks a person (on a checkbox, its owner). Read-only in
-// the call's notes afterwards (D2).
 import { useEffect, useRef, useState } from 'react'
 import { Pressable, ScrollView, TextInput, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
@@ -350,7 +344,6 @@ function LineRow({
   )
 }
 
-// A document with nothing in it: pick where to start (the meeting's own template starts by itself)
 function Start({ doc, onStart }: { doc: NotesDoc; onStart: (id: string) => void }) {
   const theme = useTheme()
   if (doc.readOnly) {

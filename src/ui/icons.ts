@@ -1,6 +1,3 @@
-// Capy's icons: the symbol sheet of the mobile design, drawn with react-native-svg.
-// Lines in currentColor, 1.8 wide, round caps (mobile.css svg.i); a few are filled. Generated from
-// the mockup by hand-run script; add an icon by adding its symbol here.
 export const ICONS: Record<string, { viewBox: string; body: string }> = {
   'chev-l': { viewBox: '0 0 24 24', body: '<path d="M15 5l-7 7 7 7"/>' },
   'chev-r': { viewBox: '0 0 24 24', body: '<path d="M9 5l7 7-7 7"/>' },
@@ -108,8 +105,6 @@ export const ICONS: Record<string, { viewBox: string; body: string }> = {
     viewBox: '0 0 24 24',
     body: '<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/>'
   },
-  // 'share' is the platform's own share glyph (Icon.tsx picks): iOS's box with the arrow out of
-  // it, Android's three joined dots. The old screen-with-an-arrow read as "share screen"
   'share-ios': {
     viewBox: '0 0 24 24',
     body: '<path d="M12 15V3.5M8.5 7L12 3.5 15.5 7"/><path d="M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16"/>'
@@ -143,17 +138,14 @@ export const ICONS: Record<string, { viewBox: string; body: string }> = {
     body: '<path d="M2 12c1-3 5-7 10-7s9 4 10 7c-1 3-5 7-10 7S3 15 2 12z"/><circle cx="12" cy="12" r="3"/>'
   },
   download: { viewBox: '0 0 24 24', body: '<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>' },
-  // the desktop's icons.js expand, shrink and minimize (a shared screen's corner, M9)
   expand: { viewBox: '0 0 24 24', body: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>' },
   shrink: { viewBox: '0 0 24 24', body: '<path d="M20 10h-6V4M4 14h6v6M14 10l6-6M10 14l-6 6"/>' },
   minimize: { viewBox: '0 0 24 24', body: '<path d="M5 19h14"/>' },
-  // the desktop's icons.js upload and edit (a room's Files, M8)
   upload: { viewBox: '0 0 24 24', body: '<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>' },
   pencil: {
     viewBox: '0 0 24 24',
     body: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'
   },
-  // 1.0.21: a message's Translate
   languages: {
     viewBox: '0 0 24 24',
     body: '<path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>'
@@ -245,7 +237,6 @@ export const ICONS: Record<string, { viewBox: string; body: string }> = {
     viewBox: '0 0 44 24',
     body: '<path d="M2 12h36M30 5l8 7-8 7" stroke-width="2"/>'
   },
-  // 1.0.12's device flow and lock
   smartphone: {
     viewBox: '0 0 24 24',
     body: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>'
@@ -270,12 +261,10 @@ export const ICONS: Record<string, { viewBox: string; body: string }> = {
     viewBox: '0 0 24 24',
     body: '<path d="M8 6h13v12H8l-5-6z"/><path d="M12 10l4 4M16 10l-4 4"/>'
   },
-  // 0.0.4: the call's panel button says the tab it opens (Panel.tsx iconOfTab)
   list: {
     viewBox: '0 0 24 24',
     body: '<path d="M5 7h.01M9 7h11M5 12h.01M9 12h11M5 17h.01M9 17h11"/>'
   },
-  // a microphone beside lines: what was said, written down (three lines alone read as a menu)
   transcript: {
     viewBox: '0 0 24 24',
     body: '<rect x="5.3" y="3" width="3.4" height="8" rx="1.7" fill="currentColor" stroke="none"/><path d="M2.6 10.5a4.4 4.4 0 0 0 8.8 0M7 15v3.5"/><path d="M15 6.5h6.5M15 12h6.5M15 17.5h4"/>'
@@ -289,8 +278,6 @@ export const ICONS: Record<string, { viewBox: string; body: string }> = {
     viewBox: '0 0 24 24',
     body: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h4M13 12h4M7 15.5h7"/>'
   },
-  // 1.0.20 (background-effects.md §10.7): a person's head and shoulders in front of a 3×2 field of
-  // dots (the middle one of the lower row behind the head), 2 wide, symmetric so Arabic needs nothing
   backdrop: {
     viewBox: '0 0 24 24',
     body: '<g stroke-width="2"><circle cx="12" cy="11" r="3"/><path d="M6.5 22a5.5 5.5 0 0 1 11 0"/><path d="M4 3.5h.01M12 3.5h.01M20 3.5h.01M4 11h.01M20 11h.01"/></g>'

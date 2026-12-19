@@ -1,14 +1,3 @@
-// Capy's ReplayKit Broadcast Upload Extension (0.0.4 item 6): the only way iOS gives an app the
-// whole screen, other apps too. A process of its own (at most 50 MB), put in the app by
-// plugins/with-screen-share.js. It sends nothing anywhere but to Capy on this phone: it connects to
-// the Unix socket Capy listens on in the app group's container (modules/capy-media/ios/
-// CapyScreen.swift) only while a call in Capy asked for it, and a broadcast started any other way
-// (Control Center, with no call asking) ends at once with nothing sent. Each picture is scaled to
-// at most `longest` on its long side, turned upright, given the camera's limited range and sent as
-// the camera's frame ([u32 length][16-byte header][NV12]) at most `fps` a second; a still screen
-// sends its last picture once a second, so whoever joins sees it. No sound is taken (as the
-// desktop's screen share). Apple's docs: RPBroadcastSampleHandler, RPVideoSampleOrientationKey,
-// vImageScale_Planar8 / vImageScale_CbCr8, vImageRotate90_Planar8 / _Planar16U.
 import Accelerate
 import CoreMedia
 import CoreVideo
@@ -33,7 +22,6 @@ class SampleHandler: RPBroadcastSampleHandler {
   private static let fullToVideoY = SampleHandler.squeeze(219)
   private static let fullToVideoC = SampleHandler.squeeze(224)
 
-  // 0…255 into 16…16+span: full range into video range (BT.601: 219 for luma, 224 for chroma)
   private static func squeeze(_ span: Int) -> [Pixel_8] {
     var table = [Pixel_8](repeating: 0, count: 256)
     for value in 0..<256 {
@@ -63,7 +51,6 @@ class SampleHandler: RPBroadcastSampleHandler {
     lock.unlock()
   }
 
-  // Stopped from iOS (the status bar, Control Center): Capy sees the socket close
   override func broadcastFinished() {
     lock.lock()
     finished = true
@@ -72,7 +59,7 @@ class SampleHandler: RPBroadcastSampleHandler {
   }
 
   override func processSampleBuffer(_ sampleBuffer: CMSampleBuffer, with type: RPSampleBufferType) {
-    guard type == .video else { return } // no sound is shared
+    guard type == .video else { return }
     lock.lock()
     let open = fd >= 0
     let rate = fps
@@ -90,8 +77,6 @@ class SampleHandler: RPBroadcastSampleHandler {
     packQueue.async { self.last = frame }
     send(frame)
   }
-
-  // MARK: Capy
 
   private func connectToCapy() -> Int32? {
     guard
@@ -121,8 +106,6 @@ class SampleHandler: RPBroadcastSampleHandler {
     return socket
   }
 
-  // What Capy says: { longest, fps } first, then { stop: words } when it ends the share. The socket
-  // closing (Capy gone) ends it too
   private func readCapy(_ socket: Int32) {
     while true {
       guard let header = read(socket, count: 4) else { break }
@@ -156,7 +139,6 @@ class SampleHandler: RPBroadcastSampleHandler {
       NSError(domain: "dev.ciranda.capy.broadcast", code: 1, userInfo: [NSLocalizedDescriptionKey: words]))
   }
 
-  // From any thread (iOS's, the reader's, the sender's): what it closes is taken under the lock
   private func close() {
     lock.lock()
     let repeating = timer
@@ -171,10 +153,6 @@ class SampleHandler: RPBroadcastSampleHandler {
     }
   }
 
-  // MARK: sending
-
-  // One frame at a time: a frame that comes while one is still going is dropped (the next one
-  // carries the screen as it is then)
   private func send(_ frame: Data) {
     lock.lock()
     if sending || fd < 0 {
@@ -194,7 +172,6 @@ class SampleHandler: RPBroadcastSampleHandler {
     }
   }
 
-  // A still screen: its last picture again, with the time now
   private func sendAgain() {
     lock.lock()
     let quiet = CACurrentMediaTime() - sentAt >= 0.95
@@ -246,10 +223,6 @@ class SampleHandler: RPBroadcastSampleHandler {
     return ok ? data : nil
   }
 
-  // MARK: the picture
-
-  // [u16 width][u16 height][u32 at][u8 format 1 = NV12][u8 0][u16 0][u32 0], then Y (width x
-  // height) and interleaved CbCr (width x height / 2): CapyCamera.pack's layout
   private func pack(_ buffer: CVPixelBuffer, longest: Int, orientation: UInt32?) -> Data? {
     let format = CVPixelBufferGetPixelFormatType(buffer)
     let full = format == kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
@@ -265,7 +238,6 @@ class SampleHandler: RPBroadcastSampleHandler {
     let scale = min(1, Double(longest) / Double(max(sourceWidth, sourceHeight)))
     let w = max(2, Int((Double(sourceWidth) * scale / 2).rounded()) * 2)
     let h = max(2, Int((Double(sourceHeight) * scale / 2).rounded()) * 2)
-    // the turn that makes it upright (WebRTC's reading of ReplayKit's orientation)
     var turn: Int? = nil
     switch orientation.flatMap({ CGImagePropertyOrientation(rawValue: $0) }) {
     case .some(.left): turn = Int(kRotate90DegreesClockwise)
@@ -304,7 +276,6 @@ class SampleHandler: RPBroadcastSampleHandler {
       let uvOut = base + 16 + outWidth * outHeight
       return scaledY.withUnsafeMutableBytes { yRaw -> Bool in
         scaledUV.withUnsafeMutableBytes { uvRaw -> Bool in
-          // straight into the frame when no turn is needed
           var yTarget = vImage_Buffer(
             data: turn == nil ? yOut : yRaw.baseAddress, height: vImagePixelCount(h),
             width: vImagePixelCount(w), rowBytes: w)
@@ -331,7 +302,6 @@ class SampleHandler: RPBroadcastSampleHandler {
                 == kvImageNoError
             else { return false }
           }
-          // ReplayKit's full range into the camera's video range, which the call's encoder reads
           if full {
             var yPlane = vImage_Buffer(
               data: yOut, height: vImagePixelCount(outHeight), width: vImagePixelCount(outWidth),
@@ -354,8 +324,6 @@ class SampleHandler: RPBroadcastSampleHandler {
   }
 }
 
-// What iOS's alert says when the broadcast ends here, in the phone's language (this process can't
-// read Capy's own words: Capy sends its own when it ends the share)
 private enum Words {
   static var notAsked: String {
     return pick([

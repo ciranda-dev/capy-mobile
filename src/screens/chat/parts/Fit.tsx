@@ -1,7 +1,3 @@
-// Nothing moves (the desktop's 10.8, ui/fit.js): a label whose words change (Sent → Delivered →
-// Seen, Download again → Downloading…) keeps the width of its longest variant, so the box around it
-// never resizes. Every variant is laid out, unseen and with no height, in the same box; the one shown
-// sits on top of them.
 import { View, type ViewStyle } from 'react-native'
 import { T } from '../../../ui'
 import type { Weight } from '../../../theme/tokens'

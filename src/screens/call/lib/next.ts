@@ -1,7 +1,3 @@
-// The next meeting, from where a call ends (11.15, 11.20), the desktop's renderer/js/views/call/
-// next-meeting.js: what was left undiscussed goes on the next occurrence of a repeating meeting
-// (offered to its organizer or the room's owner: apply checks it), and "Schedule the next one"
-// opens the meetings area's schedule (B10) with the same agenda and the people who came.
 import * as bus from '../../../worker/bus'
 import { navigate } from '../../../navigation'
 import { t, lang, capital } from '../../../i18n'
@@ -13,7 +9,6 @@ const DAY = 24 * 60 * 60 * 1000
 
 type Item = { title: string; minutes?: number; owner?: string | null; notes?: string }
 
-// The meeting's occurrence after `occurrence` that you can put items on, or null
 export function nextToEdit(
   roomId: string,
   meetingId: string | null | undefined,
@@ -31,7 +26,6 @@ export function nextToEdit(
   return next ? { meeting, next } : null
 }
 
-// Agenda items as the schedule keeps them: a fresh id each, no progress
 export function plainItems(items: Item[]) {
   return items.map((item) => ({
     id: Math.random().toString(36).slice(2, 10),
@@ -42,7 +36,6 @@ export function plainItems(items: Item[]) {
   }))
 }
 
-// Puts items on the agenda of the next occurrence, the ones whose title is not there already
 export function putOnNext(roomId: string, meetingId: string, occurrence: string, items: Item[]) {
   const found = nextToEdit(roomId, meetingId, occurrence)
   if (!found) return false
@@ -74,8 +67,6 @@ export function putOnNext(roomId: string, meetingId: string, occurrence: string,
   return true
 }
 
-// Opens the schedule for the next one: the same title, length and kind, a week later at the same
-// time, the same agenda and the people who came in its description
 export function scheduleNext(
   roomId: string,
   seed: {
@@ -97,7 +88,6 @@ export function scheduleNext(
   })
 }
 
-// A date a week on from YYYY-MM-DD, or null
 export function weekAfter(day: string | null | undefined) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day || '')) return null
   const [y, m, d] = (day as string).split('-').map(Number)

@@ -1,15 +1,3 @@
-// B4, what a long press on a message opens (the desktop's hover toolbar and its More menu, messages.js
-// menuItems): the quick reactions on top (+ for any emoji or Capy), then Reply, Reply in thread
-// (with how many replies it has), Pin, Copy text, Copy image, Reactions (who reacted), Make a task,
-// Free up space on this device, the link card's Remove or Hide, Report (0.0.4: someone else's message,
-// to the room's owner and admins) and Delete for everyone, each only where it applies. Since 1.0.21,
-// Edit after Reply on your own message (shown off, saying why, once it was edited as often as one
-// may be), Translate after Copy text (Hide translation and Translate to… while one shows), and a
-// poll copies its question and options, and has Close poll for its author, the owner and admins. A
-// secure room has no copy, no task, no files, no reports and no translation (6.3). The design's sheet:
-// mobile.css .sheet, .emoji-row, .cell. It stays until it's gone from the screen, then tells the
-// screen (onClose) and runs the row picked, so what the row opens (a confirm, a sheet, a thread)
-// never meets this one still sliding away (src/ui/present.ts)
 import { useRef, useState } from 'react'
 import { Modal, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -33,13 +21,13 @@ import { COUNT } from '../../../lib/limits'
 import { MAX_EDITED_LINE, editOffer } from '../lib/editRules'
 import { translatable } from '../lib/translateRules'
 import { hide as hideTranslation, picking, translate, translationOf } from '../lib/translate'
-import * as ai from '../../../ai'
+import { snapshot } from '../../../ai/state'
 import { pollOf, pollText } from '../../../lib/polls'
 import * as ballots from '../../../store/ballots'
 import { askClosePoll } from './PollCard'
 
-const QUICK = ['👍', '❤️', '😂', '🎉', '👀', '🙏'] // the design's row
-const TITLE_MAX = 300 // a task's title, as the worker takes it (tasks.js)
+const QUICK = ['👍', '❤️', '😂', '🎉', '👀', '🙏']
+const TITLE_MAX = 300
 
 type Props = {
   room: Room
@@ -47,13 +35,12 @@ type Props = {
   inThread?: boolean
   onClose: () => void
   onReply: (message: any) => void
-  onEdit?: (message: any) => void // 1.0.21: the composer of this list edits it
+  onEdit?: (message: any) => void
   onOpenThread: (rootId: string) => void
   onWho: (messageId: string, emoji: string | null) => void
   onToast: (text: string) => void
 }
 
-// A message's own text, one line, as a task's title
 function titleOf(message: any) {
   const text = codeParts(typeof message.text === 'string' ? message.text : '')
     .map((part) => (part.type === 'text' ? capyAsText(part.text) : part.text))
@@ -116,8 +103,6 @@ export function ActionsSheet(props: Props) {
     run: () => void
   }[] = []
   rows.push({ icon: 'reply', title: t('Reply'), run: () => props.onReply(message) })
-  // 1.0.21: only its author edits it (owners and admins delete, never rewrite); the worker and every
-  // device's apply decide again
   const edit = props.onEdit ? editOffer(room, message, COUNT.editsPerMessage) : null
   if (edit) {
     rows.push({
@@ -160,8 +145,7 @@ export function ActionsSheet(props: Props) {
       run: () => Clipboard.setStringAsync(message.text).then(() => props.onToast(t('Copied')))
     })
   }
-  // 1.0.21: translated on this phone, shown under the text, never sent or kept
-  if (translatable(room, message, ai.snapshot().available)) {
+  if (translatable(room, message, snapshot().available)) {
     if (translationOf(room.id, message)) {
       rows.push({
         icon: 'languages',
@@ -271,7 +255,6 @@ export function ActionsSheet(props: Props) {
     rows.push({
       icon: 'trash',
       title: t('Delete for everyone'),
-      // only a sealed message has a key of its own to destroy (9.2); an older one is hidden (P34)
       sub: message.sealed ? t('Its key is destroyed on every device') : undefined,
       danger: true,
       run: async () => {
@@ -285,7 +268,6 @@ export function ActionsSheet(props: Props) {
                 : t('You’re a moderator here, so you can delete anyone’s message.')
           )
         }
-        // 1.0.21: what a deleted poll leaves (its votes are signed records of their own)
         if (poll) {
           notes.push(
             t(
@@ -424,7 +406,6 @@ export function ActionsSheet(props: Props) {
   )
 }
 
-// A photo of the message onto the clipboard: the full one when this phone has it, its preview else
 async function copyImage(roomId: string, message: any, index: number) {
   try {
     const state = shown.get(roomId + '/' + message.id)

@@ -1,13 +1,3 @@
-// Audio & video, the desktop's views/settings/media.js as a phone has it (spec §2: one sound route
-// and a camera flip instead of device menus): the microphone's test (its level, from the media
-// area's preview), and where a call's camera and sound go. 1.0.17: the voice filter left Capy (a
-// product of its own), so voice messages and calls go as the microphone hears them, and nothing
-// here sends the worker 'voice-filter' or 'voice-try' (a 1.0.17 worker answers neither). Each part
-// says so when this build can't do it yet. 1.0.20 (background-effects.md §8a): Background in calls,
-// the call area's Background sheet (call/parts/BackgroundSheet.tsx) with Add allowed; this page
-// opens no camera, so the sheet's foot says where the pick shows (the lobby). 0.0.11
-// (handset-mode.md §1): In calls · Handset mode, on by default, or Not available on a phone with no
-// proximity sensor, as the native module says.
 import { useCallback, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { useFocusEffect } from '@react-navigation/native'
@@ -21,7 +11,6 @@ import { BackgroundSheet } from '../call/parts/BackgroundSheet'
 import { Note, Page } from './parts/Page'
 import { SwitchCell } from './Notifications'
 
-// Handset mode's subtitle, which its switch reads as its hint too (handset-mode.md §5)
 const handsetWords = () =>
   t(
     'Held to your ear, the call goes to the earpiece and the screen turns off. Away from it, the sound goes back to what you picked.'
@@ -36,7 +25,6 @@ export default function Media() {
   const pick = background.usePick()
   const [backdropSheet, setBackdropSheet] = useState(false)
   const backdrop = background.supported()
-  // 0.0.11: whether this phone has a proximity sensor, as the native module says (null until then)
   const sensor = useHasProximity()
 
   const stopTest = useCallback(() => {
@@ -45,7 +33,6 @@ export default function Media() {
     setTesting(false)
     setLevel(0)
   }, [])
-  // Leaving the page stops the microphone
   useFocusEffect(useCallback(() => () => stopTest(), [stopTest]))
 
   async function testMic() {
@@ -112,7 +99,6 @@ export default function Media() {
 
       <GroupHeader>{t('Camera')}</GroupHeader>
       <Note>{t('Calls start with the front camera; flip it in the call.')}</Note>
-      {/* blur or a picture behind you, in calls only; a phone that can't run it says so */}
       <Group>
         {backdrop ? (
           <Cell
@@ -138,9 +124,6 @@ export default function Media() {
           'Blurs your room or puts a picture behind you, on this phone, before your picture goes out. It can miss what you hold or what’s close to you. Calls only: photos and video messages go as the camera sees them.'
         )}
       </Note>
-      {/* 0.0.11: held to the ear, the earpiece and the screen off (handset-mode.md §1). Shown once
-          the native module said whether this phone has the sensor; a build without handset mode
-          shows nothing of it */}
       {handsetBuild() && sensor !== null ? (
         <>
           <GroupHeader>{t('In calls')}</GroupHeader>

@@ -1,9 +1,3 @@
-// Network, the desktop's views/settings/network.js on a phone: what this phone's DHT node sees of
-// the peer-to-peer network (workers/lib/network.js): a status (Connected, Limited, Offline, or
-// Checking while it joins), the peers it's connected to and its local UDP port, "Test again"
-// (a few DHT nodes pinged), then its IP address and keys, each masked until shown. While the page
-// is open the worker pushes what changes ('watch-network', then 'unwatch-network'). Nothing here
-// leaves the phone: Copy only writes the clipboard, on a tap.
 import { useCallback, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { useFocusEffect } from '@react-navigation/native'
@@ -33,7 +27,6 @@ type Net = {
 const text = (value: unknown, max: number) => (typeof value === 'string' ? value.slice(0, max) : '')
 const num = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null)
 
-// What the worker says, every field as the type it should be (the desktop's cleanNet)
 function cleanNet(message: any): Net | null {
   if (!message || typeof message !== 'object') return null
   const peers = num(message.peers)
@@ -54,7 +47,6 @@ function cleanNet(message: any): Net | null {
   }
 }
 
-// The words for what the worker says (the desktop's stateOf)
 function stateOf(net: Net | null) {
   switch (net?.status) {
     case 'open':
@@ -93,7 +85,6 @@ function stateOf(net: Net | null) {
         tone: 'checking',
         title: t('Checking'),
         pill: t('Joining the network'),
-        // no time promised: nothing measures how long it takes (P10)
         line: t('Joining the network')
       }
   }
@@ -106,7 +97,6 @@ function natName(nat: string) {
   return t('Not known yet')
 }
 
-// A key in groups of four; an address as it is; the mask as long as what it hides
 const spaced = (id: string, value: string) =>
   id === 'ip' ? value : (value.match(/.{1,4}/g) || []).join(' ')
 const maskOf = (value: string) => value.replace(/[^\s.]/g, '•')
@@ -132,7 +122,6 @@ export default function Network() {
     if (message.request === 'test-network') finish()
   })
 
-  // Pushed while the page is open; the revealed values hide again once you leave
   useFocusEffect(
     useCallback(() => {
       bus.send({ type: 'watch-network' })
@@ -221,7 +210,6 @@ export default function Network() {
     }
   ]
 
-  // What Copy details puts on the clipboard: every row unmasked, for someone helping you
   function details() {
     const known = (value: unknown) =>
       value === null || value === undefined || value === '' ? t('Not known yet') : String(value)

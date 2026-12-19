@@ -1,20 +1,4 @@
-// Android: nothing of Capy goes into a backup. Auto Backup (on by default, `allowBackup="true"` with
-// no rules) uploads the app's files folder to the person's Google Drive while the app's data stays
-// under 25 MB, and that folder holds the worker's storage (`files/app-storage`, the rooms'
-// `files/pear-runtime/corestore`) and the words file (`app-storage/identity-mnemonic.sealed` since
-// 0.0.3, sealed by the Keystore; `identity-mnemonic.txt` before), and the
-// settings file with the drafts. So:
-//  - `android:allowBackup="false"`: no cloud backup and no `adb backup` (Android 11 and earlier);
-//  - `android:fullBackupContent`: the same, as rules that exclude every domain, for a system that
-//    reads the rules all the same;
-//  - `android:dataExtractionRules` (Android 12 and later, where allowBackup="false" no longer stops
-//    a device-to-device transfer): every domain excluded from the cloud backup and from the
-//    transfer to a new phone.
-// `tools:replace` keeps a library's manifest from bringing any of them back in the merge. The
-// identity comes back to a new phone from the 24 words or a link from another device, never from a
-// backup. Sources: Android's "Back up user data with Auto Backup" and "Behavior changes: apps
-// targeting Android 12" (data extraction rules), Expo's config plugins (withAndroidManifest,
-// withDangerousMod). scripts/check-backup.js fails `npm test` if any of it goes.
+// Auto Backup would upload the worker's storage and the sealed words; Android 12+ transfers ignore allowBackup
 const fs = require('fs')
 const path = require('path')
 const { AndroidConfig, withAndroidManifest, withDangerousMod } = require('expo/config-plugins')

@@ -1,16 +1,8 @@
 /* global __DEV__ */
-// Dev builds only: a press with no tap. A simulator can't be tapped from a script on this Mac (no
-// accessibility access for one), so the kit's controls a check needs (Button, IconButton,
-// ChoiceRow, the keypad, a Settings row) put their press under what VoiceOver says of them while
-// they're on screen, and the dev link capy://dev/press?label=<that>&nth=<n> presses the last one
-// (or the nth from the last) that is mounted and on (src/navigation/Navigator.tsx useDevLinks).
-// Release builds register nothing, and dev links don't run there.
 import { useEffect, useRef } from 'react'
 
 const handlers = new Map<string, (() => void)[]>()
 
-// Registers onPress under label while the component is mounted; a control that is off (no
-// onPress, disabled) registers nothing
 export function useDevPress(label: string | undefined, onPress: (() => void) | undefined | null) {
   const latest = useRef(onPress)
   latest.current = onPress
@@ -30,7 +22,6 @@ export function useDevPress(label: string | undefined, onPress: (() => void) | u
   }, [label, on])
 }
 
-// Presses the nth (0: the last mounted) control under label; false when there is none
 export function devPress(label: string, nth = 0) {
   if (!__DEV__) return false
   const list = handlers.get(label) ?? []
@@ -43,9 +34,6 @@ export function devPress(label: string, nth = 0) {
   return true
 }
 
-// A finger faster than any script's taps (0.0.2: the "+" menu opened again while it slid away):
-// presses each of labels in turn, `every` ms apart, `times` rounds; a label not on screen at its
-// turn is skipped. Resolves with how many presses landed
 export function devPresses(labels: string[], times = 1, every = 150): Promise<number> {
   if (!__DEV__ || labels.length === 0) return Promise.resolve(0)
   let landed = 0

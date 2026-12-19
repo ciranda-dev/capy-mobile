@@ -1,12 +1,3 @@
-// A person's tile on the stage (mobile.css .tile, desktop call.js buildTile): their camera filling
-// it, or their face with their voice's level as a ring round it; the green border while their own
-// voice detector hears them; their name (yours "(you)", with the mic off when you're muted); the
-// signal of this phone's link to them; a raised hand with its place in line. A tap holds the tile
-// on the stage; for the room's owner or an admin a long press offers mute, lower hand, remove.
-// 0.0.4 item 7: your camera on but giving no frames shows your face and says so (restarting, then
-// "Camera not sending"), never a blank picture. 1.0.20: your tile also says what the background
-// effect is doing (EffectPill), and once it stopped and took your camera off for the others, says
-// that nothing went out without it and how to go on (the bar's Camera, which turns it on without)
 import { memo, useSyncExternalStore } from 'react'
 import {
   ActivityIndicator,
@@ -19,7 +10,7 @@ import { useTheme } from '../../../theme/theme'
 import { Avatar, Icon, T } from '../../../ui'
 import { t, lang } from '../../../i18n'
 import { media } from '../media'
-import { levelSignal, state as session } from '../state/session'
+import { levelSignal, levels } from '../state/callMedia'
 import { signalLabel } from '../lib/connection'
 import { Signal } from './Signal'
 import { stage } from './colors'
@@ -29,7 +20,6 @@ import * as perf from '../../../lib/perf'
 
 export type TileSize = 'grid' | 'strip' | 'pip'
 
-// 1st, 2nd (desktop call.js ordinal): the English suffixes are English only
 function ordinal(n: number) {
   if (lang === 'ar') return String(n)
   if (lang !== 'en') return n + 'º'
@@ -59,10 +49,8 @@ export const Tile = memo(function Tile({
   const theme = useTheme()
   const name = labelOf(person)
   const shown = person.me ? t('{name} (you)', { name }) : name
-  // your camera on and no picture from it: the tile is a voice tile that says so
   const picture = person.me && person.video ? person.picture : undefined
   const video = person.video && !picture
-  // the note under your face: the camera restarting or not sending, or the effect that stopped it
   const note: Note | undefined =
     picture ?? (person.me && !person.video && person.effectStopped ? 'effect' : undefined)
   const face = size === 'grid' ? 64 : size === 'pip' ? 34 : 34
@@ -232,13 +220,9 @@ export const Tile = memo(function Tile({
 })
 
 type Note = 'restarting' | 'stalled' | 'effect'
-// 1.0.20 (spec §8d): fail closed is what lets it say "Nothing went out without it"
 const EFFECT_LINE =
   'The background effect couldn’t keep up on this phone. Nothing went out without it. Turn the camera on to go on without it.'
 
-// Under your face on a large tile: the camera starting again by itself, or not sending at all, or
-// turned off because the background effect couldn't keep up, and what to do then (the bar's Camera
-// button). No number, no picture that isn't there
 function PictureNote({ picture }: { picture: Note }) {
   return (
     <View
@@ -279,10 +263,9 @@ function PictureNote({ picture }: { picture: Note }) {
   )
 }
 
-// The face, and the voice's level as the ring round it (desktop: --level on the tile)
 function Face({ person, size }: { person: Person; size: number }) {
   const level = useSyncExternalStore(levelSignal.subscribe, () =>
-    Math.round((session.levels.get(person.me ? 'me' : person.key) || 0) * 10)
+    Math.round((levels.get(person.me ? 'me' : person.key) || 0) * 10)
   )
   const ring = size >= 60 ? 5 + Math.min(4, level / 2) : 3 + Math.min(3, level / 3)
   return (

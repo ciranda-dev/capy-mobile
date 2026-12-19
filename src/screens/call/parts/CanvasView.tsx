@@ -1,8 +1,3 @@
-// The call's canvas drawn on a phone, view only (the phone's M9·c; the desktop's canvas/draw.js and
-// model.js geometry, without the editing): shapes, stickies, cards, lanes, frames, text, the system
-// design pieces, arrows that stay attached and pen strokes, in the board's own colours. It shows
-// the leader's view while someone leads ("Following Ana"), else the whole board; pinch, double-tap
-// and drag zoom and pan here only (ZoomBox). Nothing is drawn, moved or sent from the phone.
 import { useState } from 'react'
 import { View } from 'react-native'
 import Svg, { Ellipse, G, Path, Polygon, Rect, Text as SvgText } from 'react-native-svg'
@@ -112,7 +107,6 @@ function penPath(points: number[][]) {
   return d + ` L${last[0]} ${last[1]}`
 }
 
-// Text wrapped to a width, by an estimate of the font's average letter (no measuring on a phone)
 function wrap(text: string, font: number, width: number) {
   const per = Math.max(1, Math.floor(width / (font * 0.55)))
   const out: string[] = []
@@ -418,7 +412,6 @@ function Element({ data, all }: { data: any; all: Map<string, any> }) {
   }
 }
 
-// What the phone shows of the board: the leader's view, else every element
 function viewBoxOf(list: [string, any][], lead: canvas.View | null): canvas.View {
   if (lead) return lead
   let minX = Infinity
@@ -450,7 +443,7 @@ export function CanvasView({
 }: {
   roomId: string
   corner?: React.ReactNode
-  people: string // "Ana +2", who is on it
+  people: string
 }) {
   canvas.signal.use()
   const [size, setSize] = useState({ width: 1, height: 1 })

@@ -1,13 +1,4 @@
-// The keyboard on Android (src/ui/keyboard.ts useKeyboardLift). Edge to edge (React Native 0.83's
-// edgeToEdgeEnabled; Android 15 and later enforce it) the activity's window no longer resizes for
-// the keyboard, and React Native says the keyboard's height once, in keyboardDidShow, to a
-// JavaScript thread that may be busy: a screen that pads itself by that height in JavaScript sits
-// under the keyboard until JavaScript gets to it (on a phone catching up with its rooms, seconds),
-// and keeps a height read mid-way for as long as the keyboard stays. Here Android itself does what
-// adjustResize used to: while a screen asks for it, the app's content ends where the keyboard
-// begins, from the window's own insets each time they change, so React Native lays the screen out
-// above the keyboard as it opens, on the UI thread, whatever JavaScript is doing. A Modal is a
-// window of its own and keeps its own padding (ui/Chrome.tsx Sheet).
+// edge to edge the window no longer resizes for the keyboard, so the content's bottom follows the IME inset here
 package dev.ciranda.capy.keyboard
 
 import android.app.Activity
@@ -21,8 +12,6 @@ class CapyKeyboardModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("CapyKeyboard")
 
-    // on: the app's content ends where the keyboard begins; off: it runs to the screen's bottom,
-    // under the keyboard, as before
     Function("lift") { on: Boolean ->
       wanted = on
       val activity = appContext.currentActivity ?: return@Function false
@@ -30,7 +19,6 @@ class CapyKeyboardModule : Module() {
       true
     }
 
-    // A new activity's content (the old one went with its views) gets what the screens asked for
     OnActivityEntersForeground {
       val activity = appContext.currentActivity ?: return@OnActivityEntersForeground
       activity.runOnUiThread { apply(activity) }
@@ -40,7 +28,6 @@ class CapyKeyboardModule : Module() {
   private fun apply(activity: Activity) {
     val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
     if (wanted) {
-      // The insets go on to the views inside unchanged: only the content's own bottom moves
       ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
         val ime = WindowInsetsCompat.Type.ime()
         val keyboard = if (insets.isVisible(ime)) insets.getInsets(ime).bottom else 0
@@ -59,7 +46,6 @@ class CapyKeyboardModule : Module() {
   }
 
   companion object {
-    // What the screens asked for, kept for an activity that comes after
     @Volatile private var wanted = false
   }
 }

@@ -1,10 +1,3 @@
-// Writing to the Capy team (9.7), the desktop's views/feedback/report.js as a page: feedback, a bug
-// report or an error report, shown exactly as it will be sent. The page asks the worker for the
-// report ('feedback-preview', redacted there with what the phone knows) and shows its JSON, so the
-// person sees every field and can take the screenshot or the diagnostics out before sending.
-// Nothing goes until they tap Send ('feedback-send' → 'feedback-sent'). A bug's screenshot is one
-// they took and pick from their photos (a phone's app can't capture its own screen without a
-// module outside the template), made a JPEG of at most 1 MB here, as the worker takes it.
 import { useEffect, useRef, useState } from 'react'
 import { Image, TextInput, View } from 'react-native'
 import { useNavigation, useRoute } from '@react-navigation/native'
@@ -43,7 +36,6 @@ const KINDS: Record<Kind, { title: () => string; sub: () => string; diagnostics:
 }
 const MAX_SHOT = 1024 * 1024
 
-// The report's JSON as a person reads it: a screenshot is shown above, so here it's its size
 function shown(report: any) {
   if (!report?.screenshot) return report
   const kb = Math.round((String(report.screenshot.data || '').length * 0.75) / 1000)
@@ -53,7 +45,6 @@ function shown(report: any) {
 async function pickShot(): Promise<Shot | null> {
   const picker = require('expo-image-picker') as typeof import('expo-image-picker')
   const manipulator = require('expo-image-manipulator') as typeof import('expo-image-manipulator')
-  // the photos open one picker at a time, and a failure says so in Capy's words (lib/picking.ts)
   const result = await opened(
     'photo picker',
     () => picker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 }),
@@ -113,8 +104,6 @@ export default function Report() {
   bus.useWorker('feedback-preview', (message) => {
     const now = current.current
     if (!now || message.ref !== now.ref) return
-    // The worker adds the network as it is now; Send carries that one back, so what's sealed is
-    // what this shows
     const network = message.report?.diagnostics?.network
     if (network && now.report.diagnostics) now.report.diagnostics.network = network
     setPreview(JSON.stringify(shown(message.report), null, 2))
@@ -126,7 +115,6 @@ export default function Report() {
     setSending(false)
   })
 
-  // The report as this page would send it; the worker answers with what it will seal
   useEffect(() => {
     if (timer.current) clearTimeout(timer.current)
     timer.current = setTimeout(() => {

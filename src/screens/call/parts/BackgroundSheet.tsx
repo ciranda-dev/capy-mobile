@@ -1,12 +1,3 @@
-// The Background sheet (1.0.20, design-1.0.20/background-effects.md §8b), one for the lobby, the
-// call's More and Settings → Audio & video (settings/Media.tsx imports it from here): built as
-// ui/Menu.tsx's MenuSheet is, its title, the rows Off · Light blur · Strong blur with the check of
-// the one in use and a drawn swatch (a still illustration, never the camera: a live one per row
-// would run the model once more per frame), then PICTURE and a strip of the four bundled pictures,
-// your own (up to 3, each with its ×) and "Add your picture…" (never in a secure room's lobby or
-// call: Settings is where it's added). A pick applies at once and the sheet stays, so the self view
-// above shows it; the note says what the effect can't promise. Your own pictures stay on this
-// phone (media/background.ts): the tiles read them from the app's documents, nothing else does.
 import { useEffect, useState } from 'react'
 import { Image, Pressable, ScrollView, View } from 'react-native'
 import Svg, {
@@ -26,7 +17,7 @@ import * as background from '../../../media/background'
 import type { BackgroundPick } from '../../../media/background'
 
 const TILE = { width: 96, height: 60, radius: 12 }
-const RING = 2 // the picked tile's accent ring, 2 from its edge (the focus ring's look)
+const RING = 2
 
 export function BackgroundSheet({
   visible,
@@ -38,15 +29,14 @@ export function BackgroundSheet({
 }: {
   visible: boolean
   onClose: () => void
-  camera?: boolean // the lobby's or the call's camera is on, so the self view shows the pick
-  secure?: boolean // a secure room's lobby or call: no "Add your picture…"
-  inSettings?: boolean // Settings → Audio & video: no self view there; the foot says where it shows
-  onPick?: (pick: BackgroundPick) => void // the person picked (a row, a tile, a picture added)
+  camera?: boolean
+  secure?: boolean
+  inSettings?: boolean
+  onPick?: (pick: BackgroundPick) => void
 }) {
   const theme = useTheme()
   const pick = background.usePick()
   const own = background.useOwnPictures()
-  // the modes this session's check found too slow (picking one again measures again, §10.2)
   const slow = {
     light: background.useTooSlow('light') !== null,
     strong: background.useTooSlow('strong') !== null,
@@ -68,7 +58,6 @@ export function BackgroundSheet({
     setProblem(null)
     setAdding(true)
     try {
-      // the photo library only (no camera); the new picture is kept and picked by background.ts
       if ((await background.addOwnPicture()) === 'added') onPick?.(background.getPick())
     } catch (err) {
       setProblem(
@@ -115,7 +104,6 @@ export function BackgroundSheet({
         icon={<Swatch blur={2} />}
       />
 
-      {/* PICTURE (.gh's look, at the rows' inset) */}
       <View style={{ paddingHorizontal: 12, marginTop: 12, marginBottom: 2, gap: 1 }}>
         <T
           size={12}
@@ -168,7 +156,6 @@ export function BackgroundSheet({
           {problem}
         </T>
       ) : null}
-      {/* what it can't promise; while the camera is off, how to see the pick */}
       <T
         size={13}
         lineHeight={18}
@@ -194,8 +181,6 @@ export function BackgroundSheet({
   )
 }
 
-// A picture to pick, 96×60 (radius 12), the picked one ringed in the accent; never mirrored and
-// never tinted by the theme (it is the thing itself). Your own carries its × at the top end
 function PictureTile({
   label,
   source,
@@ -249,7 +234,6 @@ function PictureTile({
   )
 }
 
-// × (22, at the tile's top end): removed at once, no confirm; the one in use sets Background to Off
 function RemoveBadge({ label, onPress }: { label: string; onPress: () => void }) {
   const theme = useTheme()
   useDevPress(label, onPress)
@@ -278,7 +262,6 @@ function RemoveBadge({ label, onPress }: { label: string; onPress: () => void })
   )
 }
 
-// "Add your picture…": dashed, the plus glyph; off while the photo library is up
 function AddTile({ busy, onPress }: { busy: boolean; onPress: () => void }) {
   const theme = useTheme()
   const label = t('Add your picture…')
@@ -309,8 +292,6 @@ function AddTile({ busy, onPress }: { busy: boolean; onPress: () => void }) {
   )
 }
 
-// The rows' swatch, 44×28 (the mockup's .swatch): a dim room with two windows and a person in
-// front; the windows sharp (Off), soft (Light blur) or softer (Strong blur). Drawn, never the camera
 const ROOM = ['#4a4462', '#2b273d']
 const WINDOWS = [
   { x: 4, y: 6.5, color: '#6b6388' },
@@ -320,7 +301,6 @@ const PERSON = '#d7c3b4'
 
 function Swatch({ blur }: { blur: 0 | 1 | 2 }) {
   const theme = useTheme()
-  // a soft window is a radial fade over a larger box: its core solid, its edge gone
   const soft = blur === 1 ? { grow: 2, core: 0.5, peak: 1 } : { grow: 4, core: 0.15, peak: 0.85 }
   return (
     <View

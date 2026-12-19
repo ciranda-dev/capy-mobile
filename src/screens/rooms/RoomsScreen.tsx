@@ -1,9 +1,3 @@
-// B1 · Rooms, the Rooms tab's root (the desktop's sidebar, chat/sidebar.js): your avatar (your
-// status), the privacy screen's eye (iOS; Android has it in Settings), the QR button to join, + for a
-// new room (iOS; a FAB on Android); the search; the update strip (settings' update.ts), back from
-// the background the catching-up strip (G5), and the reminder card (NudgeCard, 0.0.4); then the rooms: pinned first, then by latest activity
-// (store/rooms roomOrder), the join that waits where its room will land, and "N people online" at
-// the end. No room yet: G1. A row's long press opens its menu (RowMenu).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppState, FlatList, Pressable, TextInput, View } from 'react-native'
 import { useIsFocused, useNavigation } from '@react-navigation/native'
@@ -25,15 +19,15 @@ import { fonts } from '../../theme/tokens'
 import { t } from '../../i18n'
 import { useMe } from '../../store/me'
 import {
-  isPinnedRoom,
   peersOnline,
   stillWaiting,
   useJoining,
-  useListedRooms,
   useRevision,
   cancelJoin,
   type Room
 } from '../../store/rooms'
+import { isPinnedRoom } from '../../store/roomPrefs'
+import { useListedRooms } from '../../store/roomList'
 import { usePref, set as setPref } from '../settings/prefs'
 import { useSharing } from '../../store/sharing'
 import { toast } from '../call/state/toast'
@@ -48,7 +42,7 @@ import { AskCards } from '../settings/AskCards'
 import { StatusSheet } from '../settings/StatusSheet'
 import { useStatus } from '../settings/status'
 
-const TICK_MS = 15 * 1000 // how often the times in the list are written again
+const TICK_MS = 15 * 1000
 
 type Item = { kind: 'room'; room: Room } | { kind: 'joining' }
 
@@ -56,12 +50,10 @@ export function RoomsScreen() {
   const theme = useTheme()
   const navigation = useNavigation<any>()
   const { me, state } = useMe()
-  // under a chat, the list draws nothing until it shows again (store/rooms useRevision)
   const held = !useIsFocused()
   const revision = useRevision(held)
   const all = useListedRooms(held)
   const joining = useJoining(held)
-  // 0.0.4 item 6: held on while you share your screen
   const own = usePref('privacyScreen')
   const sharing = useSharing()
   const hidden = own || sharing
@@ -72,7 +64,6 @@ export function RoomsScreen() {
   const now = useClock()
 
   const rooms = useMemo(() => matching(all, query), [all, query])
-  // The join that waits goes after the pinned rooms, where its room will land (desktop rowsOf)
   const items = useMemo<Item[]>(() => {
     const list: Item[] = rooms.map((room) => ({ kind: 'room', room }))
     if (!joining || query) return list
@@ -93,7 +84,6 @@ export function RoomsScreen() {
   const header = (
     <View>
       <LargeTitle>{t('Rooms')}</LargeTitle>
-      {/* 1.0.12: a device waiting to be added, a PIN reset to approve (the list's own inset) */}
       <View style={{ marginHorizontal: empty ? 0 : -8 }}>
         <AskCards />
       </View>
@@ -101,7 +91,6 @@ export function RoomsScreen() {
       <UpdateStrip />
       <CatchingUp />
       <KeepOpen />
-      {/* 0.0.4 (item 16): save the words, Lock Capy, Add a device, one quiet card at a time */}
       <NudgeCard />
     </View>
   )
@@ -165,7 +154,6 @@ export function RoomsScreen() {
         }
       />
       {empty && state !== 'ready' ? (
-        // a linked device's account opening again at a start (its rooms come once it has)
         <View style={{ flex: 1 }}>
           {header}
           <EmptyState title={t('Opening your account here…')} />
@@ -219,7 +207,6 @@ export function RoomsScreen() {
             ) : null
           }
           ListFooterComponent={<OnlineLine held={held} />}
-          // "N people online" at the foot of the screen when the rooms don't fill it (the design)
           ListFooterComponentStyle={{ flexGrow: 1, justifyContent: 'flex-end' }}
           contentContainerStyle={{
             flexGrow: 1,
@@ -257,7 +244,6 @@ export function RoomsScreen() {
   )
 }
 
-// Rooms whose name, or one of whose people's names, has the words typed (desktop matchingRooms)
 function matching(rooms: Room[], query: string) {
   const words = query.trim().toLowerCase()
   if (!words) return rooms
@@ -268,8 +254,6 @@ function matching(rooms: Room[], query: string) {
   )
 }
 
-// The clock the list's times are written against: "now" becomes the time, today's times become
-// Yesterday…, every 15 s and when Capy comes back to the front
 function useClock() {
   const [now, setNow] = useState(Date.now())
   useEffect(() => {
@@ -285,7 +269,6 @@ function useClock() {
   return now
 }
 
-// mobile.css .search: 40 high and 12 round on iOS, a 52 high pill on Android
 function SearchField({ value, onChange }: { value: string; onChange: (text: string) => void }) {
   const theme = useTheme()
   const input = useRef<TextInput>(null)
@@ -340,8 +323,6 @@ function SearchField({ value, onChange }: { value: string; onChange: (text: stri
   )
 }
 
-// The join that waits (13.19): a spinner, then a clock once it has waited 10 minutes; Cancel calls
-// it off (the worker leaves nothing of it), a tap opens the wait (G3)
 function JoiningRow({ onOpen }: { onOpen: () => void }) {
   const theme = useTheme()
   const still = stillWaiting()
@@ -388,7 +369,6 @@ function JoiningRow({ onOpen }: { onOpen: () => void }) {
   )
 }
 
-// "4 people online": the people of your rooms online now, other than you (desktop onlineText)
 function OnlineLine({ held }: { held: boolean }) {
   useRevision(held)
   const count = peersOnline()

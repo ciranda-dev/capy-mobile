@@ -1,32 +1,24 @@
-// What the AI finds in a call after it (the desktop's renderer/js/found.js, 11.13 decisions and tasks,
-// 11.22 questions nobody answered), on this phone: the LLM reads the call's transcript (index.ts
-// detect → the worklet's `detect`) and gives back only what the transcript supports, each with the
-// line it comes from (capy-worker lib/ground.js). Nothing here is a record: a suggestion stays on
-// this phone until its person adds it with a tap, and then it is written the way a decision or task
-// they typed would be (`add-found-decision`, `add-found-task`, `keep-question`). A phone never looks
-// while a call goes on (no LLM in a call), so there is no live look and no agenda follow here. Kept
-// per identity in this phone's settings, the last KEPT calls; nothing in a secure room.
 import { useSyncExternalStore } from 'react'
 import * as bus from '../worker/bus'
 import * as settings from '../store/settings'
 import { getMe } from '../store/me'
 import { getRoom } from '../store/rooms'
 import { t } from '../i18n'
-import * as ai from './index'
+import { detect } from './jobs'
 
-const KEPT = 40 // calls whose findings stay on this phone
-const STORE = 'aiFound' // identity key -> call id -> what was found
+const KEPT = 40
+const STORE = 'aiFound'
 
 export type Item = {
   id: string
   kind: 'decision' | 'task' | 'question'
   momentMs: number
-  text?: string // a decision
-  title?: string // a task
+  text?: string
+  title?: string
   owner?: string | null
   due?: string | null
   day?: string | null
-  question?: string // a question
+  question?: string
   quote?: string
   status?: 'added' | 'made' | 'kept' | 'present' | 'dismissed'
   pending?: 'decision' | 'task' | 'kept'
@@ -36,7 +28,7 @@ export type Found = {
   roomId: string
   decisions: Item[]
   tasks: Item[]
-  questions: Item[] | null // null until they were looked for
+  questions: Item[] | null
   scanned: boolean
   scanning: boolean
   error: string
@@ -64,7 +56,6 @@ export function useFound(callId: string) {
   return stateOf(callId)
 }
 
-// kind: 'findings' | 'questions': whether this phone does it by itself after a call (Settings)
 export function enabled(kind: 'findings' | 'questions') {
   return settings.get(kind === 'findings' ? 'suggestFindings' : 'suggestQuestions') !== false
 }
@@ -89,8 +80,6 @@ export function stateOf(callId: string): Found {
   }
   return state
 }
-
-// ---- What the transcript says, as the worklet wants it
 
 export type Entry = { key: string; name: string; startMs: number; text: string }
 
@@ -128,7 +117,6 @@ function hash(text: string) {
   return (h >>> 0).toString(36)
 }
 
-// The day a call began on this phone's clock, YYYY-MM-DD (a call id starts with its time in ms)
 function callDay(callId: string) {
   const ms = Number(String(callId).slice(0, 15))
   if (!Number.isFinite(ms) || ms <= 0) return ''
@@ -141,7 +129,6 @@ function stamp(kind: Item['kind'], item: any, words: unknown): Item {
   return { ...item, id: kind + ':' + item.momentMs + ':' + hash(norm(words)), kind }
 }
 
-// What is there already for this call: the moments marked in it, its tasks, and what was offered
 function knownOf(state: Found, { marks = [], tasks = [] }: { marks?: any[]; tasks?: any[] }) {
   return {
     decisions: [
@@ -167,15 +154,12 @@ function take(state: Found, result: any) {
   }
 }
 
-// ---- After the call: the whole transcript, one kind after the other (after-call.ts)
-
 export type KindEvent = {
   kind: 'findings' | 'questions'
   phase: 'start' | 'progress' | 'done'
   counts: { done: number; total: number } | null
 }
 
-// Resolves true when it looked, false when it couldn't (the state's error says why), 'cancelled'
 export async function scan(
   roomId: string,
   callId: string,
@@ -207,7 +191,7 @@ export async function scan(
     if (entries.length === 0) throw new Error('Nothing in this call was transcribed')
     for (const kind of kinds) {
       onKind?.({ kind, phase: 'start', counts: null })
-      const job = ai.detect(
+      const job = detect(
         kind,
         { entries, people, known: knownOf(state, { marks, tasks }), day: callDay(callId) },
         { onProgress: (_, counts) => onKind?.({ kind, phase: 'progress', counts }) }
@@ -242,7 +226,6 @@ export function cancelScan(callId: string) {
   jobs.get(callId)?.cancel()
 }
 
-// What was found and is still offered (a dismissed one is gone)
 export function countOf(callId: string) {
   const state = states.get(callId)
   const kept = (list: Item[] | null | undefined) =>
@@ -254,7 +237,6 @@ export function countOf(callId: string) {
   }
 }
 
-// The suggestions as the notes show them: what the room has already reads 'present'
 export function suggestions(
   callId: string,
   { marks = [], tasks = [] }: { marks?: any[]; tasks?: any[] }
@@ -289,8 +271,6 @@ export function suggestions(
       : null
   }
 }
-
-// ---- A tap: the room gets it the way a decision or task typed in would be
 
 function ask(callId: string, item: Item, pending: Item['pending'], type: string, fields: object) {
   const state = stateOf(callId)
@@ -376,8 +356,6 @@ bus.on((message) => {
   }
 })
 
-// ---- Kept on this phone, per identity
-
 function all(): Record<string, Record<string, any>> {
   const value = settings.get(STORE)
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
@@ -416,7 +394,6 @@ function restore(callId: string): Found {
   return state
 }
 
-// Log out and erase: what this phone kept of the identity goes
 export function forgetIdentity(key: string) {
   const rest = { ...all() }
   delete rest[key]
@@ -430,7 +407,6 @@ export function forgetRoom(roomId: string) {
   changed()
 }
 
-// The words a suggestion's error says, for the notes
 export function errorText(state: Found) {
   return state.error ? t(state.error) : ''
 }

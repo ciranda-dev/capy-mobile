@@ -1,8 +1,3 @@
-// C6: the call's transcript so far (desktop call.js renderTranscript and the notes' transcriptView):
-// each person's own device transcribes only their own voice, so each line is labelled by who said
-// it without guessing. A stretch someone's detector heard but nobody transcribed says how long they
-// spoke; the decisions and tasks marked in the call sit among the lines at their moment (marked
-// from the bar's More, which stays under the panel; 0.0.3 item 13).
 import { useEffect, useRef } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
@@ -19,7 +14,7 @@ type Mark = session.Mark
 
 type Row = { kind: 'line'; segment: Segment } | { kind: 'mark'; mark: Mark }
 
-const SHOWN = 80 // the latest lines the tab holds, as the desktop's
+const SHOWN = 80
 
 export function TranscriptTab({ roomId }: { roomId: string }) {
   const theme = useTheme()
@@ -79,7 +74,6 @@ export function TranscriptTab({ roomId }: { roomId: string }) {
   )
 }
 
-// Who transcribes in this call, as far as their lines say, and whether this phone does
 function transcriberLine(names: string[], mine: boolean) {
   if (mine) return t('Your voice is transcribed on this phone.')
   if (names.length === 0) {

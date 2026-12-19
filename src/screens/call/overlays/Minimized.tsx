@@ -1,8 +1,3 @@
-// C7: the call goes on while you read (the desktop's call in the sidebar, call.js renderDock): a
-// green "Back to call · Sprint review 12:08" strip under the status bar, which pushes the screens
-// down (a `banner`), and a draggable tile of whoever talks (an `overlay`). Either one goes back to
-// the call. While you share your screen (0.0.4 item 6) the strip says so under it, with Stop. The call keeps running across apps and the lock button (the media area's audio mode /
-// foreground service, Settings' keepCallInBackground).
 import { useMemo, useRef, useState } from 'react'
 import { Animated, PanResponder, Pressable, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -11,10 +6,11 @@ import { Icon, T } from '../../../ui'
 import { t } from '../../../i18n'
 import { useRoom } from '../../../store/rooms'
 import * as session from '../state/session'
+import { mediaState, stopShare } from '../state/callMedia'
 import { signal as callsSignal } from '../state/calls'
 import { callPeople } from '../parts/people'
 import { Tile } from '../parts/Tile'
-import { CallClock } from '../Call'
+import { CallClock } from '../parts/CallHeader'
 
 const { state } = session
 
@@ -31,7 +27,7 @@ export function CallBanner() {
   const room = useRoom(state.roomId)
   if (!minimized) return null
   const name = room?.name || t('Room')
-  const sharing = session.mediaState.sharing === 'on'
+  const sharing = mediaState.sharing === 'on'
   return (
     <View
       style={{
@@ -79,7 +75,7 @@ export function CallBanner() {
           <Pressable
             accessibilityRole='button'
             accessibilityLabel={t('Stop sharing your screen')}
-            onPress={session.stopShare}
+            onPress={stopShare}
             hitSlop={7}
             style={({ pressed }) => ({
               height: 30,
@@ -103,7 +99,6 @@ export function CallBanner() {
   )
 }
 
-// The tile, wherever you drag it, against the nearest side
 export function CallPip() {
   const minimized = useMinimized()
   if (!minimized) return null
@@ -141,7 +136,6 @@ function Pip() {
     [side, width, height, insets.top, insets.bottom, drag]
   )
   const people = callPeople(state.roomId)
-  // someone else talking, else someone else, else your other device (15.16), else you
   const shown =
     people.find((person) => !person.me && !person.device && person.speaking) ||
     people.find((person) => !person.me && !person.device) ||

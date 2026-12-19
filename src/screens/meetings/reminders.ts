@@ -1,22 +1,4 @@
-// Meeting reminders (8.1) as a phone can give them: the desktop's schedule/reminders.js rings
-// from a window that keeps running, but a phone suspends Capy in the background (spec §6), so the
-// phone itself schedules a LOCAL notification for each meeting coming up that you haven't said you
-// can't go to, at the moment Settings → Notifications' "Remind me" says (off, at the start, or 5,
-// 10 (the default) or 15 minutes before: the desktop's 'meetingReminder'). It is the one thing that
-// rings with Capy closed, and nothing leaves the phone for it. Every time the list of what's coming
-// up changes (or the setting does), the phone's schedule is made to match: new ones added, moved
-// or cancelled ones taken off. A meeting whose moment is already past but hasn't started yet when
-// the phone first hears of it rings at once, as the desktop's does. A tap opens the meeting
-// (src/notifications.ts routes data.screen). With the privacy screen on, or while you share your
-// screen in a call, a reminder names no meeting and no room.
-// Source: Expo's expo-notifications docs (scheduleNotificationAsync with a DATE trigger,
-// setNotificationChannelAsync, requestPermissionsAsync); the Pear docs don't cover notifications.
-// Android: no exact alarms (Google Play keeps SCHEDULE_EXACT_ALARM for alarm and calendar apps;
-// app.json's android.blockedPermissions keeps it and USE_EXACT_ALARM out of the manifest, whatever a
-// library asks for), so from Android 12 on expo-notifications sets an inexact alarm and a reminder
-// may ring a little late; before 12 an exact one needs no permission. iOS rings on time. The one
-// notification handler (what shows while Capy is in front, and where a tap goes) is the
-// foundation's src/notifications.ts; nothing here sets another.
+// Google Play keeps exact alarms for alarm and calendar apps, so Android 12+ reminders may ring late
 import * as Notifications from 'expo-notifications'
 import { Platform } from 'react-native'
 import { File, Paths } from 'expo-file-system'
@@ -30,12 +12,10 @@ import { isSharing, onSharing } from '../../store/sharing'
 
 const PREFIX = 'meeting:'
 const CHANNEL = 'meetings'
-const LATE = 60 * 1000 // a reminder still rings until just after the start
+const LATE = 60 * 1000
 const MAX_PENDING = 48 // iOS keeps 64 pending local notifications per app; the rest is Capy's margin
-const KEEP = 3 * 24 * 60 * 60 * 1000 // how long a fired reminder is remembered
+const KEEP = 3 * 24 * 60 * 60 * 1000
 
-// What was scheduled already (identifier@lead@start -> when it rings), so a reminder that rang
-// while Capy was closed doesn't ring again when it opens
 let fired: Record<string, number> = {}
 const store = (() => {
   try {
@@ -68,7 +48,6 @@ function idOf(item: Item) {
 }
 
 function contentOf(item: Item, lead: number): Notifications.NotificationContentInput {
-  // With Lock Capy on, a notification says only "Capy" (1.0.12, 16d; the desktop's main does it)
   if (lockOn()) {
     return {
       title: 'Capy',
@@ -77,7 +56,6 @@ function contentOf(item: Item, lead: number): Notifications.NotificationContentI
       data: { kind: 'meeting', screen: 'tab/upcoming' }
     }
   }
-  // 0.0.4 item 6: also while you share your screen (the shade is on the shared screen too)
   const hidden = settings.get('privacyScreen') === true || isSharing()
   const title =
     lead <= 0
@@ -120,7 +98,6 @@ async function allowed() {
 let running = false
 let again = false
 
-// Makes the phone's schedule match what's coming up
 export async function sync() {
   if (running) {
     again = true
@@ -142,8 +119,6 @@ export async function sync() {
 
 async function syncOnce() {
   const lead = leadMinutes()
-  // only the reminder's own Off and Do not disturb stop it (the old "All messages" switch, which
-  // said it was for messages, no longer silences reminders: P12)
   const off = lead === null || settings.get('dnd') === true
   const scheduled = (await Notifications.getAllScheduledNotificationsAsync()).filter((request) =>
     request.identifier.startsWith(PREFIX)
@@ -154,7 +129,7 @@ async function syncOnce() {
     }
     return
   }
-  if (!isLoaded()) return // the list hasn't come: keep what is scheduled
+  if (!isLoaded()) return
   const now = Date.now()
   const wanted = new Map<string, { item: Item; at: number; key: string }>()
   for (const item of upcomingItems()) {
@@ -163,11 +138,10 @@ async function syncOnce() {
     if (now > item.start + LATE || now >= item.end) continue
     const id = idOf(item)
     const key = id + '@' + lead + '@' + item.start
-    if (at <= now && fired[key]) continue // it rang already
+    if (at <= now && fired[key]) continue
     wanted.set(id, { item, at, key })
     if (wanted.size >= MAX_PENDING) break
   }
-  // Taken off: cancelled, declined, moved (it comes back below at its new time), or past
   for (const request of scheduled) {
     const want = wanted.get(request.identifier)
     const was = (request.content.data as any)?.key
@@ -215,12 +189,10 @@ function soon() {
 
 let started = false
 let lastSettings = ''
-// Wired once, when the meetings area loads: the list, the setting, and the privacy screen move it
 export function startReminders() {
   if (started) return
   started = true
   subscribe(soon)
-  // at once, not after soon()'s wait: what is already scheduled says no names from now on
   onSharing(() => sync())
   settings.subscribe(() => {
     const now = [

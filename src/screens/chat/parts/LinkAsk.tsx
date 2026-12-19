@@ -1,10 +1,3 @@
-// "Open this link?" (1.0.12, 16h; the phone's M11·a/b; the desktop's ui/link-ask.js): a link from a
-// message (its text or its preview card) asks before the browser opens it, showing the address as
-// the browser gets it: the host in bold, the whole address under it, both left to right. A host
-// written in another alphabet or mixing alphabets warns what it reads as, asks every time and opens
-// only with Open anyway (danger). "Don't ask again" turns the question off on this phone (Settings
-// → Privacy & security → "Ask before opening links" turns it back on). Only http and https open;
-// a secure room has no links (6.3), so nothing there comes here.
 import { useEffect, useState } from 'react'
 import { Linking, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
@@ -15,8 +8,6 @@ import { describeLink, looksLikeAnother, type LinkInfo } from '../lib/linkHost'
 
 type Asking = { info: LinkInfo; answer: (yes: boolean) => void }
 let host: ((asking: Asking | null) => void) | null = null
-// Opens `href` in the browser, asking first unless "Don't ask again" said not to (a lookalike always
-// asks). Resolves true when it opened
 export function openLink(href: string): Promise<boolean> {
   const info = describeLink(href)
   if (!info) return Promise.resolve(false)

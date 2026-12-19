@@ -1,11 +1,3 @@
-// A message's translation, under its text (1.0.21, the design's translate-message.md §2, §3 and
-// §10): a hairline, the translated text drawn as a message is (its code and links as typed, the
-// same people lit where their '@name' still is), and a foot with the AI mark, "Translated on this
-// phone · from Português" and Show original, which folds it to its foot. In its place while there
-// is no translation, the foot says why: working, already in that language, nothing to translate,
-// the language not told apart (with Pick it…), the model not on this phone (with Open Settings,
-// where it downloads on a tap: nothing downloads from here), or what went wrong (with Try again).
-// It was made on this phone and is kept in its memory only (lib/translate.ts).
 import { useEffect, useRef } from 'react'
 import { ActivityIndicator, Pressable, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -165,9 +157,6 @@ function Foot({
   )
 }
 
-// The model the translation needs isn't on this phone: which one, and the way to Settings → Notes
-// & AI, where it downloads on a tap. While Settings downloads it the line says so; once it is here
-// the translation runs by itself, the bubble still on screen
 function NoModel({
   models,
   ink,
@@ -185,7 +174,6 @@ function NoModel({
   const missing = missingOf(models)
   const coming = state.nmtComing !== null && models.includes(state.nmtComing)
   const here = models.length > 0 && models.every((model) => state.nmt[model]?.cached === true)
-  // only a download that ends while this shows: what the phone knew before isn't asked again
   const before = useRef(here)
   useEffect(() => {
     if (here && !before.current) onRetry()

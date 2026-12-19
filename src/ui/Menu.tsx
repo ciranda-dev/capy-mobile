@@ -1,10 +1,3 @@
-// A menu as a sheet of rows, the controls' standard on touch (1.0.12, 16.7; the phone's M6·h):
-// 52 high rows (a 22 icon, the label 16/500, an optional 13 line), the one in use
-// lit with a check, a switch at the end where the row toggles, the danger rows last after a
-// separator, Cancel quiet at the bottom. Pressed is a fill (rowPressed), never a fade; a row that
-// can't be used now is recoloured to the off ink and says why in its line. In a MenuSheet a row's
-// action runs once the sheet is gone from the screen (as iOS's own action sheets do), so the
-// picker, sheet or screen it opens never meets the menu still sliding away (present.ts).
 import { useRef, type ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../theme/theme'
@@ -19,15 +12,14 @@ import { useDevPress } from '../dev/press'
 export type MenuItem = {
   label: string
   icon?: string
-  hint?: string // the line under the label
-  danger?: boolean // what destroys or removes: red, after the separator
-  checked?: boolean // the one in use, in a choice sheet
-  toggle?: boolean // a switch at the end; the sheet stays open
+  hint?: string
+  danger?: boolean
+  checked?: boolean
+  toggle?: boolean
   disabled?: boolean
   run: () => void
 }
 
-// .srow
 export function MenuRow({
   item,
   onDone,
@@ -35,9 +27,9 @@ export function MenuRow({
   icon
 }: {
   item: MenuItem
-  onDone?: () => void // closes the sheet first (not for a toggle)
-  after?: (run: () => void) => void // closes the sheet, then runs the row once it's gone
-  icon?: ReactNode // in place of the glyph (an avatar, a room's picture)
+  onDone?: () => void
+  after?: (run: () => void) => void
+  icon?: ReactNode
 }) {
   const theme = useTheme()
   const off = !!item.disabled
@@ -105,13 +97,11 @@ export function MenuRow({
   )
 }
 
-// .sheet__sep
 export function MenuSeparator() {
   const theme = useTheme()
   return <View style={{ height: 1, backgroundColor: theme.border, marginVertical: 4 }} />
 }
 
-// Cancel at a menu's foot: quiet, the whole width (the dim, a swipe down and Back do the same)
 export function MenuCancel({ onPress, label }: { onPress: () => void; label?: string }) {
   return (
     <Button
@@ -124,7 +114,6 @@ export function MenuCancel({ onPress, label }: { onPress: () => void; label?: st
   )
 }
 
-// The rows of a menu in the standard's order: everything else, then the danger rows apart
 export function MenuRows({
   items,
   onDone,
@@ -149,7 +138,6 @@ export function MenuRows({
   )
 }
 
-// A menu's picked row, kept until its sheet is gone (the Sheet's onClosed), then run
 export function useAfterClose(onClose: () => void) {
   const queued = useRef<(() => void) | null>(null)
   return {
@@ -178,10 +166,10 @@ export function MenuSheet({
   visible: boolean
   onClose: () => void
   title?: string
-  header?: ReactNode // in the title's place (a room's picture and name)
+  header?: ReactNode
   items: MenuItem[]
-  children?: ReactNode // between the title and the rows
-  footer?: ReactNode // between the rows and Cancel
+  children?: ReactNode
+  footer?: ReactNode
   cancel?: boolean
 }) {
   const picked = useAfterClose(onClose)

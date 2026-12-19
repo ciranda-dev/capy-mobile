@@ -1,13 +1,8 @@
-// Words for a meeting's times, as the desktop's renderer/js/views/schedule/state.js and editor.js
-// say them: this phone's zone and clock, the app's language. A meeting keeps its own zone and says
-// so when it differs ("14:30 in Lisbon"). The worker works the real dates out
-// (workers/lib/schedule.js); what is here only words them, and the editor's summary line.
 import { t, lang, capital } from '../../i18n'
 
 export const MINUTE = 60 * 1000
 export const DAY = 24 * 60 * 60 * 1000
 
-// English keeps the phone's 12 or 24 h; the other languages their own (the desktop's clockLocale)
 export const clockLocale = () => (lang === 'en' ? undefined : lang)
 
 function format(options: Intl.DateTimeFormatOptions, locale: string | undefined = lang) {
@@ -37,7 +32,6 @@ export function pad(n: number) {
   return String(n).padStart(2, '0')
 }
 
-// A local day as YYYY-MM-DD
 export function isoDate(at: number | Date) {
   const date = new Date(at)
   return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
@@ -47,7 +41,6 @@ export function localTime(at: Date) {
   return pad(at.getHours()) + ':' + pad(at.getMinutes())
 }
 
-// YYYY-MM-DD → local midnight of that day
 export function dayOfDate(date: string) {
   const [y, m, d] = date.split('-').map(Number)
   return new Date(y, m - 1, d).getTime()
@@ -72,12 +65,10 @@ export function timeRange(item: { start: number; end: number }) {
   return timeOf(item.start) + ' – ' + timeOf(item.end)
 }
 
-// Friday, October 23
 export function longDay(at: number) {
   return capital(format({ weekday: 'long', month: 'long', day: 'numeric' }).format(at))
 }
 
-// Today, Tomorrow, Yesterday, or Wed, Oct 21 (long: Wednesday, October 21)
 export function dayName(at: number, { long = false } = {}) {
   const days = Math.round((startOfDay(at) - startOfDay(Date.now())) / DAY)
   if (days === 0) return t('Today')
@@ -88,7 +79,6 @@ export function dayName(at: number, { long = false } = {}) {
     : capital(format({ weekday: 'short', month: 'short', day: 'numeric' }).format(at))
 }
 
-// Mon 26 Oct, the editor's date row (mono)
 export function shortDate(date: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return date
   return capital(
@@ -100,12 +90,10 @@ export function monthTitle(at: number) {
   return capital(format({ month: 'long', year: 'numeric' }).format(at))
 }
 
-// "now", "in 25 min", "in 2 h", "tomorrow 09:30", "Wed 09:30", "Oct 30"
 export function relative(
   item: { start: number; end: number; cancelled?: boolean; callId?: string | null },
   now = Date.now()
 ) {
-  // "now" only when someone is in its call; else it is only the schedule that says so (P57)
   if (isOnNow(item, now)) {
     return item.callId ? t('now') : t('Scheduled now · nobody’s in the call yet')
   }
@@ -131,7 +119,6 @@ export function cityOf(tz: string) {
   return tz.split('/').pop()!.replace(/_/g, ' ')
 }
 
-// Its own time where it was scheduled, when that zone isn't this one: "14:30 in Lisbon"
 export function zoneNote(item: { tz?: string; start: number }) {
   if (!item.tz || item.tz === myZone()) return ''
   let theirs
@@ -147,7 +134,6 @@ export function zoneNote(item: { tz?: string; start: number }) {
   return t('{time} in {city}', { time: theirs, city: cityOf(item.tz) })
 }
 
-// 15 min, 1 h, 1 h 30 min
 export function lengthName(minutes: unknown) {
   const total = Math.max(0, Number.isFinite(Number(minutes)) ? Number(minutes) : 0)
   if (total < 60) return t('{count} min', { count: total })
@@ -156,7 +142,6 @@ export function lengthName(minutes: unknown) {
   return rest ? t('{hours} h {minutes} min', { hours, minutes: rest }) : t('{hours} h', { hours })
 }
 
-// The time box of a row: "15 min", "1 h" (mono, two lines under the start)
 export function shortLength(minutes: number) {
   return lengthName(minutes)
 }
@@ -181,7 +166,6 @@ export const WEEKDAY_NAMES = () => [
   t('Saturday')
 ]
 
-// Sunday first, as Date.getDay() counts
 export const WEEKDAY_LETTERS = () => [
   t('S|Sunday'),
   t('M|Monday'),
@@ -194,7 +178,6 @@ export const WEEKDAY_LETTERS = () => [
 
 export type Repeat = { freq: string; days?: number[]; until?: string | null }
 
-// "Every weekday", "Weekly on Mon, Wed", "Monthly on day 19", "…, until Dec 18"
 export function repeatLabel({ repeat, date }: { repeat: Repeat; date: string }) {
   const days = repeat.days?.length ? repeat.days : [weekdayOfDate(date)]
   const short = WEEKDAY_SHORT()
@@ -217,12 +200,9 @@ export function repeatLabel({ repeat, date }: { repeat: Repeat; date: string }) 
   })
 }
 
-// The first letter in lower case, for a label in the middle of a line ("Design · every weekday")
 export function midLine(text: string) {
   return text.charAt(0).toLowerCase() + text.slice(1)
 }
-
-// ---- Zones (the editor's summary line and the zone list)
 
 type Wall = { y: number; m: number; d: number; h: number; mi: number }
 const formatters = new Map<string, Intl.DateTimeFormat>()
@@ -254,7 +234,6 @@ function wallOf(at: number, tz: string): Wall {
       mi: Number(parts.minute)
     }
   }
-  // "10/23/2026, 14:30": the same parts from the plain text
   const found = /(\d+)\/(\d+)\/(\d+),?\s+(\d+):(\d+)/.exec(fmt.format(new Date(at)))
   if (!found) throw new Error('no wall clock for ' + tz)
   const [, m, d, y, h, mi] = found.map(Number)
@@ -267,7 +246,6 @@ function offsetAt(at: number, tz: string) {
   return Date.UTC(w.y, w.m - 1, w.d, w.h, w.mi) - whole
 }
 
-// A local date and time in a zone, as an instant (NaN when the zone isn't known here)
 export function instantOf(date: string, time: string, tz: string) {
   try {
     const [y, m, d] = date.split('-').map(Number)
@@ -289,8 +267,7 @@ export function isZone(tz: unknown): tz is string {
   }
 }
 
-// The zones a meeting can be set in: the phone's first, then every one this runtime knows (Hermes
-// may not list them: then the world's main cities, as IANA names)
+// Hermes may not list the time zones: then the world's main cities, as IANA names
 const CITIES = [
   'Pacific/Honolulu',
   'America/Anchorage',

@@ -1,5 +1,4 @@
-// A few actions to pick from: the iOS action sheet (ActionSheetIOS, the system's own) and on Android
-// a modal bottom sheet with a row per action (spec §7; Android's alert holds three buttons at most)
+// Android's alert holds three buttons at most, so Android gets a bottom sheet
 import { ActionSheetIOS, Platform, Pressable, View } from 'react-native'
 import { Sheet, T, useAfterClose } from '../../../ui'
 import { useTheme } from '../../../theme/theme'
@@ -7,7 +6,6 @@ import { t } from '../../../i18n'
 
 export type Action = { label: string; destructive?: boolean; run: () => void }
 
-// iOS: shows the system's sheet at once; Android: returns false, and the caller shows <Actions>
 export function showIOSActions(title: string | undefined, actions: Action[]) {
   if (Platform.OS !== 'ios') return false
   const destructive = actions.findIndex((action) => action.destructive)
@@ -35,7 +33,6 @@ export function Actions({
   onClose: () => void
 }) {
   const theme = useTheme()
-  // an action runs once the sheet is gone (a picker it opens meets nothing still closing)
   const later = useAfterClose(onClose)
   return (
     <Sheet visible={visible} onClose={onClose} onClosed={later.onClosed}>

@@ -1,17 +1,9 @@
-// iOS: notifications while Capy is closed (mobile 0.0.4, item 17), on unless the person turns them
-// off in Settings → Notifications (the system's permission is asked once, after sign-in). Holepunch's way (blind-push, src/push/index.ts): this file asks
-// the worker for this identity's push topics in each room (capy-worker push.js), subscribes the
-// ones the person may be woken by at Firebase (modules/capy-push), and keeps the table the
-// Notification Service Extension writes a push's words from (and, since 0.0.5, puts the icon's count
-// beside it: src/store/badge.ts). Firebase stays dormant until then; off (or logged out) it forgets
-// its token, its topics and its installation id, and the table and the count go.
-// Source: Expo's expo-notifications docs (getPermissionsAsync, requestPermissionsAsync,
-// getDevicePushTokenAsync, which gives the APNs token on iOS); Firebase's own topic API in the module.
 import * as Notifications from 'expo-notifications'
 import * as bus from '../worker/bus'
 import * as settings from '../store/settings'
 import * as me from '../store/me'
-import { rooms, subscribe as onRooms, isMuted } from '../store/rooms'
+import { rooms, subscribe as onRooms } from '../store/rooms'
+import { isMuted } from '../store/roomPrefs'
 import { get as pref, set as setPref } from '../screens/settings/prefs'
 import { lockOn } from '../lock/state'
 import { keepForPushes } from '../store/badge'
@@ -21,16 +13,16 @@ import { setStatus, current } from './state'
 import { diffTopics, tableOf, wantedTopics, type RoomFacts } from './rules'
 
 const SETTLE_MS = 1500
-const ASK_MS = 10000 // an older worker answers nothing
-const HELD = 'pushTopics' // the topics Firebase holds for this phone, as far as it said yes
+const ASK_MS = 10000
+const HELD = 'pushTopics'
 
 let wired = false
 let timer: ReturnType<typeof setTimeout> | null = null
 let syncing: Promise<void> | null = null
 let again = false
-let started = false // Firebase got this launch's APNs token
+let started = false
 let lastTable = ''
-let asked = false // the system's permission asked for the switch's default this run
+let asked = false
 
 export function available() {
   try {
@@ -47,13 +39,9 @@ export function init() {
     setStatus('unavailable')
     return
   }
-  // On as the person left it; the first sync says otherwise if the permission or Firebase fails
   setStatus(pref('pushWhenClosed') === true ? 'on' : 'off')
   onRooms(soon)
-  settings.subscribe(soon) // the mutes, the language, Do not disturb, the sound, the privacy screen
-  // Logged out (not the boot before the worker says who, nor words the keychain didn't open):
-  // Firebase forgets this phone, and the switch is back at its default for whoever signs in next.
-  // Signed in with the switch on and the permission never asked: asked once, then it starts
+  settings.subscribe(soon)
   me.subscribe(() => {
     if (loggedOut() && pref('pushWhenClosed') === true && current() !== 'off') {
       turnOff()
@@ -77,8 +65,6 @@ function soon() {
   }, SETTLE_MS)
 }
 
-// The switch on: the system's permission (asked once), the APNs token, Firebase started, then the
-// topics. Resolves with where it stands
 export async function turnOn() {
   if (!available()) return setStatus('unavailable')
   setStatus('starting')
@@ -105,7 +91,6 @@ export async function turnOn() {
   }
 }
 
-// The switch off (or a log out): every topic goes with Firebase's token, the table goes
 export async function turnOff() {
   if (!available()) return
   setStatus('stopping')
@@ -134,7 +119,6 @@ async function start() {
   started = true
 }
 
-// One at a time; a change meanwhile runs it again after
 function sync(): Promise<void> {
   if (syncing) {
     again = true
@@ -167,10 +151,9 @@ async function run() {
     const reply = await bus.request({ type: 'get-push-topics' }, 'push-topics', { timeout: ASK_MS })
     topics = reply.topics
   } catch {
-    topics = [] // a worker from before push: nothing to subscribe to
+    topics = []
   }
   const wanted = wantedTopics(topics, facts)
-  // The words first, so a push that comes meanwhile finds them
   const table = JSON.stringify(
     tableOf({
       wanted,
@@ -183,7 +166,7 @@ async function run() {
   )
   if (table !== lastTable && push!.writeTable(table)) {
     lastTable = table
-    keepForPushes() // and the icon's count, which the extension adds a push's one to (0.0.5)
+    keepForPushes()
   }
   const held: string[] = settings.get(HELD) || []
   const { add, drop } = diffTopics(held, wanted.keys())

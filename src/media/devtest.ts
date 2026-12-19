@@ -1,47 +1,10 @@
 /* global __DEV__ */
-// Dev builds only: a measured run of the phone's media on a device with no taps, as src/ai/devtest.ts
-// runs the transcription. Put a request in the app's documents (iOS: xcrun simctl get_app_container
-// <udid> dev.ciranda.capy data → Documents/; Android: adb … run-as dev.ciranda.capy → files/):
-//
-//   capy-media-test.txt   what to run, words in any order:
-//     mic          the lobby's meter for 3 s (the codec worklet's levels of your microphone)
-//     tones        each of the call's sounds once, the loops stopped after a second
-//     ring         a call's ring (tones.ring, the native ringer) with sound and vibration, left to
-//                  end by itself after ms=N (3000 by default): what the phone let it do, and its end
-//     voice        a voice message: recorded (seconds=N, 3 by default), played back from the phone,
-//                  decoded to 16 kHz for a transcript; with room=<id or name> also sent into that
-//                  room and played again from the worker's blob server, as a bubble plays it
-//     transcribe   with voice: the decoded sound through Whisper Base, when it is on this phone
-//     wav          with voice: the recording's sound is capy-media-test.wav (16-bit PCM, 48 kHz
-//                  mono) instead of the microphone, through the same recorder (a simulator's
-//                  microphone is silent, and no one's real voice is needed for a check)
-//     camera       the camera's frames for 3 s: how many, their size, format and facing
-//     cam-flood    the call's camera path with no camera (a simulator has none): a moving test
-//                  pattern in the camera's frame format and size (CAMERA_SIZE, 345 KB a frame),
-//                  posted to the codec worklet as the call posts its frames (call.ts cameraFrame,
-//                  at most inflight=N waiting), at fps=N for seconds=N; counts what comes back.
-//                  With echo, each VP8 frame is also decoded back to a picture (call.ts videoIn)
-//                  and handed to the native views (pushFrame), as someone's camera is received
-//     clip         a video message from the camera (seconds=N): recorded, made into the file this
-//                  phone's player plays and a poster; with room=… also sent and read back
-//     play-room    every voice and video message of room=…, as this phone gets them (another
-//                  phone's recordings: played, decoded; a video message made into a file)
-//     transcribe-off   "Transcribe my voice" off, first
-//     call-wav     the same WAV as your voice in the call you're in (room=…), in real time, loops=N
-//                  times, in place of the microphone's frames: the others' players and level rings
-//                  hear it; with transcribe, "Transcribe my voice" goes on and it is your transcript
-//     handset      handset mode in the call you're in (room=…), with no sensor (a simulator has
-//                  none): near, then far, as the sensor would say them, one second apart; marks the
-//                  route, the pick and whether the earpiece's turn is on after each
-//
-// It runs once per request (the request file is deleted), logs each step and writes
-// capy-media-test-result.json next to it: the steps' times and what was measured. Never the
-// sound itself: only counts, lengths and levels.
 import { File, Paths } from 'expo-file-system'
 import * as bus from '../worker/bus'
 import { getRoom, listedRooms } from '../store/rooms'
 import { media as chat, decodeClip, startClip } from './chat'
-import { devCall, openPreview } from './call'
+import { devCall } from './call'
+import { openPreview } from './lobby'
 import { tones } from './tones'
 import * as worklet from './worklet'
 import { holdCamera, native, CAMERA_SIZE } from './native'
@@ -50,7 +13,7 @@ import { createInFlight } from './rules'
 const REQUEST = 'capy-media-test.txt'
 const RESULT = 'capy-media-test-result.json'
 const WAV = 'capy-media-test.wav'
-const FRAME = 960 // 20 ms at 48 kHz, one Opus frame
+const FRAME = 960
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -89,7 +52,6 @@ function readWav(bytes: Uint8Array) {
   return data
 }
 
-// Frames as the native module hands the microphone's over: [u32 at][960 x i16] each
 function framesOf(pcm: Int16Array, from: number, count: number) {
   const size = 4 + FRAME * 2
   const out = new Uint8Array(size * count)
@@ -104,9 +66,6 @@ function framesOf(pcm: Int16Array, from: number, count: number) {
   return out
 }
 
-// A camera frame as the native module hands one over (CapyCamera.swift pack): [u16 width][u16
-// height][u32 at][u8 1 = NV12][u8 facing][u16 0][u32 0], Y, then interleaved CbCr; a test pattern
-// (bands and a square that move with n), never a picture of anything
 function patternFrame(width: number, height: number, n: number) {
   const out = new Uint8Array(16 + width * height + (width * height) / 2)
   const view = new DataView(out.buffer)
@@ -129,7 +88,6 @@ function patternFrame(width: number, height: number, n: number) {
   return out
 }
 
-// A voice message recorded from the WAV, as startVoice records the microphone (chat.ts)
 async function recordWav(pcm: Int16Array) {
   const rid = 'devtest:' + Date.now()
   await worklet.request({ type: 'voice-rec-open', rid })
@@ -149,7 +107,6 @@ async function recordWav(pcm: Int16Array) {
   }
 }
 
-// A clip's blob-server links once the worker says it ended (desktop clips.js get-clip)
 function linksOf(roomId: string, clipId: string, timeout = 30000): Promise<string[]> {
   return new Promise((resolve, reject) => {
     const links: string[] = []
@@ -164,7 +121,6 @@ function linksOf(roomId: string, clipId: string, timeout = 30000): Promise<strin
           links[fragment.fragIdx] = fragment.link
         }
       }
-      // the worker says it again each time the clip grows, until it ends
       if (message.done === true && links.length > 0 && links.every(Boolean)) {
         clearTimeout(timer)
         off()
@@ -175,7 +131,6 @@ function linksOf(roomId: string, clipId: string, timeout = 30000): Promise<strin
   })
 }
 
-// A video message as this phone's player gets it: an MP4 on iOS, the WebM itself on Android
 async function fileOf(links: string[]) {
   const at = Date.now()
   const answer = await worklet.request({ type: 'video-file', links }, null, 120000)
@@ -193,8 +148,6 @@ function roomOf(wanted: string | null) {
   return getRoom(wanted) || listedRooms().find((one) => one.name === wanted) || null
 }
 
-// A recording into the room as clip-start / clip-chunk / clip-end (chat's lib/clips.ts); a voice
-// message with its length and bars
 function clipInto(roomId: string, pieces: string[], duration?: number, waveform?: number[]) {
   return new Promise<string>((resolve, reject) => {
     const timer = setTimeout(() => {
@@ -227,7 +180,6 @@ function clipInto(roomId: string, pieces: string[], duration?: number, waveform?
   })
 }
 
-// Plays a voice message to its end (or 20 s), as the bubble's player does
 async function playThrough(links: string[]) {
   if (!chat) throw new Error('no chat media in this build')
   const player = chat.audioPlayer()
@@ -281,8 +233,7 @@ async function run(request: string) {
   try {
     const { Platform } = require('react-native')
     result.platform = `${Platform.OS} ${Platform.Version}`
-    // "Transcribe my voice" off (before a call-wav transcribe that turns it on mid-call)
-    if (has('transcribe-off')) require('../ai').setTranscribing(false)
+    if (has('transcribe-off')) require('../ai/state').setTranscribing(false)
     if (has('mic')) {
       mark('mic-start')
       const preview = await openPreview({ camera: false })
@@ -370,7 +321,7 @@ async function run(request: string) {
         rms: Number(rms(decoded.samples).toFixed(5))
       })
       if (has('transcribe')) {
-        const ai = require('../ai')
+        const ai = require('../ai/voice')
         const started = Date.now()
         const text = await ai.transcribeSamples(decoded.samples, decoded.rate)
         mark('voice-transcribed', {
@@ -531,10 +482,8 @@ async function run(request: string) {
     if (has('play-room')) {
       const room = roomOf(option('room'))
       if (!room) throw new Error('play-room needs room=…')
-      // a clip's id is its message's (the worker's view says clip, and voice for a voice message)
       for (const message of room.history as any[]) {
         if (!message?.clip || message.deleted) continue
-        // its pieces come while it is watched, as a bubble on screen asks for them (chat files.ts)
         bus.send({ type: 'watch-files', roomId: room.id, messageId: message.id })
         const links = await linksOf(room.id, message.id)
         if (message.voice) {
@@ -568,9 +517,7 @@ async function run(request: string) {
       mark('call-wav-start', { roomId: room.id, seconds: (loops * pcm.length) / 48000 })
       const call = devCall(room.id)
       if (!call) throw new Error('call-wav needs the call in that room')
-      // "Transcribe my voice" on, for the transcript of what the WAV says
-      if (has('transcribe')) require('../ai').setTranscribing(true)
-      // the call's microphone (call.ts devFeed: the native mic's path), five frames each 100 ms
+      if (has('transcribe')) require('../ai/state').setTranscribing(true)
       const started = Date.now()
       let sent = 0
       for (let loop = 0; loop < loops; loop++) {

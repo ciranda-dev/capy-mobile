@@ -1,14 +1,3 @@
-// M1·e–j · Waiting, Accept it on {name}, You're in, Not linked (the desktop's onboarding/link.js
-// linkWait): one card for every state of the link, as the worker's link-status says it. Only Accept
-// on the device that keeps the words sends anything of the account; a refusal says one true
-// sentence. No digits to compare (the maintainer's call): what the person checks is the name and
-// platform this phone gives, which the other one shows. The phone's own truth: Capy in the
-// background is suspended, so the wait pauses then. "You're in" holds the first run open (hold.ts)
-// until Open Capy, so it can say where the rooms come from, but only for a link this screen saw
-// happen: opened with the identity already here (Capy started again before the account first
-// opened), it holds nothing and goes to the rooms as soon as the account opens (0.0.2, item 23). Nothing moves between states (10.8):
-// the title and the line under it keep their biggest size, the stage tile is one box, the rows keep
-// two lines and the buttons their places.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AccessibilityInfo, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -26,8 +15,6 @@ import { deviceIcon, deviceLabel, linkView, type LinkView } from './linking'
 type Refused = Exclude<LinkView, 'wait' | 'asked'>
 type Shown = 'wait' | 'asked' | 'in' | Refused
 
-// What each refusal says here (the desktop's refusals, M1·h–j): the title, the line under it, the
-// stage's tone and glyph, its line and sub line (keys), Capy's line and the primary
 const REFUSALS: Record<
   Refused,
   {
@@ -129,8 +116,6 @@ export function LinkWait() {
   const [now, setNow] = useState(Date.now())
   const release = useRef<(() => void) | null>(null)
 
-  // The first run stays open while this card shows: "You're in" says where the rooms come from.
-  // Only for a link made while it shows: an identity that was here already holds nothing
   useEffect(() => {
     if (getMe()) return
     release.current = hold()
@@ -142,7 +127,6 @@ export function LinkWait() {
     flow.linkStatus = message
     setStatus(message)
   })
-  // A wait that started before this screen (Capy opened again on it): where it stands
   useEffect(() => {
     if (!flow.linkStatus) bus.send({ type: 'get-link-status' })
     const timer = setInterval(() => setNow(Date.now()), 1000)
@@ -178,7 +162,6 @@ export function LinkWait() {
     ...Object.values(REFUSALS).map((way) => way.say)
   ]
 
-  // A screen reader hears each new state, as the desktop moves the focus to the card's title
   const said = useRef<Shown | null>(null)
   const title: Said =
     shown === 'wait'
@@ -208,8 +191,7 @@ export function LinkWait() {
       flow.linkStatus = null
       release.current?.()
       release.current = null
-      reminders.start(me?.key, null) // no words here: the path has only the lock (0.0.4, item 16)
-      // (the account's profile is the words device's: a name comes with it)
+      reminders.start(me?.key, null)
       if (!me?.name) navigation.replace('onboarding.Name')
       return
     }
@@ -310,7 +292,6 @@ export function LinkWait() {
         textAlso={texts}
         actions={
           <View style={{ gap: 2 }}>
-            {/* the primary keeps its place while the request waits (10.8) */}
             <View style={{ opacity: primary ? 1 : 0 }} pointerEvents={primary ? 'auto' : 'none'}>
               <Button
                 kind='primary'

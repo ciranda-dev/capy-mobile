@@ -1,9 +1,3 @@
-// The Agenda tab (8.1, desktop call/agenda.js): the item on now counting down its own minutes (green,
-// then amber once it runs over them, and the words say so), Done to move to the next, the one
-// before, the whole list to check off, an item added on the fly; above them "Last time" (11.19,
-// the meetings area's card), the round (11.6, folded until opened or running) and a standup's
-// check-in answers (11.5). Nobody runs it: anyone moves it. 11.15: an item over its minutes says so
-// to everyone, with a Move on vote that needs more than half of the people in the call.
 import { useState } from 'react'
 import { Pressable, ScrollView, TextInput, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
@@ -168,8 +162,6 @@ export function AgendaTab({ roomId }: { roomId: string }) {
   )
 }
 
-// A card of the call's behind a summary row (S4): closed until it is opened, open by itself when
-// the call has no agenda to show
 function Fold({
   label,
   openFirst,
@@ -311,7 +303,6 @@ function Current({
           {item.notes}
         </T>
       ) : null}
-      {/* the warning and its vote keep the quiet line's place, so nothing moves when it runs over */}
       <View style={{ minHeight: 64, justifyContent: 'center' }}>
         {timer.over ? (
           <View style={{ gap: 6 }} accessibilityLiveRegion='polite'>
@@ -515,7 +506,6 @@ function ItemRow({
   )
 }
 
-// What the agenda ended with, nobody got to: the list, and what to do with it (leftBox)
 function Left({
   roomId,
   plan,

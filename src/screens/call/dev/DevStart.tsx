@@ -1,10 +1,4 @@
 /* global __DEV__ */
-// Dev builds only (registered when __DEV__): a dev link into the call's screens with a real room of
-// this phone's, for checking them on a simulator with no taps:
-//   capy://dev/call.Dev?room=<name or id>&to=lobby|call|notes|leave|minimize|close&camera=1
-//     &panel=insights&theme=light
-// lobby: openCall (the lobby, as the room's Call pill does); call: the lobby's Join straight away;
-// notes: the latest ended call's notes. It replaces itself with the screen it opens.
 import { useEffect, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { StackActions } from '@react-navigation/native'
@@ -47,7 +41,6 @@ export function DevStart({ route }: { route: { params?: Params } }) {
         return
       }
       const to = params.to || 'lobby'
-      // the call you're in: leave it, close its panel, or go back to its room (C7)
       if (to === 'leave' || to === 'minimize' || to === 'close') {
         navigationRef.dispatch(StackActions.pop())
         if (to === 'leave') session.leave()
@@ -102,7 +95,6 @@ export function DevStart({ route }: { route: { params?: Params } }) {
   )
 }
 
-// D1 as the room shows it, for a screenshot: the latest ended call's cards on the room's ground
 export function DevCards({ route }: { route: { params?: { roomId?: string } } }) {
   const roomId = String(route.params?.roomId || '')
   const room = useRoom(roomId)

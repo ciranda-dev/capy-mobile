@@ -1,9 +1,3 @@
-// The languages a message's translation picks from (1.0.21, the design's translate-message.md §4
-// and §10): Translate to… (from its actions) sets the language messages go to on this phone and
-// translates this one; Pick it… (when the worklet couldn't tell) says which language this message
-// is in, for this message only. The caption languages, each named in its own, the one in use ticked;
-// a language whose model isn't on this phone still shows (the bubble then says so). Only the screen
-// on top shows it, so a thread over its room never opens two.
 import { useIsFocused } from '@react-navigation/native'
 import { t } from '../../../i18n'
 import * as settings from '../../../store/settings'

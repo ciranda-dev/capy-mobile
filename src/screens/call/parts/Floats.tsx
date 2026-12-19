@@ -1,6 +1,3 @@
-// Reactions floating up from the tile of whoever sent them (desktop call/reactions.js
-// createFloats): the emoji and the name under it, rising and fading in 2.6 s, from a random spot in
-// the tile's middle half. With Reduce motion on they fade in place (spec §8)
 import { useEffect, useRef, useState } from 'react'
 import { AccessibilityInfo, Animated, View } from 'react-native'
 import { T } from '../../../ui'

@@ -1,24 +1,12 @@
-// A room in the Rooms list (B1, the desktop's sidebar.js roomRow): its face, its name (a pin when
-// it's pinned here, "erased after the call" for a secure room), its last line (who is in its call,
-// who types in green, or its last message) and, at the end, when that was as messaging apps say it
-// and the unread count, the @ of a mention, the green call chip or the muted bell. With the privacy
-// screen on (10.15) the name and the line are hidden until the room is opened.
 import { memo } from 'react'
 import { Pressable, View } from 'react-native'
 import { Badge, Chip, Icon, T } from '../../../ui'
 import { useTheme } from '../../../theme/theme'
 import { t } from '../../../i18n'
 import { shortWhen } from '../../../store/format'
-import {
-  isMuted,
-  isPinnedRoom,
-  lastMessage,
-  presentMembers,
-  previewOf,
-  unreadCount,
-  unreadMentions,
-  type Room
-} from '../../../store/rooms'
+import { presentMembers, type Room } from '../../../store/rooms'
+import { isMuted, isPinnedRoom } from '../../../store/roomPrefs'
+import { lastMessage, previewOf, unreadCount, unreadMentions } from '../../../store/roomList'
 import { RoomAvatar } from './RoomAvatar'
 import { Glyph } from './Glyph'
 import { Hidden } from './Hidden'
@@ -27,9 +15,9 @@ import { eraseClock, useClockTick } from '../../chat/lib/secureClock'
 
 type Props = {
   room: Room
-  rev: number // the rooms' revision, so any change (the room, a pin, a mute) redraws the row
-  now: number // the clock the times are written against (a tick redraws them)
-  hidden: boolean // the privacy screen
+  rev: number
+  now: number
+  hidden: boolean
   onOpen: (room: Room) => void
   onMenu: (room: Room) => void
 }
@@ -43,9 +31,6 @@ export const RoomRow = memo(function RoomRow({ room, hidden, now, onOpen, onMenu
   const pinned = isPinnedRoom(room)
   const message = lastMessage(room)
   const preview = previewOf(room)
-  // 16i (the desktop's roomPresence): only a room of two, you and one other, has a dot, lit while
-  // the other is online; a group has none and says how many of the others are online, connected
-  // to this phone and showing it, never "recently active"
   const others = presentMembers(room).filter((member) => !member.me && !member.banned)
   const online = others.filter((member) => member.online).length
   const pair = others.length === 1
@@ -56,7 +41,6 @@ export const RoomRow = memo(function RoomRow({ room, hidden, now, onOpen, onMenu
   const inCall = room.call.length
   const when = message ? shortWhen(message.at, now) : ''
   const name = room.name || t('Room')
-  // VoiceOver / TalkBack: "Design, 3 unread, Bruno is typing" (spec §8)
   const label = [
     pinned ? t('{room}, pinned', { room: name }) : name,
     room.secure ? t('Secure room') : '',
@@ -138,7 +122,6 @@ export const RoomRow = memo(function RoomRow({ room, hidden, now, onOpen, onMenu
   )
 })
 
-// A muted room's count: there, but quiet
 function MutedBadge({ count }: { count: number }) {
   const theme = useTheme()
   return (
