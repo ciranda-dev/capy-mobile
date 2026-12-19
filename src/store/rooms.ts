@@ -228,12 +228,14 @@ export function getRoom(id: string | null | undefined) {
 
 export function forgetRoom(id: string) {
   rooms.delete(id)
+  for (const [invite, roomId] of joinedBy) if (roomId === id) joinedBy.delete(invite)
   if (state.current === id) state.current = null
   forgetPrefs(new Set([id]))
 }
 
 export function resetRooms() {
   rooms.clear()
+  joinedBy.clear()
   state.current = null
   state.creating = false
   state.joining = null
