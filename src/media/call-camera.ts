@@ -165,7 +165,6 @@ export function createCallCamera(roomId: string, count: () => VideoCounts, stopp
         if (stopped()) {
           release()
           release = null
-          worklet.post({ type: 'cam-close', sid })
           return false
         }
         user = next
