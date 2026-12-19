@@ -104,7 +104,8 @@ object CapyCamera {
 
   private class CameraOwner : LifecycleOwner {
     val registry = LifecycleRegistry(this)
-    override fun getLifecycle(): Lifecycle = registry
+    override val lifecycle: Lifecycle
+      get() = registry
   }
 
   fun start(facing: String, width: Int, height: Int, fps: Int, done: (String?) -> Unit) {
