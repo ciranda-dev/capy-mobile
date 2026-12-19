@@ -1,10 +1,5 @@
-// How loud a piece of audio is, and whether someone talks: the desktop's renderer/js/media/mic.js
-// levelOf and vad.js, the same numbers, so a phone lights a tile and counts talking time as a
-// computer does (talk.js in the worker counts on the 300 ms hangover). Samples are s16 here
-// (what the phone's microphone gives); the arithmetic is on the same -1..1 scale.
 const FLOOR_DB = -60
 
-// 0 (silence) to 1, RMS in dB from FLOOR_DB to 0
 function levelOf(pcm, from = 0, to = pcm.length) {
   let sum = 0
   for (let i = from; i < to; i++) {
@@ -25,15 +20,14 @@ function energyOf(pcm) {
   return sum
 }
 
-const ATTACK = 3 // pieces: 60 ms
-const HANGOVER = 15 // pieces: 300 ms
+const ATTACK = 3
+const HANGOVER = 15
 const MARGIN = 12
 const MIN_DB = -55
 const MAX_FLOOR = -40
 const QUIET_RISE = 0.02
 const SPEECH_RISE = 0.0005
 
-// createVad(onChange) → { push(pcm), reset() }, vad.js exactly
 function createVad(onChange) {
   let floor = -70
   let run = 0
@@ -68,8 +62,6 @@ function createVad(onChange) {
   }
 }
 
-// The 48 bars of a voice message from each 20 ms frame's energy (renderer/js/views/chat/voice.js
-// metaOf: each slice's loudness as the meter measures it, the loudest at 100, at least 4)
 function waveformOf(energies, bars = 48, frame = 960) {
   const levels = []
   const total = energies.length

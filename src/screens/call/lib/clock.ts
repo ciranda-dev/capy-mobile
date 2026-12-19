@@ -1,11 +1,7 @@
-// Times of a call, as the desktop writes them: the call's clock (renderer/js/views/call/insights.js
-// clock: 75000 → "1:15", an hour on → "1:02:03") and how long something ran (ui/duration.js
-// lengthOf: "under a minute", "15 min", "1 h 5 min")
 import { t } from '../../../i18n'
 import { numberOf } from './safe'
 
 export function clock(ms: unknown) {
-  // (a peer's NaN, Infinity or negative time reads as the start)
   const seconds = Math.floor(Math.max(0, numberOf(ms)) / 1000)
   const minutes = Math.floor(seconds / 60)
   const hours = Math.floor(minutes / 60)

@@ -1,15 +1,10 @@
-// A QR code as the worker gives it ('get-invite-qr', 'device-link-start' → rows of '1' and '0', the
-// desktop's encoder): one path on white with its quiet zone, and the capybara on a 9×9-module
-// knockout in the middle, 7 modules wide with one of white around it (the code's error correction
-// covers it). White in both themes, left to right in every language. Rows no QR code has make an
-// empty light square. The room's Invite sheet and Add a device draw it
 import { View } from 'react-native'
 import Svg, { Path, Rect } from 'react-native-svg'
 import { CapyLogo } from './Capy'
 
-const QUIET = 4 // modules of light around a QR code, as the standard asks
-const MAX_QR = 177 // modules a side of the biggest QR code (version 40)
-const MARK = 9 // modules the centre knockout spans (81 of 1681 = 4.8 % of a v6 code)
+const QUIET = 4
+const MAX_QR = 177
+const MARK = 9
 
 export type Qr = { size: number; rows: string[] }
 
@@ -27,7 +22,7 @@ export function QrCode({ qr, size, label }: { qr: Qr; size: number; label: strin
   })
   const unit = size / total
   const start = QUIET + (modules - MARK) / 2
-  const marked = modules >= 21 // a code too small for a mark keeps all its modules
+  const marked = modules >= 21
   return (
     <View
       accessible

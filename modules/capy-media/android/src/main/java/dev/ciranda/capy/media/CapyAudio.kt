@@ -1,11 +1,3 @@
-// The microphone and the speaker during a call, a lobby or a recording (ios/CapyAudio.swift is the
-// same on iOS). The microphone is AudioRecord's VOICE_COMMUNICATION source, with the platform's
-// echo canceller, noise suppressor and gain control when the phone has them (what the desktop asks
-// Chromium for), cut into 20 ms frames of 48 kHz mono that JavaScript drains; each person's
-// decoded voice plays through a jitter buffer of its own (CapyJitter) mixed into one AudioTrack of
-// USAGE_VOICE_COMMUNICATION in MODE_IN_COMMUNICATION. Routes: setCommunicationDevice (Android 12+),
-// the speakerphone and Bluetooth SCO switches before it. Android docs: AudioRecord, AudioTrack,
-// AcousticEchoCanceler, AudioManager.setCommunicationDevice.
 package dev.ciranda.capy.media
 
 import android.annotation.SuppressLint
@@ -65,8 +57,6 @@ object CapyAudio {
   fun init(context: Context) {
     this.context = context.applicationContext
   }
-
-  // MARK: start and stop
 
   @SuppressLint("MissingPermission")
   @Synchronized
@@ -177,7 +167,6 @@ object CapyAudio {
         }
         var notify = false
         synchronized(capturedLock) {
-          // At most 2 s waiting: a JavaScript thread that stalls doesn't grow this for ever
           if (captured.size() > (4 + FRAME * 2) * 100) captured = ByteArrayOutputStream()
           captured.write(bytes)
           if (!notified) {
@@ -219,7 +208,7 @@ object CapyAudio {
           val value = mix[i].coerceIn(-1f, 1f)
           out[i] = (value * 32767).toInt().toShort()
         }
-        val written = made.write(out, 0, FRAME) // blocks: the track's clock paces this loop
+        val written = made.write(out, 0, FRAME)
         if (written < 0) break
       }
     }, "capy-speaker")
@@ -227,7 +216,6 @@ object CapyAudio {
     thread.start()
   }
 
-  // The frames captured since the last drain ([u32 at][960 x i16] each), or null
   fun drain(): ByteArray? {
     synchronized(capturedLock) {
       notified = false
@@ -237,8 +225,6 @@ object CapyAudio {
       return bytes
     }
   }
-
-  // MARK: playback
 
   fun play(key: String, pcm: ByteArray) {
     val count = pcm.size / 2
@@ -257,8 +243,6 @@ object CapyAudio {
   fun forget(key: String) {
     synchronized(peers) { peers.remove(key) }
   }
-
-  // MARK: routes
 
   private fun nameOf(type: Int): String? = when (type) {
     AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> "earpiece"

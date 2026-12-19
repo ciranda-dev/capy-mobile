@@ -1,8 +1,5 @@
 require 'json'
 
-# Firebase Messaging comes in only when the build has push (plugins/with-push.js sets
-# capy.push in the app's Podfile.properties.json, and adds Firebase's pods with module maps):
-# without it this module is the same API with nothing behind it, and no Firebase code ships
 properties = File.join(__dir__, '..', '..', '..', 'ios', 'Podfile.properties.json')
 push = File.exist?(properties) && JSON.parse(File.read(properties))['capy.push'] == 'true'
 

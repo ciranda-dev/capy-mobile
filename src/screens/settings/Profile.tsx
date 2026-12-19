@@ -1,11 +1,4 @@
 /* global __DEV__ */
-// Profile: your identity card, as the desktop's views/settings/profile.js shows it in the test
-// release (renderer/css/simple.css: no #tag, no key and its Copy; the backup row stays). You as
-// your rooms see you (avatar in your look, name, status line, backup and version), the five looks,
-// a photo from the camera or the library cut to a square on this phone (src/lib/photo.ts), the
-// nickname with its length check, the status line, your status (Active, Away, Busy, Automatic),
-// and the backup. Save publishes the profile to every room ('set-profile'); nothing changes for
-// others until then.
 import { useEffect, useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useNavigation, useRoute } from '@react-navigation/native'
@@ -53,7 +46,6 @@ export default function Profile() {
     () => setPicking(false),
     () => setActing(false)
   )
-  // Dev builds only: capy://dev/settings.Profile?devSheet=status opens the status sheet
   const devSheet = useRoute<any>().params?.devSheet
   useEffect(() => {
     if (__DEV__ && devSheet === 'status') setPicking(true)
@@ -61,7 +53,6 @@ export default function Profile() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const meKey = me?.key
 
-  // Start from what's saved, and again for another identity (log out, log in)
   useEffect(() => {
     if (!me) return
     setDraft({ name: me.name || '', look: me.look || 0, status: me.status || '', photo: undefined })
@@ -101,7 +92,6 @@ export default function Profile() {
     return 'checking'
   })()
   const canSave = dirty && !saving && (nameState === 'yours' || nameState === 'available')
-  // Only a problem is said (the test release hides "Others see …", which names the #tag)
   const hint =
     nameState === 'short'
       ? t('At least 3 characters.')

@@ -1,7 +1,3 @@
-// Voice messages and the call's sounds (ios/CapyPlayers.swift on iOS): a voice message plays from
-// the WAV file the codec worklet decoded it into (MediaPlayer, with seek and PlaybackParams'
-// speed); a tone is the PCM JavaScript synthesized as the desktop's tones.js does, in a static
-// AudioTrack, played once or looped. Android docs: MediaPlayer, PlaybackParams, AudioTrack.
 package dev.ciranda.capy.media
 
 import android.media.AudioAttributes
@@ -22,7 +18,6 @@ object CapyPlayers {
   private val main = Handler(Looper.getMainLooper())
   var onPlayer: ((String, String) -> Unit)? = null
 
-  // Resolves the length in ms, on the main thread
   fun load(id: String, path: String, done: (Double?, String?) -> Unit) {
     main.post {
       try {
@@ -50,7 +45,7 @@ object CapyPlayers {
     main.post {
       val entry = players[id] ?: return@post
       try {
-        // Setting the speed starts a paused player, so it is set as it starts
+        // setting the speed starts a paused MediaPlayer, so it is set only as it starts
         entry.player.playbackParams = PlaybackParams().setSpeed(entry.rate)
         if (!entry.player.isPlaying) entry.player.start()
         onPlayer?.invoke(id, "playing")
@@ -95,7 +90,6 @@ object CapyPlayers {
     players.remove(id)?.player?.release()
   }
 
-  // Every player and tone stops (a new JavaScript runtime holds none of them)
   fun reset() {
     main.post {
       for (entry in players.values) entry.player.release()
@@ -104,7 +98,6 @@ object CapyPlayers {
     synchronized(this) { for (id in tones.keys.toList()) stopTone(id) }
   }
 
-  // pcm: mono 48 kHz s16le; a loop repeats it whole
   @Synchronized
   fun tone(id: String, pcm: ByteArray, loop: Boolean, ring: Boolean) {
     stopTone(id)

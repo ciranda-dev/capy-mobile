@@ -1,8 +1,3 @@
-// Capy's worklets (src/worker/worklet.ts): Bare Kit's own BareWorklet and BareIPC, with each pipe
-// read and written off the JavaScript thread (CapyWorkletHost). react-native-bare-kit's binding
-// calls JavaScript back for every wake of a pipe's dispatch source, and a pipe stays readable
-// until JavaScript gets to it, so a busy JavaScript thread was handed thousands of callbacks a
-// second and a call froze the app; here JavaScript hears once per batch and takes it.
 import ExpoModulesCore
 import UIKit
 
@@ -12,8 +7,6 @@ public class CapyWorkletModule: Module {
 
     Events("onReadable", "onLingerEnd")
 
-    // A JavaScript runtime starts (the app opened, or reloaded for an update or a language) or
-    // ends: the worklets an earlier one started end with it, as react-native-bare-kit's did
     OnCreate {
       CapyWorklets.endAll()
     }
@@ -22,7 +15,6 @@ public class CapyWorkletModule: Module {
       CapyWorklets.endAll()
     }
 
-    // A worklet with its pipe, not started yet (writes wait for it)
     Function("create") { (id: String, memoryLimit: Int, dropAbove: Int) in
       CapyWorklets.end(id)
       let host = CapyWorkletHost(
@@ -33,9 +25,7 @@ public class CapyWorkletModule: Module {
       CapyWorklets.put(id, host)
     }
 
-    // Off the JavaScript thread: Bare loads the bundle before this resolves (seconds for the AI's),
-    // on a queue of the worklets' own: on Expo's one queue for every module's AsyncFunction it held
-    // the camera's start, a photo or a PIN check back until the bundle was loaded
+    // not Expo's shared AsyncFunction queue: loading a bundle there held the camera, photos and PIN checks
     AsyncFunction("start") { (id: String, filename: String, source: String, args: [String]) in
       guard let host = CapyWorklets.get(id) else {
         throw Exception(name: "ERR_WORKLET", description: "No worklet \(id)")
@@ -49,7 +39,6 @@ public class CapyWorkletModule: Module {
       return true
     }
 
-    // Every byte the worklet wrote since the last take, or null
     Function("take") { (id: String) -> ArrayBuffer? in
       guard let data = CapyWorklets.get(id)?.take(), !data.isEmpty else { return nil }
       return ArrayBuffer.wrap(dataWithoutCopy: data)
@@ -67,9 +56,6 @@ public class CapyWorkletModule: Module {
       CapyWorklets.end(id)
     }
 
-    // Capy leaving the screen with something on its way (src/worker/linger.ts): iOS's time to
-    // finish it (a background task, about 30 s). JavaScript gives it back once it's done; if iOS
-    // ends it first, the worklets are told to suspend here, at once, and JavaScript hears so
     AsyncFunction("lingerBegin") { () -> Int in
       var task: UIBackgroundTaskIdentifier = .invalid
       task = UIApplication.shared.beginBackgroundTask(withName: "capy-finish") { [weak self] in
@@ -91,8 +77,6 @@ public class CapyWorkletModule: Module {
   }
 }
 
-// The background tasks given and not given back yet (each is ended once: by JavaScript, or by
-// iOS's expiry)
 enum CapyLinger {
   private static let lock = NSLock()
   private static var live = Set<Int>()
@@ -110,7 +94,6 @@ enum CapyLinger {
   }
 }
 
-// The worklets by id, for every runtime of this process
 enum CapyWorklets {
   static let starting = DispatchQueue(label: "dev.ciranda.capy.worklet.start", qos: .userInitiated)
   private static let lock = NSLock()

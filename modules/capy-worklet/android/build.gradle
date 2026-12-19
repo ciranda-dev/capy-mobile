@@ -15,7 +15,5 @@ android {
 }
 
 dependencies {
-  // Bare Kit's Java API (to.holepunch.bare.kit.Worklet and IPC) and its native libraries, as
-  // react-native-bare-kit ships them with the worklets' linked addons
   implementation project(':react-native-bare-kit')
 }

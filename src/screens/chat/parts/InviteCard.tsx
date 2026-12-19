@@ -1,4 +1,3 @@
-// Join room takes the Join screen's way (rooms.join, then Waiting): Landing.tsx ends both alike
 import { Image, Pressable, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { useTheme } from '../../../theme/theme'

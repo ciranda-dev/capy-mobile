@@ -12,8 +12,6 @@ Pod::Spec.new do |s|
   s.static_framework = true
 
   s.dependency 'ExpoModulesCore'
-  # Bare Kit's framework (BareKit.xcframework, its public BareWorklet and BareIPC), as
-  # react-native-bare-kit vendors it with the worklets' linked addons
   s.dependency 'react-native-bare-kit'
 
   s.source_files = '**/*.{h,m,swift}'

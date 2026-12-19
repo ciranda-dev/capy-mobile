@@ -1,6 +1,3 @@
-// Where the switch of notifications while Capy is closed (iOS) or Stay connected (Android) stands,
-// for Settings → Notifications (src/screens/settings/Notifications.tsx): what the person sees under
-// the switch comes from here, never from the pref alone
 import { useSyncExternalStore } from 'react'
 
 export type Status = 'unavailable' | 'off' | 'starting' | 'on' | 'stopping' | 'denied' | 'error'

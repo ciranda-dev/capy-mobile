@@ -1,5 +1,3 @@
-// One of a few, in a bottom sheet with a check on the one in use: the desktop's <select>s
-// (Remind me) as a phone picks them. A pick closes the sheet.
 import { Pressable, View } from 'react-native'
 import { Icon, Sheet, T } from '../../../ui'
 import { useTheme } from '../../../theme/theme'

@@ -1,6 +1,3 @@
-// Taking a meeting to another calendar (the desktop's calendarEntries in schedule/detail.js): the
-// .ics of every occurrence or only this one of a repeating meeting, or of the one meeting, through
-// the share sheet, and its details copied as text. Says how it went in a line the caller shows.
 import { t } from '../../../i18n'
 import type { Item, Meeting } from '../sane'
 import { repeats } from '../state'
@@ -32,7 +29,7 @@ export function CalendarSheet({
   ]
   const pick = async (value: string) => {
     onClose()
-    await afterSheet() // iOS presents the share sheet only once the bottom sheet is gone
+    await afterSheet()
     if (value === 'copy') {
       try {
         await copyDetails(item, meeting)

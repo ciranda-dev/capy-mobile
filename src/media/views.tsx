@@ -1,6 +1,3 @@
-// The module's native views: someone's picture (VideoView: the frames the codec worklet decoded
-// for that stream, scaled to this view's size), your own camera (SelfView: the capture session's
-// preview, mirrored for the front camera) and a video message playing from a file (ClipView).
 import { useEffect, useRef } from 'react'
 import { PixelRatio, View } from 'react-native'
 import type { LayoutChangeEvent, ViewStyle } from 'react-native'

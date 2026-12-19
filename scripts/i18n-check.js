@@ -1,10 +1,3 @@
-// Checks the phone's translations (the desktop's scripts/i18n-check.js, for this repo): every
-// literal t('…'), said='…' and show='…' in src/ has an entry in each of the three languages, in the
-// desktop's dictionaries (src/i18n/<code>.js, copied) or an area's own strings
-// (src/screens/<area>/strings.ts, src/lock/strings.ts), and every entry keeps its {placeholders}.
-// Run it after wrapping new strings: node scripts/i18n-check.js (exits 1 on a missing key or a
-// placeholder slip). Keys passed through a variable (the worker's sentences, a state's label) can't
-// be seen in the code, so they aren't checked.
 const fs = require('fs')
 const path = require('path')
 
@@ -16,7 +9,7 @@ const LANGUAGES = ['pt-BR', 'es', 'ar']
 const load = (file) => {
   const source = fs
     .readFileSync(file, 'utf8')
-    .replace(/ as Record<[^>]*>/g, '') // the areas' files are TypeScript
+    .replace(/ as Record<[^>]*>/g, '')
     .replace('export default', 'return')
   return new Function(source)() // eslint-disable-line no-new-func
 }
@@ -33,7 +26,6 @@ function walk(dir) {
 }
 walk(SRC)
 
-// Each language's words: the areas' under the desktop's (src/i18n.ts merges them the same way)
 const words = {}
 for (const code of LANGUAGES) {
   words[code] = Object.assign(
@@ -43,7 +35,6 @@ for (const code of LANGUAGES) {
   )
 }
 
-// t('…'), t("…"), said='…', show='…' and the texts a ternary picks between inside t()
 const CALL = /\bt\(\s*(?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)")/g
 const PROP = /\b(?:said|show|eyebrow|title|text)=(?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)")/g
 const PICK = /\bt\(\s*(?!['"`])[^()?]*?\?\s*'((?:[^'\\\n]|\\.)*)'\s*:\s*'((?:[^'\\\n]|\\.)*)'/g
@@ -66,17 +57,15 @@ for (const file of files) {
   }
   for (const [at, text] of found) {
     const line = code.slice(code.lastIndexOf('\n', at) + 1, at)
-    if (line.trimStart().startsWith('//') || line.includes('// ')) continue // a comment
+    if (line.trimStart().startsWith('//') || line.includes('// ')) continue
     const key = unescape(text)
-    if (!key || (/^[a-z][\w.-]*$/.test(key) === true && !key.includes(' '))) continue // an id
+    if (!key || (/^[a-z][\w.-]*$/.test(key) === true && !key.includes(' '))) continue
     for (const code of LANGUAGES) {
       const entry = words[code][key]
       if (entry === undefined) {
         ;(missing[code] ??= new Map()).set(key, path.relative(ROOT, file))
         continue
       }
-      // six plural forms: zero, one and two name the count in words ("شخصان"), so only the
-      // forms from few on must keep the {count}
       const forms = Array.isArray(entry) ? entry.slice(3) : [entry]
       for (const form of forms) {
         if (holes(form) !== holes(key)) {

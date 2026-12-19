@@ -1,5 +1,3 @@
-// Times and days, as the desktop says them (renderer/js/views/chat/format.js): the phone's clock
-// (12 or 24 h as the person has it), the app's language for the words
 import { t, lang, capital } from '../i18n'
 
 const MINUTE = 60 * 1000
@@ -26,7 +24,6 @@ export function timeOf(at: unknown) {
   return new Intl.DateTimeFormat(clockLocale(), { hour: '2-digit', minute: '2-digit' }).format(at)
 }
 
-// Today, Yesterday, Friday, October 3, 2025
 export function dayLabel(at: unknown) {
   if (!valid(at)) return ''
   const ago = daysAgo(at)
@@ -38,7 +35,6 @@ export function dayLabel(at: unknown) {
   )
 }
 
-// The room list, as chat apps say it: now, 23:14, Yesterday, Fri, Oct 3, 10/3/25
 export function shortWhen(at: unknown, now = Date.now()) {
   if (!valid(at)) return ''
   if (Math.abs(now - at) < MINUTE) return t('now')
@@ -56,7 +52,6 @@ export function shortWhen(at: unknown, now = Date.now()) {
   }).format(at)
 }
 
-// A thread's last reply: now, 2 min, 3 h, then as the room list says it
 export function sinceOf(at: unknown, now = Date.now()) {
   if (!valid(at)) return ''
   const ago = now - at
