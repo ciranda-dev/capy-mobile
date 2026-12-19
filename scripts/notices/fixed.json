@@ -12,7 +12,7 @@
       "license": "Apache-2.0",
       "copyright": "Copyright 2023-2024 Holepunch Inc",
       "url": "https://github.com/holepunchto/hello-pear-react-native",
-      "local": "LICENSE-APACHE",
+      "local": "LICENSES/Apache-2.0.txt",
       "note": "Capy's phone app started from Holepunch's hello-pear-react-native template, under the Apache License 2.0, and Ciranda changed it: the over-the-air updates' native boot, how the worker starts and the build scripts come from it."
     },
     {
