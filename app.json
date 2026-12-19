@@ -15,7 +15,8 @@
         {
           "android": {
             "minSdkVersion": 29,
-            "buildArchs": ["arm64-v8a"]
+            "buildArchs": ["arm64-v8a"],
+            "enableMinifyInReleaseBuilds": false
           }
         }
       ],
@@ -32,6 +33,7 @@
           }
         }
       ],
+      "expo-status-bar",
       "expo-font",
       "expo-localization",
       [
