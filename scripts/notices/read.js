@@ -87,7 +87,11 @@ function licenseOf(pkg) {
 }
 
 function packagesOfMap(map, root) {
-  const dirs = map.sources
+  // Expo SDK 58 writes an indexed source map, one section per module
+  const sources = map.sections
+    ? map.sections.flatMap((section) => section.map.sources)
+    : map.sources
+  const dirs = sources
     .map((source) => /^(.*\/node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(source)?.[1])
     .filter(Boolean)
   return unique(dirs).map((dir) => path.join(root, dir))
@@ -104,6 +108,17 @@ function bundleOf(text) {
   return { files, packages }
 }
 
+// Expo's precompiled pods carry the Swift packages that spm.config.json names inside them
+function spmPackagesOf(dir, pod) {
+  const product = readJSON(path.join(dir, 'spm.config.json'))?.products?.find(
+    (one) => one.podName === pod
+  )
+  return (product?.spmPackages || []).map(({ productName, version }) => ({
+    name: productName,
+    version: version.exact || version.revision?.slice(0, 7) || ''
+  }))
+}
+
 function podsOf(text) {
   const pods = new Map()
   const list = text.split('\nDEPENDENCIES:')[0]
@@ -113,7 +128,7 @@ function podsOf(text) {
   let pod = null
   for (const line of (text.split('\nEXTERNAL SOURCES:')[1] || '').split('\n\n')[0].split('\n')) {
     const name = /^ {2}(\S+):$/.exec(line)?.[1]
-    const at = /^ {4}:path: "?([^"]+)"?$/.exec(line)?.[1]
+    const at = /^ {4}:(?:path|podspec): "?([^"]+)"?$/.exec(line)?.[1]
     if (name) pod = pods.get(name)
     else if (at && pod) pod.path = at
   }
@@ -287,6 +302,7 @@ module.exports = {
   packagesOfMap,
   bundleOf,
   podsOf,
+  spmPackagesOf,
   artifactsOf,
   familyOf,
   packageDir,

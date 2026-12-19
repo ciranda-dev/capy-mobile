@@ -1152,6 +1152,10 @@
     "bare-sleep": {
       "version": "1.0.1",
       "contains": []
+    },
+    "expo-modules-core": {
+      "version": "58.2.3",
+      "contains": []
     }
   },
   "worker": {
