@@ -259,7 +259,7 @@ function collect(root = ROOT) {
       texts: licensed(files, lib.name, lib.license)
     }
     if (lib.lgpl) item.source = `${tarball}, at ${sourceAt}`
-    if (lib.mpl) item.source = `${lib.git} at ${lib.ref}`
+    if (lib.mpl) item.source = lib.source || `${lib.git} at ${lib.ref}`
     sections[lib.lgpl ? 'lgpl' : 'native'].push(item)
     for (const crate of lib.crates ? readJSON(path.join(DATA, 'native', id, 'crates.json')) : []) {
       if (!allowed(parse(crate.license))) {
