@@ -49,7 +49,7 @@ export function init() {
   bus.on((message) => {
     if (message.type !== 'round' || typeof message.roomId !== 'string') return
     const round = cleanRound(message.round)
-    if (round) rounds.set(message.roomId, { ...round, since: performance.now() - round.elapsed })
+    if (round) rounds.set(message.roomId, { ...round, since: Date.now() - round.elapsed })
     else rounds.delete(message.roomId)
     signal.changed()
   })
@@ -59,7 +59,7 @@ export function roundOf(roomId: string | null | undefined) {
   return roomId ? rounds.get(roomId) || null : null
 }
 
-export function timerOf(round: Round | null, now = performance.now()) {
+export function timerOf(round: Round | null, now = Date.now()) {
   if (!round || round.finished) return null
   const elapsed = round.paused ? round.elapsed : Math.max(0, now - round.since)
   const total = Math.max(1, round.secs) * 1000
