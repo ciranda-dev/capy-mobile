@@ -1,8 +1,4 @@
-// Português (Brasil): every text of the app, keyed by the English the code writes (see
-// js/i18n.js), grouped by where it shows. A key missing here shows in English. Settings is
-// "Ajustes", as macOS and iOS say it in Brazil.
 export default {
-  // ---- App shell, splash and the main process (electron/shell.js) ----
   'Set up Capy': 'Configurar o Capy',
   'Voice call': 'Chamada de voz',
   'Video call': 'Chamada de vídeo',
@@ -56,7 +52,6 @@ export default {
   'Mark as read': 'Marcar como lida',
   Join: 'Entrar',
 
-  // ---- Menu-bar popover (tray/) ----
   'Set up your identity to start': 'Crie sua identidade para começar',
   '1 peer': '1 peer',
   '{count} peers': '{count} peers',
@@ -70,7 +65,6 @@ export default {
   Copied: 'Copiado',
   'Quit Capy': 'Encerrar o Capy',
 
-  // ---- Settings → Appearance ----
   Appearance: 'Aparência',
   'Theme and language': 'Tema e idioma',
   Dark: 'Escuro',
@@ -112,7 +106,6 @@ export default {
   'Spanish · Spain': 'Espanhol · Espanha',
   'Arabic · Modern Standard': 'Árabe · Padrão moderno',
 
-  // ---- Onboarding, the tour and shared bits (ui/, data/) ----
   'Pick your name': 'Escolha seu nome',
   'How others see you': 'Como os outros veem você',
   'Type your 24 words': 'Digite suas 24 palavras',
@@ -127,7 +120,6 @@ export default {
   Help: 'Ajuda',
   'Terms of Use': 'Termos de Uso',
   'Privacy Policy': 'Política de Privacidade',
-  // 16aa: Capy is AGPL-3.0-only: Open-source licenses, the models' licenses and terms
   'Open-source licenses': 'Licenças de código aberto',
   'What Capy includes, and the licenses it comes under.':
     'O que o Capy inclui e sob quais licenças.',
@@ -250,7 +242,6 @@ export default {
   'Welcome back. Type your words and I’ll find your identity.':
     'Olá de novo. Digite suas palavras e eu encontro sua identidade.',
   'Restore · 24 words': 'Restaurar · 24 palavras',
-  // 15.12: the restore grid offers nothing and says nothing about a word until Restore
   'Paste all 24 at once into any box, or type them one by one.':
     'Cole as 24 de uma vez em qualquer campo ou digite uma por uma.',
   'Hmm, I couldn’t open an identity with those. Check your paper, no rush.':
@@ -311,7 +302,6 @@ export default {
   Symbols: 'Símbolos',
   Flags: 'Bandeiras',
 
-  // ---- Chat: the sidebar, a room, the composer, new rooms, secure rooms ----
   'Encrypted so only this room can read it · peer to peer':
     'Criptografado para que só esta sala possa ler · P2P',
   Members: 'Membros',
@@ -382,14 +372,11 @@ export default {
   'Restart when the call ends': 'Reiniciar quando a chamada acabar',
   'Restarts when the call ends': 'Reinicia quando a chamada acabar',
   'Restart now anyway': 'Reiniciar agora mesmo assim',
-  // ---- Updates that never need a reinstall (12.3, 12.5): the card, Settings → About and the
-  // first dialog of a Mac app outside Applications (electron/updates.js) ----
   Move: 'Mover',
   'Not now': 'Agora não',
   'Capy couldn’t move itself': 'Não foi possível mover o Capy',
   'Capy couldn’t move itself. Try again in a moment.':
     'Não foi possível mover o Capy. Tente de novo daqui a pouco.',
-  // 1.0.18: an update that needs a newer macOS than this Mac's
   'Capy {version} needs macOS {min} or later':
     'O Capy {version} precisa do macOS {min} ou mais recente',
   'Capy is running from its disk image, which can’t be changed.':
@@ -402,7 +389,6 @@ export default {
   'Capy is on a different disk from its data.':
     'O Capy está num disco diferente do disco dos dados dele.',
   'This computer is almost out of space.': 'Este computador está quase sem espaço.',
-  // 16z: how a Linux copy updates, and the AppImage's one card about the snap
   'This copy of Capy updates through the Snap Store’s beta channel.':
     'Esta cópia do Capy se atualiza pelo canal beta da Snap Store.',
   'This copy of Capy updates through Flatpak.': 'Esta cópia do Capy se atualiza pelo Flatpak.',
@@ -415,8 +401,6 @@ export default {
   'Capy is also in the Snap Store': 'O Capy também está na Snap Store',
   'This AppImage keeps updating itself, so nothing needs to change. If you’d rather have the snap, add it as a new device from the one that keeps your 24 words (Settings → Devices → Add a device), once it’s installed with this command:':
     'Este AppImage continua se atualizando sozinho, então nada precisa mudar. Se preferir o snap, adicione-o como um novo dispositivo pelo que guarda suas 24 palavras (Ajustes → Dispositivos → Adicionar um dispositivo), depois de instalá-lo com este comando:',
-  // 15.2: a snap whose microphone or camera plug isn't connected (ui/snap-note.js). The names
-  // of Ubuntu's Settings, its Apps panel and its switches as Ubuntu shows them in Portuguese
   'Capy can’t use your microphone yet.': 'O Capy ainda não pode usar seu microfone.',
   'Capy can’t use your camera yet.': 'O Capy ainda não pode usar sua câmera.',
   'Capy can’t use your microphone or camera yet.':
@@ -511,7 +495,6 @@ export default {
     'De 2 a 16 pessoas, apagada quando a chamada termina',
   'Join a room': 'Entrar em uma sala',
   'Waiting for someone to let you in': 'Esperando alguém deixar você entrar',
-  // 13.18, 13.19: an invite of a room you're in, and a join called off or waiting long
   'Cancel joining': 'Cancelar entrada',
   'You’re already in this room': 'Você já está nesta sala',
   'You’re back in {room}': 'Você voltou para {room}',
@@ -587,7 +570,6 @@ export default {
   'Seen by {names}': 'Vista por {names}',
   'Seen by {count}': 'Vista por {count}',
   Seen: 'Vista',
-  // 10.6: who has a message and who read it
   'Delivered to {count} of {total}': 'Entregue a {count} de {total}',
   Attach: 'Anexar',
   'Photos and videos': 'Fotos e vídeos',
@@ -705,7 +687,6 @@ export default {
   Today: 'Hoje',
   Yesterday: 'Ontem',
 
-  // ---- Files, voice and video messages, Search & ask, Tasks, a call’s notes ----
   Add: 'Adicionar',
   Clear: 'Limpar',
   'Files to send': 'Arquivos para enviar',
@@ -733,7 +714,6 @@ export default {
   'Close (Esc)': 'Fechar (Esc)',
   Photos: 'Fotos',
   '{index} of {total}': '{index} de {total}',
-  // Big files (13.20)
   '{name} is over {size}, which only a file on this computer can be.':
     '{name} passa de {size}, o que só um arquivo deste computador pode ter.',
   'Downloading {name}': 'Baixando {name}',
@@ -794,8 +774,6 @@ export default {
   'Reading the calls…': 'Lendo as chamadas…',
   "Couldn't answer: {error}": 'Não foi possível responder: {error}',
   From: 'Fontes',
-  'Written on this computer from the room’s calls. Check what it cites: an AI can get things wrong.':
-    'Escrita neste computador a partir das chamadas da sala. Confira o que ela cita: uma IA pode errar.',
   'Open the notes at this moment': 'Abrir as notas neste momento',
   Minutes: 'Ata',
   'Transcript at {time}': 'Transcrição em {time}',
@@ -870,7 +848,6 @@ export default {
   'The picture is very dark. Turn on a light, or pick another camera.':
     'A imagem está muito escura. Acenda uma luz, ou escolha outra câmera.',
   "This computer can't record {format}": 'Este computador não consegue gravar {format}',
-  // The camera panel: a photo or a video message, and holding the button to record
   'Photo or video message': 'Foto ou mensagem de vídeo',
   'Photo or video message (hold to record)': 'Foto ou mensagem de vídeo (segure para gravar)',
   'Photo or video': 'Foto ou vídeo',
@@ -958,7 +935,6 @@ export default {
   Uneven: 'Desigual',
   'One voice mostly': 'Quase uma voz só',
 
-  // ---- Calls: the lobby, the stage, the panel, captions, reactions, Canvas ----
   'No microphone found. Plug one in and try again.':
     'Nenhum microfone encontrado. Conecte um e tente de novo.',
   'No camera found.': 'Nenhuma câmera encontrada.',
@@ -1126,7 +1102,6 @@ export default {
   'Live insights': 'Insights ao vivo',
   'this meeting · {time}': 'esta reunião · {time}',
   'Talk share': 'Tempo de fala',
-  // 10.18: the connection quality in a call
   'Your connection': 'Sua conexão',
   'Connection is good': 'A conexão está boa',
   'Connection is so-so': 'A conexão está razoável',
@@ -1259,7 +1234,6 @@ export default {
   Stream: 'Stream',
   'Third-party API': 'API de terceiros',
 
-  // ---- Meetings: Upcoming, the editor, reminders; the AI models (ai.js); devices ----
   "Couldn't cancel the meeting": 'Não foi possível cancelar a reunião',
   "Couldn't save your answer": 'Não foi possível salvar sua resposta',
   "Couldn't make the calendar file": 'Não foi possível criar o arquivo de calendário',
@@ -1463,7 +1437,6 @@ export default {
   'System default ({device})': 'Padrão do sistema ({device})',
   'System default': 'Padrão do sistema',
 
-  // ---- Settings ----
   Account: 'Conta',
   Preferences: 'Preferências',
   'Back to rooms': 'Voltar às salas',
@@ -1636,7 +1609,6 @@ export default {
     'A cor do seu nome e em volta da sua foto, em todas as salas.',
   'A photo instead': 'Uma foto no lugar',
   Status: 'Status',
-  // 10.7: your status: Active, Away or Busy, or Automatic
   'Your status': 'Seu status',
   Active: 'Ativo',
   Away: 'Ausente',
@@ -1748,7 +1720,6 @@ export default {
   '{count} minutes ago': 'há {count} minutos',
   'just now': 'agora mesmo',
 
-  // ---- What the worker answers when it refuses something (workers/lib) ----
   'No words to save yet': 'Ainda não há palavras para salvar',
   'Already logged in': 'Você já entrou',
   'No identity on this device': 'Nenhuma identidade neste dispositivo',
@@ -1787,7 +1758,6 @@ export default {
   'Not a reaction Capy sends': 'Não é uma reação que o Capy envia',
   'key must be an identity key': 'key deve ser uma chave de identidade',
   'action must be mute, lower or remove': 'action deve ser mute, lower ou remove',
-  // 9.9: roles, and what the worker refuses
   "Only the room's owner or an admin can do that": 'Só o dono da sala ou um admin pode fazer isso',
   "Only the room's owner or an admin can end the call for everyone":
     'Só o dono da sala ou um admin pode encerrar a chamada para todos',
@@ -1965,7 +1935,6 @@ export default {
   'question must be 1 to 1000 characters': 'question deve ter de 1 a 1000 caracteres',
   'kind must be asr, llm or embed': 'kind deve ser asr, llm ou embed',
 
-  // ---- Help & feedback (9.7): the strip, the report dialog, Settings → Help & feedback ----
   'Something went wrong. Send a report?': 'Algo deu errado. Enviar um relatório?',
   Review: 'Revisar',
   'Sending…': 'Enviando…',
@@ -2035,7 +2004,6 @@ export default {
     'Só a janela do Capy, como estava há pouco. Remova se mostrar algo privado.',
   'Optional. You see it here before anything is sent.':
     'Opcional. Você a vê aqui antes de qualquer envio.',
-  // What the worker answers when it won't take a report (workers/lib/feedback.js)
   'This build of Capy has no inbox for reports yet':
     'Esta versão do Capy ainda não tem uma caixa de entrada para relatórios',
   'Capy sent enough error reports for now':
@@ -2048,7 +2016,6 @@ export default {
   'The screenshot is too big': 'A captura de tela é grande demais',
   'A screenshot is a JPEG or a PNG': 'A captura de tela deve ser um JPEG ou um PNG',
 
-  // ---- Strings 9.1, 9.3 and 9.5 added after the translation ----
   '{name} mentioned you': '{name} mencionou você',
   'Mentioned you': 'Mencionou você',
   "Couldn't react. Try again.": 'Não foi possível reagir. Tente de novo.',
@@ -2062,7 +2029,6 @@ export default {
   'The room’s owner removed you from this room. You can still read what was said here.':
     'O dono da sala removeu você desta sala. Você ainda pode ler o que foi dito aqui.',
 
-  // ---- Emoji names (the picker’s titles and search), keyed name|emoji ----
   'grinning|emoji': 'rosto sorridente',
   'big smile|emoji': 'sorrisão',
   'smile|emoji': 'sorriso',
@@ -2670,7 +2636,6 @@ export default {
   'black flag|emoji': 'bandeira preta',
   'rainbow flag|emoji': 'bandeira do arco-íris',
 
-  // ---- Deleting a message (9.2) ----
   'Delete for everyone': 'Apagar para todos',
   'Delete this message': 'Apagar esta mensagem',
   'Delete this message?': 'Apagar esta mensagem?',
@@ -2686,7 +2651,6 @@ export default {
   'Download again': 'Baixar de novo',
   "Couldn't delete the message. Try again.": 'Não foi possível apagar a mensagem. Tente de novo.',
 
-  // ---- Roles and freeing up space (9.9) ----
   'Free up space on this device': 'Liberar espaço neste dispositivo',
   'Free up space on this device?': 'Liberar espaço neste dispositivo?',
   'Removed from Files': 'Removido de Arquivos',
@@ -2715,14 +2679,12 @@ export default {
   'Make moderator': 'Tornar moderador',
   'Remove role': 'Remover função',
 
-  // ---- Identity and trust (9.3): the invite's QR code ----
   'Invite to {name}': 'Convite para {name}',
   'Scan with another device, or copy the invite':
     'Escaneie com outro dispositivo ou copie o convite',
   'Drawing the code…': 'Gerando o código…',
   'QR code of the invite': 'Código QR do convite',
   'Couldn’t copy': 'Não foi possível copiar',
-  // Settings: the profile's photo, and nothing from the web (9.5)
   'Change photo': 'Trocar foto',
   'Your rooms see this photo instead of the letter.':
     'Nas suas salas, esta foto aparece no lugar da letra.',
@@ -2732,7 +2694,6 @@ export default {
   'That picture has too much detail to make small enough. Try a plainer one.':
     'Essa imagem tem detalhes demais para ficar pequena o bastante. Tente uma mais simples.',
 
-  // ---- One account on many devices (5.0): the restore that waits for your other devices, Settings → Devices, rooms still coming over ----
   'Your rooms come over': 'Suas salas vêm junto',
   'Your words are right! I’m looking for your other devices, if you have any.':
     'Suas palavras estão certas! Estou procurando seus outros dispositivos, se você tiver algum.',
@@ -2790,7 +2751,6 @@ export default {
   'Its owner keeps you out. Your other devices keep what they had of it.':
     'O dono dela não deixa você entrar. Seus outros dispositivos ficam com o que já tinham dela.',
   'Didn’t let this device in': 'Não deixou este dispositivo entrar',
-  // ---- Settings → Network: what this device sees of the network, its address and keys ----
   Network: 'Rede',
   'Connection and peers': 'Conexão e peers',
   'Test again': 'Testar de novo',
@@ -2829,7 +2789,85 @@ export default {
   'None in the way': 'Nenhum no caminho',
   Consistent: 'Consistente',
   Random: 'Aleatório',
-  // ---- Muting, removing and leaving (9.10) ----
+  'Advanced network': 'Rede avançada',
+  'Add your own bootstrap nodes to join a private network. Most people never need this.':
+    'Adicione seus próprios nós de bootstrap para entrar numa rede privada. A maioria das pessoas nunca precisa disso.',
+  'Bootstrap node|setting': 'Nó de bootstrap',
+  'A node is given as host:port, such as 203.0.113.10:49742.':
+    'Um nó se escreve como host:port, por exemplo 203.0.113.10:49742.',
+  'That isn’t an address. Use host:port, such as 203.0.113.10:49742.':
+    'Isso não é um endereço. Use host:port, por exemplo 203.0.113.10:49742.',
+  'Capy takes up to 16 nodes. Remove one to add another.':
+    'O Capy aceita até 16 nós. Remova um para adicionar outro.',
+  'No nodes added. Capy uses the public network.':
+    'Nenhum nó adicionado. O Capy usa a rede pública.',
+  'Test {node}': 'Testar {node}',
+  'Remove {node}': 'Remover {node}',
+  'Not tested|node': 'Não testado',
+  Reachable: 'Acessível',
+  'Reachable · {ms} ms': 'Acessível · {ms} ms',
+  Unreachable: 'Inacessível',
+  Mode: 'Modo',
+  'Public DHT plus your nodes': 'DHT pública e seus nós',
+  'Capy uses your nodes and the public network. The default when nodes are listed.':
+    'O Capy usa seus nós e a rede pública. O padrão quando há nós na lista.',
+  'Private DHT only': 'Só a DHT privada',
+  'Isolated. Capy asks only your nodes, so you reach only people on the same private network.':
+    'Isolada. O Capy pergunta só aos seus nós, então você só alcança pessoas na mesma rede privada.',
+  'Restart Capy to use the new network.': 'Reinicie o Capy para usar a nova rede.',
+  'A wrong node means Capy finds nobody': 'Um nó errado faz o Capy não achar ninguém',
+  'If people stop appearing, remove the nodes you added here.':
+    'Se as pessoas sumirem, remova os nós que você adicionou aqui.',
+  'Node added': 'Nó adicionado',
+  'Remove this node?': 'Remover este nó?',
+  'Capy stops asking this node. With no node left, Capy uses the public network again.':
+    'O Capy para de consultar este nó. Sem nenhum nó, o Capy volta a usar a rede pública.',
+  'Remove node': 'Remover nó',
+  'Node removed': 'Nó removido',
+  'Use the private DHT only?': 'Usar só a DHT privada?',
+  'Capy stops using the public network to find people. It asks only the nodes you added, so you reach only people on the same private network.':
+    'O Capy deixa de usar a rede pública para encontrar pessoas. Ele pergunta só aos nós que você adicionou, então você só alcança pessoas na mesma rede privada.',
+  'When every node is down': 'Quando todos os nós caem',
+  'Capy finds nobody new until one answers. Connections that are already open stay.':
+    'O Capy não encontra ninguém novo até um deles responder. As conexões já abertas continuam.',
+  'Use private DHT only': 'Usar só a DHT privada',
+  'Local network only': 'Só a rede local',
+  'No internet needed. Capy finds the devices on this Wi-Fi or cable network.':
+    'Sem internet. O Capy encontra os aparelhos desta rede Wi-Fi ou cabeada.',
+  'Add a node to use the private DHT only.': 'Adicione um nó para usar só a DHT privada.',
+  'No nodes added. Capy finds people on the local network.':
+    'Nenhum nó adicionado. O Capy encontra as pessoas na rede local.',
+  'Capy stops asking this node.': 'O Capy para de consultar este nó.',
+  'Use the local network only?': 'Usar só a rede local?',
+  'Capy stops using the internet to find people. It finds the devices on this network, so you reach only people on the same Wi-Fi or cable network.':
+    'O Capy deixa de usar a internet para encontrar pessoas. Ele encontra os aparelhos desta rede, então você só alcança pessoas na mesma rede Wi-Fi ou cabeada.',
+  'Some things need the internet': 'Algumas coisas precisam da internet',
+  'Pushes to phones and Capy’s updates wait until you go back to the public network.':
+    'Os avisos para celulares e as atualizações do Capy esperam até você voltar para a rede pública.',
+  'Use local network only': 'Usar só a rede local',
+  'The local network didn’t start': 'A rede local não iniciou',
+  'Restart Capy to try again.': 'Reinicie o Capy para tentar de novo.',
+  'Capy can’t use the local network': 'O Capy não consegue usar a rede local',
+  'Turn Capy on in System Settings → Privacy & Security → Local Network, then restart Capy.':
+    'Ative o Capy em Ajustes do Sistema → Privacidade e Segurança → Rede Local e depois reinicie o Capy.',
+  'Let Capy use the local network in your firewall, then restart Capy.':
+    'Libere o Capy para usar a rede local no seu firewall e depois reinicie o Capy.',
+  'On the local network · {host}': 'Na rede local · {host}',
+  'Devices on this network reach you directly, without the internet.':
+    'Os aparelhos desta rede chegam até você direto, sem a internet.',
+  'No internet': 'Sem internet',
+  'Using the local network': 'Usando a rede local',
+  'Devices on this network still reach you. Capy goes back to the internet when it returns.':
+    'Os aparelhos desta rede continuam chegando até você. O Capy volta para a internet quando a conexão voltar.',
+  'The local network isn’t answering': 'A rede local não está respondendo',
+  'Check your Wi-Fi or cable. Messages sync when you are back.':
+    'Verifique o Wi-Fi ou o cabo. As mensagens sincronizam quando você voltar.',
+  'The local network answered.': 'A rede local respondeu.',
+  'The local network didn’t answer.': 'A rede local não respondeu.',
+  'On the local network': 'Na rede local',
+  'Looking for other devices on this network…': 'Procurando outros aparelhos nesta rede…',
+  '1 other device found': '1 outro aparelho encontrado',
+  '{count} other devices found': '{count} outros aparelhos encontrados',
   muted: 'silenciado',
   'Muted|chat': 'Silenciado',
   'Can post': 'Pode escrever',
@@ -2842,7 +2880,6 @@ export default {
   'They’re taken out of the room and can’t come back, even with the invite. What they wrote stays.':
     'A pessoa é removida da sala e não pode voltar, nem com o convite. O que ela escreveu continua.',
   'You can let them back in from their card.': 'Você pode deixá-la voltar pelo cartão dela.',
-  // ---- A person's card (1.0.11) ----
   'Change role': 'Mudar função',
   'Made this room and runs it. Names admins and moderators.':
     'Criou esta sala e cuida dela. Nomeia admins e moderadores.',
@@ -2869,24 +2906,18 @@ export default {
     'Não sobraria ninguém para cuidar desta sala: ninguém poderia remover pessoas, silenciá-las ou encerrar uma chamada para todos. Torne alguém admin antes, pelo cartão da pessoa em Membros.',
   'You’re muted in this room. You can still read it, and write again once you’re unmuted.':
     'Você foi silenciado nesta sala. Ainda pode ler, e volta a escrever quando o silêncio for removido.',
-  // what the worker answers
   'You’re muted in this room': 'Você foi silenciado nesta sala',
   'That’s you: leave the room instead': 'É você: saia da sala em vez disso',
   'A secure room ends with its call: erase it instead':
     'Uma sala segura termina com a chamada: apague-a em vez disso',
-  // 1.0.4: Onboarding language picker and saving the recovery words as a file
   'Capy recovery words': 'Palavras de recuperação do Capy',
   'Anyone with these 24 words can take over your Capy account. Keep the file somewhere safe and never share it.':
     'Quem tiver estas 24 palavras pode assumir sua conta do Capy. Guarde o arquivo num lugar seguro e nunca o compartilhe.',
   'Save as a text file': 'Salvar como arquivo de texto',
   'Saved ✓': 'Salvo ✓',
   "Couldn't save": 'Não foi possível salvar',
-  // the save dialog's file type (electron/shell.js)
   'Text file': 'Arquivo de texto',
-  // 1.0.4: Room list: order, times and joins in the background
-  // 'now' (the list's time under a minute) is the meetings' entry above
   'Wait in the background': 'Esperar em segundo plano',
-  // 1.0.4: Video messages recorded, then sent: the camera panel's Stop, check and Send
   'Up to {size}. Nothing is sent until you press Send.':
     'Até {size}. Nada é enviado antes de você apertar Enviar.',
   'Recording… nothing is sent yet': 'Gravando… nada foi enviado ainda',
@@ -2895,7 +2926,6 @@ export default {
   'Let go to stop and check it, Escape to cancel': 'Solte para parar e conferir, Esc para cancelar',
   "Couldn't send the video message. Try again.":
     'Não foi possível enviar a mensagem de vídeo. Tente de novo.',
-  // 1.0.4: Notes & AI: more minutes models, and the transcript taken elsewhere
   Lightest: 'Mais leve',
   'Faster, lighter notes, for a computer short on memory':
     'Notas mais rápidas e leves, para um computador com pouca memória',
@@ -2907,7 +2937,6 @@ export default {
   'Needs about {size} of memory': 'Precisa de cerca de {size} de memória',
   'This computer has {size} of memory: it may be slow, or not load':
     'Este computador tem {size} de memória: pode ficar lento ou nem carregar',
-  // 1.0.18 (20.4): QVAC's own answer, on each model's card
   'Fits this computer': 'Cabe neste computador',
   'May not fit this computer': 'Pode não caber neste computador',
   'May not fit: {free} of memory free': 'Pode não caber: {free} de memória livre',
@@ -2921,7 +2950,6 @@ export default {
     'Cabe sozinho, mas pode não caber junto com o modelo da ata',
   'Fits alone, but may not beside Search & ask’s model':
     'Cabe sozinho, mas pode não caber junto com o modelo de Buscar e perguntar',
-  // 1.0.19: a model that isn't here is checked only on a click, from QVAC's registry
   'Check if it fits': 'Ver se cabe aqui',
   'Fetches this model’s description (not the model) from QVAC’s registry, over the network a download uses, and measures it against the memory free right now.':
     'Busca a descrição deste modelo (não o modelo) no registro do QVAC, pela mesma rede de um download, e a compara com a memória livre agora.',
@@ -2933,7 +2961,6 @@ export default {
   'Capy has a model in memory, for a call or the minutes, and QVAC would count it against the memory free. Try again once it’s done.':
     'O Capy tem um modelo na memória, para uma chamada ou para a ata, e o QVAC o contaria contra a memória livre. Tente de novo quando terminar.',
   '{model}: {result}': '{model}: {result}',
-  // 1.0.18b: QVAC's own fitter decides in a call too, and a Mac's Parakeet counts its encoder
   'Right now this model may not fit beside the transcription, so it may be slow, or not load. A lighter one is in Settings → Notes & AI.':
     'Neste momento, este modelo pode não caber junto com a transcrição, então pode ficar lento ou nem carregar. Há um mais leve em Ajustes → Notas e IA.',
   'Right now this model may not fit in this computer’s free memory, so it may be slow, or not load. A lighter one is in Settings → Notes & AI.':
@@ -2951,23 +2978,19 @@ export default {
   'Copy transcript': 'Copiar transcrição',
   'Save transcript…': 'Salvar transcrição…',
   '{title} transcript': 'Transcrição de {title}',
-  // 1.0.4: who reacted
   '{name} reacted with {emoji}': '{name} reagiu com {emoji}',
   '{names} reacted with {emoji}': '{names} reagiram com {emoji}',
   'Add a reaction': 'Adicionar uma reação',
   'React to this message': 'Reagir a esta mensagem',
   'More emoji': 'Mais emojis',
-  // 1.0.4: rename a room
   'Rename room': 'Renomear sala',
   'Everyone in the room sees the new name.': 'Todos na sala veem o novo nome.',
   '{name} renamed the room to {room} · {time}': '{name} renomeou a sala para {room} · {time}',
   'renamed the room to {room}': 'renomeou a sala para {room}',
-  // what the worker answers
   'Only the room’s owner or an admin can rename it':
     'Só o dono da sala ou um admin pode renomeá-la',
   'Only the room’s owner can rename it': 'Só o dono da sala pode renomeá-la',
   'Renaming needs an identity': 'Para renomear, é preciso uma identidade',
-  // 1.0.8: a room's picture
   'Set a picture': 'Definir uma imagem',
   'Change picture': 'Trocar imagem',
   'Remove picture': 'Remover imagem',
@@ -2978,22 +3001,18 @@ export default {
   '{name} removed the room’s picture · {time}': '{name} removeu a imagem da sala · {time}',
   'changed the room’s picture': 'trocou a imagem da sala',
   'removed the room’s picture': 'removeu a imagem da sala',
-  // what the worker answers
   'Only the room’s owner or an admin can change its picture':
     'Só o dono da sala ou um admin pode trocar a imagem dela',
   'Only the room’s owner can change its picture': 'Só o dono da sala pode trocar a imagem dela',
   'Changing the picture needs an identity': 'Para trocar a imagem, é preciso uma identidade',
-  // 1.0.4: network diagnostics
   'Versions, your system, a few settings, how this device connects (counts and error codes) and the recent errors on this device. Never messages, names, rooms, keys, addresses or your 24 words.':
     'Versões, seu sistema, alguns ajustes, como este dispositivo se conecta (contagens e códigos de erro) e os erros recentes deste dispositivo. Nunca mensagens, nomes, salas, chaves, endereços ou suas 24 palavras.',
-  // 1.0.5: copying is easy (10.9): the right-click menu and the copy buttons
   'Copy link': 'Copiar link',
   "Couldn't open the link in your browser.": 'Não foi possível abrir o link no seu navegador.',
   'Copy image': 'Copiar imagem',
   'Copy text': 'Copiar texto',
   'Copy line': 'Copiar linha',
   'Copy {name}': 'Copiar {name}',
-  // 1.0.5: the privacy screen (10.15): the eye in the sidebar, the popover and the shortcut
   'Privacy screen': 'Tela de privacidade',
   'Privacy mode on · hover a message to peek':
     'Modo de privacidade ativado · passe o mouse sobre uma mensagem para espiar',
@@ -3018,7 +3037,6 @@ export default {
     'A tela de privacidade fica ligada enquanto o Capy está em segundo plano.',
   'The privacy screen stays on while you share your screen.':
     'A tela de privacidade fica ligada enquanto você compartilha sua tela.',
-  // 11.4: the room's meetings and a repeating one over time
   'Close meetings': 'Fechar reuniões',
   '1 held': '1 realizada',
   '{count} held': '{count} realizadas',
@@ -3057,9 +3075,8 @@ export default {
   'Every two weeks': 'A cada duas semanas',
   Monthly: 'Todo mês',
   Daily: 'Todo dia',
-  // 11.7: the call's shared notes
   Done: 'Concluído',
-  'A note holds up to 200 lines': 'Uma nota guarda até 200 linhas', // the worker's own sentence,
+  'A note holds up to 200 lines': 'Uma nota guarda até 200 linhas',
   'Daily|meeting': 'Daily',
   'Yesterday, today, blockers': 'Ontem, hoje, impedimentos',
   'Topics, feedback, next steps': 'Tópicos, feedback, próximos passos',
@@ -3170,7 +3187,6 @@ export default {
   'Check-in': 'Check-in',
   'Edit yours': 'Editar o seu',
   'Fill in yours': 'Preencher o seu',
-  // A rodada da call, com tempo para cada pessoa (11.6)
   Round: 'Rodada',
   ROUND: 'RODADA',
   'ROUND · DONE': 'RODADA · ENCERRADA',
@@ -3195,7 +3211,6 @@ export default {
   "Time's up": 'Acabou o tempo',
   '{seconds} s left': 'faltam {seconds} s',
   '{time} each': '{time} cada',
-  // Breakout rooms (11.17)
   'The break is over: everyone is back': 'Os grupos acabaram: todo mundo voltou',
   'Break: you are in group {n}': 'Grupos: você está no grupo {n}',
   'You moved to group {n}': 'Você foi para o grupo {n}',
@@ -3276,7 +3291,6 @@ export default {
   'From the {day} call, at {time}': 'Da chamada de {day}, aos {time}',
   'marked by {name}': 'marcada por {name}',
 
-  // 11.13, 11.21, 11.22: what the AI finds in a call
   '{name} · {time} said': '{name} disse · {time}',
   '{name} · {time} asked': '{name} perguntou · {time}',
   'Add as task': 'Adicionar como tarefa',
@@ -3395,7 +3409,6 @@ export default {
     'Medidos em cada dispositivo e compartilhados só com quem está nesta chamada.',
   'The round trip to people here is long, so voices may lag.':
     'O tempo de ida e volta até quem está aqui está alto, então as vozes podem atrasar.',
-  // Threads (12.10)
   'Reply in thread': 'Responder na conversa',
   Thread: 'Conversa',
   Replies: 'Respostas',
@@ -3533,7 +3546,6 @@ export default {
   'This model needs more than half of this computer’s memory, so updates may be slow. A lighter one is in Settings → Notes & AI.':
     'Este modelo precisa de mais da metade da memória deste computador, então as atualizações podem ser lentas. Há um mais leve em Ajustes → Notas e IA.',
   'Catch me up when I join late': 'Me atualizar quando eu entrar com atraso',
-  // 11.18: presenting a PDF
   'That file is not a PDF.': 'Esse arquivo não é um PDF.',
   'That PDF is too big to present.': 'Esse PDF é grande demais para apresentar.',
   'Capy can’t present a PDF that needs a password.':
@@ -3559,7 +3571,6 @@ export default {
   'Back to page {page}': 'Voltar à página {page}',
   Following: 'Acompanhando',
   'Stop presenting the PDF': 'Parar de apresentar o PDF',
-  // 11.14, 11.23, 11.25: getting ready with the AI on this computer
   'The room did not answer': 'A sala não respondeu',
   'What did we decide last time?': 'O que decidimos da última vez?',
   'Who was going to do what?': 'Quem ia fazer o quê?',
@@ -3630,8 +3641,6 @@ export default {
     'Nada para colocar em dia ainda: nenhuma reunião anterior, nenhuma tarefa aberta, nenhuma mensagem nova.',
   'Download a model in Settings → Notes & AI to get a short summary. The facts are below.':
     'Baixe um modelo em Ajustes → Notas e IA para um resumo curto. Os fatos estão abaixo.',
-  'Written from the minutes, tasks and messages below. Check what it says: an AI can get things wrong.':
-    'Escrito a partir da ata, das tarefas e das mensagens abaixo. Confira o que ele diz: uma IA pode errar.',
   'LAST MINUTES': 'ÚLTIMA ATA',
   'Nothing yet: this is the first one.': 'Nada ainda: esta é a primeira.',
   'Open the notes': 'Abrir as notas',
@@ -3647,7 +3656,6 @@ export default {
   'IN THE ROOM SINCE · {count}': 'NA SALA DESDE ENTÃO · {count}',
   'IN THE ROOM SINCE': 'NA SALA DESDE ENTÃO',
   'No new messages.': 'Nenhuma mensagem nova.',
-  // 11.27: closing the window keeps Capy in the tray (Windows and Linux)
   'Keep Capy in the tray when I close the window': 'Manter o Capy na bandeja ao fechar a janela',
   'Messages, calls and reminders keep arriving. Quit Capy from the tray icon’s menu.':
     'Mensagens, chamadas e lembretes continuam chegando. Saia do Capy pelo menu do ícone da bandeja.',
@@ -3657,7 +3665,6 @@ export default {
     'O Capy continua aberto na bandeja. Saia pelo menu dele.',
   'Capy is still running in the tray. Quit it from its menu. If you don’t see its icon, look under the ^ arrow in the taskbar.':
     'O Capy continua aberto na bandeja. Saia pelo menu dele. Se não vir o ícone, procure sob a seta ^ da barra de tarefas.',
-  // ---- Canvas boards (11.9, 11.10): templates, the retro, cards and lanes ----
   'Is a task': 'É uma tarefa',
   'Ungroup (⇧⌘G)': 'Desagrupar (⇧⌘G)',
   'Group (⌘G)': 'Agrupar (⌘G)',
@@ -3871,7 +3878,6 @@ export default {
   'What worked for us?': 'O que funcionou para nós?',
   'What got in the way?': 'O que atrapalhou?',
   'What will we do next?': 'O que vamos fazer a seguir?',
-  // ---- 1.0.7: a cleaner UI (shorter lines, no plumbing on screen) ----
   'Check the connection again': 'Verificar a conexão de novo',
   'Checking the network…': 'Verificando a rede…',
   'Not on the network yet. Try again soon.': 'Ainda fora da rede. Tente de novo daqui a pouco.',
@@ -3920,14 +3926,6 @@ export default {
   'Up to date. New versions arrive by themselves.': 'Atualizado. Novas versões chegam sozinhas.',
   'This model needs more than half of this computer’s memory, so it may be slow. A lighter one is in Settings → Notes & AI.':
     'Este modelo precisa de mais da metade da memória deste computador, então pode ficar lento. Há um mais leve em Ajustes → Notas e IA.',
-  'Written on this computer. An AI can get names and details wrong.':
-    'Escrito neste computador. Uma IA pode errar nomes e detalhes.',
-  'Written on this computer. An AI can get titles wrong.':
-    'Escritos neste computador. Uma IA pode errar os títulos.',
-  'Written on your computer. Check names and dates: an AI can get them wrong.':
-    'Escrita no seu computador. Confira nomes e datas: uma IA pode errar.',
-  'Written on {name}’s computer. Check names and dates: an AI can get them wrong.':
-    'Escrita no computador de {name}. Confira nomes e datas: uma IA pode errar.',
   'No agenda yet. Add what to talk about.': 'Ainda sem pauta. Adicione o que será discutido.',
   'Small groups for a few minutes, drawn at random. The timer brings everyone back.':
     'Grupos pequenos por alguns minutos, sorteados. O cronômetro traz todos de volta.',
@@ -3979,9 +3977,7 @@ export default {
     'Suas salas e mensagens vêm dos seus outros dispositivos. Abra o Capy em um deles, agora ou depois: os dois precisam estar abertos ao mesmo tempo.',
   'A secure room this computer could no longer open was erased here':
     'Uma sala segura que este computador não conseguia mais abrir foi apagada aqui',
-  // ---- Link previews (13.17) ----
   'Remove link preview': 'Remover a prévia do link',
-  // 15.5: code in messages
   Code: 'Código',
   'Copy code': 'Copiar código',
   'Paste as code': 'Colar como código',
@@ -4009,12 +4005,13 @@ export default {
   'Pasted text': 'Texto colado',
   'Getting a preview…': 'Buscando uma prévia…',
   'Link preview': 'Prévia do link',
+  'Room invite': 'Convite para sala',
+  'Capy room': 'Sala do Capy',
   'When you type a link, this device fetches its page once to show a card with it. The site sees your address, the people in the room fetch nothing. Off, links stay plain text.':
     'Quando você digita um link, este dispositivo busca a página uma vez para mostrar um cartão com ela. O site vê o seu endereço; as pessoas da sala não buscam nada. Desligado, os links ficam como texto simples.',
   'Remove preview': 'Remover prévia',
   'Hide preview': 'Ocultar prévia',
   "Couldn't remove the preview. Try again.": 'Não foi possível remover a prévia. Tente de novo.',
-  // 13.21: a room's Files
   Files: 'Arquivos',
   'Close Files': 'Fechar Arquivos',
   'Find in Files': 'Buscar em Arquivos',
@@ -4120,7 +4117,6 @@ export default {
     'O compartilhamento de tela parou de funcionar. Compartilhe de novo.',
   "This part couldn't be shown.": 'Não foi possível mostrar esta parte.',
   "Couldn't list the devices.": 'Não foi possível listar os dispositivos.',
-  // ---- After a call: the notes this computer prepares by itself, and the prompt-size guard ----
   'This is too long for the model on this computer to read, even in parts.':
     'Isto é longo demais para o modelo deste computador ler, mesmo em partes.',
   'Suggestions waiting: {number}': 'Sugestões aguardando: {number}',
@@ -4129,20 +4125,17 @@ export default {
   'Couldn’t prepare all of your notes: {error}':
     'Não foi possível preparar todas as suas notas: {error}',
   'Preparing your notes…': 'Preparando suas notas…',
-  // ---- The recap card: only what the call has, and what waits on this computer ----
   'Nothing was marked in this call': 'Nada foi marcado nesta chamada',
   'AI on this computer': 'IA neste computador',
   '1 suggestion from the call is waiting': '1 sugestão da chamada está aguardando',
   '{number} suggestions from the call are waiting':
     '{number} sugestões da chamada estão aguardando',
-  // 1.0.10: a chat message's files coming in
   'Downloading · {done} of {size}': 'Baixando · {done} de {size}',
   'Waiting for {name} to be online': 'Esperando {name} ficar online',
   'Waiting for someone who has it to be online':
     'Esperando alguém que tenha o arquivo ficar online',
   "Waiting for the message's key": 'Esperando a chave da mensagem',
   "Couldn't download": 'Não foi possível baixar',
-  // 1.0.10: the update that restarts by itself
   'Left alone, it restarts by itself at a quiet moment after {time}.':
     'Se ninguém mexer, ele reinicia sozinho num momento tranquilo depois de {time}.',
   'Waiting for a quiet moment to restart by itself.':
@@ -4178,7 +4171,6 @@ export default {
   'about {time} left': 'faltam cerca de {time}',
   'from 1 person': 'de 1 pessoa',
   'from {count} people': 'de {count} pessoas',
-  // 14.27: minimizing what someone else puts on your stage
   'Minimize to the header': 'Minimizar para o topo da chamada',
   'Show it on my stage': 'Mostrar na minha tela',
   '{name} is presenting': '{name} está apresentando',
@@ -4202,13 +4194,11 @@ export default {
   '{name} is sharing their screen. Minimized; Show is in the header.':
     '{name} está compartilhando a tela. Minimizado; Mostrar está no topo da chamada.',
   '{name} stopped presenting.': '{name} parou de apresentar.',
-  // 1.0.10: someone this computer stopped taking in, in their room
   'Remove {name} from the room': 'Remover {name} da sala',
   'Capy stopped taking in what {name} sends in this room on this computer: something they sent can’t be read.':
     'O Capy parou de receber o que {name} envia nesta sala, neste computador: algo que essa pessoa enviou não pode ser lido.',
   'Capy stopped taking in what one device sends in this room on this computer: something it sent can’t be read.':
     'O Capy parou de receber o que um dispositivo envia nesta sala, neste computador: algo que ele enviou não pode ser lido.',
-  // 1.0.11: "Capy couldn't start" and the log on disk
   'Capy’s data folder looks copied or restored from a backup, so Capy won’t open it: two copies of it would split your rooms.':
     'A pasta de dados do Capy parece copiada ou restaurada de um backup, então o Capy não vai abri-la: duas cópias dela dividiriam as suas salas.',
   'The part of Capy that keeps your rooms stopped as it started (exit code {code}).':
@@ -4226,7 +4216,6 @@ export default {
   'Starting again…': 'Abrindo de novo…',
   'Couldn’t open on this device': 'Não foi possível abrir neste dispositivo',
   'The log on this computer': 'O log neste computador',
-  // ---- Lock Capy (15.14): Off, Touch ID or a PIN; the lock screen and the words' gate ----
   '1 second': '1 segundo',
   '{count} seconds': '{count} segundos',
   '1 minute': '1 minuto',
@@ -4260,7 +4249,6 @@ export default {
   'Set a PIN': 'Definir um PIN',
   'Six digits, kept on this computer only. It locks Capy here and doesn’t encrypt your files; your recovery words are sealed by this computer’s keychain where it has one, not by the PIN.':
     'Seis dígitos, guardados só neste computador. Ele bloqueia o Capy aqui e não criptografa seus arquivos; suas palavras de recuperação ficam lacradas pelo chaveiro deste computador, quando ele tem um, e não pelo PIN.',
-  // 1.0.15: the 24 words sealed by the keychain, Copy words, and leaving the lock in use
   'Trying…': 'Tentando…',
   'Type your 24 words, or open their saved file. Capy seals them here again.':
     'Digite suas 24 palavras ou abra o arquivo em que as salvou. O Capy volta a lacrá-las aqui.',
@@ -4300,7 +4288,6 @@ export default {
   'Capy keeps the PIN protected by your Windows account. You will not see any prompt.':
     'O Capy guarda o PIN protegido pela sua conta do Windows. Nenhuma janela vai aparecer.',
   'Enter your PIN to see the words': 'Digite seu PIN para ver as palavras',
-  // ---- 1.0.12: the room's Files (16.4, 5a to 5e, the audit's D17, D69, D79) ----
   'Show it': 'Mostrar',
   'Where an upload goes': 'Para onde vai o envio',
   'Add to:': 'Adicionar em:',
@@ -4341,7 +4328,6 @@ export default {
     'Vale para todos os arquivos desta sala. As versões mais antigas continuam no histórico, e os bytes delas saem deste computador; Baixar traz uma de volta de um dispositivo que a tenha.',
   'Its space is freed at the next start.':
     'O espaço dele é liberado na próxima vez que o Capy abrir.',
-  // 1.0.12, wave A3: transcription, and the call’s tasks and decisions
   'Nothing transcribed yet. The summary starts once there is something to sum up.':
     'Nada foi transcrito ainda. O resumo começa quando houver algo para resumir.',
   'Added as a task for the next meeting': 'Adicionada como tarefa da próxima reunião',
@@ -4563,7 +4549,6 @@ export default {
   'scheduled now': 'agendada para agora',
   'started over someone': 'falou por cima de alguém',
   'talked over': 'falaram por cima',
-  // 1.0.12, wave A1: deletes that free the disk (5e), voice messages (16q), Download automatically (16s)
   '{count} photos': '{count} fotos',
   '{count} videos': '{count} vídeos',
   'Waiting for a direct connection to someone who has it':
@@ -4589,7 +4574,6 @@ export default {
   'Download automatically': 'Baixar automaticamente',
   'Photos, videos, voice messages and files come to this device as you see them. Off, only messages, stickers and GIFs of up to 8 MB come by themselves; everything else waits for you to press Download. Files over {size} always wait.':
     'Fotos, vídeos, mensagens de voz e arquivos chegam a este dispositivo conforme você os vê. Desligado, só as mensagens, as figurinhas e os GIFs de até 8 MB chegam sozinhos; todo o resto espera você apertar Baixar. Arquivos acima de {size} sempre esperam.',
-  // 1.0.12, wave B1: the device flow (16.1), Recovery (2), the lock: Touch ID first and a PIN reset with proof (16d, 16e)
   'A device asks to reset its PIN': 'Um dispositivo pede para redefinir o PIN',
   'A device is waiting to be added': 'Um dispositivo está esperando para ser adicionado',
   'A device took the link and is connecting…': 'Um dispositivo usou o link e está se conectando…',
@@ -4956,7 +4940,6 @@ export default {
     'Esta sala é apagada quando a chamada dela termina, ou 24 horas depois de ser criada.',
   'Secure room · erased in {time}, on every device in it · nothing kept but this chat':
     'Sala segura · apagada em {time}, em todos os dispositivos dela · nada é guardado além deste chat',
-  // ---- 16w: the limits of what is typed, said before they are reached ----
   '{count} left': 'Restantes: {count}',
   'Too long: {count} over the limit': 'Longo demais: {count} acima do limite',
   'A poll has up to {count} options': 'Uma enquete tem até {count} opções',
@@ -4968,7 +4951,6 @@ export default {
   'This message is longer than a message can be, so Capy didn’t take it in':
     'Esta mensagem é mais longa do que uma mensagem pode ser, então o Capy não a aceitou',
 
-  // ---- 1.0.12, the call: what is shared (9, 9b, 10), the live transcript (11), your hand (13), the breakout rooms (14), what the AI prepares (16g), Decision and Task (16l), one card per call (16m) ----
   'The chapters are written on this computer after the minutes.':
     'Os capítulos são escritos neste computador depois da ata.',
   'Writing the chapters on this computer · {done} of {total} parts':
@@ -5037,7 +5019,6 @@ export default {
   'Waiting its turn': 'Aguardando a vez',
   'The AI on this computer looks for decisions and tasks in the call next.':
     'A IA deste computador procura decisões e tarefas na chamada em seguida.',
-  // 16v: the test before a call that looks like a call (views/call/connection.js)
   'Not tested': 'Não testada',
   'Capy can’t reach the network. Check your connection.':
     'O Capy não consegue alcançar a rede. Verifique sua conexão.',
@@ -5077,7 +5058,6 @@ export default {
   Direct: 'Direta',
   'Relay|route': 'Relay',
   'Direct and relay': 'Direta e por relay',
-  // 1.0.12 (D73): a board locked for everyone, enforced by every device
   'The board is locked: only you, the room’s owner and its admins can change or unlock it':
     'O quadro está travado: só você, o dono da sala e os admins podem alterá-lo ou destravá-lo',
   'Locked from an older version of Capy: anyone can unlock it':
@@ -5088,7 +5068,6 @@ export default {
     'Travado por {name}. Só essa pessoa, o dono da sala e os admins podem alterá-lo ou destravá-lo',
   'Only whoever locked the board, the room’s owner or an admin can unlock it':
     'Só quem travou o quadro, o dono da sala ou um admin pode destravá-lo',
-  // 1.0.12: the Invisible status, and Online status as its lasting form
   Invisible: 'Invisível',
   'Others see you as not connected, with no typing or Seen. Your messages still go, and joining a call shows you in it':
     'Os outros veem você sem conexão, sem “digitando” nem “Vista”. Suas mensagens continuam sendo enviadas, e entrar em uma chamada mostra você nela',
@@ -5096,7 +5075,6 @@ export default {
     'Desativado: seu status é Invisível em todos os seus dispositivos, então os outros veem você sem conexão.',
   'Show when you are online. Off makes your status Invisible on every device of yours until you change it.':
     'Mostrar quando você está online. Desativado, seu status fica Invisível em todos os seus dispositivos até você mudá-lo.',
-  // 1.0.12: every device by its type and a code from its key, and the name you give one
   Device: 'Dispositivo',
   'Rename this device': 'Renomear este dispositivo',
   'Your devices show this name with the device’s code. Only your devices see it.':
@@ -5109,14 +5087,12 @@ export default {
   'A device’s name is at most 40 characters':
     'O nome de um dispositivo tem no máximo 40 caracteres',
   'name must be text': 'name deve ser texto',
-  // 1.0.12 (16bb): muting someone deletes all their messages in the room, asked first
   'Mute {name} and delete all their messages in this room for everyone?':
     'Silenciar {name} e apagar todas as mensagens dessa pessoa nesta sala para todos?',
   'This can’t be undone.': 'Isso não pode ser desfeito.',
   'People who already saved a copy outside Capy keep it.':
     'Quem já salvou uma cópia fora do Capy continua com ela.',
   'Mute and delete': 'Silenciar e apagar',
-  // 1.0.15: the device link says each step on both sides, Add a device's Share and Copy all
   'Copy all': 'Copiar tudo',
   '{name} hasn’t answered yet.': '{name} ainda não respondeu.',
   'Keep Capy open on both devices, on a network. If nothing comes, make a new link.':
@@ -5160,7 +5136,6 @@ export default {
     '1 sala aqui até agora. Deixe os dois abertos: eles precisam estar abertos ao mesmo tempo.',
   '{count} rooms here so far. Keep both open: they need to be open at the same time.':
     '{count} salas aqui até agora. Deixe os dois abertos: eles precisam estar abertos ao mesmo tempo.',
-  // 1.0.15: calls without the 16-person cap, and secure rooms of up to 16
   'Older Capy': 'Capy antigo',
   '{name} is on an older Capy, which holds 16 people in a call: you don’t hear each other. Updating Capy fixes it.':
     '{name} está em um Capy antigo, que aceita 16 pessoas numa chamada: vocês não se ouvem. Atualizar o Capy resolve.',
@@ -5170,7 +5145,6 @@ export default {
   'Someone asked to join {room} with an older Capy, which can’t open a secure room of more than 8 people. Once they update Capy, the invite lets them in.':
     'Alguém pediu para entrar em {room} com um Capy antigo, que não abre uma sala segura de mais de 8 pessoas. Depois de atualizar o Capy, o convite deixa a pessoa entrar.',
   'your secure room': 'sua sala segura',
-  // 1.0.16: one restart reaches the newest version (the splash, and Settings → About)
   'Looking for a newer version…': 'Procurando uma versão mais nova…',
   'Updating to {version}…': 'Atualizando para a {version}…',
   'Restarting into {version}…': 'Reiniciando já com a {version}…',
@@ -5180,8 +5154,6 @@ export default {
   'Version {version} is out. Capy downloads it by itself.':
     'A versão {version} saiu. O Capy baixa sozinho.',
   '{version} is out': '{version} saiu',
-  // 1.0.16: a call with someone who has no link to you, and a device that reaches nobody
-  // (call/limit.js, chat/reach.js)
   '{count} not connected to you': '{count} sem conexão com você',
   'end-to-end encrypted': 'criptografia de ponta a ponta',
   'Capy can’t reach anyone from this network': 'O Capy não alcança ninguém por esta rede',
@@ -5203,8 +5175,6 @@ export default {
     'Confira se o firewall do Windows deixa o Capy passar: Segurança do Windows → Firewall e proteção de rede → Permitir um aplicativo pelo firewall.',
   'If a VPN is on, turn it off, or try another network.':
     'Se uma VPN estiver ligada, desligue-a, ou tente outra rede.',
-  // ---- 1.0.17: the first run's two steps, the sidebar's reminders (save the words, Lock Capy, add a
-  // device), Recovery words' Check 3 words, and the log out's cover (views/leaving.js) ----
   'Hi! I’m Capy. Two short steps and you’re in.':
     'Oi! Eu sou o Capy. Dois passos rápidos e você já está dentro.',
   'Welcome · 2 short steps': 'Boas-vindas · 2 passos rápidos',
@@ -5271,7 +5241,6 @@ export default {
     'É assim que as pessoas veem você nas suas salas. Dá para mudar depois em Ajustes.',
   'Almost there. How should people in your rooms see you?':
     'Quase lá. Como as pessoas das suas salas devem ver você?',
-  // mobile 0.0.4 (D2): the reports the room's owner and admins read
   Reports: 'Denúncias',
   'Close reports': 'Fechar denúncias',
   'Spam or ads': 'Spam ou propaganda',
@@ -5292,7 +5261,6 @@ export default {
   'Dismissed on this computer.': 'Dispensada neste computador.',
   "Couldn't dismiss the report. Try again.":
     'Não foi possível dispensar a denúncia. Tente de novo.',
-  // mobile 0.0.4 (D2): a report sent from a message or a person’s card, the phone’s words
   'Report|abuse': 'Denunciar',
   'Only the room’s owner and admins see it': 'Só o dono e os admins da sala veem',
   'Report message': 'Denunciar mensagem',
@@ -5308,7 +5276,6 @@ export default {
   'That message isn’t theirs, or it was deleted':
     'Essa mensagem não é dessa pessoa, ou foi apagada',
   'That isn’t a report Capy sends': 'Isso não é uma denúncia que o Capy envia',
-  // ---- 1.0.20: a call's notes, the Tasks and the Decisions panels saved as files (js/export.js) ----
   'Save as Markdown…': 'Salvar como Markdown…',
   'Save as PDF…': 'Salvar como PDF…',
   'Save as CSV…': 'Salvar como CSV…',
@@ -5349,7 +5316,6 @@ export default {
   'Markdown document': 'Documento Markdown',
   'CSV file': 'Arquivo CSV',
   'PDF document': 'Documento PDF',
-  // ---- Ask to join (1.0.20): the switch, the lobby while you wait, the hosts' card and chip ----
   'Admit all': 'Admitir todos',
   'Admit {name}': 'Admitir {name}',
   Admit: 'Admitir',
@@ -5415,7 +5381,6 @@ export default {
     'Num Capy antigo: não consegue pedir, mas você pode deixar entrar',
   'People on a phone or on a Capy before 1.0.20 can’t ask: their app doesn’t know this switch. They wait too, until one of you lets them in.':
     'Quem está no celular ou num Capy anterior à versão 1.0.20 não consegue pedir: o app dessas pessoas não conhece esta opção. Elas também esperam até que um de vocês as deixe entrar.',
-  // ---- Background in calls (1.0.20: media/backdrop.js, ui/backdrop.js) ----
   Background: 'Fundo',
   'Background in calls': 'Fundo nas chamadas',
   'Light blur': 'Desfoque leve',
@@ -5710,6 +5675,7 @@ export default {
     'A mensagem foi editada depois desta denúncia. A denúncia guarda o texto como era.',
   'As the reporter’s Capy saw it; edited again since':
     'Como o Capy de quem denunciou viu; editada de novo depois',
+  'Edited. The new text is still arriving.': 'Editada. O texto novo ainda está chegando.',
   'The reported text didn’t match the message': 'O texto denunciado não bate com a mensagem',
   Translate: 'Traduzir',
   'Hide translation': 'Ocultar tradução',
@@ -5744,6 +5710,7 @@ export default {
   'From {language}, through English': 'Do {language}, pelo inglês',
   'For your messages and captions': 'Para suas mensagens e legendas',
   'Downloaded · {size}': 'Baixado · {size}',
+  'May not fit beside the transcription model': 'Pode não caber junto com o modelo de transcrição',
   'Not downloaded · {size}': 'Não baixado · {size}',
   'Downloading · {percent}% of {size}': 'Baixando · {percent}% de {size}',
   'Download the model from {language}': 'Baixar o modelo do {language}',
@@ -5758,5 +5725,291 @@ export default {
   'You stopped presenting when Capy went to the background.':
     'Você parou de apresentar quando o Capy foi para segundo plano.',
   'Its pages, to everyone in the call. The file stays on this phone':
-    'As páginas, para todos na chamada. O arquivo fica neste celular'
+    'As páginas, para todos na chamada. O arquivo fica neste celular',
+  'An AI wrote this and can make mistakes.': 'Uma IA escreveu isto e pode cometer erros.',
+  'Heard at {time}, {name}': 'Dito aos {time}, por {name}',
+  'Open the transcript at this moment': 'Abrir a transcrição neste momento',
+  '1 comment on the call': '1 comentário sobre a chamada',
+  '{count} comments on the call': '{count} comentários sobre a chamada',
+  'New|comments': 'Novos',
+  'Nobody sent a recording of this call to the room. A comment’s time opens the transcript there.':
+    'Ninguém enviou uma gravação desta chamada para a sala. O horário de um comentário abre a transcrição naquele momento.',
+  'Recording of the call': 'Gravação da chamada',
+  'Opening the recording…': 'Abrindo a gravação…',
+  'The recording isn’t on this computer yet.': 'A gravação ainda não está neste computador.',
+  'Couldn’t open the recording: {error}': 'Não foi possível abrir a gravação: {error}',
+  'This recording can’t be played here. Its message in the chat downloads it.':
+    'Esta gravação não pode ser reproduzida aqui. A mensagem dela no chat a baixa.',
+  'Moment of the call': 'Momento da chamada',
+  'A comment at {time}': 'Um comentário em {time}',
+  '{count} comments at {time}': '{count} comentários em {time}',
+  'Add a comment at {time}': 'Adicionar um comentário em {time}',
+  'Pause the recording, or pick a moment on the line, where you want to comment.':
+    'Pause a gravação, ou escolha um momento na linha, onde quiser comentar.',
+  'Pick a moment on the line, or a line of the transcript, where you want to comment.':
+    'Escolha um momento na linha, ou uma linha da transcrição, onde quiser comentar.',
+  'Write a comment…': 'Escreva um comentário…',
+  'Record a voice comment': 'Gravar um comentário de voz',
+  'Send voice comment': 'Enviar comentário de voz',
+  'Finish your voice message first.': 'Termine primeiro sua mensagem de voz.',
+  'Couldn’t send the voice comment.': 'Não foi possível enviar o comentário de voz.',
+  'Reading the comments…': 'Lendo os comentários…',
+  'Couldn’t read the comments: {error}': 'Não foi possível ler os comentários: {error}',
+  'No comments yet. Anyone in the room can add one at a moment of the call, by text or by voice.':
+    'Ainda não há comentários. Qualquer pessoa na sala pode adicionar um num momento da chamada, por texto ou por voz.',
+  '1 comment': '1 comentário',
+  '{count} comments': '{count} comentários',
+  'Play the recording from this moment': 'Reproduzir a gravação a partir deste momento',
+  '{time} into the call': '{time} da chamada',
+  'Delete comment': 'Apagar comentário',
+  'Delete this comment?': 'Apagar este comentário?',
+  'It’s deleted for everyone in the room.': 'Ele é apagado para todos na sala.',
+  'Voice comment': 'Comentário de voz',
+  'Comment on this moment': 'Comentar este momento',
+  'New comments: {number}': 'Comentários novos: {number}',
+  'That call isn’t in this room': 'Essa chamada não está nesta sala',
+  'That moment is after the call ended': 'Esse momento é depois do fim da chamada',
+  'Comment not found': 'Comentário não encontrado',
+  'Comments need an identity': 'Comentários precisam de uma identidade',
+  'A comment is a voice message or a text': 'Um comentário é uma mensagem de voz ou um texto',
+  'This call has all the comments it can keep':
+    'Esta chamada já tem todos os comentários que pode guardar',
+  'You have all the comments you can keep': 'Você já tem todos os comentários que pode guardar',
+  'That voice comment can’t be kept': 'Esse comentário de voz não pode ser guardado',
+  'You’re recording': 'Você está gravando',
+  'You and {names} are recording': 'Você e {names} estão gravando',
+  '{name} is recording': '{name} está gravando',
+  '{names} are recording': '{names} estão gravando',
+  Everyone: 'Todos',
+  'Owner and admins': 'Dono e admins',
+  'Only the owner': 'Só o dono',
+  'Only the room’s owner can record its calls': 'Só o dono da sala pode gravar as chamadas dela',
+  'Only the room’s owner and admins can record its calls':
+    'Só o dono e os admins da sala podem gravar as chamadas dela',
+  'This computer can’t record the call.': 'Este computador não consegue gravar a chamada.',
+  'The disk is almost full, so the recording stopped.':
+    'O disco está quase cheio, então a gravação parou.',
+  'Couldn’t start recording.': 'Não deu para começar a gravar.',
+  "The room's rule doesn't let you record its calls":
+    'A regra da sala não deixa você gravar as chamadas dela',
+  'A secure room is never recorded': 'Uma sala segura nunca é gravada',
+  'You are recording this call already': 'Você já está gravando esta chamada',
+  'Stop the recording first': 'Pare a gravação primeiro',
+  'Recording not found': 'Gravação não encontrada',
+  'Calls are not recorded on this device': 'As chamadas não são gravadas neste dispositivo',
+  'Couldn’t stop recording.': 'Não deu para parar a gravação.',
+  'A call recording is waiting for you': 'Uma gravação de chamada está esperando por você',
+  '{count} call recordings are waiting for you':
+    '{count} gravações de chamada estão esperando por você',
+  'Your call recording': 'Sua gravação da chamada',
+  'Save to this computer': 'Salvar neste computador',
+  'Save the recording': 'Salvar a gravação',
+  'Recording saved': 'Gravação salva',
+  'Couldn’t save the recording.': 'Não deu para salvar a gravação.',
+  'Send to the room': 'Enviar para a sala',
+  'Sending the recording to the room': 'Enviando a gravação para a sala',
+  'Discard this recording?': 'Descartar esta gravação?',
+  'It’s deleted from this computer, and nobody can get it back.':
+    'Ela é apagada deste computador, e ninguém consegue recuperá-la.',
+  'Record the call': 'Gravar a chamada',
+  'Who can record calls': 'Quem pode gravar chamadas',
+  'Who can record calls…': 'Quem pode gravar chamadas…',
+  'Everyone in the call sees a Recording banner and hears a chime when someone starts. An app changed to hide it isn’t stopped.':
+    'Todos na chamada veem o aviso de gravação e ouvem um sinal quando alguém começa. Um app modificado para esconder isso não é impedido.',
+  'changed who can record calls': 'mudou quem pode gravar chamadas',
+  '{name} let only the owner record calls · {time}':
+    '{name} deixou só o dono gravar chamadas · {time}',
+  '{name} let only the owner and admins record calls · {time}':
+    '{name} deixou só o dono e os admins gravarem chamadas · {time}',
+  '{name} let everyone record calls · {time}': '{name} deixou todos gravarem chamadas · {time}',
+  'Everyone in a call sees when someone records it.':
+    'Todos numa chamada veem quando alguém a grava.',
+  'You’re recording in studio mode': 'Você está gravando no modo estúdio',
+  'You and {names} are recording in studio mode': 'Você e {names} estão gravando no modo estúdio',
+  '{name} is recording in studio mode': '{name} está gravando no modo estúdio',
+  '{names} are recording in studio mode': '{names} estão gravando no modo estúdio',
+  'Couldn’t send your studio recording to {name}. Capy tries again the next time it opens.':
+    'Não foi possível enviar sua gravação de estúdio para {name}. O Capy tenta de novo na próxima vez que abrir.',
+  'Sending your studio recording to {name}': 'Enviando sua gravação de estúdio para {name}',
+  'Your studio recording': 'Sua gravação de estúdio',
+  'This computer can’t record your side.': 'Este computador não consegue gravar o seu lado.',
+  'The disk is almost full, so your studio recording stopped.':
+    'O disco está quase cheio, então sua gravação de estúdio parou.',
+  'Couldn’t start the studio recording.': 'Não foi possível iniciar a gravação de estúdio.',
+  Screen: 'Tela',
+  '{name} started a studio recording': '{name} começou uma gravação de estúdio',
+  'Your camera and microphone are recorded on this computer at full quality, and each recording is sent to {name} as soon as it ends.':
+    'Sua câmera e seu microfone são gravados neste computador em qualidade máxima, e cada gravação é enviada para {name} assim que termina.',
+  'Record my side': 'Gravar o meu lado',
+  'Stop recording my side': 'Parar de gravar o meu lado',
+  'Record my side for {name}': 'Gravar o meu lado para {name}',
+  'Recording options': 'Opções de gravação',
+  'Studio recording': 'Gravação de estúdio',
+  'Stop the studio recording': 'Parar a gravação de estúdio',
+  'Camera and microphone': 'Câmera e microfone',
+  'Your studio recording for {name}': 'Sua gravação de estúdio para {name}',
+  'Studio recording from {name}': 'Gravação de estúdio de {name}',
+  'This studio recording is over': 'Esta gravação de estúdio terminou',
+
+  // ---- Settings · Calendar and find a time from your calendar ----
+  'Answer from my calendar': 'Responder com meu calendário',
+  'Answering…': 'Respondendo…',
+  'Couldn’t answer from your calendar: {reason}':
+    'Não foi possível responder com seu calendário: {reason}',
+  Calendar: 'Calendário',
+  'Your busy times': 'Seus horários ocupados',
+  'On this device': 'Neste dispositivo',
+  'Answer a “find a time” proposal from your own calendar. Capy reads your busy times on this device and sends the room only your Yes, If needed or No.':
+    'Responda uma proposta de horários com o seu próprio calendário. O Capy lê seus horários ocupados neste dispositivo e envia à sala só o seu Sim, Se precisar ou Não.',
+  'Import .ics file': 'Importar arquivo .ics',
+  'From an .ics file': 'De um arquivo .ics',
+  'An export from Google Calendar, Apple Calendar or Outlook.':
+    'Uma exportação do Google Calendar, Apple Calendar ou Outlook.',
+  'Importing…': 'Importando…',
+  'Your calendars': 'Seus calendários',
+  'Busy means No. Tentative, or an event marked free, means If needed. Nothing at that time means Yes.':
+    'Ocupado significa Não. Provisório, ou um evento marcado como livre, significa Se precisar. Nada nesse horário significa Sim.',
+  'Add a calendar': 'Adicionar um calendário',
+  'What stays here, what goes to the room': 'O que fica aqui e o que vai para a sala',
+  'Kept on this device': 'Fica neste dispositivo',
+  'Only the times you’re busy, encrypted. No titles, no people, no places.':
+    'Só os horários em que você está ocupado, criptografados. Sem títulos, sem pessoas, sem lugares.',
+  'Sent to the room': 'Vai para a sala',
+  'Your Yes, If needed or No for each proposed time. Nothing else.':
+    'Seu Sim, Se precisar ou Não para cada horário proposto. Mais nada.',
+  'No calendars yet': 'Nenhum calendário ainda',
+  '1 calendar': '1 calendário',
+  '{count} calendars': '{count} calendários',
+  'Your calendars couldn’t be opened on this device. Import them again.':
+    'Não foi possível abrir seus calendários neste dispositivo. Importe-os de novo.',
+  'Nothing imported yet, so you answer each proposed time yourself.':
+    'Nada importado ainda, então você responde cada horário proposto por conta própria.',
+  'To get the file: in Google Calendar, Settings → Import & export → Export. In Apple Calendar, File → Export. In Outlook, File → Save Calendar.':
+    'Para obter o arquivo: no Google Calendar, Configurações → Importar e exportar → Exportar. No Apple Calendar, Arquivo → Exportar. No Outlook, Arquivo → Salvar Calendário.',
+  'Last imported {when}. A file is a copy: import it again when your calendar changes.':
+    'Última importação: {when}. Um arquivo é uma cópia: importe de novo quando seu calendário mudar.',
+  'Capy forgets its busy times on this device. Your calendar app keeps everything, and you can import the file again.':
+    'O Capy esquece os horários ocupados neste dispositivo. Seu app de calendário mantém tudo, e você pode importar o arquivo de novo.',
+  'Remove calendar': 'Remover calendário',
+  'This file isn’t a calendar Capy can read':
+    'Este arquivo não é um calendário que o Capy consiga ler',
+  'This calendar has no events Capy can use':
+    'Este calendário não tem eventos que o Capy possa usar',
+  'This calendar has too many events. The most Capy keeps is 10,000':
+    'Este calendário tem eventos demais. O máximo que o Capy guarda é 10,000',
+  'This calendar file is too big. The most Capy reads is 8 MB':
+    'Este arquivo de calendário é grande demais. O máximo que o Capy lê é 8 MB',
+  'Capy keeps up to 10 calendars. Remove one before you import another':
+    'O Capy guarda até 10 calendários. Remova um antes de importar outro',
+  'Capy couldn’t seal your calendar on this device. Nothing was saved: try again.':
+    'O Capy não conseguiu proteger seu calendário neste dispositivo. Nada foi salvo: tente de novo.',
+  'Import a calendar first': 'Importe um calendário primeiro',
+  '1 event · Imported {when}': '1 evento · Importado {when}',
+  '{count} events · Imported {when}': '{count} eventos · Importado {when}',
+  'Capy couldn’t read this file. Choose an .ics file on this device.':
+    'O Capy não conseguiu ler este arquivo. Escolha um arquivo .ics neste dispositivo.',
+  'Capy couldn’t open your calendars on this device. Import them again':
+    'O Capy não conseguiu abrir seus calendários neste dispositivo. Importe-os de novo',
+  '{name} imported again: this copy replaces the older one.':
+    '{name} foi importado de novo: esta cópia substitui a anterior.',
+  '1 repeating event read at its first time only': '1 evento recorrente lido só na primeira vez',
+  '{count} repeating events read at their first time only':
+    '{count} eventos recorrentes lidos só na primeira vez',
+  'Couldn’t remove the calendar: {reason}': 'Não foi possível remover o calendário: {reason}',
+  'This decision may contradict an earlier one.': 'Esta decisão pode contradizer uma anterior.',
+  'Decision reminder': 'Lembrete de decisão',
+  'Still true?': 'Ainda vale?',
+  'Still true? “{text}”': 'Ainda vale? “{text}”',
+  'Ask “Still true?” on a day…': 'Perguntar “Ainda vale?” num dia…',
+  'Change why I disagree…': 'Mudar por que discordo…',
+  'I disagree…': 'Discordo…',
+  'Take back my disagreement': 'Retirar minha discordância',
+  'Still true': 'Ainda vale',
+  '{name} checked it, {day}': '{name} conferiu, {day}',
+  'No longer true': 'Não vale mais',
+  'Replaced by “{text}”, said {name}': 'Substituída por “{text}”, disse {name}',
+  'Said {name}, {day}': 'Disse {name}, {day}',
+  '“Still true?” on {day}': '“Ainda vale?” em {day}',
+  'Is this still true? The room asked for {day}.': 'Isto ainda vale? A sala pediu para {day}.',
+  'Replaces “{text}”': 'Substitui “{text}”',
+  'You disagree': 'Você discorda',
+  '{name} disagrees': '{name} discorda',
+  'Why do you disagree?': 'Por que você discorda?',
+  'Why you disagree': 'Por que você discorda',
+  'The day the room asks “Still true?”': 'O dia em que a sala pergunta “Ainda vale?”',
+  'May contradict an earlier decision': 'Pode contradizer uma decisão anterior',
+  'This one replaces it': 'Esta a substitui',
+  '{name}, {day}': '{name}, {day}',
+  'No conflict': 'Sem conflito',
+  'You owe {name} “{title}”': 'Você deve a {name} “{title}”',
+  '{name} owes you “{title}”': '{name} te deve “{title}”',
+  'Nothing open': 'Nada em aberto',
+  Commitments: 'Compromissos',
+  'What I owe': 'O que eu devo',
+  'to {name}': 'para {name}',
+  'to the room': 'para a sala',
+  'Owed to me': 'O que me devem',
+  'by {name}': 'de {name}',
+  'My notes': 'Minhas notas',
+  'My note': 'Minha nota',
+  'Only you see these. They stay on this computer.':
+    'Só você vê estas notas. Elas ficam neste computador.',
+  'Share to shared notes…': 'Compartilhar nas notas compartilhadas…',
+  'Share to shared notes?': 'Compartilhar nas notas compartilhadas?',
+  'Couldn’t save your notes: {error}': 'Não foi possível salvar suas notas: {error}',
+  'Written at {time} in the call': 'Escrita aos {time} da chamada',
+  'Write a note only you see': 'Escreva uma nota que só você vê',
+  'Shared to this call’s shared notes': 'Compartilhado nas notas compartilhadas desta chamada',
+  'Couldn’t share your notes: {error}': 'Não foi possível compartilhar suas notas: {error}',
+  'Your lines go at the end of this call’s shared notes, under your name. Everyone in the room can read them there. Your notes here stay as they are.':
+    'Suas linhas vão para o fim das notas compartilhadas desta chamada, com o seu nome. Todos na sala podem lê-las lá. Suas notas aqui ficam como estão.',
+  'Also share the AI’s points, marked as the AI’s':
+    'Compartilhar também os pontos da IA, marcados como da IA',
+  'Notes by {name}': 'Notas de {name}',
+  'Lines marked ✦ were added by an AI from the transcript and can be wrong.':
+    'As linhas marcadas com ✦ foram acrescentadas por uma IA a partir da transcrição e podem estar erradas.',
+  '✦ {text} ({time})': '✦ {text} ({time})',
+  'Added by the AI on this computer': 'Acrescentado pela IA neste computador',
+  'Your notes are read on this computer after the chapters.':
+    'Suas notas são lidas neste computador depois dos capítulos.',
+  'Adding points on this computer · {done} of {total} lines':
+    'Acrescentando pontos neste computador · {done} de {total} linhas',
+  'Adding points on this computer…': 'Acrescentando pontos neste computador…',
+  'Couldn’t add the points: {error}': 'Não foi possível acrescentar os pontos: {error}',
+  'The AI on this computer can add points from the transcript under each of your lines. Nothing leaves this computer.':
+    'A IA neste computador pode acrescentar pontos da transcrição embaixo de cada linha sua. Nada sai deste computador.',
+  'Your notes changed after the AI read them.': 'Suas notas mudaram depois que a IA as leu.',
+  'Expand with AI': 'Expandir com IA',
+  'AI tools…': 'Ferramentas de IA…',
+  'AI tools': 'Ferramentas de IA',
+  'Let AI tools read this room': 'Deixar as ferramentas de IA lerem esta sala',
+  'Its messages, call transcripts, minutes, decisions and tasks. They can’t write anything. Only on this computer.':
+    'As mensagens, transcrições das chamadas, atas, decisões e tarefas. Elas não podem escrever nada. Só neste computador.',
+  'What the others say here is theirs too: share it only with a tool they would agree to. Nobody else in the room is told.':
+    'O que os outros dizem aqui também é deles: compartilhe só com uma ferramenta que eles aceitariam. Ninguém mais na sala é avisado.',
+  'Set up AI tools…': 'Configurar ferramentas de IA…',
+  'An AI tool you run on this computer, such as Claude Code, can read the rooms you share with it.':
+    'Uma ferramenta de IA que você usa neste computador, como o Claude Code, pode ler as salas que você compartilhar com ela.',
+  'Listed the shared rooms': 'Listou as salas compartilhadas',
+  Searched: 'Pesquisou',
+  'Listed the calls': 'Listou as chamadas',
+  'Read a call’s notes': 'Leu as notas de uma chamada',
+  'Read the decisions': 'Leu as decisões',
+  'Read the tasks': 'Leu as tarefas',
+  'Stop sharing every room': 'Parar de compartilhar todas as salas',
+  'An AI tool on this computer, such as Claude Code, can read the rooms you share with it: their messages, call transcripts, minutes, decisions and tasks. It can’t write anything. Every room starts off: share one from its menu, AI tools.':
+    'Uma ferramenta de IA neste computador, como o Claude Code, pode ler as salas que você compartilhar com ela: as mensagens, transcrições das chamadas, atas, decisões e tarefas. Ela não pode escrever nada. Toda sala começa desligada: compartilhe uma pelo menu dela, Ferramentas de IA.',
+  'Connect an AI tool': 'Conectar uma ferramenta de IA',
+  'Add Capy to it as an MCP server with this command. Capy needs to be open.':
+    'Adicione o Capy a ela como servidor MCP com este comando. O Capy precisa estar aberto.',
+  'Shared rooms': 'Salas compartilhadas',
+  'Reading now': 'Lendo agora',
+  'Last reads': 'Últimas leituras',
+  'Stop sharing': 'Parar de compartilhar',
+  'No room is shared with AI tools.': 'Nenhuma sala está compartilhada com ferramentas de IA.',
+  'An AI tool': 'Uma ferramenta de IA',
+  'Connected {time}': 'Conectada {time}',
+  'No AI tool is reading now.': 'Nenhuma ferramenta de IA está lendo agora.',
+  'A secure room is never shared with AI tools':
+    'Uma sala segura nunca é compartilhada com ferramentas de IA'
 }

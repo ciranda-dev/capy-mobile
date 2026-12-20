@@ -16,6 +16,7 @@ import {
 } from '../../ui'
 import { useTheme } from '../../theme/theme'
 import { useMe } from '../../store/me'
+import { useCalendars } from '../../store/calendars'
 import { t, rtl } from '../../i18n'
 import * as bus from '../../worker/bus'
 import pkg from '../../../package.json'
@@ -39,6 +40,7 @@ export default function SettingsHome() {
   const devices = useDevices()
   const feedback = useFeedback()
   const update = useUpdate()
+  const calendars = useCalendars().calendars.length
   usePref('backupChecked')
   const [picking, setPicking] = useState(false)
   useDevPress(t('Your status'), () => setPicking(true))
@@ -189,6 +191,14 @@ export default function SettingsHome() {
             subtitle={t('Transcription on this phone')}
             chevron
             onPress={go('settings.Notes')}
+          />
+          <Cell
+            icon='cal'
+            title={t('Calendar')}
+            subtitle={t('Your busy times')}
+            value={calendars > 0 ? String(calendars) : undefined}
+            chevron
+            onPress={go('settings.Calendar')}
           />
           <Cell
             icon='globe'
