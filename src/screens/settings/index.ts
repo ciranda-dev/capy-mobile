@@ -10,6 +10,7 @@ import Appearance from './Appearance'
 import Media from './Media'
 import Notes from './Notes'
 import Network from './Network'
+import Calendar from './Calendar'
 import Help from './Help'
 import Report from './Report'
 import About from './About'
@@ -29,6 +30,7 @@ export const screens: ScreenDef[] = [
   { name: 'settings.Media', component: Media },
   { name: 'settings.Notes', component: Notes },
   { name: 'settings.Network', component: Network },
+  { name: 'settings.Calendar', component: Calendar },
   { name: 'settings.Help', component: Help },
   { name: 'settings.Report', component: Report },
   { name: 'settings.About', component: About },

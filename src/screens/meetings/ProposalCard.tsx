@@ -6,6 +6,8 @@ import { Button, Icon, IconButton, MenuSheet, Strip, T, confirm } from '../../ui
 import { t } from '../../i18n'
 import * as ballots from '../../store/ballots'
 import { getRoom } from '../../store/rooms'
+import { answerFromCalendar, useCalendars } from '../../store/calendars'
+import { mayAnswerFromCalendar } from '../settings/calendarRules'
 import { sameChoices } from '../../lib/polls'
 import {
   answeredOf,
@@ -83,6 +85,8 @@ export function ProposalCard({
   const [picking, setPicking] = useState(false)
   const [more, setMore] = useState(false)
   const [note, setNote] = useState('')
+  const [asking, setAsking] = useState(false)
+  const calendars = useCalendars()
   const mine = proposal?.answers.mine ?? null
   useEffect(() => {
     const sent = draft ? draft.map((mark) => mark ?? 0) : null
@@ -135,6 +139,12 @@ export function ProposalCard({
   const counted = markedCount(marks, passed)
   const { answered, total } = answeredOf(proposal)
   const closedBy = proposal.answers.closed?.by || ''
+  const fromCalendar = mayAnswerFromCalendar({
+    open,
+    blocked: locked,
+    answered: !!mine,
+    list: calendars
+  })
 
   const by =
     state === 'picked'
@@ -193,6 +203,20 @@ export function ProposalCard({
       .catch((err) =>
         setNote(t('Couldn’t cancel the proposal: {reason}', { reason: t(err?.message || '') }))
       )
+  }
+  const answerFromMyCalendar = () => {
+    if (asking) return
+    setAsking(true)
+    setNote('')
+    answerFromCalendar(roomId, proposal.id)
+      .then(
+        () => setDraft(null),
+        (err) =>
+          setNote(
+            t('Couldn’t answer from your calendar: {reason}', { reason: t(err?.message || '') })
+          )
+      )
+      .finally(() => setAsking(false))
   }
   const proposeAgain = () =>
     navigation.navigate('meetings.Schedule', {
@@ -393,6 +417,17 @@ export function ProposalCard({
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
         {open && proposal.mayPick && pickable.length > 0 ? (
           <Button label={t('Pick a time')} kind='primary' small onPress={() => setPicking(true)} />
+        ) : null}
+        {fromCalendar ? (
+          <Button
+            label={t('Answer from my calendar')}
+            accessibilityLabel={asking ? t('Answering…') : undefined}
+            small
+            icon='cal'
+            busy={asking}
+            disabled={sending}
+            onPress={answerFromMyCalendar}
+          />
         ) : null}
         {state === 'expired' && organizing ? (
           <Button label={t('Propose again')} small onPress={proposeAgain} />

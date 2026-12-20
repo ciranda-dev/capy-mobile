@@ -150,6 +150,16 @@
         "COPYING": "https://raw.githubusercontent.com/gpac/gpac/a07cbfff238a331233e11e916f9fb185d5da8604/COPYING"
       }
     },
+    "hdrhistogram": {
+      "name": "HdrHistogram_c",
+      "version": "0.12.0",
+      "license": "CC0-1.0 OR BSD-2-Clause",
+      "elected": "BSD-2-Clause",
+      "url": "https://github.com/HdrHistogram/HdrHistogram_c",
+      "files": {
+        "LICENSE.txt": "https://raw.githubusercontent.com/HdrHistogram/HdrHistogram_c/0.12.0/LICENSE.txt"
+      }
+    },
     "icu": {
       "name": "ICU (Chromium's)",
       "version": "78.2 (d578f2e)",
@@ -604,6 +614,15 @@
         "LICENSE": "https://raw.githubusercontent.com/madler/zlib/v1.3.2/LICENSE"
       }
     },
+    "zlib-1.3.1": {
+      "name": "zlib",
+      "version": "1.3.1",
+      "license": "Zlib",
+      "url": "https://zlib.net",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/madler/zlib/v1.3.1/LICENSE"
+      }
+    },
     "zlib-chromium": {
       "name": "zlib (Chromium's)",
       "version": "1.3.2.1-motley (c5cc9ed)",
@@ -664,6 +683,10 @@
           "linking": "static"
         }
       ]
+    },
+    "bare-dgram": {
+      "version": "1.1.2",
+      "contains": []
     },
     "bare-dns": {
       "version": "2.3.5",
@@ -807,8 +830,17 @@
       "contains": []
     },
     "bare-performance": {
-      "version": "2.1.1",
-      "contains": []
+      "version": "2.1.2",
+      "contains": [
+        {
+          "lib": "hdrhistogram",
+          "linking": "static"
+        },
+        {
+          "lib": "zlib-1.3.1",
+          "linking": "static"
+        }
+      ]
     },
     "bare-pipe": {
       "version": "4.4.2",
