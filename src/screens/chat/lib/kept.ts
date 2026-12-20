@@ -21,7 +21,7 @@ export const kept = keyed<string[]>()
 let starting = 0
 let asks: number[] = []
 const waiters: ((peers: PeerStatus[]) => void)[] = []
-let lastAsk = -Infinity
+let lastAsk = 0
 let last: { at: number; peers: PeerStatus[] } | null = null
 let timer: ReturnType<typeof setInterval> | null = null
 let wired = false
@@ -49,9 +49,7 @@ export function starts() {
 
 export function baseline(): Promise<Baseline | null> {
   wire()
-  if (last && performance.now() - last.at < ASK_EVERY_MS) {
-    return Promise.resolve(baselineOf(last.peers))
-  }
+  if (last && Date.now() - last.at < ASK_EVERY_MS) return Promise.resolve(baselineOf(last.peers))
   return new Promise((resolve) => {
     let late: ReturnType<typeof setTimeout> | null = null
     const done = (peers: PeerStatus[]) => {
@@ -64,7 +62,7 @@ export function baseline(): Promise<Baseline | null> {
       resolve(null)
     }, BASELINE_MS)
     waiters.push(done)
-    send(performance.now())
+    send(Date.now())
   })
 }
 
@@ -79,7 +77,7 @@ export function follow(
   }: { base: Baseline | null; size: number; clip?: boolean; written?: boolean }
 ) {
   wire()
-  const now = performance.now()
+  const now = Date.now()
   items.set(id, {
     roomId,
     id,
@@ -108,7 +106,7 @@ function drop(id: string) {
 }
 
 function ask() {
-  const now = performance.now()
+  const now = Date.now()
   if (now - lastAsk < ASK_EVERY_MS) return
   send(now)
 }
@@ -131,7 +129,7 @@ function tick() {
 }
 
 function answered(peers: PeerStatus[]) {
-  const now = performance.now()
+  const now = Date.now()
   last = { at: now, peers }
   for (const fn of waiters.splice(0)) fn(peers)
   const asked = asks.shift()
@@ -150,7 +148,7 @@ function wire() {
     } else if (message.type === 'uploads') {
       const kinds = Array.isArray(message.kinds) ? message.kinds : []
       if (kinds.includes('clip')) return
-      const now = performance.now()
+      const now = Date.now()
       for (const item of items.values()) {
         if (item.clip && item.ended && item.written === null) item.written = now
       }

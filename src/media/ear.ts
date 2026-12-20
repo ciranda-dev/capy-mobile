@@ -1,5 +1,5 @@
 let ear = false
-let endedAt = -Infinity
+let endedAt = 0
 const aways = new Set<() => void>()
 
 export function atEar(): boolean {
@@ -8,7 +8,7 @@ export function atEar(): boolean {
 
 export const EAR_BACK_MS = 2000
 
-export function backFromEar(now: number = performance.now()): boolean {
+export function backFromEar(now: number = Date.now()): boolean {
   return ear || now - endedAt <= EAR_BACK_MS
 }
 
@@ -20,7 +20,7 @@ export function onAway(fn: () => void): () => void {
 }
 
 export function setEar(next: boolean, away = false) {
-  if (ear && !next) endedAt = performance.now()
+  if (ear && !next) endedAt = Date.now()
   ear = next
   if (!away) return
   for (const fn of aways) {

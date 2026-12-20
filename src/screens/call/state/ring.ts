@@ -34,7 +34,7 @@ const busy = () => {
 const quieted = (roomId: string) =>
   (pref('dnd') === true && !busy()) || (settings.get('mutedRooms') || []).includes(roomId)
 
-const rules = createRingRules<InCall>({ now: () => performance.now(), quieted })
+const rules = createRingRules<InCall>({ now: Date.now, quieted })
 export const signal = createSignal('ring')
 
 let inCall: string | null = null
