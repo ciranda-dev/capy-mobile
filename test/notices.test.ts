@@ -196,6 +196,19 @@ test("a package's own native files make it native, the app's Gradle output in it
   fs.rmSync(dir, { recursive: true })
 })
 
+test("a Swift package's version, from the workspace's Package.resolved", () => {
+  const resolved = JSON.stringify({
+    pins: [
+      { identity: 'bare-kit-swift', state: { revision: 'abc', version: '2.6.1' } },
+      { identity: 'other', state: { revision: 'def' } }
+    ],
+    version: 3
+  })
+  assert.equal(read.swiftPackageOf(resolved, 'bare-kit-swift'), '2.6.1')
+  assert.equal(read.swiftPackageOf(resolved, 'other'), null)
+  assert.equal(read.swiftPackageOf(resolved, 'missing'), null)
+})
+
 test("the Android release's artifacts, each in the longest family that holds it", () => {
   const text = [
     '# List of SDK dependencies of this app',
