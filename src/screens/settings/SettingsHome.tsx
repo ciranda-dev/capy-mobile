@@ -30,6 +30,9 @@ import { LogoutSheet } from './parts/Logout'
 import { ago } from './parts/ago'
 import { useCloseOnBlur } from './parts/blur'
 import { useDevPress } from '../../dev/press'
+import { native as watchNative } from '../../watch/native'
+
+const watchable = watchNative !== null
 
 export default function SettingsHome() {
   const theme = useTheme()
@@ -153,6 +156,15 @@ export default function SettingsHome() {
             chevron
             onPress={go('settings.Devices')}
           />
+          {watchable ? (
+            <Cell
+              icon='smartphone'
+              title={t('Apple Watch')}
+              subtitle={t('Your rooms on your wrist')}
+              chevron
+              onPress={go('settings.Watch')}
+            />
+          ) : null}
         </Group>
 
         <GroupHeader>{t('Preferences')}</GroupHeader>
