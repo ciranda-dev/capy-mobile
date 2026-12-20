@@ -15,5 +15,5 @@ android {
 }
 
 dependencies {
-  implementation project(':react-native-bare-kit')
+  implementation "com.github.holepunchto.bare-kit-kotlin:bare-kit-kotlin:v0.2.+"
 }
