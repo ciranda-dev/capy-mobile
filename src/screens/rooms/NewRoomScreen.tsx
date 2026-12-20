@@ -16,7 +16,9 @@ import {
   Segmented,
   Strip,
   T,
-  TopBar
+  TopBar,
+  useCameraZoom,
+  ZoomButtons
 } from '../../ui'
 import { useTheme } from '../../theme/theme'
 import { t } from '../../i18n'
@@ -455,9 +457,12 @@ function Scanner({ active, onInvite }: { active: boolean; onInvite: (invite: str
   const [permission, ask] = useCameraPermissions()
   const read = useRef(false)
   const [wrong, setWrong] = useState(false)
+  const camera = useCameraZoom()
   const granted = permission?.granted === true
+  const live = granted && active
   return (
     <View
+      {...(live ? camera.handlers : null)}
       style={{
         marginHorizontal: 16,
         marginTop: 12,
@@ -469,10 +474,11 @@ function Scanner({ active, onInvite }: { active: boolean; onInvite: (invite: str
         justifyContent: 'center'
       }}
     >
-      {granted && active ? (
+      {live ? (
         <CameraView
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
           facing='back'
+          zoom={camera.zoom}
           barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
           onBarcodeScanned={({ data }) => {
             if (read.current) return
@@ -541,6 +547,7 @@ function Scanner({ active, onInvite }: { active: boolean; onInvite: (invite: str
           />
         )}
       </View>
+      {live ? <ZoomButtons zoom={camera.zoom} by={camera.by} /> : null}
     </View>
   )
 }
