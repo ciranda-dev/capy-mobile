@@ -38,7 +38,7 @@ The names and logos are Ciranda's: see [TRADEMARKS.md](TRADEMARKS.md).
 You need Node.js 22.13 or later (an even-numbered release) with npm. For iOS, Xcode 26.4 or later (iOS 16.4 or later on the device). For Android, the Android SDK and an arm64 phone or emulator (Android 10 or later). [STRUCTURE.md](STRUCTURE.md) says where the code lives.
 
 ```sh
-npm install                  # also links the worklets' native addons (postinstall)
+npm install
 npm run bundle:bare          # the room worker, into src/worker.bundle.js
 npm run bundle:qvac          # the AI worklet
 npm run bundle:media         # the codecs worklet
@@ -49,4 +49,4 @@ npm run format               # prettier --write
 npm test                     # prettier --check, lunte, scripts/check-backup.js and the unit tests, as CI runs them
 ```
 
-The bundles are build artifacts that nothing rebuilds by itself. After a change to the worker, to its pinned version or to a package it uses, run the `bundle:` scripts again: a stale bundle fails silently, with the app booting and the screens looking normal. `npm run link:ios` and `npm run link:android` link the worklets' native addons again after such a change. Development builds always load JavaScript from Metro, so use `npm run production:ios` or `npm run production:android` to try a release build.
+The bundles are build artifacts that nothing rebuilds by itself. After a change to the worker, to its pinned version or to a package it uses, run the `bundle:` scripts again: a stale bundle fails silently, with the app booting and the screens looking normal. Run `npx expo prebuild` again after such a change, which links the worklets' native addons. Development builds always load JavaScript from Metro, so use `npm run production:ios` or `npm run production:android` to try a release build.
