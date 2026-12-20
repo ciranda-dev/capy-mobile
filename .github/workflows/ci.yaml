@@ -55,6 +55,14 @@ jobs:
       - name: Build for the simulator
         working-directory: ios
         run: xcodebuild -quiet -workspace Capy.xcworkspace -scheme Capy -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Keep the iOS lock files that scripts/notices.js reads
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-locks
+          path: |
+            ios/Podfile.lock
+            ios/Capy.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          if-no-files-found: error
   build:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')
     runs-on: ubuntu-latest
