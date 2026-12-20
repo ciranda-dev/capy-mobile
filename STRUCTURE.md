@@ -35,9 +35,9 @@ bundle is a build artifact: after any change to the worker or to a package it us
 the app keeps running the old worker without any error. The AI, media and PDF worklets are packed the same way
 (`bundle:qvac`, `bundle:media`, `bundle:pdf`).
 
-The worklets' native addons are linked into `react-native-bare-kit` by `bare-link` (`npm run link:ios`,
-`link:android`). `npm install` runs both. A reinstall of `react-native-bare-kit` clears them, and only `postinstall`
-puts them back.
+Bare Kit and the worklets' native addons come from the `expo-bare-kit` config plugin: at prebuild it links the addons
+of the workers `app.json` lists, with `bare-stow`, into a Swift package (`ios/BareKitAddons`) and a Gradle module
+(`android/bare-kit-addons`) that bring Bare Kit along. Run prebuild again after a worker starts using another addon.
 
 ## Over-the-air updates
 

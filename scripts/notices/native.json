@@ -1,5 +1,5 @@
 {
-  "about": "What the native code Capy's phone app links carries inside its prebuilds, which npm's metadata doesn't say: the Bare addons the worklets load (linked into the app by bare-link), Bare Kit itself (react-native-bare-kit), and capy-worker's PDF reader. Each addon is listed at the version it was read at, from its CMakeLists.txt and cmake/ports (or, for QVAC's, its NOTICE and the build paths its prebuild keeps); scripts/notices.js fails for an addon that isn't here or is at another version. `files` are each library's own license files at that version, saved under native/<id>/ from the address given. `lgpl` marks the libraries whose source scripts/lgpl-sources.js packs, `mpl` the ones whose source the notices point at (`source` where it is not a git revision).",
+  "about": "What the native code Capy's phone app links carries inside its prebuilds, which npm's metadata doesn't say: the Bare addons the worklets load (linked into the app by bare-link), Bare Kit itself (bareKit), and capy-worker's PDF reader. Each addon is listed at the version it was read at, from its CMakeLists.txt and cmake/ports (or, for QVAC's, its NOTICE and the build paths its prebuild keeps); scripts/notices.js fails for an addon that isn't here or is at another version. `files` are each library's own license files at that version, saved under native/<id>/ from the address given. `lgpl` marks the libraries whose source scripts/lgpl-sources.js packs, `mpl` the ones whose source the notices point at (`source` where it is not a git revision).",
   "libraries": {
     "abseil": {
       "name": "Abseil",
@@ -371,15 +371,6 @@
         "LICENSE": "https://raw.githubusercontent.com/libuv/libuv/v1.51.0/LICENSE"
       }
     },
-    "libuv-1.52.1": {
-      "name": "libuv",
-      "version": "1.52.1",
-      "license": "MIT",
-      "url": "https://libuv.org",
-      "files": {
-        "LICENSE": "https://raw.githubusercontent.com/libuv/libuv/v1.52.1/LICENSE"
-      }
-    },
     "libvpx": {
       "name": "libvpx",
       "version": "1.15.0",
@@ -584,11 +575,11 @@
     },
     "v8": {
       "name": "V8",
-      "version": "14.8.178.31",
+      "version": "15.9.128.16",
       "license": "BSD-3-Clause",
       "url": "https://v8.dev",
       "files": {
-        "LICENSE": "https://raw.githubusercontent.com/v8/v8/14.8.178.31/LICENSE"
+        "LICENSE": "https://raw.githubusercontent.com/v8/v8/15.9.128.16/LICENSE"
       }
     },
     "wasi-libc": {
@@ -635,22 +626,6 @@
         }
       }
     },
-    "bare-1.33.4": {
-      "name": "Bare",
-      "version": "1.33.4",
-      "license": "Apache-2.0",
-      "copyright": "Copyright 2022 Holepunch Inc",
-      "url": "https://github.com/holepunchto/bare"
-    },
-    "boringssl-bare-kit": {
-      "name": "BoringSSL",
-      "version": "as built into Bare Kit",
-      "license": "Apache-2.0",
-      "url": "https://boringssl.googlesource.com/boringssl",
-      "files": {
-        "LICENSE": "https://raw.githubusercontent.com/google/boringssl/0.20260211.0/LICENSE"
-      }
-    },
     "mozilla-ca": {
       "name": "Mozilla’s CA certificates (curl’s cacert.pem)",
       "version": "2026-12-03",
@@ -660,6 +635,50 @@
       "source": "https://curl.se/ca/cacert-2026-12-03.pem",
       "mpl": true,
       "note": "The root certificates bare-tls trusts, built into it as data. Their source, under the MPL 2.0, is that file, extracted by curl from Mozilla’s certdata.txt."
+    },
+    "bare-1.40.0": {
+      "name": "Bare",
+      "version": "1.40.0",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/bare"
+    },
+    "bare-1.40.1": {
+      "name": "Bare",
+      "version": "1.40.1",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/bare"
+    },
+    "bare-kit-3.5.0": {
+      "name": "Bare Kit",
+      "version": "3.5.0",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/bare-kit"
+    },
+    "bare-kit-3.5.2": {
+      "name": "Bare Kit",
+      "version": "3.5.2",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/bare-kit"
+    },
+    "bare-kit-swift": {
+      "name": "Bare Kit for Swift",
+      "version": "2.6.1",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/bare-kit-swift"
+    },
+    "libuv-1.53.0": {
+      "name": "libuv",
+      "version": "1.53.0",
+      "license": "MIT",
+      "url": "https://libuv.org",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/libuv/libuv/v1.53.0/LICENSE"
+      }
     }
   },
   "addons": {
@@ -1159,42 +1178,6 @@
         }
       ]
     },
-    "react-native-bare-kit": {
-      "version": "0.16.0",
-      "contains": [
-        {
-          "lib": "bare-1.33.4"
-        },
-        {
-          "lib": "libuv-1.52.1",
-          "linking": "static"
-        },
-        {
-          "lib": "v8",
-          "linking": "static"
-        },
-        {
-          "lib": "boringssl-bare-kit",
-          "linking": "static"
-        },
-        {
-          "lib": "libcxx",
-          "linking": "static"
-        },
-        {
-          "lib": "libjs"
-        },
-        {
-          "lib": "libnapi"
-        },
-        {
-          "lib": "librlimit"
-        },
-        {
-          "lib": "libutf"
-        }
-      ]
-    },
     "bare-sleep": {
       "version": "1.0.1",
       "contains": []
@@ -1263,5 +1246,85 @@
         "linking": "static"
       }
     ]
+  },
+  "bareKit": {
+    "about": "Bare Kit itself, which the expo-bare-kit config plugin brings in: on iOS the Swift package bare-kit-swift, on Android the Maven artifact bare-kit-kotlin, each with the Bare Kit release its version builds and what that Bare Kit links (read from bare-kit's, Bare's and libjs's CMakeLists.txt; V8 is the one of the chromium-prebuilds release libjs fetches).",
+    "swift": {
+      "name": "bare-kit-swift",
+      "version": "2.6.1",
+      "bareKit": "3.5.2",
+      "contains": [
+        {
+          "lib": "bare-kit-swift"
+        },
+        {
+          "lib": "bare-kit-3.5.2"
+        },
+        {
+          "lib": "bare-1.40.1"
+        },
+        {
+          "lib": "libuv-1.53.0",
+          "linking": "static"
+        },
+        {
+          "lib": "v8",
+          "linking": "static"
+        },
+        {
+          "lib": "libcxx",
+          "linking": "static"
+        },
+        {
+          "lib": "libjs"
+        },
+        {
+          "lib": "libnapi"
+        },
+        {
+          "lib": "librlimit"
+        },
+        {
+          "lib": "libutf"
+        }
+      ]
+    },
+    "kotlin": {
+      "name": "bare-kit-kotlin",
+      "version": "0.2.10",
+      "bareKit": "3.5.0",
+      "contains": [
+        {
+          "lib": "bare-kit-3.5.0"
+        },
+        {
+          "lib": "bare-1.40.0"
+        },
+        {
+          "lib": "libuv-1.53.0",
+          "linking": "static"
+        },
+        {
+          "lib": "v8",
+          "linking": "static"
+        },
+        {
+          "lib": "libcxx",
+          "linking": "static"
+        },
+        {
+          "lib": "libjs"
+        },
+        {
+          "lib": "libnapi"
+        },
+        {
+          "lib": "librlimit"
+        },
+        {
+          "lib": "libutf"
+        }
+      ]
+    }
   }
 }
