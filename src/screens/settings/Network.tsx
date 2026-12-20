@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { useFocusEffect } from '@react-navigation/native'
 import * as Clipboard from 'expo-clipboard'
 import { Button, Icon, IconButton, T } from '../../ui'
@@ -10,6 +10,14 @@ import * as bus from '../../worker/bus'
 import { Card, Page } from './parts/Page'
 import { Tallest, Widest } from './parts/Fit'
 import { AdvancedNetwork } from './parts/AdvancedNetwork'
+import {
+  nearbyOf,
+  runningModeOf,
+  stateOf,
+  testLineOf,
+  type Mode,
+  type Nearby
+} from './networkState'
 
 type Net = {
   status: string
@@ -48,49 +56,6 @@ function cleanNet(message: any): Net | null {
   }
 }
 
-function stateOf(net: Net | null) {
-  switch (net?.status) {
-    case 'open':
-      return {
-        tone: 'ok',
-        title: t('Connected to the network'),
-        pill: t('Open network'),
-        line: t('Nothing is in the way: others reach you directly.')
-      }
-    case 'good':
-      return {
-        tone: 'ok',
-        title: t('Connected to the network'),
-        pill: t('Direct connection'),
-        line: t('Your router keeps its port, so direct connections can be punched through it.')
-      }
-    case 'limited':
-      return {
-        tone: 'warn',
-        title: t('Limited'),
-        pill: t('Limited network'),
-        line:
-          net.reason === 'nat' && !net.relay
-            ? t('Some people may not be able to reach you. Rooms still work.')
-            : t('Some people may take longer to reach you. Rooms still work.')
-      }
-    case 'offline':
-      return {
-        tone: 'danger',
-        title: t('Offline'),
-        pill: t('The network isn’t answering'),
-        line: t('Check your internet. Messages sync when you are back.')
-      }
-    default:
-      return {
-        tone: 'checking',
-        title: t('Checking'),
-        pill: t('Joining the network'),
-        line: t('Joining the network')
-      }
-  }
-}
-
 function natName(nat: string) {
   if (nat === 'open') return t('None in the way')
   if (nat === 'consistent') return t('Consistent')
@@ -108,6 +73,8 @@ export default function Network() {
   const [net, setNet] = useState<Net | null>(null)
   const [testing, setTesting] = useState(false)
   const [unanswered, setUnanswered] = useState(false)
+  const [mode, setMode] = useState<Mode | null>(null)
+  const [nearby, setNearby] = useState<Nearby | null>(null)
   const [shown, setShown] = useState<Set<string>>(new Set())
   const [copied, setCopied] = useState<string | null>(null)
   const before = useRef<number | null>(null)
@@ -119,6 +86,13 @@ export default function Network() {
     setNet(next)
     if (testing && next.test && next.test.at !== before.current) finish()
   })
+  bus.useWorker('bootstrap', (message) => {
+    const running = runningModeOf(message)
+    if (!running) return
+    setMode(running)
+    setNearby(nearbyOf(message.nearby))
+  })
+  bus.useWorker('nearby', (message) => setNearby(nearbyOf(message)))
   bus.useWorker('error', (message) => {
     if (message.request === 'test-network') finish()
   })
@@ -149,7 +123,7 @@ export default function Network() {
     bus.send({ type: 'test-network' })
   }
 
-  const state = stateOf(net)
+  const state = stateOf(net, mode, nearby, Platform.OS)
   const colour =
     state.tone === 'ok'
       ? theme.success
@@ -167,18 +141,11 @@ export default function Network() {
           ? theme.dangerSoft
           : theme.surface2
 
-  const done = net?.test && net.test.asked !== null && net.test.answered !== null ? net.test : null
-  const result = testing
-    ? t('Checking the network…')
-    : !done
-      ? unanswered
-        ? t('The network didn’t answer. Check your internet.')
-        : ''
-      : done.asked === 0
-        ? t('Not on the network yet. Try again soon.')
-        : done.answered === 0
-          ? t('The network didn’t answer. Check your internet.')
-          : t('The network answered. You’re connected.')
+  const result = testLineOf(net?.test ?? null, {
+    testing,
+    unanswered,
+    local: mode === 'nearby' || net?.status === 'nearby'
+  })
 
   const entries = [
     {
