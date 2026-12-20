@@ -82,8 +82,8 @@ function howBuilt(lib, builds) {
       `  To use a modified ${lib.name}: in the addon's repository at that version, point its`,
       '  declare_port at your copy, then npm install, bare-make generate, bare-make build and',
       `  bare-make install (its README). Put the addon it makes in place of node_modules/${name}/`,
-      "  prebuilds/<host>/ in a checkout of Capy's phone app, link it with npm run link:ios or",
-      "  npm run link:android, and build the app again (the README's Build from source).",
+      "  prebuilds/<host>/ in a checkout of Capy's phone app, run npx expo prebuild, which links it,",
+      "  and build the app again (the README's Build from source).",
       ''
     )
   }

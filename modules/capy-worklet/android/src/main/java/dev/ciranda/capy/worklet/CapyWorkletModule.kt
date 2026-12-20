@@ -26,7 +26,8 @@ class CapyWorkletModule : Module() {
 
     Function("create") { id: String, memoryLimit: Int, dropAbove: Int ->
       end(id)
-      hosts[id] = CapyWorkletHost(maxOf(0, memoryLimit), maxOf(0, dropAbove)) {
+      val context = appContext.reactContext ?: throw CodedException("ERR_WORKLET", "No context", null)
+      hosts[id] = CapyWorkletHost(context, maxOf(0, memoryLimit), maxOf(0, dropAbove)) {
         sendEvent("onReadable", mapOf("id" to id))
       }
     }

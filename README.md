@@ -56,7 +56,7 @@ Capy Enterprise (organizations, roles, seats and licenses for a company) is a co
 ## Build from source
 
 ```sh
-npm install            # also links the worklets' native addons
+npm install
 npm run bundle:bare    # the room worker; bundle:qvac, bundle:media and bundle:pdf for the other worklets
 npm run ios            # or: npm run android
 npm test

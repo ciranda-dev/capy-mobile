@@ -44,7 +44,7 @@ others.
 
 What else the phone app's builds carry from others, each under its own license:
 
-- In the Bare addons the worklets load (bare-link, iOS and Android), statically linked inside each
+- In the Bare addons the worklets load (linked by expo-bare-kit, iOS and Android), statically linked inside each
   addon's own library: FFmpeg (bare-ffmpeg), GPAC (bare-gpac) and libexif (bare-exif) under the
   GNU LGPL 2.1 or later, and libheif and libde265 (bare-heif) under the GNU LGPL 3.0 or later;
   dav1d, SVT-AV1, libvpx, Opus, libjpeg-turbo, libpng, libtiff, giflib, libwebp, zlib, resvg, stb,
