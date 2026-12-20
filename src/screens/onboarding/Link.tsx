@@ -234,6 +234,7 @@ function Finder({ onRead, paused }: { onRead: (data: string) => void; paused: bo
       accessibilityLabel={t('Camera, pointed at the code on your other device')}
       accessibilityRole={live ? 'adjustable' : undefined}
       accessibilityActions={live ? [{ name: 'increment' }, { name: 'decrement' }] : undefined}
+      accessibilityValue={live ? { min: 0, max: 100, now: camera.percent } : undefined}
       onAccessibilityAction={(event) =>
         camera.by(event.nativeEvent.actionName === 'increment' ? ZOOM_STEP : -ZOOM_STEP)
       }

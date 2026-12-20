@@ -2,10 +2,10 @@ import { useMemo, useRef, useState } from 'react'
 import { PanResponder, Platform, Pressable, View, type GestureResponderEvent } from 'react-native'
 import { t } from '../i18n'
 import { useDevPress } from '../dev/press'
-import { pinchZoom, stepZoom, zoomMax, ZOOM_STEP } from '../lib/cameraZoom'
+import { lensOf, pinchZoom, stepZoom, zoomPercent, ZOOM_STEP } from '../lib/cameraZoom'
 import { Icon } from './Icon'
 
-const MAX = zoomMax(Platform.OS)
+const LENS = lensOf(Platform.OS)
 
 const spread = (event: GestureResponderEvent) => {
   const [a, b] = event.nativeEvent.touches
@@ -26,17 +26,19 @@ export function useCameraZoom() {
       onStartShouldSetPanResponder: two,
       onMoveShouldSetPanResponder: two,
       onPanResponderGrant: begin,
+      onPanResponderStart: begin,
+      onPanResponderEnd: begin,
       onPanResponderMove: (event) => {
         const { start, distance } = pinch.current
         const now = spread(event)
         if (!now || !distance) begin(event)
-        else setZoom(pinchZoom(start, now / distance, MAX))
+        else setZoom(pinchZoom(start, now / distance, LENS))
       },
       onPanResponderTerminationRequest: () => false
     }).panHandlers
   }, [])
-  const by = (step: number) => setZoom((now) => stepZoom(now, step, MAX))
-  return { zoom, handlers, by }
+  const by = (step: number) => setZoom((now) => stepZoom(now, step, LENS))
+  return { zoom, handlers, by, percent: zoomPercent(zoom, LENS) }
 }
 
 export function ZoomButtons({ zoom, by }: { zoom: number; by: (step: number) => void }) {
@@ -48,7 +50,7 @@ export function ZoomButtons({ zoom, by }: { zoom: number; by: (step: number) => 
       <ZoomButton
         icon='plus'
         label={t('Zoom in')}
-        disabled={zoom >= MAX}
+        disabled={zoom >= LENS.max}
         onPress={() => by(ZOOM_STEP)}
       />
       <ZoomButton
