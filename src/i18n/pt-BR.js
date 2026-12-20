@@ -6013,5 +6013,29 @@ export default {
   'Connected {time}': 'Conectada {time}',
   'No AI tool is reading now.': 'Nenhuma ferramenta de IA está lendo agora.',
   'A secure room is never shared with AI tools':
-    'Uma sala segura nunca é compartilhada com ferramentas de IA'
+    'Uma sala segura nunca é compartilhada com ferramentas de IA',
+  'The code expired before the watch answered. Try again.':
+    'O código expirou antes de o relógio responder. Tente de novo.',
+  'The watch didn’t take the code. Try again.': 'O relógio não aceitou o código. Tente de novo.',
+  'The link stopped before your watch was added. Try again.':
+    'A vinculação parou antes de o seu relógio ser adicionado. Tente de novo.',
+  'Pair an Apple Watch with this iPhone in the Watch app first.':
+    'Primeiro emparelhe um Apple Watch com este iPhone no app Watch.',
+  'Install Capy on your Apple Watch: in the Watch app on this iPhone, find Capy under Available Apps.':
+    'Instale o Capy no seu Apple Watch: no app Watch deste iPhone, procure o Capy em Apps Disponíveis.',
+  'Open Capy on your watch. It links by itself, with no code to type.':
+    'Abra o Capy no seu relógio. Ele se vincula sozinho, sem código para digitar.',
+  'Your watch didn’t get the link. Open Capy on your watch and try again.':
+    'Seu relógio não recebeu a vinculação. Abra o Capy no relógio e tente de novo.',
+  'Apple Watch': 'Apple Watch',
+  'Asks to join your account': 'Pede para entrar na sua conta',
+  'Add it only if it is your own watch: it reads and writes in your rooms as you.':
+    'Adicione só se for o seu próprio relógio: ele lê e escreve nas suas salas como você.',
+  'Add watch': 'Adicionar relógio',
+  'Adding your rooms to the watch…': 'Adicionando suas salas ao relógio…',
+  'Your watch is linked. Rooms on it: {count}': 'Seu relógio está vinculado. Salas nele: {count}',
+  'Link Apple Watch': 'Vincular Apple Watch',
+  'Read and answer your rooms on your wrist. Your watch gets your rooms and, for each organization, the gateway it names.':
+    'Leia e responda suas salas no pulso. Seu relógio recebe suas salas e, de cada organização, o gateway que ela indica.',
+  'Your rooms on your wrist': 'Suas salas no pulso'
 }

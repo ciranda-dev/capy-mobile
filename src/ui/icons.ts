@@ -33,6 +33,7 @@ export const ICONS: Record<string, { viewBox: string; body: string }> = {
   },
   search: { viewBox: '0 0 24 24', body: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>' },
   plus: { viewBox: '0 0 24 24', body: '<path d="M12 5v14M5 12h14"/>' },
+  minus: { viewBox: '0 0 24 24', body: '<path d="M5 12h14"/>' },
   link: {
     viewBox: '0 0 24 24',
     body: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'

@@ -5451,5 +5451,29 @@ export default {
   'Connected {time}': 'Conectada {time}',
   'No AI tool is reading now.': 'Ninguna herramienta de IA está leyendo ahora.',
   'A secure room is never shared with AI tools':
-    'Una sala segura nunca se comparte con herramientas de IA'
+    'Una sala segura nunca se comparte con herramientas de IA',
+  'The code expired before the watch answered. Try again.':
+    'El código caducó antes de que el reloj respondiera. Inténtalo de nuevo.',
+  'The watch didn’t take the code. Try again.': 'El reloj no aceptó el código. Inténtalo de nuevo.',
+  'The link stopped before your watch was added. Try again.':
+    'La vinculación se detuvo antes de añadir tu reloj. Inténtalo de nuevo.',
+  'Pair an Apple Watch with this iPhone in the Watch app first.':
+    'Primero empareja un Apple Watch con este iPhone en la app Watch.',
+  'Install Capy on your Apple Watch: in the Watch app on this iPhone, find Capy under Available Apps.':
+    'Instala Capy en tu Apple Watch: en la app Watch de este iPhone, busca Capy en Apps disponibles.',
+  'Open Capy on your watch. It links by itself, with no code to type.':
+    'Abre Capy en tu reloj. Se vincula solo, sin código que escribir.',
+  'Your watch didn’t get the link. Open Capy on your watch and try again.':
+    'Tu reloj no recibió la vinculación. Abre Capy en tu reloj e inténtalo de nuevo.',
+  'Apple Watch': 'Apple Watch',
+  'Asks to join your account': 'Pide unirse a tu cuenta',
+  'Add it only if it is your own watch: it reads and writes in your rooms as you.':
+    'Añádelo solo si es tu propio reloj: lee y escribe en tus salas como tú.',
+  'Add watch': 'Añadir reloj',
+  'Adding your rooms to the watch…': 'Añadiendo tus salas al reloj…',
+  'Your watch is linked. Rooms on it: {count}': 'Tu reloj está vinculado. Salas en él: {count}',
+  'Link Apple Watch': 'Vincular Apple Watch',
+  'Read and answer your rooms on your wrist. Your watch gets your rooms and, for each organization, the gateway it names.':
+    'Lee y responde tus salas en la muñeca. Tu reloj recibe tus salas y, para cada organización, el gateway que esta indica.',
+  'Your rooms on your wrist': 'Tus salas en la muñeca'
 }

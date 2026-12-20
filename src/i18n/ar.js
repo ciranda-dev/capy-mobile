@@ -6032,5 +6032,29 @@ export default {
   'Connected {time}': 'متصلة {time}',
   'No AI tool is reading now.': 'لا توجد أداة ذكاء اصطناعي تقرأ الآن.',
   'A secure room is never shared with AI tools':
-    'لا تُشارك الغرفة الآمنة أبدًا مع أدوات الذكاء الاصطناعي'
+    'لا تُشارك الغرفة الآمنة أبدًا مع أدوات الذكاء الاصطناعي',
+  'The code expired before the watch answered. Try again.':
+    'انتهت صلاحية الرمز قبل أن تردّ الساعة. حاول مرة أخرى.',
+  'The watch didn’t take the code. Try again.': 'لم تقبل الساعة الرمز. حاول مرة أخرى.',
+  'The link stopped before your watch was added. Try again.':
+    'توقف الربط قبل إضافة ساعتك. حاول مرة أخرى.',
+  'Pair an Apple Watch with this iPhone in the Watch app first.':
+    'أقرن أولًا ساعة Apple Watch بهذا الـ iPhone في تطبيق Watch.',
+  'Install Capy on your Apple Watch: in the Watch app on this iPhone, find Capy under Available Apps.':
+    'ثبّت Capy على ساعة Apple Watch: في تطبيق Watch على هذا الـ iPhone، ابحث عن Capy ضمن التطبيقات المتاحة.',
+  'Open Capy on your watch. It links by itself, with no code to type.':
+    'افتح Capy على ساعتك. ستُربط تلقائيًا دون رمز تكتبه.',
+  'Your watch didn’t get the link. Open Capy on your watch and try again.':
+    'لم تتلقَّ ساعتك الربط. افتح Capy على ساعتك وحاول مرة أخرى.',
+  'Apple Watch': 'Apple Watch',
+  'Asks to join your account': 'تطلب الانضمام إلى حسابك',
+  'Add it only if it is your own watch: it reads and writes in your rooms as you.':
+    'أضفها فقط إن كانت ساعتك: فهي تقرأ وتكتب في غرفك باسمك.',
+  'Add watch': 'إضافة الساعة',
+  'Adding your rooms to the watch…': 'جارٍ إضافة غرفك إلى الساعة…',
+  'Your watch is linked. Rooms on it: {count}': 'ساعتك مرتبطة. الغرف عليها: {count}',
+  'Link Apple Watch': 'ربط Apple Watch',
+  'Read and answer your rooms on your wrist. Your watch gets your rooms and, for each organization, the gateway it names.':
+    'اقرأ غرفك وردّ عليها من معصمك. تتلقى ساعتك غرفك، ولكل مؤسسة البوابة التي تحددها.',
+  'Your rooms on your wrist': 'غرفك على معصمك'
 }
