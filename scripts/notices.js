@@ -160,7 +160,12 @@ function collect(root = ROOT) {
   const lock = input('ios/Podfile.lock', 'npm run prebuild (it runs pod install)')
   const pods = lock ? read.podsOf(lock) : []
   for (const pod of pods.filter((one) => one.path?.includes('node_modules/'))) {
-    takeDir(read.packageDir(path.resolve(root, 'ios', pod.path)), 'native code', ['ios'])
+    const dir = read.packageDir(path.resolve(root, 'ios', pod.path))
+    takeDir(dir, 'native code', ['ios'])
+    for (const spm of read.spmPackagesOf(dir, pod.name)) {
+      const inside = fixed.ios[spm.name]?.contains || []
+      pods.push(spm, ...inside.map((name) => ({ name, version: '' })))
+    }
   }
   for (const dir of autolinked(root, 'android')) takeDir(dir, 'native code', ['android'])
 
@@ -254,7 +259,7 @@ function collect(root = ROOT) {
       texts: licensed(files, lib.name, lib.license)
     }
     if (lib.lgpl) item.source = `${tarball}, at ${sourceAt}`
-    if (lib.mpl) item.source = `${lib.git} at ${lib.ref}`
+    if (lib.mpl) item.source = lib.source || `${lib.git} at ${lib.ref}`
     sections[lib.lgpl ? 'lgpl' : 'native'].push(item)
     for (const crate of lib.crates ? readJSON(path.join(DATA, 'native', id, 'crates.json')) : []) {
       if (!allowed(parse(crate.license))) {
@@ -284,7 +289,7 @@ function collect(root = ROOT) {
   if (core && core.version !== rn) {
     problems.push(`ios/Podfile.lock is React Native ${core.version}, node_modules ${rn}: prebuild`)
   }
-  for (const pod of pods.filter((one) => !one.path)) {
+  for (const pod of pods.filter((one) => !one.path || fixed.ios[one.name])) {
     const entry = fixed.ios[pod.name]
     if (!entry) problems.push(`the pod ${pod.name} ${pod.version} isn't in fixed.json's ios`)
     if (!entry || entry.npm) continue

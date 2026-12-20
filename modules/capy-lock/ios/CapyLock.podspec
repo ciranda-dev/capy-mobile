@@ -6,7 +6,7 @@ Pod::Spec.new do |s|
   s.license        = 'AGPL-3.0-only'
   s.author         = 'Ciranda'
   s.homepage       = 'https://capy.ciranda.dev'
-  s.platforms      = { :ios => '15.1' }
+  s.platforms      = { :ios => '16.4' }
   s.swift_version  = '5.9'
   s.source         = { git: '' }
   s.static_framework = true

@@ -1,5 +1,12 @@
 import type { RefObject } from 'react'
-import { I18nManager, Platform, Pressable, TextInput, View } from 'react-native'
+import {
+  I18nManager,
+  Platform,
+  Pressable,
+  TextInput,
+  View,
+  type TextInputInstance
+} from 'react-native'
 import type { PanResponderInstance } from 'react-native'
 import { useTheme, type Theme } from '../../../theme/theme'
 import { fonts } from '../../../theme/tokens'
@@ -58,7 +65,7 @@ export function ComposerField({
   holdCamera,
   onCamera
 }: {
-  input: RefObject<TextInput | null>
+  input: RefObject<TextInputInstance | null>
   room: Room
   thread: string | null
   edit: Editing | undefined

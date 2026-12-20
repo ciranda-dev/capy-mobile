@@ -29,7 +29,7 @@
 
 | System                      | Where                                                                      | Version | Status     |
 | --------------------------- | -------------------------------------------------------------------------- | ------- | ---------- |
-| iPhone, iOS 15.1 or later   | [App Store](https://apps.apple.com/app/capy-private-meetings/id6826570196) | 0.1.0   | Beta       |
+| iPhone, iOS 16.4 or later   | [App Store](https://apps.apple.com/app/capy-private-meetings/id6826570196) | 0.1.0   | Beta       |
 | Android 10 or later (arm64) | A private beta on Google Play                                              | 0.1.0   | Test build |
 
 For an invite to the Android beta, write to hello@ciranda.dev. Capy for macOS, Windows and Linux is [capy](https://github.com/ciranda-dev/capy).

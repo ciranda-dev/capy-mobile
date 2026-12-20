@@ -1,5 +1,13 @@
 import { memo, useEffect, useRef } from 'react'
-import { AccessibilityInfo, Animated, Easing, I18nManager, Pressable, View } from 'react-native'
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  I18nManager,
+  Pressable,
+  View,
+  type ViewInstance
+} from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useTheme } from '../../../theme/theme'
 import { t } from '../../../i18n'
@@ -102,7 +110,7 @@ export const MessageRow = memo(function MessageRow(props: Props) {
         ? statusOf(room, message)
         : null
   const glow = useRef(new Animated.Value(0)).current
-  const bubbleRef = useRef<View>(null)
+  const bubbleRef = useRef<ViewInstance>(null)
   const hushed = useRef(0)
   if (selected && flash) hushed.current = flash
   const glowing = !!flash && !selected && hushed.current !== flash

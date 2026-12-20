@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { ScrollView, View } from 'react-native'
+import { ScrollView, View, type ScrollViewInstance } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { Avatar, Icon, T } from '../../../ui'
 import { t } from '../../../i18n'
@@ -19,7 +19,7 @@ export function TranscriptView({
   mark: string | null
 }) {
   const theme = useTheme()
-  const scroller = useRef<ScrollView>(null)
+  const scroller = useRef<ScrollViewInstance>(null)
   const segments = listOf(notes.segments).filter(isObject)
   const marks = listOf(notes.marks).filter(isObject)
   if (segments.length === 0 && marks.length === 0) {

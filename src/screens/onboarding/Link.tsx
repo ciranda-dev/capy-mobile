@@ -1,6 +1,6 @@
 /* global __DEV__ */
 import { useEffect, useRef, useState } from 'react'
-import { Linking, Platform, TextInput, View } from 'react-native'
+import { Linking, Platform, TextInput, View, type TextInputInstance } from 'react-native'
 import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import * as Clipboard from 'expo-clipboard'
@@ -32,7 +32,7 @@ export function Link() {
   )
   const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
-  const field = useRef<TextInput>(null)
+  const field = useRef<TextInputInstance>(null)
   const ready = deviceLinkOf(text)
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { I18nManager, InteractionManager } from 'react-native'
+import { I18nManager } from 'react-native'
 import { getLocales } from 'expo-localization'
 import { reloadAppAsync } from 'expo-modules-core'
 import * as settings from './store/settings'
@@ -100,9 +100,7 @@ async function reloadInto(right: boolean) {
   reloading = true
   I18nManager.allowRTL(right)
   I18nManager.forceRTL(right)
-  await new Promise<void>((resolve) =>
-    InteractionManager.runAfterInteractions(() => setTimeout(resolve, 250))
-  )
+  await new Promise<void>((resolve) => requestIdleCallback(() => setTimeout(resolve, 250)))
   try {
     await require('./ai/worklet').stop()
   } catch {}

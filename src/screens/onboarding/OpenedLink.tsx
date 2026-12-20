@@ -12,7 +12,7 @@ export function OpenedLink() {
   const theme = useTheme()
   const [already, setAlready] = useState(false)
   useEffect(() => {
-    const open = (url: string | null) => {
+    const open = (url: string | null | undefined) => {
       if (!url || /^capy:\/\/dev\//i.test(url)) return
       if (isDeviceLink(url)) {
         if (getMe()) {

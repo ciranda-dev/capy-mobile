@@ -37,7 +37,7 @@ export function flush() {
   clearTimeout(writing)
   writing = null
   try {
-    file?.write(JSON.stringify(values))
+    file?.writeSync(JSON.stringify(values))
   } catch (err) {
     console.warn('settings:', err)
   }

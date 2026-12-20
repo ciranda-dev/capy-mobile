@@ -155,7 +155,8 @@
     "SDWebImageWebPCoder": {
       "name": "SDWebImageWebPCoder",
       "license": "MIT",
-      "url": "https://github.com/SDWebImage/SDWebImageWebPCoder"
+      "url": "https://github.com/SDWebImage/SDWebImageWebPCoder",
+      "contains": ["libwebp"]
     },
     "ZXingObjC": {
       "name": "ZXingObjC",
@@ -406,6 +407,42 @@
       "license": "ML Kit Terms of Service",
       "terms": "https://developers.google.com/ml-kit/terms",
       "note": "Google's own library, not open source, under Google's terms."
+    },
+    {
+      "group": "io.github.expo",
+      "name": "Expo Modules for Android (expo-modules-v2, Pika, Kolibri)",
+      "license": "MIT",
+      "copyright": "Copyright (c) 650 Industries, Inc. (aka Expo)",
+      "url": "https://github.com/expo"
+    },
+    {
+      "group": "com.google.dagger",
+      "name": "Dagger",
+      "license": "Apache-2.0",
+      "copyright": "Copyright The Dagger Authors",
+      "url": "https://github.com/google/dagger"
+    },
+    {
+      "group": "jakarta.inject",
+      "name": "Jakarta Dependency Injection",
+      "license": "Apache-2.0",
+      "copyright": "Copyright (c) Eclipse Foundation and others",
+      "url": "https://github.com/jakartaee/inject"
+    },
+    {
+      "group": "com.squareup.zstd",
+      "name": "zstd-kmp (Square)",
+      "license": "Apache-2.0 AND BSD-3-Clause",
+      "copyright": "Copyright Square, Inc.",
+      "url": "https://github.com/square/zstd-kmp",
+      "note": "Its Android library carries Zstandard (BSD-3-Clause, Copyright (c) Meta Platforms, Inc. and affiliates), which expo/fetch uses to decompress responses."
+    },
+    {
+      "group": "org.brotli",
+      "name": "Brotli decoder for Java",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.",
+      "url": "https://github.com/google/brotli"
     }
   ]
 }

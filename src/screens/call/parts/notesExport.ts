@@ -115,7 +115,7 @@ export async function saveText(name: string, text: string) {
       const file = new File(Paths.cache, name + '.txt')
       if (file.exists) file.delete()
       file.create()
-      file.write(text)
+      file.writeSync(text)
       await Share.share({ url: file.uri, title: name })
     } else {
       await Share.share({ message: text, title: name })

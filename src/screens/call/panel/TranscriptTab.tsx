@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { ScrollView, View } from 'react-native'
+import { ScrollView, View, type ScrollViewInstance } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { Icon, Strip, T } from '../../../ui'
 import { t } from '../../../i18n'
@@ -18,7 +18,7 @@ const SHOWN = 80
 
 export function TranscriptTab({ roomId }: { roomId: string }) {
   const theme = useTheme()
-  const scroller = useRef<ScrollView>(null)
+  const scroller = useRef<ScrollViewInstance>(null)
   const segments = state.live.segments.slice(-SHOWN)
   const marks = state.live.marks
   const rows: Row[] = []

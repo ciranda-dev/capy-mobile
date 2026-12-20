@@ -10,7 +10,7 @@ const {
 const { pushPlist, APP_GROUP, EXTENSION } = require('./push-config')
 
 const SOURCE = path.join(__dirname, '..', 'modules', 'capy-push', 'notification-service')
-const DEPLOYMENT_TARGET = '15.1'
+const DEPLOYMENT_TARGET = '16.4'
 // Firebase's Swift pods import the Objective-C ones, which static pods without use_frameworks need modular headers for
 const PODS = [
   'FirebaseCore',

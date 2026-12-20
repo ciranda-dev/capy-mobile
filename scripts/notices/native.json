@@ -1,5 +1,5 @@
 {
-  "about": "What the native code Capy's phone app links carries inside its prebuilds, which npm's metadata doesn't say: the Bare addons the worklets load (linked into the app by bare-link), Bare Kit itself (react-native-bare-kit), and capy-worker's PDF reader. Each addon is listed at the version it was read at, from its CMakeLists.txt and cmake/ports (or, for QVAC's, its NOTICE and the build paths its prebuild keeps); scripts/notices.js fails for an addon that isn't here or is at another version. `files` are each library's own license files at that version, saved under native/<id>/ from the address given. `lgpl` marks the libraries whose source scripts/lgpl-sources.js packs, `mpl` the one whose source the notices point at.",
+  "about": "What the native code Capy's phone app links carries inside its prebuilds, which npm's metadata doesn't say: the Bare addons the worklets load (linked into the app by bare-link), Bare Kit itself (react-native-bare-kit), and capy-worker's PDF reader. Each addon is listed at the version it was read at, from its CMakeLists.txt and cmake/ports (or, for QVAC's, its NOTICE and the build paths its prebuild keeps); scripts/notices.js fails for an addon that isn't here or is at another version. `files` are each library's own license files at that version, saved under native/<id>/ from the address given. `lgpl` marks the libraries whose source scripts/lgpl-sources.js packs, `mpl` the ones whose source the notices point at (`source` where it is not a git revision).",
   "libraries": {
     "abseil": {
       "name": "Abseil",
@@ -631,6 +631,16 @@
       "files": {
         "LICENSE": "https://raw.githubusercontent.com/google/boringssl/0.20260211.0/LICENSE"
       }
+    },
+    "mozilla-ca": {
+      "name": "Mozilla’s CA certificates (curl’s cacert.pem)",
+      "version": "2026-12-03",
+      "license": "MPL-2.0",
+      "copyright": "The Mozilla Foundation and its contributors",
+      "url": "https://curl.se/docs/caextract.html",
+      "source": "https://curl.se/ca/cacert-2026-12-03.pem",
+      "mpl": true,
+      "note": "The root certificates bare-tls trusts, built into it as data. Their source, under the MPL 2.0, is that file, extracted by curl from Mozilla’s certdata.txt."
     }
   },
   "addons": {
@@ -868,6 +878,10 @@
       "contains": [
         {
           "lib": "boringssl",
+          "linking": "static"
+        },
+        {
+          "lib": "mozilla-ca",
           "linking": "static"
         }
       ]
@@ -1151,6 +1165,10 @@
     },
     "bare-sleep": {
       "version": "1.0.1",
+      "contains": []
+    },
+    "expo-modules-core": {
+      "version": "58.2.3",
       "contains": []
     }
   },

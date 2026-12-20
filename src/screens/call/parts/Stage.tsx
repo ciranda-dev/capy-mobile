@@ -1,5 +1,13 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { Image, Modal, Platform, Pressable, ScrollView, View } from 'react-native'
+import {
+  Image,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+  type ViewInstance
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../../../theme/theme'
 import { Icon, T } from '../../../ui'
@@ -66,7 +74,7 @@ export function Stage({
     : held && people.length > 1
       ? { kind: 'person', person: held }
       : null
-  const origin = useRef<View>(null)
+  const origin = useRef<ViewInstance>(null)
   const keep = (key: string) => (event: any) => {
     const { x, y, width, height } = event.nativeEvent.layout
     frames.set(key, { x, y, width, height })

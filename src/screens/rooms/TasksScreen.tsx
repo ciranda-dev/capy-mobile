@@ -1,5 +1,13 @@
 import { useMemo, useRef, useState } from 'react'
-import { FlatList, Platform, Pressable, ScrollView, TextInput, View } from 'react-native'
+import {
+  FlatList,
+  Platform,
+  Pressable,
+  ScrollView,
+  TextInput,
+  View,
+  type TextInputInstance
+} from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import * as bus from '../../worker/bus'
@@ -43,7 +51,7 @@ function Tasks({ room }: { room: Room }) {
   const [draft, setDraft] = useState('')
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Task | null>(null)
-  const input = useRef<TextInput>(null)
+  const input = useRef<TextInputInstance>(null)
   const me = getMe()
   bus.useWorker('error', (message) => {
     if (message.request === 'set-task' && message.roomId === room.id) {
@@ -109,7 +117,7 @@ function Tasks({ room }: { room: Room }) {
         keyboardShouldPersistTaps='handled'
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}
         ListHeaderComponent={
-          filter === 'done' || !adding ? null : (
+          filter === 'done' || !adding ? undefined : (
             <View
               style={{
                 flexDirection: 'row',
@@ -150,7 +158,7 @@ function Tasks({ room }: { room: Room }) {
           <TaskRow room={room} task={item} onToggle={toggle} onOpen={setEditing} />
         )}
         ListEmptyComponent={
-          blockers.length ? null : (
+          blockers.length ? undefined : (
             <T size={14} muted align='center' style={{ marginTop: 32 }}>
               {filter === 'mine'
                 ? t('Nothing is yours here. Tasks assigned to you show up in this list.')

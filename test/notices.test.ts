@@ -95,12 +95,26 @@ test("a Metro source map's packages are the folders its sources come from", () =
   ])
 })
 
+test('an indexed source map reads the sources of every section', () => {
+  const section = (sources: string[]) => ({ offset: { line: 0, column: 0 }, map: { sources } })
+  const map = {
+    sections: [
+      section(['__prelude__']),
+      section(['/node_modules/react-native/index.js']),
+      section(['/src/App.tsx', '/node_modules/react-native/Libraries/Text/Text.js'])
+    ]
+  }
+  assert.deepEqual(read.packagesOfMap(map, '/work/app'), ['/work/app/node_modules/react-native'])
+})
+
 test("Podfile.lock's pods, a subspec as its pod, and where a local one is", () => {
   const lock = [
     'PODS:',
     '  - CapyLock (1.0.0):',
     '    - ExpoModulesCore',
     '  - ExpoCamera (55.0.23):',
+    '    - ExpoModulesCore',
+    '  - ExpoFont (58.0.12):',
     '    - ExpoModulesCore',
     '  - libwebp (1.6.0):',
     '    - libwebp/demux (= 1.6.0)',
@@ -119,6 +133,8 @@ test("Podfile.lock's pods, a subspec as its pod, and where a local one is", () =
     '    :path: "../modules/capy-lock/ios"',
     '  ExpoCamera:',
     '    :path: "../node_modules/expo-camera/ios"',
+    '  ExpoFont:',
+    '    :podspec: "../node_modules/expo-font/ios/ExpoFont.podspec"',
     '',
     'SPEC CHECKSUMS:',
     '  CapyLock: 0000'
@@ -126,6 +142,11 @@ test("Podfile.lock's pods, a subspec as its pod, and where a local one is", () =
   assert.deepEqual(read.podsOf(lock), [
     { name: 'CapyLock', version: '1.0.0', path: '../modules/capy-lock/ios' },
     { name: 'ExpoCamera', version: '55.0.23', path: '../node_modules/expo-camera/ios' },
+    {
+      name: 'ExpoFont',
+      version: '58.0.12',
+      path: '../node_modules/expo-font/ios/ExpoFont.podspec'
+    },
     { name: 'libwebp', version: '1.6.0' },
     { name: 'ZXingObjC', version: '3.6.9' }
   ])
@@ -133,6 +154,33 @@ test("Podfile.lock's pods, a subspec as its pod, and where a local one is", () =
     read.packageDir('/a/node_modules/expo/node_modules/@expo/log-box/android'),
     '/a/node_modules/expo/node_modules/@expo/log-box'
   )
+})
+
+test("a precompiled pod's Swift packages, from its package's spm.config.json", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'capy-spm-'))
+  const product = (podName: string, spmPackages: object[]) => ({ podName, spmPackages })
+  fs.writeFileSync(
+    path.join(dir, 'spm.config.json'),
+    JSON.stringify({
+      products: [
+        product('ExpoCamera', []),
+        product('ExpoCameraBarcodeScanning', [
+          {
+            productName: 'ZXingObjC',
+            version: { revision: '510db5f6ed293bf2f9e1905d3b8268c502f3fb55' }
+          },
+          { productName: 'SDWebImage', version: { exact: '5.21.6' } }
+        ])
+      ]
+    })
+  )
+  assert.deepEqual(read.spmPackagesOf(dir, 'ExpoCameraBarcodeScanning'), [
+    { name: 'ZXingObjC', version: '510db5f' },
+    { name: 'SDWebImage', version: '5.21.6' }
+  ])
+  assert.deepEqual(read.spmPackagesOf(dir, 'ExpoCamera'), [])
+  assert.deepEqual(read.spmPackagesOf(path.join(dir, 'none'), 'ExpoFont'), [])
+  fs.rmSync(dir, { recursive: true })
 })
 
 test("a package's own native files make it native, the app's Gradle output in it doesn't", () => {
