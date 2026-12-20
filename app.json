@@ -240,6 +240,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "experiments": {
+      "inlineModules": {
+        "watchedDirectories": ["modules/capy-worklet/ios"]
+      }
     }
   }
 }
