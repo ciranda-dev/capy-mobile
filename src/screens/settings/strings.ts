@@ -1,5 +1,9 @@
 export default {
   'pt-BR': {
+    'Turn Capy on in Settings → Privacy & Security → Local Network, then restart Capy.':
+      'Ative o Capy em Ajustes → Privacidade e Segurança → Rede Local e depois reinicie o Capy.',
+    'Let Capy use the local network in its app settings, then restart Capy.':
+      'Libere o Capy para usar a rede local nas configurações do app e depois reinicie o Capy.',
     'While Capy is closed': 'Com o Capy fechado',
     'In the background': 'Em segundo plano',
     'Notifications while Capy is closed': 'Notificações com o Capy fechado',
@@ -301,6 +305,10 @@ export default {
     'Test {name}': 'Testar {name}'
   } as Record<string, string | string[]>,
   es: {
+    'Turn Capy on in Settings → Privacy & Security → Local Network, then restart Capy.':
+      'Activa Capy en Ajustes → Privacidad y seguridad → Red local y luego reinicia Capy.',
+    'Let Capy use the local network in its app settings, then restart Capy.':
+      'Permite que Capy use la red local en los ajustes de la app y luego reinicia Capy.',
     'While Capy is closed': 'Con Capy cerrado',
     'In the background': 'En segundo plano',
     'Notifications while Capy is closed': 'Notificaciones con Capy cerrado',
@@ -602,6 +610,10 @@ export default {
     'Test {name}': 'Probar {name}'
   } as Record<string, string | string[]>,
   ar: {
+    'Turn Capy on in Settings → Privacy & Security → Local Network, then restart Capy.':
+      'فعّل Capy في الإعدادات ← الخصوصية والأمن ← الشبكة المحلية، ثم أعد تشغيل Capy.',
+    'Let Capy use the local network in its app settings, then restart Capy.':
+      'اسمح لـ Capy باستخدام الشبكة المحلية في إعدادات التطبيق، ثم أعد تشغيل Capy.',
     'While Capy is closed': 'ما دام Capy مغلقًا',
     'In the background': 'في الخلفية',
     'Notifications while Capy is closed': 'الإشعارات عندما يكون Capy مغلقًا',
