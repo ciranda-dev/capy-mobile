@@ -62,7 +62,14 @@
     ],
     "feedbackKey": "yo3gzzrgbf7o4e964upab8oo5g5o3d3k5z1kf9cxrd7drcc89hwyxtkrd3acrmo3zeqsei9wui9tseu3iigu51usmri5zphho8n6w7y",
     "site": "https://capy.ciranda.dev",
-    "releases": "https://github.com/ciranda-dev/capy-mobile/releases"
+    "releases": "https://github.com/ciranda-dev/capy-mobile/releases",
+    "watch": {
+      "version": "0.2.0",
+      "sha256": {
+        "watchos": "",
+        "watchsimulator": ""
+      }
+    }
   },
   "dependencies": {
     "@ciranda/backdrop-react-native": "^0.1.0",

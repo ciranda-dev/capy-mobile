@@ -187,6 +187,7 @@
       "./plugins/with-no-backup",
       "./plugins/with-upload-key",
       "./plugins/with-screen-share",
+      "./plugins/with-watch-app",
       "./plugins/with-push"
     ],
     "ios": {
