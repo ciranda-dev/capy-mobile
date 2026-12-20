@@ -49,6 +49,7 @@ export type Task = {
   done?: boolean
   callId?: string | null
   by?: string
+  assignedBy?: string
   [field: string]: any
 }
 

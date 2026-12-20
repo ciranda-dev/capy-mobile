@@ -35,6 +35,7 @@ import { Check } from './NewRoomScreen'
 import { SheetItem } from './parts/SheetItem'
 import { sayError } from './actions'
 import { useRoomId } from './parts/roomParam'
+import { assignerOf } from './lib/taskRules'
 
 type Filter = 'open' | 'mine' | 'done'
 const MAX_TITLE = 300
@@ -212,6 +213,7 @@ function TaskRow({
   const navigation = useNavigation<any>()
   const title = String(task.title || '')
   const owner = ownerOf(room, task)
+  const assigned = assignedOf(room, task)
   const due = dueOf(task)
   const from = fromOf(task)
   return (
@@ -285,6 +287,11 @@ function TaskRow({
               {t('Nobody')}
             </T>
           )}
+          {assigned ? (
+            <T size={12.5} muted>
+              {' · ' + assigned}
+            </T>
+          ) : null}
           {due ? (
             <T size={12.5} color={due.late ? theme.danger : theme.text3}>
               {' · ' + due.label}
@@ -328,6 +335,12 @@ function ownerOf(room: Room, task: Task) {
   if (me && owner === me.key) return { name: t('You'), member: member || null }
   if (member) return { name: nameOf(room, owner), member }
   return { name: owner.slice(0, 200), member: null }
+}
+
+function assignedOf(room: Room, task: Task) {
+  const by = assignerOf(task, getMe()?.key)
+  if (!by) return ''
+  return by.mine ? t('Assigned by you') : t('Assigned by {name}', { name: nameOf(room, by.key) })
 }
 
 function dueOf(task: Task) {
