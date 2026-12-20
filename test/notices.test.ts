@@ -258,3 +258,19 @@ test("a license file is its standard text whatever its holder's lines and its wr
     'the Licensor and subsequently incorporated within the Work.\ncopyright notice that is included'
   assert.ok(read.bodyOf(apache).includes('copyright notice'), 'a wrapped line is not a holder')
 })
+
+test('each phone lists one version of every part of Bare Kit it ships', () => {
+  const licenses = require('../src/screens/settings/licenses.json')
+  const versions = new Map()
+  for (const section of licenses.sections) {
+    for (const item of section.items) {
+      if (!item.in?.some((place: string) => place.startsWith('Bare Kit '))) continue
+      for (const platform of item.platforms || ['ios', 'android']) {
+        const key = platform + ' ' + item.name
+        versions.set(key, new Set([...(versions.get(key) || []), item.version]))
+      }
+    }
+  }
+  assert.ok(versions.size > 0)
+  for (const [key, set] of versions) assert.equal(set.size, 1, key + ': ' + [...set].join(', '))
+})
