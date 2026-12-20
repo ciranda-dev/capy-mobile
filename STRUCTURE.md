@@ -12,10 +12,11 @@ src/            the app: screens by area, store, navigation, theme, ui, and the 
   pdf/          the PDF worklet's client (Android arm64 only)
   push/         notifications while Capy is closed
   lock/         the PIN and biometric lock
+  watch/        the Apple Watch: its link from this iPhone and each organization's gateway, over WatchConnectivity
   i18n/         the translations (English is the source text; Spanish, Brazilian Portuguese, Arabic)
 workers/        one-line entry points that require the capy-worker package (main, qvac, pdf)
 modules/        local Expo modules, native Swift and Kotlin: capy-media, capy-worklet, capy-push, capy-lock,
-                capy-ota, capy-device, capy-keyboard, capy-stay
+                capy-ota, capy-device, capy-keyboard, capy-stay, capy-watch (iOS only)
 plugins/        Expo config plugins that patch the generated native projects
 scripts/        link, upgrade-link and i18n checks, dev helpers
 test/           unit tests (node --test on the TypeScript)

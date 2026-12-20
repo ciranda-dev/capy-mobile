@@ -4,6 +4,7 @@ import { privacy } from './prefs'
 import * as errors from './errors'
 import * as status from './status'
 import { startAutoReports } from './reports'
+import { startWatchGateways } from '../../watch/sync'
 
 let booted = false
 const last = { privacy: '' }
@@ -15,6 +16,7 @@ export function bootSettings() {
   startAutoReports()
   bus.send({ type: 'get-feedback' })
   status.start()
+  startWatchGateways()
   say()
   settings.subscribe(say)
 }

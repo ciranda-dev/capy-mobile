@@ -1,0 +1,7 @@
+{
+  "name": "capy-watch-link",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capy's local Expo module: WatchConnectivity with Capy on the Apple Watch, for its link and the gateways of each organization's rooms",
+  "license": "AGPL-3.0-only"
+}

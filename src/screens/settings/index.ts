@@ -17,6 +17,7 @@ import About from './About'
 import Licenses from './Licenses'
 import AddDevice from './AddDevice'
 import Blocked from './Blocked'
+import Watch from './Watch'
 import { AfterCallHost } from './parts/AfterCallHost'
 
 export const screens: ScreenDef[] = [
@@ -36,7 +37,8 @@ export const screens: ScreenDef[] = [
   { name: 'settings.About', component: About },
   { name: 'settings.Licenses', component: Licenses },
   { name: 'settings.AddDevice', component: AddDevice },
-  { name: 'settings.Blocked', component: Blocked }
+  { name: 'settings.Blocked', component: Blocked },
+  { name: 'settings.Watch', component: Watch }
 ]
 
 export const overlays: ComponentType[] = [AfterCallHost]
