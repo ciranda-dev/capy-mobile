@@ -187,6 +187,8 @@ test("a package's own native files make it native, the app's Gradle output in it
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'capy-native-'))
   fs.mkdirSync(path.join(dir, 'android', 'build', 'outputs'), { recursive: true })
   fs.writeFileSync(path.join(dir, 'android', 'build', 'outputs', 'lib.aar'), '')
+  fs.mkdirSync(path.join(dir, 'android', '.cxx', 'arm64-v8a'), { recursive: true })
+  fs.writeFileSync(path.join(dir, 'android', '.cxx', 'arm64-v8a', 'lib.a'), '\x7fELF\x00\x00')
   assert.equal(read.isNative(dir), false)
   fs.mkdirSync(path.join(dir, 'android', 'libs'))
   fs.writeFileSync(path.join(dir, 'android', 'libs', 'lib.aar'), '')
