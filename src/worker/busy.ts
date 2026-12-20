@@ -7,7 +7,7 @@ import { linger } from './worklet'
 
 export const AFTER_SEND_MS = 15 * 1000
 
-let lastSent = 0
+let lastSent = -Infinity
 let sendingBefore = 0
 
 const sending = () => {
@@ -23,7 +23,7 @@ const sending = () => {
 
 const watch = () => {
   const now = sending()
-  if (now < sendingBefore) lastSent = Date.now()
+  if (now < sendingBefore) lastSent = performance.now()
   sendingBefore = now
   linger.poke()
 }
@@ -34,5 +34,5 @@ subscribe(() => linger.poke())
 
 lingerWhile(() => sending() > 0)
 lingerWhile(keptBusy)
-lingerWhile(() => Date.now() - lastSent < AFTER_SEND_MS)
+lingerWhile(() => performance.now() - lastSent < AFTER_SEND_MS)
 lingerWhile(() => [...rooms.values()].some((room) => room.syncing))

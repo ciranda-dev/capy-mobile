@@ -17,8 +17,7 @@ let loadTimer: ReturnType<typeof setInterval> | null = null
 const LOAD_EVERY = 5000
 const traffic = new Map<string, [number, number]>()
 
-const now = () =>
-  typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()
+const now = () => performance.now()
 
 function log(text: string) {
   console.log('[perf] ' + text)

@@ -318,7 +318,7 @@ const SEND_WINDOW = 2000
 export function react(emoji: string) {
   const roomId = state.roomId
   if (!roomId || !isReaction(emoji)) return false
-  const now = Date.now()
+  const now = performance.now()
   while (sent.length && now - sent[0] >= SEND_WINDOW) sent.shift()
   if (sent.length >= SEND) return false
   sent.push(now)

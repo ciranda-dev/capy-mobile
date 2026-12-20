@@ -149,7 +149,7 @@ export function createNotesDoc({
   function heard(from: string, note: { id: string; text: string } | null) {
     if (typeof from !== 'string' || from === me) return
     if (note !== null && (typeof note !== 'object' || typeof note.id !== 'string')) return
-    model.takeDraft(drafts, from, note, Date.now())
+    model.takeDraft(drafts, from, note, performance.now())
     if (note && active === note.id && typing.id === note.id && model.yields(me, from)) {
       give(note.id)
     }
@@ -159,7 +159,7 @@ export function createNotesDoc({
   }
 
   function expire() {
-    const now = Date.now()
+    const now = performance.now()
     for (const [from, draft] of drafts) if (draft.until <= now) drafts.delete(from)
     expiry = drafts.size > 0 ? setTimeout(expire, 500) : null
     signal.changed()
@@ -417,7 +417,7 @@ export function createNotesDoc({
   }
 
   function lines(): Line[] {
-    const now = Date.now()
+    const now = performance.now()
     return model.lines(everything()).map((block) => {
       const lock = model.holder(drafts, block.id, now)
       const mineNow = active === block.id && overlay.get(block.id)?.dirty

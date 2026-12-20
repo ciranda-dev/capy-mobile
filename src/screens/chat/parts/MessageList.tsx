@@ -131,13 +131,13 @@ export function MessageList(props: Props) {
     const state = work.current
     if (on) {
       if (state.since) return
-      state.since = Date.now()
+      state.since = performance.now()
       if (state.timer) clearTimeout(state.timer)
       state.timer = null
       if (state.shownAt) return
       state.timer = setTimeout(() => {
         state.timer = null
-        state.shownAt = Date.now()
+        state.shownAt = performance.now()
         setBusy(true)
         AccessibilityInfo.announceForAccessibility(t('Loading…'))
       }, SLOT.delay)
@@ -154,7 +154,7 @@ export function MessageList(props: Props) {
         state.shownAt = 0
         setBusy(false)
       },
-      spinnerWait(state.shownAt, Date.now())
+      spinnerWait(state.shownAt, performance.now())
     )
   }, [])
   const flashSeq = useRef(0)

@@ -50,7 +50,7 @@ function begin(why: 'start' | 'back') {
   if (timer) clearTimeout(timer)
   applied = -1
   movedAt = 0
-  set({ ...IDLE, catching: true, why, since: Date.now() })
+  set({ ...IDLE, catching: true, why, since: performance.now() })
   timer = setTimeout(poll, 0)
 }
 
@@ -66,7 +66,7 @@ async function poll() {
   }
   asking = false
   if (!current.catching) return
-  const now = Date.now()
+  const now = performance.now()
   if (!answer && peersOnline() > 0) {
     if (!current.reached) movedAt = now
     set({ reached: true, alone: false })
@@ -113,7 +113,7 @@ export function init() {
   })
   onEvent((event) => {
     if (event.type !== 'fresh' || !current.catching) return
-    movedAt = Date.now()
+    movedAt = performance.now()
     set({ fresh: current.fresh + event.messages.length, reached: true, alone: false })
   })
 }
