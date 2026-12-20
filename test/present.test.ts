@@ -13,6 +13,12 @@ import {
 
 const tick = () => new Promise((resolve) => setImmediate(resolve))
 
+function fakeClock(now: number) {
+  const clock = { now }
+  mock.method(performance, 'now', () => clock.now)
+  return clock
+}
+
 function fakePicker() {
   const opened: { resolve: (v: string) => void; reject: (e: Error) => void }[] = []
   const open = () =>
@@ -70,11 +76,11 @@ test('a picker asked for while the menu slides away opens only once it is gone',
 })
 
 test('one picker per tap: a second tap on the way to the first is the same ask', async () => {
-  mock.timers.enable({ apis: ['Date'], now: 1_000_000 })
+  const clock = fakeClock(1_000_000)
   try {
     const picker = fakePicker()
     const first = presentPicker(picker.open)
-    mock.timers.tick(200)
+    clock.now += 200
     const second = await presentPicker(picker.open)
     assert.deepEqual(second, { ran: false })
     await tick()
@@ -82,16 +88,16 @@ test('one picker per tap: a second tap on the way to the first is the same ask',
     picker.opened[0].resolve('one')
     assert.deepEqual(await first, { ran: true, value: 'one' })
   } finally {
-    mock.timers.reset()
+    mock.restoreAll()
   }
 })
 
 test('the guard comes back every time: a pick, Cancel, a swipe down, an error, 40 times', async () => {
-  mock.timers.enable({ apis: ['Date'], now: 2_000_000 })
+  const clock = fakeClock(2_000_000)
   try {
     const picker = fakePicker()
     for (let i = 0; i < 40; i++) {
-      mock.timers.tick(DOUBLE_TAP_MS + 1)
+      clock.now += DOUBLE_TAP_MS + 1
       const result = presentPicker(picker.open)
       await tick()
       assert.equal(picker.opened.length, i + 1, `pick ${i + 1} opened`)
@@ -111,17 +117,17 @@ test('the guard comes back every time: a pick, Cancel, a swipe down, an error, 4
       picker.opened.splice(i + 1, 1)
     }
   } finally {
-    mock.timers.reset()
+    mock.restoreAll()
   }
 })
 
 test('a picker iOS dropped (its promise never settles) blocks nothing: the next tap opens one', async () => {
-  mock.timers.enable({ apis: ['Date'], now: 3_000_000 })
+  const clock = fakeClock(3_000_000)
   try {
     const picker = fakePicker()
     const lost = presentPicker(picker.open)
     await tick()
-    mock.timers.tick(DOUBLE_TAP_MS + 1)
+    clock.now += DOUBLE_TAP_MS + 1
     const again = presentPicker(picker.open)
     await tick()
     assert.equal(picker.opened.length, 2)
@@ -130,7 +136,7 @@ test('a picker iOS dropped (its promise never settles) blocks nothing: the next 
     picker.opened[0].resolve('late')
     assert.deepEqual(await lost, { ran: false })
   } finally {
-    mock.timers.reset()
+    mock.restoreAll()
   }
 })
 

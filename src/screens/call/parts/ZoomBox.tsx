@@ -33,7 +33,7 @@ export function ZoomBox({
     distance: 0,
     pinching: false,
     moved: false,
-    lastTap: 0
+    lastTap: -Infinity
   })
   const latest = useRef(zoom)
   latest.current = zoom
@@ -95,9 +95,9 @@ export function ZoomBox({
         onPanResponderRelease: () => {
           const state = gesture.current
           if (state.moved || state.pinching) return
-          const now = Date.now()
+          const now = performance.now()
           if (now - state.lastTap < DOUBLE_TAP) {
-            state.lastTap = 0
+            state.lastTap = -Infinity
             if (latest.current.scale > 1) fit()
             else set({ scale: 2, x: 0, y: 0 })
           } else state.lastTap = now

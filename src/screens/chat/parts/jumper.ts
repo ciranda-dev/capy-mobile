@@ -163,7 +163,7 @@ export function createJumper(deps: JumperDeps) {
     const height = deps.height()
     const content = deps.content()
     const cell = deps.cells().get(id)
-    const late = Date.now() - since > TIMES.dark
+    const late = performance.now() - since > TIMES.dark
     if (cell) {
       const park = parkOf(cell, height, content, direction, mode !== 'far')
       const centre = centreOf(cell, height, content)
@@ -211,7 +211,7 @@ export function createJumper(deps: JumperDeps) {
       if (opening) {
         deps.working(true)
         deps.covering(true)
-        round(my, id, direction, Date.now(), 'open')
+        round(my, id, direction, performance.now(), 'open')
         return
       }
       const plan = planJump({
@@ -231,7 +231,7 @@ export function createJumper(deps: JumperDeps) {
       deps.working(true)
       const mode: Mode = plan === 'cut' ? 'cut' : 'far'
       fade(my, 0, mode === 'cut' ? TIMES.calmOut : TIMES.dip, dipEase, () =>
-        round(my, id, direction, Date.now(), mode)
+        round(my, id, direction, performance.now(), mode)
       )
     },
 
@@ -252,9 +252,9 @@ export function createJumper(deps: JumperDeps) {
       fade(my, 0, calm ? TIMES.calmOut : TIMES.dip, dipEase, () => {
         const park = calm ? 0 : latestPark(deps.height(), deps.content())
         deps.list()?.scrollToOffset({ offset: park, animated: false })
-        const since = Date.now()
+        const since = performance.now()
         const wait = () => {
-          if (!drawn(park, 0) && Date.now() - since <= TIMES.dark) {
+          if (!drawn(park, 0) && performance.now() - since <= TIMES.dark) {
             later(my, TIMES.round, wait)
             return
           }

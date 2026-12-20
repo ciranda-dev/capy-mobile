@@ -119,7 +119,7 @@ export function Upcoming() {
 
   let body
   if (!isLoaded()) {
-    body = isLate(now) ? (
+    body = isLate() ? (
       <View style={{ alignItems: 'center', gap: 12, paddingVertical: 32, paddingHorizontal: 20 }}>
         <T muted align='center' accessibilityRole='alert'>
           {t('Something went wrong. Try again.')}

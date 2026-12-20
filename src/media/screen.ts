@@ -121,7 +121,7 @@ class Share {
         if (h.sid !== sid) return
         this.inFlight.done()
         if (!this.live) return
-        if (h.key) this.lastKeyAt = Date.now()
+        if (h.key) this.lastKeyAt = performance.now()
         this.seq = (this.seq + 1) >>> 0
         this.stats.vp8Out++
         bus.send({
@@ -150,7 +150,7 @@ class Share {
       const me = message.people.find((person: any) => person?.me)
       if (!me) return
       const level = typeof me.quality?.level === 'string' ? me.quality.level : null
-      this.rate.update(level, Date.now())
+      this.rate.update(level, performance.now())
       const audience = me.audience?.screen
       if (Number.isInteger(audience) && audience >= 0) this.audience(audience)
     }
@@ -199,7 +199,7 @@ class Share {
   private frame() {
     const buffer = native?.takeScreenFrame?.()
     if (!buffer || buffer.byteLength < 16 || !this.live || this.idle) return
-    const now = Date.now()
+    const now = performance.now()
     if (!this.inFlight.take(now)) return
     this.stats.pictures++
     const key = this.lastKeyAt === null || (this.wantKey && now - this.lastKeyAt >= KEY_GAP_MS)

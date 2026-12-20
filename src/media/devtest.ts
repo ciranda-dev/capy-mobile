@@ -132,11 +132,11 @@ function linksOf(roomId: string, clipId: string, timeout = 30000): Promise<strin
 }
 
 async function fileOf(links: string[]) {
-  const at = Date.now()
+  const at = performance.now()
   const answer = await worklet.request({ type: 'video-file', links }, null, 120000)
   worklet.post({ type: 'drop', file: answer.path })
   return {
-    ms: Date.now() - at,
+    ms: performance.now() - at,
     file: String(answer.path).split('.').pop(),
     width: answer.width,
     height: answer.height
@@ -183,15 +183,15 @@ function clipInto(roomId: string, pieces: string[], duration?: number, waveform?
 async function playThrough(links: string[]) {
   if (!chat) throw new Error('no chat media in this build')
   const player = chat.audioPlayer()
-  const at = Date.now()
+  const at = performance.now()
   try {
     await player.load(links)
-    const loadMs = Date.now() - at
+    const loadMs = performance.now() - at
     await player.play()
     let furthest = 0
     let wasPlaying = false
-    const until = Date.now() + 20000
-    while (Date.now() < until) {
+    const until = performance.now() + 20000
+    while (performance.now() < until) {
       await wait(200)
       furthest = Math.max(furthest, player.position())
       if (player.playing()) wasPlaying = true
@@ -268,12 +268,12 @@ async function run(request: string) {
     if (has('ring')) {
       const ms = Number(option('ms') || 3000)
       let ended = 0
-      const started = Date.now()
+      const started = performance.now()
       const ring = tones.ring({
         sound: true,
         vibrate: true,
         timeoutMs: ms,
-        ended: () => (ended = Date.now() - started)
+        ended: () => (ended = performance.now() - started)
       })
       mark('ring-start', { does: ring.does, ms })
       await wait(ms + 1500)
@@ -292,8 +292,8 @@ async function run(request: string) {
       } else {
         mark('voice-record-start', { seconds })
         const recording = await chat.startVoice()
-        const until = Date.now() + seconds * 1000
-        while (Date.now() < until) {
+        const until = performance.now() + seconds * 1000
+        while (performance.now() < until) {
           await wait(100)
           levels.push(recording.level())
         }
@@ -322,10 +322,10 @@ async function run(request: string) {
       })
       if (has('transcribe')) {
         const ai = require('../ai/voice')
-        const started = Date.now()
+        const started = performance.now()
         const text = await ai.transcribeSamples(decoded.samples, decoded.rate)
         mark('voice-transcribed', {
-          ms: Date.now() - started,
+          ms: performance.now() - started,
           words: String(text).split(/\s+/).filter(Boolean).length,
           text
         })
@@ -408,10 +408,10 @@ async function run(request: string) {
         pictures++
         native?.pushFrame(stream, h.width, h.height, payload)
       })
-      const started = Date.now()
+      const started = performance.now()
       try {
-        for (let n = 0; Date.now() - started < seconds * 1000; n++) {
-          if (inFlight.take(Date.now())) {
+        for (let n = 0; performance.now() - started < seconds * 1000; n++) {
+          if (inFlight.take(performance.now())) {
             posted++
             const frame = patternFrame(width, height, n)
             worklet.post({ type: 'cam', sid, key: n === 0, bitrate: 300000 }, frame)
@@ -422,7 +422,7 @@ async function run(request: string) {
             mark('cam-flood', { posted, skipped, back, pictures, waiting: inFlight.size })
           }
           const due = started + ((n + 1) * 1000) / fps
-          await wait(Math.max(0, due - Date.now()))
+          await wait(Math.max(0, due - performance.now()))
         }
         await wait(1000)
       } finally {
@@ -434,7 +434,7 @@ async function run(request: string) {
           native?.clearFrames(stream)
         }
       }
-      const ms = Date.now() - started
+      const ms = performance.now() - started
       mark('cam-flood-done', {
         ms,
         posted,
@@ -518,14 +518,14 @@ async function run(request: string) {
       const call = devCall(room.id)
       if (!call) throw new Error('call-wav needs the call in that room')
       if (has('transcribe')) require('../ai/state').setTranscribing(true)
-      const started = Date.now()
+      const started = performance.now()
       let sent = 0
       for (let loop = 0; loop < loops; loop++) {
         for (let from = 0; from < pcm.length; from += FRAME * 5) {
           call.devFeed(framesOf(pcm, from, 5))
           sent += 5
           const due = started + (sent / 50) * 1000
-          await wait(Math.max(0, due - Date.now()))
+          await wait(Math.max(0, due - performance.now()))
         }
       }
       mark('call-wav-done', { frames: sent })

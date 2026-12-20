@@ -10,12 +10,12 @@ const asked = new Map<
 >()
 
 export function expectControl(roomId: string, key: string, action: 'lower' | 'remove') {
-  asked.set(key + ':' + action, { roomId, key, action, at: Date.now() })
+  asked.set(key + ':' + action, { roomId, key, action, at: performance.now() })
 }
 
 export function controlsDone(roomId: string, list: calls.InCall[]) {
   for (const [id, ask] of asked) {
-    if (ask.roomId !== roomId || Date.now() - ask.at > ASK_FOR) {
+    if (ask.roomId !== roomId || performance.now() - ask.at > ASK_FOR) {
       asked.delete(id)
       continue
     }

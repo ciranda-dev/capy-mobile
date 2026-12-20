@@ -171,7 +171,7 @@ function onWant({ from, deck, page }: any) {
 
 function ensurePages() {
   if (!view || !state || !roomId) return
-  const now = Date.now()
+  const now = performance.now()
   for (const page of wanted(state, (p) => pictures.has(p))) {
     const asked = pending.get(page)
     if (asked && now - asked < ASK_AGAIN) continue

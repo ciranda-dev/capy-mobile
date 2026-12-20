@@ -38,7 +38,7 @@ export function createCallRoute({ handset, camera }: { handset: boolean; camera:
 
   function route(): Route {
     const now = routeOf(reported.route)
-    if (!asked || headset(now) || Date.now() - asked.at > ASKED_FOR) return now
+    if (!asked || headset(now) || performance.now() - asked.at > ASKED_FOR) return now
     return asked.route
   }
 
@@ -47,7 +47,7 @@ export function createCallRoute({ handset, camera }: { handset: boolean; camera:
   }
 
   function moveTo(to: Route) {
-    asked = { route: to, at: Date.now() }
+    asked = { route: to, at: performance.now() }
     native!.setRoute(to).catch((err) => console.warn('handset: route', err?.message))
   }
 
@@ -128,7 +128,7 @@ export function createCallRoute({ handset, camera }: { handset: boolean; camera:
       const hasHeadset = reported.routes.some((one) => one === 'bluetooth' || one === 'wired')
       const to = lobbyRoute ?? (hasHeadset ? null : camera() ? 'speaker' : 'earpiece')
       if (!to || to === reported.route) return null
-      asked = { route: to, at: Date.now() }
+      asked = { route: to, at: performance.now() }
       return native!.setRoute(to).catch(() => {})
     },
     run() {
@@ -139,7 +139,7 @@ export function createCallRoute({ handset, camera }: { handset: boolean; camera:
       const was = hand.on
       hand = NO_HANDSET
       if (was) handsets.emit(null)
-      asked = { route: to, at: Date.now() }
+      asked = { route: to, at: performance.now() }
       await native!.setRoute(to)
     },
     setHandsetMode(on: boolean) {

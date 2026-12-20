@@ -68,7 +68,7 @@ function ZoomImage({
     base: 1,
     bx: 0,
     by: 0,
-    lastTap: 0,
+    lastTap: -Infinity,
     pulling: false
   })
   const pullRef = useRef(pull)
@@ -159,9 +159,9 @@ function ZoomImage({
 
   const tap = (event: GestureResponderEvent) => {
     const s = state.current
-    const now = Date.now()
+    const now = performance.now()
     if (now - s.lastTap < 280) {
-      s.lastTap = 0
+      s.lastTap = -Infinity
       if (s.scale > 1.01) set({ scale: 1, x: 0, y: 0 }, true)
       else {
         const { locationX, locationY } = event.nativeEvent

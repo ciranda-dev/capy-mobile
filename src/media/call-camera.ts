@@ -34,7 +34,7 @@ export function createCallCamera(roomId: string, count: () => VideoCounts, stopp
   let share = shareFor(1, CAMERA)
   let picked: { longest: number; framerate: number; since: number } | null = null
   let idle = false
-  let sentAt = 0
+  let sentAt = -Infinity
   let paced = false
   const watcher = createCameraWatch({ stallMs: STALL_MS, restartEvery: RESTART_EVERY })
   let state: CameraState = null
@@ -65,7 +65,7 @@ export function createCallCamera(roomId: string, count: () => VideoCounts, stopp
       count().dropped++
       return
     }
-    const now = Date.now()
+    const now = performance.now()
     if (watcher.frame(now)) setState(null)
     count().read++
     if (idle && !wantKey) return
@@ -95,7 +95,7 @@ export function createCallCamera(roomId: string, count: () => VideoCounts, stopp
       } else if (next === 'active' && away) {
         away = false
         lastKeyAt = null
-        watcher.begin(Date.now())
+        watcher.begin(performance.now())
         setState(null)
         bus.send({ type: 'camera', roomId, on: true })
       }
@@ -122,7 +122,7 @@ export function createCallCamera(roomId: string, count: () => VideoCounts, stopp
           if (stopped() || !release) return
           const counts = count()
           if (h.key) {
-            lastKeyAt = Date.now()
+            lastKeyAt = performance.now()
             counts.keys++
           }
           videoSeq = (videoSeq + 1) >>> 0
@@ -169,7 +169,7 @@ export function createCallCamera(roomId: string, count: () => VideoCounts, stopp
         }
         user = next
         pace()
-        watcher.begin(Date.now())
+        watcher.begin(performance.now())
         setState(null)
         bus.send({ type: 'camera', roomId, on: true })
         changed()
@@ -193,7 +193,7 @@ export function createCallCamera(roomId: string, count: () => VideoCounts, stopp
       rate.ask()
     },
     quality(level: string | null) {
-      rate.update(level, Date.now())
+      rate.update(level, performance.now())
     },
     audience(takers: unknown) {
       if (!Number.isInteger(takers) || (takers as number) < 0) return
@@ -205,7 +205,7 @@ export function createCallCamera(roomId: string, count: () => VideoCounts, stopp
         picked = null
         return
       }
-      const now = Date.now()
+      const now = performance.now()
       if (!picked || picked.longest !== next.longest || picked.framerate !== next.framerate) {
         picked = { longest: next.longest, framerate: next.framerate, since: now }
         return

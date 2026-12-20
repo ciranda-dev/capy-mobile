@@ -78,7 +78,7 @@ async function startVoice(): Promise<VoiceRecording> {
     worklet.post({ type: 'rec-cancel', rid })
     throw err
   }
-  const started = Date.now()
+  const started = performance.now()
   const finish = () => {
     ended = true
     release?.()
@@ -86,7 +86,7 @@ async function startVoice(): Promise<VoiceRecording> {
     offLevel()
   }
   return {
-    elapsed: () => Date.now() - started,
+    elapsed: () => performance.now() - started,
     level: () => level,
     async stop(): Promise<Recorded | null> {
       if (ended) return null
@@ -292,7 +292,7 @@ export async function startClip(): Promise<VideoRecording> {
   let at = 0
   const offLevel = worklet.on('rec-level', (header) => {
     if (header.rid !== rid || typeof header.bytes !== 'number') return
-    if (header.bytes > bytes) at = Date.now()
+    if (header.bytes > bytes) at = performance.now()
     bytes = header.bytes
   })
   let opened: Promise<any> | null = null
@@ -338,14 +338,14 @@ export async function startClip(): Promise<VideoRecording> {
     off()
     throw err
   }
-  const started = Date.now()
+  const started = performance.now()
   return {
-    elapsed: () => Date.now() - started,
+    elapsed: () => performance.now() - started,
     full: () => bytes >= MAX_CLIP_BYTES,
     left: () => {
       if (pieces.length < MEASURE_PIECES || at <= started) return null
       const rate = bytes / (at - started)
-      return Math.max(0, (MAX_CLIP_BYTES - bytes) / rate - (Date.now() - at))
+      return Math.max(0, (MAX_CLIP_BYTES - bytes) / rate - (performance.now() - at))
     },
     async stop(): Promise<Recorded | null> {
       if (ended) return null

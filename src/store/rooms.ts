@@ -405,7 +405,7 @@ export function creating() {
 
 export function join(invite: string) {
   if (state.joining) return false
-  state.joining = { invite, since: Date.now() }
+  state.joining = { invite, since: performance.now() }
   bus.send({ type: 'join-room', invite })
   if (stillTimer) clearTimeout(stillTimer)
   stillTimer = setTimeout(() => changed(), STILL_AFTER)
@@ -418,7 +418,7 @@ export function joining() {
 }
 
 export function stillWaiting() {
-  return state.joining !== null && Date.now() - state.joining.since >= STILL_AFTER
+  return state.joining !== null && performance.now() - state.joining.since >= STILL_AFTER
 }
 
 export const joinedBy = new Map<string, string>()

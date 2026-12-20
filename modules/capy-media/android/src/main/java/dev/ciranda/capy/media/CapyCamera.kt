@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Range
 import android.util.Size
 import androidx.camera.core.CameraSelector
@@ -115,7 +116,7 @@ object CapyCamera {
       captured = 0
       packedCount = 0
       firstFrameMs = null
-      startedAt = System.currentTimeMillis()
+      startedAt = SystemClock.uptimeMillis()
       lastError = null
     }
     main.post {
@@ -292,7 +293,7 @@ object CapyCamera {
 
   private fun take(image: ImageProxy) {
     try {
-      val now = System.currentTimeMillis()
+      val now = SystemClock.uptimeMillis()
       synchronized(statsLock) {
         captured++
         if (firstFrameMs == null) firstFrameMs = now - startedAt
@@ -308,7 +309,7 @@ object CapyCamera {
       if (!wantFrames) return
       if (now - lastAt < 900L / fps) return
       lastAt = now
-      deliver(pack(image, now), generation)
+      deliver(pack(image, System.currentTimeMillis()), generation)
     } finally {
       image.close()
     }
@@ -319,7 +320,7 @@ object CapyCamera {
     val view = frameView
     val forSelf = view != null && now - selfAt >= 37L
     if (!forCall && !forSelf) return
-    val packed = pack(image, now)
+    val packed = pack(image, System.currentTimeMillis())
     val width = packed[0].toInt() and 0xff or ((packed[1].toInt() and 0xff) shl 8)
     val height = packed[2].toInt() and 0xff or ((packed[3].toInt() and 0xff) shl 8)
     if (BackdropEffect.process(packed, 16, width, height) != BackdropResult.PROCESSED) return

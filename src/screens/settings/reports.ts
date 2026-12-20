@@ -61,7 +61,7 @@ export function sendErrorReport({ auto = false } = {}) {
 }
 
 const AUTO_EVERY = 10 * 60 * 1000
-let lastAuto = 0
+let lastAuto = -Infinity
 let ready = false
 
 export function startAutoReports() {
@@ -70,8 +70,8 @@ export function startAutoReports() {
   })
   errors.onCapture((entry) => {
     if (!ready || get('autoErrorReports') !== true || entry.source === 'network') return
-    if (Date.now() - lastAuto < AUTO_EVERY) return
-    lastAuto = Date.now()
+    if (performance.now() - lastAuto < AUTO_EVERY) return
+    lastAuto = performance.now()
     sendErrorReport({ auto: true })
   })
 }

@@ -94,7 +94,7 @@ export function Composer({
   const [menu, setMenu] = useState(false)
   const [keyboard, setKeyboard] = useState(300)
   const [tip, setTip] = useState('')
-  const lastTyping = useRef(0)
+  const lastTyping = useRef(-Infinity)
   const link = useLinkPreview(room.id, text, secure || (!!edit && firstLink(text) === edit.link))
   // React Native sizes a multiline field from the text it last held: empty, it keeps its first height
   const emptyHeight = useRef<number | null>(null)
@@ -209,7 +209,7 @@ export function Composer({
     if (editRef.current) return
     saveDraft(room.id, value, thread)
     if (!thread && value.trim() && settings.get('typing') !== false) {
-      const now = Date.now()
+      const now = performance.now()
       if (now - lastTyping.current >= TYPING_EVERY) {
         lastTyping.current = now
         bus.send({ type: 'typing', roomId: room.id })

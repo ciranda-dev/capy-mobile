@@ -53,7 +53,7 @@ export const DOUBLE_TAP_MS = 1500
 export type Picked<T> = { ran: true; value: T } | { ran: false }
 
 export async function presentPicker<T>(open: () => Promise<T>): Promise<Picked<T>> {
-  const now = Date.now()
+  const now = performance.now()
   if (current && now - current.at < DOUBLE_TAP_MS) return { ran: false }
   const turn = ++turns
   current = { at: now, turn }

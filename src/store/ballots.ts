@@ -165,7 +165,7 @@ export function pollState(roomId: string, messageId: string) {
 
 export function isSending(roomId: string, ballot: string) {
   const on = sending.get(keyOf(roomId, ballot))
-  return !!on && on.until > Date.now()
+  return !!on && on.until > performance.now()
 }
 
 export function refusalOf(roomId: string, ballot: string) {
@@ -174,12 +174,12 @@ export function refusalOf(roomId: string, ballot: string) {
 
 function waiting(roomId: string, ballot: string, choices: number[]) {
   const key = keyOf(roomId, ballot)
-  sending.set(key, { choices, until: Date.now() + VOTE_WAIT })
+  sending.set(key, { choices, until: performance.now() + VOTE_WAIT })
   refused.delete(key)
   changed()
   setTimeout(() => {
     const on = sending.get(key)
-    if (on && on.until <= Date.now()) {
+    if (on && on.until <= performance.now()) {
       sending.delete(key)
       changed()
     }
