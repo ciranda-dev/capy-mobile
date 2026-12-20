@@ -46,6 +46,7 @@ const BUNDLES = [
 ]
 const BOTH = ['ios', 'android']
 const SDK = 'android/app/build/outputs/sdk-dependencies/release/sdkDependencies.txt'
+const RESOLVED = 'ios/Capy.xcworkspace/xcshareddata/swiftpm/Package.resolved'
 
 function collect(root = ROOT) {
   const app = readJSON(path.join(root, 'package.json'))
@@ -191,6 +192,29 @@ function collect(root = ROOT) {
     const where = `capy-worker ${worker.pkg.version} (its PDF reader, WebAssembly)`
     for (const part of native.worker.contains) use(part, where, platforms)
   }
+  const sdk = input(SDK, 'a Gradle build of the release')
+  const resolved = input(
+    RESOLVED,
+    'xcodebuild -resolvePackageDependencies -workspace ios/Capy.xcworkspace -scheme Capy'
+  )
+  const kotlin = read.artifactsOf(sdk || '').find((one) => one.artifact === 'bare-kit-kotlin')
+  const bindings = {
+    ios: resolved && read.swiftPackageOf(resolved, 'bare-kit-swift'),
+    android: kotlin && kotlin.version.replace(/^v/, '')
+  }
+  for (const [platform, entry] of [
+    ['ios', native.bareKit.swift],
+    ['android', native.bareKit.kotlin]
+  ]) {
+    const at = bindings[platform]
+    if (at && at !== entry.version) {
+      problems.push(
+        `the app builds ${entry.name} ${at} and native.json's bareKit was read at ${entry.version}`
+      )
+    }
+    const where = `Bare Kit ${entry.bareKit} (${entry.name} ${entry.version})`
+    for (const part of entry.contains) use(part, where, [platform])
+  }
   for (const key of [...found.keys()].sort()) {
     const { dir, pkg, places } = found.get(key)
     const name = `${pkg.name}@${pkg.version}`
@@ -304,7 +328,7 @@ function collect(root = ROOT) {
   }
 
   const families = new Map()
-  for (const artifact of read.artifactsOf(input(SDK, 'a Gradle build of the release'))) {
+  for (const artifact of read.artifactsOf(sdk || '')) {
     const family = read.familyOf(fixed.android, artifact.group)
     const name = `${artifact.group}:${artifact.artifact} ${artifact.version}`
     if (!family) problems.push(`${name} isn't in fixed.json's android`)

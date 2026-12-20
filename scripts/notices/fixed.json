@@ -443,6 +443,14 @@
       "license": "MIT",
       "copyright": "Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.",
       "url": "https://github.com/google/brotli"
+    },
+    {
+      "group": "com.github.holepunchto.bare-kit-kotlin",
+      "name": "Bare Kit for Kotlin",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/bare-kit-kotlin",
+      "note": "What its native library carries is listed under Bare Kit in Native libraries."
     }
   ]
 }

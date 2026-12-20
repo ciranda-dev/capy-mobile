@@ -135,6 +135,10 @@ function podsOf(text) {
   return [...pods.values()]
 }
 
+function swiftPackageOf(text, identity) {
+  return JSON.parse(text).pins?.find((pin) => pin.identity === identity)?.state?.version || null
+}
+
 function artifactsOf(text) {
   const blocks = text.matchAll(/groupId: "([^"]+)"\s+artifactId: "([^"]+)"\s+version: "([^"]+)"/g)
   return [...blocks].map(([, group, artifact, version]) => ({ group, artifact, version }))
@@ -304,6 +308,7 @@ module.exports = {
   packagesOfMap,
   bundleOf,
   podsOf,
+  swiftPackageOf,
   spmPackagesOf,
   artifactsOf,
   familyOf,

@@ -293,18 +293,101 @@
           ]
         },
         {
-          "id": "lib:bare-1.33.4",
+          "id": "lib:bare-1.40.0",
           "name": "Bare",
-          "version": "1.33.4",
+          "version": "1.40.0",
           "license": "Apache-2.0",
           "copyright": [
-            "Copyright 2022 Holepunch Inc"
+            "Copyright Holepunch Inc"
           ],
           "url": "https://github.com/holepunchto/bare",
           "in": [
-            "react-native-bare-kit 0.16.0"
+            "Bare Kit 3.5.0 (bare-kit-kotlin 0.2.10)"
           ],
           "note": "",
+          "platforms": [
+            "android"
+          ],
+          "texts": [
+            "t074e6e32c86a"
+          ]
+        },
+        {
+          "id": "lib:bare-1.40.1",
+          "name": "Bare",
+          "version": "1.40.1",
+          "license": "Apache-2.0",
+          "copyright": [
+            "Copyright Holepunch Inc"
+          ],
+          "url": "https://github.com/holepunchto/bare",
+          "in": [
+            "Bare Kit 3.5.2 (bare-kit-swift 2.6.1)"
+          ],
+          "note": "",
+          "platforms": [
+            "ios"
+          ],
+          "texts": [
+            "t074e6e32c86a"
+          ]
+        },
+        {
+          "id": "lib:bare-kit-3.5.0",
+          "name": "Bare Kit",
+          "version": "3.5.0",
+          "license": "Apache-2.0",
+          "copyright": [
+            "Copyright Holepunch Inc"
+          ],
+          "url": "https://github.com/holepunchto/bare-kit",
+          "in": [
+            "Bare Kit 3.5.0 (bare-kit-kotlin 0.2.10)"
+          ],
+          "note": "",
+          "platforms": [
+            "android"
+          ],
+          "texts": [
+            "t074e6e32c86a"
+          ]
+        },
+        {
+          "id": "lib:bare-kit-3.5.2",
+          "name": "Bare Kit",
+          "version": "3.5.2",
+          "license": "Apache-2.0",
+          "copyright": [
+            "Copyright Holepunch Inc"
+          ],
+          "url": "https://github.com/holepunchto/bare-kit",
+          "in": [
+            "Bare Kit 3.5.2 (bare-kit-swift 2.6.1)"
+          ],
+          "note": "",
+          "platforms": [
+            "ios"
+          ],
+          "texts": [
+            "t074e6e32c86a"
+          ]
+        },
+        {
+          "id": "lib:bare-kit-swift",
+          "name": "Bare Kit for Swift",
+          "version": "2.6.1",
+          "license": "Apache-2.0",
+          "copyright": [
+            "Copyright Holepunch Inc"
+          ],
+          "url": "https://github.com/holepunchto/bare-kit-swift",
+          "in": [
+            "Bare Kit 3.5.2 (bare-kit-swift 2.6.1)"
+          ],
+          "note": "",
+          "platforms": [
+            "ios"
+          ],
           "texts": [
             "t074e6e32c86a"
           ]
@@ -337,23 +420,6 @@
           "in": [
             "bare-crypto 1.18.0, statically linked",
             "bare-tls 4.2.2, statically linked"
-          ],
-          "note": "",
-          "texts": [
-            "t5139099da55e"
-          ]
-        },
-        {
-          "id": "lib:boringssl-bare-kit",
-          "name": "BoringSSL",
-          "version": "as built into Bare Kit",
-          "license": "Apache-2.0",
-          "copyright": [
-            "Copyright (c) 2009 The Go Authors. All rights reserved."
-          ],
-          "url": "https://boringssl.googlesource.com/boringssl",
-          "in": [
-            "react-native-bare-kit 0.16.0, statically linked"
           ],
           "note": "",
           "texts": [
@@ -557,14 +623,15 @@
           ],
           "url": "https://libcxx.llvm.org",
           "in": [
+            "Bare Kit 3.5.2 (bare-kit-swift 2.6.1), statically linked",
+            "Bare Kit 3.5.0 (bare-kit-kotlin 0.2.10), statically linked",
             "@qvac/asr-ggml-android-arm64 0.17.0",
             "@qvac/asr-ggml-ios 0.17.0",
             "@qvac/embed-llamacpp 0.63.0",
             "@qvac/fabric-android-arm64 0.38.0",
             "@qvac/fabric-ios 0.38.0",
             "@qvac/llm-llamacpp 0.79.0",
-            "@qvac/translation-nmtcpp 0.32.0",
-            "react-native-bare-kit 0.16.0, statically linked"
+            "@qvac/translation-nmtcpp 0.32.0"
           ],
           "note": "",
           "texts": [
@@ -656,7 +723,8 @@
           ],
           "url": "https://github.com/holepunchto/libjs",
           "in": [
-            "react-native-bare-kit 0.16.0"
+            "Bare Kit 3.5.2 (bare-kit-swift 2.6.1)",
+            "Bare Kit 3.5.0 (bare-kit-kotlin 0.2.10)"
           ],
           "note": "",
           "texts": [
@@ -696,7 +764,8 @@
           ],
           "url": "https://github.com/holepunchto/libnapi",
           "in": [
-            "react-native-bare-kit 0.16.0"
+            "Bare Kit 3.5.2 (bare-kit-swift 2.6.1)",
+            "Bare Kit 3.5.0 (bare-kit-kotlin 0.2.10)"
           ],
           "note": "",
           "texts": [
@@ -771,7 +840,8 @@
           ],
           "url": "https://github.com/holepunchto/librlimit",
           "in": [
-            "react-native-bare-kit 0.16.0"
+            "Bare Kit 3.5.2 (bare-kit-swift 2.6.1)",
+            "Bare Kit 3.5.0 (bare-kit-kotlin 0.2.10)"
           ],
           "note": "",
           "texts": [
@@ -876,7 +946,8 @@
           ],
           "url": "https://github.com/holepunchto/libutf",
           "in": [
-            "react-native-bare-kit 0.16.0"
+            "Bare Kit 3.5.2 (bare-kit-swift 2.6.1)",
+            "Bare Kit 3.5.0 (bare-kit-kotlin 0.2.10)"
           ],
           "note": "",
           "texts": [
@@ -903,16 +974,17 @@
           ]
         },
         {
-          "id": "lib:libuv-1.52.1",
+          "id": "lib:libuv-1.53.0",
           "name": "libuv",
-          "version": "1.52.1",
+          "version": "1.53.0",
           "license": "MIT",
           "copyright": [
             "Copyright (c) 2015-present libuv project contributors."
           ],
           "url": "https://libuv.org",
           "in": [
-            "react-native-bare-kit 0.16.0, statically linked"
+            "Bare Kit 3.5.2 (bare-kit-swift 2.6.1), statically linked",
+            "Bare Kit 3.5.0 (bare-kit-kotlin 0.2.10), statically linked"
           ],
           "note": "",
           "texts": [
@@ -2249,14 +2321,15 @@
         {
           "id": "lib:v8",
           "name": "V8",
-          "version": "14.8.178.31",
+          "version": "15.9.128.16",
           "license": "BSD-3-Clause",
           "copyright": [
             "Copyright 2014, the V8 project authors. All rights reserved."
           ],
           "url": "https://v8.dev",
           "in": [
-            "react-native-bare-kit 0.16.0, statically linked"
+            "Bare Kit 3.5.2 (bare-kit-swift 2.6.1), statically linked",
+            "Bare Kit 3.5.0 (bare-kit-kotlin 0.2.10), statically linked"
           ],
           "note": "",
           "texts": [
@@ -2500,6 +2573,23 @@
           ],
           "url": "https://github.com/google/auto",
           "note": "com.google.auto.value:auto-value-annotations 1.6.3.",
+          "platforms": [
+            "android"
+          ],
+          "texts": [
+            "t074e6e32c86a"
+          ]
+        },
+        {
+          "id": "maven:com.github.holepunchto.bare-kit-kotlin",
+          "name": "Bare Kit for Kotlin",
+          "version": "v0.2.10",
+          "license": "Apache-2.0",
+          "copyright": [
+            "Copyright Holepunch Inc"
+          ],
+          "url": "https://github.com/holepunchto/bare-kit-kotlin",
+          "note": "What its native library carries is listed under Bare Kit in Native libraries. com.github.holepunchto.bare-kit-kotlin:bare-kit-kotlin v0.2.10, com.github.holepunchto.bare-kit-kotlin:bare-kit-kotlin-android v0.2.10.",
           "platforms": [
             "android"
           ],
@@ -2807,7 +2897,7 @@
             "Copyright JetBrains s.r.o. and Kotlin Programming Language contributors"
           ],
           "url": "https://kotlinlang.org",
-          "note": "org.jetbrains.kotlin:kotlin-stdlib 2.2.20, org.jetbrains.kotlin:kotlin-stdlib-jdk7 2.2.10, org.jetbrains.kotlin:kotlin-stdlib-jdk8 1.8.22, org.jetbrains.kotlin:kotlin-annotations-jvm 1.3.72, org.jetbrains.kotlin:kotlin-bom 1.8.22, org.jetbrains.kotlin:kotlin-reflect 2.2.10, org.jetbrains.kotlin:kotlin-parcelize-runtime 2.2.10, org.jetbrains.kotlin:kotlin-android-extensions-runtime 2.2.10.",
+          "note": "org.jetbrains.kotlin:kotlin-stdlib 2.4.20, org.jetbrains.kotlin:kotlin-stdlib-jdk7 2.4.20, org.jetbrains.kotlin:kotlin-stdlib-jdk8 1.8.22, org.jetbrains.kotlin:kotlin-annotations-jvm 1.3.72, org.jetbrains.kotlin:kotlin-bom 1.8.22, org.jetbrains.kotlin:kotlin-reflect 2.4.20, org.jetbrains.kotlin:kotlin-parcelize-runtime 2.2.10, org.jetbrains.kotlin:kotlin-android-extensions-runtime 2.2.10.",
           "platforms": [
             "android"
           ],
@@ -2994,7 +3084,7 @@
             "Copyright JetBrains s.r.o. and contributors"
           ],
           "url": "https://github.com/Kotlin",
-          "note": "org.jetbrains.kotlinx:kotlinx-coroutines-core 1.10.2, org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm 1.10.2, org.jetbrains.kotlinx:kotlinx-coroutines-bom 1.10.2, org.jetbrains.kotlinx:kotlinx-coroutines-android 1.10.2, org.jetbrains.kotlinx:kotlinx-coroutines-play-services 1.10.2, org.jetbrains.kotlinx:kotlinx-serialization-core 1.7.3, org.jetbrains.kotlinx:kotlinx-serialization-core-jvm 1.7.3, org.jetbrains.kotlinx:kotlinx-serialization-bom 1.7.3, org.jetbrains.kotlinx:atomicfu 0.28.0, org.jetbrains.kotlinx:atomicfu-jvm 0.28.0.",
+          "note": "org.jetbrains.kotlinx:kotlinx-coroutines-core 1.11.0, org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm 1.11.0, org.jetbrains.kotlinx:kotlinx-coroutines-bom 1.11.0, org.jetbrains.kotlinx:kotlinx-coroutines-android 1.11.0, org.jetbrains.kotlinx:kotlinx-coroutines-play-services 1.11.0, org.jetbrains.kotlinx:kotlinx-serialization-core 1.7.3, org.jetbrains.kotlinx:kotlinx-serialization-core-jvm 1.7.3, org.jetbrains.kotlinx:kotlinx-serialization-bom 1.7.3, org.jetbrains.kotlinx:atomicfu 0.28.0, org.jetbrains.kotlinx:atomicfu-jvm 0.28.0.",
           "platforms": [
             "android"
           ],
@@ -6856,9 +6946,9 @@
           ]
         },
         {
-          "id": "npm:react-native-bare-kit@0.16.0",
+          "id": "npm:react-native-bare-kit@0.17.1",
           "name": "react-native-bare-kit",
-          "version": "0.16.0",
+          "version": "0.17.1",
           "license": "Apache-2.0",
           "copyright": [
             "Copyright (c) Holepunch"

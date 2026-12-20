@@ -51,7 +51,6 @@ jobs:
       - run: npm run bundle:bare
       - run: npm run bundle:qvac
       - run: npm run bundle:media
-      - run: npm run link:ios
       - run: npx expo prebuild --platform ios
       - name: Build for the simulator
         working-directory: ios
@@ -70,8 +69,6 @@ jobs:
       - run: npm run bundle:media
       - run: npm run bundle:pdf
       - run: npm run bundle:react-native
-      # the install ran with --ignore-scripts, so postinstall's native addon linking has to run here
-      - run: npm run link:android
       - run: npx expo prebuild --platform android --no-install
       - name: Build the debug APK
         working-directory: android

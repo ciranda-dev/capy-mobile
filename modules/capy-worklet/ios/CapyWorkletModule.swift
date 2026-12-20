@@ -1,8 +1,8 @@
-import ExpoModulesCore
+internal import ExpoModulesCore
 import UIKit
 
-public class CapyWorkletModule: Module {
-  public func definition() -> ModuleDefinition {
+class CapyWorkletModule: Module {
+  func definition() -> ModuleDefinition {
     Name("CapyWorklet")
 
     Events("onReadable", "onLingerEnd")
@@ -30,7 +30,7 @@ public class CapyWorkletModule: Module {
       guard let host = CapyWorklets.get(id) else {
         throw Exception(name: "ERR_WORKLET", description: "No worklet \(id)")
       }
-      host.start(withFilename: filename, source: source, arguments: args)
+      try host.start(filename: filename, source: source, arguments: args)
     }.runOnQueue(CapyWorklets.starting)
 
     Function("write") { (id: String, data: Uint8Array) -> Bool in
