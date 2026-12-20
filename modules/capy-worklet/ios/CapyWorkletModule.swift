@@ -1,8 +1,8 @@
-import ExpoModulesCore
+internal import ExpoModulesCore
 import UIKit
 
-public class CapyWorkletModule: Module {
-  public func definition() -> ModuleDefinition {
+class CapyWorkletModule: Module {
+  func definition() -> ModuleDefinition {
     Name("CapyWorklet")
 
     Events("onReadable", "onLingerEnd")
