@@ -261,7 +261,7 @@
           "copyright": [],
           "url": "https://abseil.io",
           "in": [
-            "capy-worker 1.1.0 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.2.0 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "",
           "platforms": [
@@ -282,7 +282,7 @@
           ],
           "url": "https://pdfium.googlesource.com/pdfium/+/refs/heads/main/third_party/agg23/",
           "in": [
-            "capy-worker 1.1.0 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.2.0 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "AGG 2.3's own permissive notice (copy, use, modify, sell and distribute, with the notice kept), which PDFium's README.pdfium declares as MIT.",
           "platforms": [
@@ -470,7 +470,7 @@
           "copyright": [],
           "url": "https://github.com/jk-jeon/dragonbox",
           "in": [
-            "capy-worker 1.1.0 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.2.0 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "",
           "platforms": [
@@ -490,7 +490,7 @@
           ],
           "url": "https://github.com/fastfloat/fast_float",
           "in": [
-            "capy-worker 1.1.0 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.2.0 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "",
           "platforms": [
@@ -511,7 +511,7 @@
           ],
           "url": "https://freetype.org",
           "in": [
-            "capy-worker 1.1.0 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.2.0 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "FreeType is dual-licensed under the FreeType License and the GNU GPL 2.0; Capy uses it under the FreeType License (FTL). Portions of this software are copyright © 2026 The FreeType Project (www.freetype.org). All rights reserved.",
           "platforms": [
@@ -585,7 +585,7 @@
           ],
           "url": "https://icu.unicode.org",
           "in": [
-            "capy-worker 1.1.0 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.2.0 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "Only its character properties and bidirectional text code, with no data file.",
           "platforms": [
@@ -605,7 +605,7 @@
           ],
           "url": "https://www.littlecms.com",
           "in": [
-            "capy-worker 1.1.0 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.2.0 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "",
           "platforms": [
@@ -722,7 +722,7 @@
           ],
           "url": "https://libjpeg-turbo.org",
           "in": [
-            "capy-worker 1.1.0 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.2.0 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "This software is based in part on the work of the Independent JPEG Group.",
           "platforms": [
@@ -1058,7 +1058,7 @@
           ],
           "url": "https://llvm.org",
           "in": [
-            "capy-worker 1.1.0 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.2.0 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "",
           "platforms": [
@@ -1156,7 +1156,7 @@
           ],
           "url": "https://www.openjpeg.org",
           "in": [
-            "capy-worker 1.1.0 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.2.0 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "",
           "platforms": [
@@ -1211,7 +1211,7 @@
           ],
           "url": "https://pdfium.googlesource.com/pdfium/",
           "in": [
-            "capy-worker 1.1.0 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.2.0 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "Compiled to WebAssembly (wasm32-wasip1) by capy-worker's addons/pdfium, without V8, XFA or Skia, and run by bare-wasm-abi in the worker to present PDFs in calls.",
           "platforms": [
@@ -2375,7 +2375,7 @@
           ],
           "url": "https://github.com/WebAssembly/wasi-libc",
           "in": [
-            "capy-worker 1.1.0 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.2.0 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "The C library of the WebAssembly build of PDFium (holepunchto/wasi-sysroot 0.1.1), with parts of musl (MIT), cloudlibc (BSD-2-Clause) and dlmalloc (CC0).",
           "platforms": [
@@ -2435,7 +2435,7 @@
           ],
           "url": "https://chromium.googlesource.com/chromium/src/third_party/zlib/",
           "in": [
-            "capy-worker 1.1.0 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.2.0 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "",
           "platforms": [
