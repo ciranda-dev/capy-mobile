@@ -270,7 +270,7 @@ let initialLinkRead = false
 function useDevLinks() {
   useEffect(() => {
     if (!__DEV__) return
-    const open = (url: string | null) => {
+    const open = (url: string | null | undefined) => {
       if (!url) return
       const match = /^capy:\/\/dev\/([^?#]+)(?:\?([^#]*))?/.exec(url)
       if (!match) return

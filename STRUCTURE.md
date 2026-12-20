@@ -1,6 +1,6 @@
 # Code layout
 
-Capy mobile is an Expo app (SDK 55, React Native 0.83, React 19, TypeScript) built on Holepunch's Pear stack. React
+Capy mobile is an Expo app (SDK 58, React Native 0.88, React 19, TypeScript) built on Holepunch's Pear stack. React
 Native draws the screens. Everything peer to peer runs in Bare worklets that the app starts through Bare Kit.
 
 ```

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Pressable, ScrollView, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { fonts } from '../../../theme/tokens'
 import { Avatar, Button, Icon, T } from '../../../ui'
@@ -44,7 +44,7 @@ export function MessagesTab({ roomId }: { roomId: string }) {
   const room = rooms.useRoom(roomId)
   useSyncExternalStore(rooms.subscribe, rooms.revision)
   const [text, setText] = useState('')
-  const scroller = useRef<ScrollView>(null)
+  const scroller = useRef<ScrollViewInstance>(null)
   const list = room
     ? room.history
         .filter((message) => rooms.inMainChat(message) && !rooms.isBlocked(room, message))

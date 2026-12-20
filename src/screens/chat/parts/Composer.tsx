@@ -7,7 +7,8 @@ import {
   Platform,
   Pressable,
   TextInput,
-  View
+  View,
+  type TextInputInstance
 } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
 import * as bus from '../../../worker/bus'
@@ -78,7 +79,7 @@ export function Composer({
   const edit = editing.use(key)
   const editRef = useRef(edit)
   editRef.current = edit
-  const input = useRef<TextInput>(null)
+  const input = useRef<TextInputInstance>(null)
   const [text, setText] = useState(() => draftOf(room.id, thread))
   const textRef = useRef(text)
   textRef.current = text

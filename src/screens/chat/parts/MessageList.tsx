@@ -6,9 +6,9 @@ import {
   FlatList,
   View,
   type LayoutChangeEvent,
-  type ViewabilityConfigCallbackPairs,
+  type FlatListProps,
   type ViewProps,
-  type ViewToken
+  type ListViewToken
 } from 'react-native'
 import { useIsFocused } from '@react-navigation/native'
 import { useTheme } from '../../../theme/theme'
@@ -263,7 +263,7 @@ export function MessageList(props: Props) {
     maybeRead()
   }, [toNewest])
 
-  const viewable = useRef((info: { viewableItems: ViewToken[] }) => {
+  const viewable = useRef((info: { viewableItems: ListViewToken[] }) => {
     const ids = info.viewableItems
       .map((token) => token.item as Row)
       .filter(
@@ -278,9 +278,9 @@ export function MessageList(props: Props) {
   const roomIdRef = useRef(room.id)
   roomIdRef.current = room.id
   useEffect(() => () => setOnScreen(room.id, []), [room.id])
-  const indexesOf = (info: { viewableItems: ViewToken[] }) =>
+  const indexesOf = (info: { viewableItems: ListViewToken[] }) =>
     info.viewableItems.map((token) => token.index).filter((index) => typeof index === 'number')
-  const pairs = useRef<ViewabilityConfigCallbackPairs>([
+  const pairs = useRef<NonNullable<FlatListProps<Row>['viewabilityConfigCallbackPairs']>>([
     {
       viewabilityConfig: { itemVisiblePercentThreshold: 10 },
       onViewableItemsChanged: (info) => {

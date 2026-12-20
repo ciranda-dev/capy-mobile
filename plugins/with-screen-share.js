@@ -9,7 +9,7 @@ const {
 
 const TARGET = 'CapyBroadcast'
 const SOURCE = path.join(__dirname, '..', 'modules', 'capy-media', 'broadcast')
-const DEPLOYMENT_TARGET = '15.1'
+const DEPLOYMENT_TARGET = '16.4'
 
 function groupOf(config) {
   return 'group.' + config.ios.bundleIdentifier

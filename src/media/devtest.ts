@@ -213,7 +213,7 @@ async function run(request: string) {
   const result: any = { request, steps }
   const write = () => {
     try {
-      new File(Paths.document, RESULT).write(JSON.stringify(result, null, 2))
+      new File(Paths.document, RESULT).writeSync(JSON.stringify(result, null, 2))
     } catch {}
   }
   const mark = (step: string, extra: Record<string, any> = {}) => {

@@ -1,5 +1,5 @@
 /* global __DEV__ */
-import { AppState, Platform, Vibration, type AppStateStatus } from 'react-native'
+import { AppState, Platform, Vibration } from 'react-native'
 import * as settings from '../../../store/settings'
 import { get as pref } from '../../settings/prefs'
 import { current as statusNow } from '../../settings/status'
@@ -51,7 +51,7 @@ const buzzer = createBuzzer({
   clearTimeout: (timer) => clearTimeout(timer as ReturnType<typeof setTimeout>)
 })
 let noticed = 0
-let front: AppStateStatus = AppState.currentState
+let front = AppState.currentState
 
 export function ringingNow() {
   return rules.current()

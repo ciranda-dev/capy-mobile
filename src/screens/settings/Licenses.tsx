@@ -84,7 +84,7 @@ export default function Licenses() {
     .filter((section) => section.data.length)
   const total = shown.reduce((sum, section) => sum + section.data.length, 0)
 
-  const list = useRef<SectionList<Item, { id: string }>>(null)
+  const list = useRef<SectionList<Item, { id: string; data: Item[] }>>(null)
   const tries = useRef(0)
   const reveal = () => {
     const sectionIndex = shown.findIndex((section) => section.data.includes(target as Item))
