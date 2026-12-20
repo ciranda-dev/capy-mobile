@@ -6,10 +6,21 @@ import { CameraView, useCameraPermissions } from 'expo-camera'
 import * as Clipboard from 'expo-clipboard'
 import { useTheme } from '../../theme/theme'
 import { fonts } from '../../theme/tokens'
-import { Button, Fit, Icon, IconButton, OrRule, StatusRow, T } from '../../ui'
+import {
+  Button,
+  Fit,
+  Icon,
+  IconButton,
+  OrRule,
+  StatusRow,
+  T,
+  useCameraZoom,
+  ZoomButtons
+} from '../../ui'
 import { t } from '../../i18n'
 import * as bus from '../../worker/bus'
 import { deviceLinkOf, parseInvite } from '../../lib/invite'
+import { ZOOM_STEP } from '../../lib/cameraZoom'
 import { Frame, Quest } from './Frame'
 import { flow } from './flow'
 
@@ -201,7 +212,9 @@ function Finder({ onRead, paused }: { onRead: (data: string) => void; paused: bo
   const focused = useIsFocused()
   const [permission, ask] = useCameraPermissions()
   const read = useRef<string | null>(null)
+  const camera = useCameraZoom()
   const granted = permission?.granted === true
+  const live = granted && focused
   const denied = permission !== null && !permission.granted && !permission.canAskAgain
   useEffect(() => {
     if (permission && !permission.granted && permission.canAskAgain) ask().catch(() => {})
@@ -216,8 +229,14 @@ function Finder({ onRead, paused }: { onRead: (data: string) => void; paused: bo
   )
   return (
     <View
+      {...(live ? camera.handlers : null)}
       accessible
       accessibilityLabel={t('Camera, pointed at the code on your other device')}
+      accessibilityRole={live ? 'adjustable' : undefined}
+      accessibilityActions={live ? [{ name: 'increment' }, { name: 'decrement' }] : undefined}
+      onAccessibilityAction={(event) =>
+        camera.by(event.nativeEvent.actionName === 'increment' ? ZOOM_STEP : -ZOOM_STEP)
+      }
       style={{
         height: 300,
         borderRadius: 16,
@@ -227,10 +246,11 @@ function Finder({ onRead, paused }: { onRead: (data: string) => void; paused: bo
         marginBottom: 12
       }}
     >
-      {granted && focused ? (
+      {live ? (
         <CameraView
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
           facing='back'
+          zoom={camera.zoom}
           barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
           onBarcodeScanned={
             paused
@@ -325,6 +345,7 @@ function Finder({ onRead, paused }: { onRead: (data: string) => void; paused: bo
               {t('Point the camera at the code')}
             </T>
           </View>
+          {live ? <ZoomButtons zoom={camera.zoom} by={camera.by} /> : null}
         </>
       )}
     </View>
