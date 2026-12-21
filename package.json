@@ -1,7 +1,7 @@
 {
   "name": "capy-mobile",
   "productName": "Capy",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Capy for iOS and Android: private peer-to-peer meeting rooms, on Pear for Mobile",
   "upgrade": "pear://ejrhd4cwrsxmb1f9x9h5jmq1wqknzc18sz5uzukni659oa6giefo",
   "main": "index.ts",
