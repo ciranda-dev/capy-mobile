@@ -8,7 +8,7 @@ const { blindPeers, pushPeers, watchPeers } = require('../package.json').capy
 test("the watch's blind peers keep the rooms and forward no phone push", () => {
   assert.ok(Array.isArray(watchPeers))
   for (const key of watchPeers) {
-    assert.ok(blindPeers.includes(key), `${key} is in blindPeers, so the worker takes it`)
-    assert.ok(!pushPeers.includes(key), `${key} is not in pushPeers`)
+    assert.ok(blindPeers.includes(key), `${key} must also be in blindPeers, or the worker drops it`)
+    assert.ok(!pushPeers.includes(key), `${key} must not be in pushPeers`)
   }
 })
