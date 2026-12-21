@@ -17,12 +17,7 @@
             [
               "./workers/main.js",
               {
-                "hosts": [
-                  "ios-arm64",
-                  "ios-arm64-simulator",
-                  "ios-x64-simulator",
-                  "android-arm64"
-                ],
+                "hosts": ["ios-arm64", "ios-arm64-simulator", "ios-x64-simulator", "android-arm64"],
                 "defer": [
                   "pear-runtime/package",
                   "./ggml",
@@ -35,9 +30,7 @@
             [
               "./workers/pdf.js",
               {
-                "hosts": [
-                  "android-arm64"
-                ],
+                "hosts": ["android-arm64"],
                 "defer": [
                   "pear-runtime/package",
                   "./ggml",
@@ -50,12 +43,7 @@
             [
               "./src/media/worklet/index.js",
               {
-                "hosts": [
-                  "ios-arm64",
-                  "ios-arm64-simulator",
-                  "ios-x64-simulator",
-                  "android-arm64"
-                ],
+                "hosts": ["ios-arm64", "ios-arm64-simulator", "ios-x64-simulator", "android-arm64"],
                 "defer": [
                   "pear-runtime/package",
                   "./ggml",
@@ -68,12 +56,7 @@
             [
               "./node_modules/@qvac/inference/dist/index.js",
               {
-                "hosts": [
-                  "ios-arm64",
-                  "ios-arm64-simulator",
-                  "ios-x64-simulator",
-                  "android-arm64"
-                ],
+                "hosts": ["ios-arm64", "ios-arm64-simulator", "ios-x64-simulator", "android-arm64"],
                 "defer": [
                   "pear-runtime/package",
                   "./ggml",
@@ -86,12 +69,7 @@
             [
               "./node_modules/@qvac/inference/dist/plugins/builtin/whispercpp-transcription/plugin.js",
               {
-                "hosts": [
-                  "ios-arm64",
-                  "ios-arm64-simulator",
-                  "ios-x64-simulator",
-                  "android-arm64"
-                ],
+                "hosts": ["ios-arm64", "ios-arm64-simulator", "ios-x64-simulator", "android-arm64"],
                 "defer": [
                   "pear-runtime/package",
                   "./ggml",
@@ -104,12 +82,7 @@
             [
               "./node_modules/@qvac/inference/dist/plugins/builtin/llamacpp-completion/plugin.js",
               {
-                "hosts": [
-                  "ios-arm64",
-                  "ios-arm64-simulator",
-                  "ios-x64-simulator",
-                  "android-arm64"
-                ],
+                "hosts": ["ios-arm64", "ios-arm64-simulator", "ios-x64-simulator", "android-arm64"],
                 "defer": [
                   "pear-runtime/package",
                   "./ggml",
@@ -122,12 +95,7 @@
             [
               "./node_modules/@qvac/inference/dist/plugins/builtin/llamacpp-embedding/plugin.js",
               {
-                "hosts": [
-                  "ios-arm64",
-                  "ios-arm64-simulator",
-                  "ios-x64-simulator",
-                  "android-arm64"
-                ],
+                "hosts": ["ios-arm64", "ios-arm64-simulator", "ios-x64-simulator", "android-arm64"],
                 "defer": [
                   "pear-runtime/package",
                   "./ggml",
@@ -140,12 +108,7 @@
             [
               "./node_modules/@qvac/inference/dist/plugins/builtin/nmtcpp-translation/plugin.js",
               {
-                "hosts": [
-                  "ios-arm64",
-                  "ios-arm64-simulator",
-                  "ios-x64-simulator",
-                  "android-arm64"
-                ],
+                "hosts": ["ios-arm64", "ios-arm64-simulator", "ios-x64-simulator", "android-arm64"],
                 "defer": [
                   "pear-runtime/package",
                   "./ggml",
@@ -158,17 +121,13 @@
           ]
         }
       ],
-      [
-        "pear-runtime-react-native"
-      ],
+      ["pear-runtime-react-native"],
       [
         "expo-build-properties",
         {
           "android": {
             "minSdkVersion": 29,
-            "buildArchs": [
-              "arm64-v8a"
-            ],
+            "buildArchs": ["arm64-v8a"],
             "enableMinifyInReleaseBuilds": false
           }
         }
@@ -241,9 +200,7 @@
         "NSPhotoLibraryUsageDescription": "Capy opens your photos only when you pick one to send in a room or to use as a picture.",
         "NSPhotoLibraryAddUsageDescription": "Capy saves a photo or video to your library only when you tap Save.",
         "NSLocalNetworkUsageDescription": "Capy connects straight to the people in your rooms, also when they are on the same Wi-Fi as you.",
-        "UIBackgroundModes": [
-          "audio"
-        ],
+        "UIBackgroundModes": ["audio"],
         "ITSAppUsesNonExemptEncryption": false
       },
       "buildNumber": "15",
@@ -287,9 +244,7 @@
     },
     "experiments": {
       "inlineModules": {
-        "watchedDirectories": [
-          "modules/capy-worklet/ios"
-        ]
+        "watchedDirectories": ["modules/capy-worklet/ios"]
       }
     }
   }
