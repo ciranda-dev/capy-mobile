@@ -71,7 +71,12 @@ export function start() {
     }
   })
   pipe.on('error', (err) => console.error('worker pipe:', err))
-  send({ type: 'blind-peers', keys: pkg.capy.blindPeers, push: pkg.capy.pushPeers })
+  send({
+    type: 'blind-peers',
+    keys: pkg.capy.blindPeers,
+    push: pkg.capy.pushPeers,
+    watch: pkg.capy.watchPeers
+  })
   send({ type: 'blind-relays', keys: pkg.capy.blindRelays })
   send({ type: 'feedback-key', key: pkg.capy.feedbackKey })
   for (const text of queue.splice(0)) pipe.write(text)
