@@ -68,10 +68,10 @@
     "site": "https://capy.ciranda.dev",
     "releases": "https://github.com/ciranda-dev/capy-mobile/releases",
     "watch": {
-      "version": "0.1.0",
+      "version": "0.1.1",
       "sha256": {
-        "watchos": "41df46f28da29119f8860600becedcd27702008ca0b8dbb1cb3e12774aeec3db",
-        "watchsimulator": "680364e9e27c1eccb5a9bb68e1696eb98684112910f07708e446a1ad447d6790"
+        "watchos": "6c0c76db74af12966ee92106fa8f81bdeefff72df6c5035fb3f5e371391a288c",
+        "watchsimulator": "e27f21521ec71d9c5085868db2f0397febe15d4caf0f1d7bcd644535e662f456"
       }
     }
   },
