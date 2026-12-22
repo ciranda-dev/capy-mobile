@@ -9,6 +9,7 @@ import { useMe } from '../store/me'
 import { waitTime } from './time'
 import { isPin, onPinReset, pinSet, pinStatus, pinVerify, type Answer } from './pin'
 import { askBiometric, doneChoosing, refresh, unlock, useLock } from './state'
+import { openWithoutPin, stillDamaged } from './gate'
 import { bioWords } from './words'
 import { ResetSheet } from './ResetSheet'
 
@@ -18,7 +19,7 @@ export function LockScreen() {
   const signedIn = me !== null
   if (!signedIn || !lock.known) return lock.away && lock.method !== 'off' ? <Cover /> : null
   if (lock.choosing) return <ChoosePin />
-  if (lock.locked) return <Locked />
+  if (lock.locked) return lock.pin?.damaged ? <Damaged /> : <Locked />
   if (lock.gate) return <Locked gate />
   if (lock.away) return <Cover />
   return null
@@ -239,12 +240,23 @@ function Locked({ gate = false }: { gate?: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // a gate gives way so its retry takes the phone's lock; the lock screen reads again and swaps to Damaged
+  const damagedNow = async () => {
+    if (gate) {
+      refresh().catch(() => {})
+      return finish(false)
+    }
+    if (!(await stillDamaged())) setAnswer(null)
+  }
+
   useEffect(() => {
     if (way !== 'pin' || !withPin) return
     pinStatus().then((status) => {
-      if (status.broken) setAnswer({ ok: false, waitMs: 0, left: 0, broken: true })
+      if (status.damaged) damagedNow()
+      else if (status.broken) setAnswer({ ok: false, waitMs: 0, left: 0, broken: true })
       else if (status.waitMs > 0) setUntil(Date.now() + status.waitMs)
     })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [way, withPin])
 
   useEffect(
@@ -270,6 +282,7 @@ function Locked({ gate = false }: { gate?: boolean }) {
     setDigits('')
     if (result.ok) return finish(true)
     setAnswer(result)
+    if (result.damaged) return damagedNow()
     if (result.waitMs > 0) setUntil(Date.now() + result.waitMs)
   }
 
@@ -371,7 +384,61 @@ function Locked({ gate = false }: { gate?: boolean }) {
   )
 }
 
+function Damaged() {
+  const [busy, setBusy] = useState(false)
+  const [line, setLine] = useState<string | undefined>()
+  const [resetting, setResetting] = useState(false)
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next === 'active') refresh().catch(() => {})
+    })
+    const off = onPinReset((why) => {
+      if (why === 'proof') setResetting(false)
+    })
+    return () => {
+      sub.remove()
+      off()
+    }
+  }, [])
+  const open = async () => {
+    if (busy) return
+    setBusy(true)
+    setLine(undefined)
+    try {
+      if (!(await openWithoutPin())) setLine(t('Cancelled or not recognised.'))
+    } catch {
+      setLine(t('Couldn’t ask the lock. Try again.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      <Frame
+        title={t('Capy is locked')}
+        sub={t('Capy couldn’t read your PIN')}
+        way={null}
+        line={line}
+        lineBad
+        alt={
+          <View style={{ gap: 2 }}>
+            <Button kind='primary' wide label={t('Open Capy')} busy={busy} onPress={open} />
+            <Button
+              kind='quiet'
+              wide
+              label={t('Forgot your PIN?')}
+              onPress={() => setResetting(true)}
+            />
+          </View>
+        }
+      />
+      <ResetSheet visible={resetting} onClose={() => setResetting(false)} />
+    </>
+  )
+}
+
 function ChoosePin() {
+  const damaged = useLock().pin?.damaged === true
   const [first, setFirst] = useState<string | null>(null)
   const [digits, setDigits] = useState('')
   const [ready, setReady] = useState<string | null>(null)
@@ -419,9 +486,13 @@ function ChoosePin() {
       way={<PinCells count={ready ? PIN_LENGTH : digits.length} wrong={!!problem} />}
       line={
         problem ??
-        t(
-          'The old PIN is gone and Capy is open. Six digits lock Capy on this phone again; Skip leaves it unlocked (Settings → Privacy & security sets one later).'
-        )
+        (damaged
+          ? t(
+              'Capy couldn’t read your PIN. Six new digits lock Capy on this phone again, or Skip for now.'
+            )
+          : t(
+              'The old PIN is gone and Capy is open. Six digits lock Capy on this phone again; Skip leaves it unlocked (Settings → Privacy & security sets one later).'
+            ))
       }
       lineBad={!!problem}
       keypad={

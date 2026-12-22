@@ -110,8 +110,23 @@ export function setScreenOpen(open: boolean) {
   set({ open })
 }
 
-export function answer(accept: boolean) {
-  bus.send({ type: 'device-link-answer', accept: accept === true })
+export function answer(accept: boolean, words = false) {
+  bus.send({
+    type: 'device-link-answer',
+    accept: accept === true,
+    ...(accept === true && words === true ? { words: true } : {})
+  })
+}
+
+// the worker sends no code while asking, so the link's expiry and the asker tell one ask apart
+const askerKey = ({ expires, name, platform }: LinkState) => [expires, name, platform].join('\n')
+
+export async function acceptAfter(gate: () => Promise<boolean>, words = false) {
+  const asker = askerKey(current.state)
+  if (!(await gate())) return false
+  if (phaseOf(current.state.state) !== 'asked' || askerKey(current.state) !== asker) return false
+  answer(true, words)
+  return true
 }
 
 export function cancelLink() {

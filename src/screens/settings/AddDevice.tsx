@@ -4,15 +4,32 @@ import { useNavigation } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import * as Clipboard from 'expo-clipboard'
 import { useTheme } from '../../theme/theme'
-import { Button, ButtonRow, SaysItIs, Screen, Sheet, StageTile, Strip, T, TopBar } from '../../ui'
+import {
+  Button,
+  ButtonRow,
+  Cell,
+  Group,
+  SaysItIs,
+  Screen,
+  Sheet,
+  StageTile,
+  Strip,
+  Switch,
+  T,
+  TopBar
+} from '../../ui'
 import { QrCode } from '../../ui/QrCode'
-import { capital, t } from '../../i18n'
+import { t } from '../../i18n'
 import { useBrightScreen } from '../rooms/parts/bright'
-import { askLock, cancelLock, snapshot as lockSnapshot } from '../../lock/state'
-import { gateWhy } from '../../lock/words'
+import { cancelLock } from '../../lock/state'
 import { clock } from '../../lock/time'
 import { deviceIcon } from '../onboarding/linking'
+import { useMe } from '../../store/me'
+import { askWordsGate } from '../../lock/gate'
+import { forgetSend, isLive, sendViewOf, useWordsSend } from './wordsSend'
+import { WordsSendStatus } from './parts/WordsSend'
 import {
+  acceptAfter,
   answer,
   askerKindOf,
   askerOf,
@@ -25,65 +42,69 @@ import {
 } from './deviceLink'
 
 const CLOSES_AFTER = 3000
+const WORDS_START_WITHIN = 20000
 const QR_SIZE = 248
-const NO_STATE = { state: 'none', expires: 0, name: '', platform: '', code: '' }
 
 export default function AddDevice() {
   const theme = useTheme()
   const insets = useSafeAreaInsets()
   const navigation = useNavigation<any>()
   const link = useDeviceLink()
-  const [gated, setGated] = useState(false)
-  const made = gated ? link.made : null
-  const state = gated ? link.state : NO_STATE
-  const failed = gated ? link.failed : ''
+  const { made, state, failed } = link
   const [now, setNow] = useState(Date.now())
   const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no')
   const [showing, setShowing] = useState(false)
   const [accepting, setAccepting] = useState(false)
+  const { me } = useMe()
+  const [withWords, setWithWords] = useState(false)
+  const [wordsAsked, setWordsAsked] = useState(false)
+  const [wordsLate, setWordsLate] = useState(false)
+  const [wordsStarted, setWordsStarted] = useState(false)
+  const [lockFailed, setLockFailed] = useState(false)
+  const wordsSend = useWordsSend()
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(() => {
-    let gone = false
-    askLock(gateWhy(lockSnapshot().bio, 'add'), capital(t('add a device')))
-      .then((ok) => {
-        if (gone) return
-        if (!ok) {
-          navigation.goBack()
-          return
-        }
-        setGated(true)
-        startLink()
-        askLinkState()
-      })
-      .catch(() => navigation.goBack())
-    return () => {
-      gone = true
-      cancelLock()
-    }
-  }, [navigation])
 
   const phase = failed ? 'failed' : phaseOf(state.state)
   const unused = useRef(false)
-  unused.current = gated && phase === 'live' && state.state !== 'taken'
+  unused.current = phase === 'live' && state.state !== 'taken'
 
   useEffect(() => {
     setScreenOpen(true)
+    startLink()
+    askLinkState()
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => {
       setScreenOpen(false)
       clearInterval(timer)
       if (copiedTimer.current) clearTimeout(copiedTimer.current)
       if (unused.current) cancelLink()
+      cancelLock()
     }
   }, [])
+  const addedCode = state.state === 'added' ? state.code : ''
+  const wordsSeen =
+    wordsAsked && state.state === 'added' && sendViewOf(wordsSend, addedCode).phase !== 'idle'
+  const waitsForWords = wordsAsked && (!wordsLate || wordsStarted)
+  const late = wordsLate && !wordsStarted
+  const sendLive = isLive(sendViewOf(wordsSend).phase)
   useEffect(() => {
-    if (state.state !== 'added') return
+    if (state.state !== 'added' || waitsForWords) return
     const timer = setTimeout(() => navigation.canGoBack() && navigation.goBack(), CLOSES_AFTER)
     return () => clearTimeout(timer)
-  }, [state.state, navigation])
+  }, [state.state, waitsForWords, navigation])
+  useEffect(() => {
+    if (wordsSeen) setWordsStarted(true)
+  }, [wordsSeen])
+  useEffect(() => {
+    if (state.state !== 'added' || !wordsAsked || wordsStarted) return
+    const timer = setTimeout(() => setWordsLate(true), WORDS_START_WITHIN)
+    return () => clearTimeout(timer)
+  }, [state.state, wordsAsked, wordsStarted])
+  useEffect(() => {
+    if (phase !== 'asked') setWithWords(false)
+  }, [phase])
 
-  const live = gated && (phase === 'live' || phase === 'none') && state.state !== 'taken'
+  const live = (phase === 'live' || phase === 'none') && state.state !== 'taken'
   const bright = useBrightScreen(live && !!made)
   const expires = state.expires || made?.expires || 0
   const left = clock(Math.max(0, expires - now))
@@ -106,15 +127,38 @@ export default function AddDevice() {
   }
   const accept = async () => {
     if (accepting) return
+    const words = withWords && !sendLive
     setAccepting(true)
+    setLockFailed(false)
     try {
-      const ok = await askLock(gateWhy(lockSnapshot().bio, 'accept'), capital(t('add a device')))
-      if (ok) answer(true)
+      const gate = words
+        ? () =>
+            askWordsGate('send', 'send your 24 words', {
+              title: t('Add {name} and send it your 24 words?', { name })
+            })
+        : () =>
+            askWordsGate('accept', 'add a device', {
+              title: t('Add {name} to your account?', { name })
+            })
+      if ((await acceptAfter(gate, words)) && words) {
+        forgetSend()
+        setWordsLate(false)
+        setWordsStarted(false)
+        setWordsAsked(true)
+      }
+    } catch {
+      setLockFailed(true)
     } finally {
       setAccepting(false)
     }
   }
-  const again = () => startLink({ fresh: true })
+  const again = () => {
+    setWithWords(false)
+    setWordsAsked(false)
+    setWordsLate(false)
+    setWordsStarted(false)
+    startLink({ fresh: true })
+  }
 
   let stage: ReactNode
   let foot = ''
@@ -139,32 +183,60 @@ export default function AddDevice() {
   } else if (phase === 'asked' || phase === 'busy') {
     const busy = phase === 'busy'
     stage = (
-      <StageTile tall kind='rings' glyph='smartphone'>
-        <View style={{ alignSelf: 'stretch', padding: 14, gap: 10, flex: 1 }}>
-          <T size={18} weight={700} accessibilityRole='header'>
-            {t('Add this device?')}
-          </T>
-          <T size={12.5} muted lineHeight={17}>
-            {t(
-              'A device used your link and asks to be added. Accept only if it is yours, asking right now: it then gets your rooms and messages.'
-            )}
-          </T>
-          <SaysItIs
-            label={t('Says it is')}
-            icon={deviceIcon(state.platform)}
-            name={name}
-            platform={askerKindOf(state)}
-          />
-          <T size={12.5} muted lineHeight={17}>
-            {t('This is what the device says it is. Not yours? Decline.')}
-          </T>
-        </View>
-      </StageTile>
+      <>
+        <StageTile tall kind='rings' glyph='smartphone'>
+          <View style={{ alignSelf: 'stretch', padding: 14, gap: 10, flex: 1 }}>
+            <T size={18} weight={700} accessibilityRole='header'>
+              {t('Add this device?')}
+            </T>
+            <T size={12.5} muted lineHeight={17}>
+              {t(
+                'A device used your link and asks to be added. Accept only if it is yours, asking right now: it then gets your rooms and messages.'
+              )}
+            </T>
+            <SaysItIs
+              label={t('Says it is')}
+              icon={deviceIcon(state.platform)}
+              name={name}
+              platform={askerKindOf(state)}
+            />
+            <T size={12.5} muted lineHeight={17}>
+              {t('This is what the device says it is. Not yours? Decline.')}
+            </T>
+          </View>
+        </StageTile>
+        {me?.words && !sendLive ? (
+          <Group style={{ marginHorizontal: 0, marginTop: 0, marginBottom: 12 }}>
+            <Cell
+              title={t('Also send the 24 words to this device')}
+              subtitle={t(
+                'Then it can add devices and recover the account too. It asks there before they go over.'
+              )}
+              right={
+                <Switch
+                  value={withWords}
+                  onValueChange={setWithWords}
+                  label={t('Also send the 24 words to this device')}
+                  disabled={busy || accepting}
+                />
+              }
+            />
+          </Group>
+        ) : null}
+      </>
     )
-    foot = t('{time} left to answer.', { time: left })
+    foot = lockFailed
+      ? t('Couldn’t ask the lock. Try again.')
+      : t('{time} left to answer.', { time: left })
+    if (lockFailed) footTone = theme.danger
     actions = (
       <>
-        <Button kind='quiet' label={t('Decline')} disabled={busy} onPress={() => answer(false)} />
+        <Button
+          kind='quiet'
+          label={t('Decline')}
+          disabled={busy || accepting}
+          onPress={() => answer(false)}
+        />
         <Button
           kind='primary'
           icon='check'
@@ -178,18 +250,31 @@ export default function AddDevice() {
     )
   } else if (state.state === 'added') {
     stage = (
-      <StageTile
-        tall
-        kind='ok'
-        glyph='check'
-        line={t('{name} is added.', { name })}
-        sub={t(
-          'Your rooms and messages are going over to it. Keep Capy open here a while; both need to be open at the same time.'
-        )}
-      />
+      <>
+        <StageTile
+          tall={!wordsAsked || late}
+          kind='ok'
+          glyph='check'
+          line={t('{name} is added.', { name })}
+          sub={t(
+            'Your rooms and messages are going over to it. Keep Capy open here a while; both need to be open at the same time.'
+          )}
+        />
+        {wordsAsked && !late ? (
+          <WordsSendStatus to={name} code={addedCode} pending={!wordsStarted} />
+        ) : null}
+      </>
     )
-    foot = t('Done. This closes by itself.')
-    footTone = theme.success
+    foot = late
+      ? t(
+          'The words didn’t start going over. Send them from Settings → Recovery words → Send to another device.'
+        ) +
+        ' ' +
+        t('Done. This closes by itself.')
+      : waitsForWords
+        ? ''
+        : t('Done. This closes by itself.')
+    footTone = late ? theme.warning : theme.success
     actions = <Button kind='quiet' label={t('Close')} onPress={() => navigation.goBack()} />
   } else if (['declined', 'expired', 'two'].includes(state.state)) {
     const ended =
@@ -263,7 +348,7 @@ export default function AddDevice() {
           <QrCode qr={made} size={QR_SIZE - 24} label={t('QR code of the device link')} />
         ) : (
           <T size={13} color='#57516e'>
-            {gated ? t('Drawing the code…') : ''}
+            {t('Drawing the code…')}
           </T>
         )}
       </View>

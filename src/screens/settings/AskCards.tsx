@@ -4,15 +4,16 @@ import { useNavigation } from '@react-navigation/native'
 import * as Notifications from 'expo-notifications'
 import { useTheme } from '../../theme/theme'
 import { Button, ButtonRow, Icon, SaysItIs, T } from '../../ui'
-import { capital, t } from '../../i18n'
+import { t } from '../../i18n'
 import * as bus from '../../worker/bus'
 import { useMe } from '../../store/me'
-import { askLock, lockOn, snapshot as lockSnapshot } from '../../lock/state'
-import { gateWhy } from '../../lock/words'
+import { lockOn } from '../../lock/state'
+import { askWordsGate } from '../../lock/gate'
 import { clock } from '../../lock/time'
 import { deviceIcon } from '../onboarding/linking'
 import { ago } from './parts/ago'
 import {
+  acceptAfter,
   answer,
   askerKindOf,
   askerOf,
@@ -27,7 +28,7 @@ const MAX_ASKS = 8
 type Ask = { nonce: string; device: string; name: string; at: number; expires: number }
 type Reset = { ask: Ask; state: 'asked' | 'busy' | 'approved' | 'failed'; text?: string }
 
-async function notify(line: string) {
+export async function notify(line: string) {
   if (AppState.currentState === 'active') return
   try {
     const { granted } = await Notifications.getPermissionsAsync()
@@ -59,6 +60,7 @@ function LinkCard() {
   const { state, open } = useDeviceLink()
   const [now, setNow] = useState(Date.now())
   const [busy, setBusy] = useState(false)
+  const [lockFailed, setLockFailed] = useState(false)
   const shownFor = useRef<number | null>(null)
   const notified = useRef<number | null>(null)
   const phase = phaseOf(state.state)
@@ -130,9 +132,15 @@ function LinkCard() {
   const accept = async () => {
     if (busy) return
     setBusy(true)
+    setLockFailed(false)
     try {
-      const ok = await askLock(gateWhy(lockSnapshot().bio, 'accept'), capital(t('add a device')))
-      if (ok) answer(true)
+      await acceptAfter(() =>
+        askWordsGate('accept', 'add a device', {
+          title: t('Add {name} to your account?', { name })
+        })
+      )
+    } catch {
+      setLockFailed(true)
     } finally {
       setBusy(false)
     }
@@ -150,15 +158,19 @@ function LinkCard() {
           platform={askerKindOf(state)}
         />
       }
-      line={t(
-        'Accept only if this is your device, asking right now. It then gets your rooms and messages.'
-      )}
+      line={
+        lockFailed
+          ? t('Couldn’t ask the lock. Try again.')
+          : t(
+              'Accept only if this is your device, asking right now. It then gets your rooms and messages.'
+            )
+      }
       actions={
         <>
           <Button
             kind='quiet'
             label={t('Decline')}
-            disabled={phase === 'busy'}
+            disabled={phase === 'busy' || busy}
             onPress={() => answer(false)}
           />
           <Button
@@ -179,6 +191,8 @@ function ResetCards() {
   const [resets, setResets] = useState<Map<string, Reset>>(new Map())
   const [now, setNow] = useState(Date.now())
   const dismissed = useRef(new Set<string>())
+  const [asking, setAsking] = useState<string | null>(null)
+  const [lockFailed, setLockFailed] = useState<string | null>(null)
   const notified = useRef(new Set<string>())
 
   const take = (raw: unknown) => {
@@ -253,14 +267,22 @@ function ResetCards() {
     })
   }
   const approve = async (entry: Reset) => {
+    if (asking) return
     const nonce = entry.ask.nonce
-    const ok = await askLock(
-      gateWhy(lockSnapshot().bio, 'accept'),
-      capital(t('approve a PIN reset'))
-    )
-    if (!ok) return
-    setResets((before) => new Map(before).set(nonce, { ...entry, state: 'busy' }))
-    bus.send({ type: 'pin-reset-approve', nonce })
+    setAsking(nonce)
+    setLockFailed(null)
+    try {
+      const ok = await askWordsGate('accept', 'approve a PIN reset', {
+        title: t('Reset the PIN on {name}?', { name: entry.ask.name })
+      })
+      if (!ok) return
+      setResets((before) => new Map(before).set(nonce, { ...entry, state: 'busy' }))
+      bus.send({ type: 'pin-reset-approve', nonce })
+    } catch {
+      setLockFailed(nonce)
+    } finally {
+      setAsking(null)
+    }
   }
 
   return (
@@ -308,21 +330,25 @@ function ResetCards() {
               ago: ago(ask.at),
               time: clock(ask.expires - now)
             })}
-            line={t('Someone at {name} forgot its PIN. Accept only if that someone is you.', {
-              name: ask.name
-            })}
+            line={
+              lockFailed === ask.nonce
+                ? t('Couldn’t ask the lock. Try again.')
+                : t('Someone at {name} forgot its PIN. Accept only if that someone is you.', {
+                    name: ask.name
+                  })
+            }
             actions={
               <>
                 <Button
                   kind='quiet'
                   label={t('Decline')}
-                  disabled={busy}
+                  disabled={busy || asking !== null}
                   onPress={() => forget(ask.nonce)}
                 />
                 <Button
                   kind='primary'
                   label={t('Accept')}
-                  busy={busy}
+                  busy={busy || asking === ask.nonce}
                   onPress={() => approve(entry)}
                 />
               </>
@@ -334,7 +360,7 @@ function ResetCards() {
   )
 }
 
-function Card({
+export function Card({
   tile,
   tone,
   title,

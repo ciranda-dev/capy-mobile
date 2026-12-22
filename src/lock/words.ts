@@ -37,26 +37,7 @@ export function bioWords(kind: Kind) {
 
 export type Why = { bio: string; pin: string }
 
-export function gateWhy(kind: Kind, purpose: 'add' | 'words' | 'accept'): Why {
-  if (purpose === 'add') {
-    return {
-      bio:
-        kind === 'face'
-          ? t(
-              'Face ID to add a device. Adding one is as strong as showing your 24 words, so the lock asks first.'
-            )
-          : kind === 'touch'
-            ? t(
-                'Touch ID to add a device. Adding one is as strong as showing your 24 words, so the lock asks first.'
-              )
-            : t(
-                'Your fingerprint to add a device. Adding one is as strong as showing your 24 words, so the lock asks first.'
-              ),
-      pin: t(
-        'Enter your PIN to add a device. Adding one is as strong as showing your 24 words, so the lock asks first.'
-      )
-    }
-  }
+export function gateWhy(kind: Kind, purpose: 'words' | 'send' | 'accept' | 'confirm'): Why {
   if (purpose === 'words') {
     return {
       bio:
@@ -66,6 +47,28 @@ export function gateWhy(kind: Kind, purpose: 'add' | 'words' | 'accept'): Why {
             ? t('Touch ID to see the words')
             : t('Your fingerprint to see the words'),
       pin: t('Enter your PIN to see the words')
+    }
+  }
+  if (purpose === 'send') {
+    return {
+      bio:
+        kind === 'face'
+          ? t('Face ID to send your 24 words')
+          : kind === 'touch'
+            ? t('Touch ID to send your 24 words')
+            : t('Your fingerprint to send your 24 words'),
+      pin: t('Enter your PIN to send your 24 words')
+    }
+  }
+  if (purpose === 'confirm') {
+    return {
+      bio:
+        kind === 'face'
+          ? t('Face ID to confirm')
+          : kind === 'touch'
+            ? t('Touch ID to confirm')
+            : t('Your fingerprint to confirm'),
+      pin: t('Enter your PIN to confirm')
     }
   }
   return {
