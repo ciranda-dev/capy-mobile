@@ -16,6 +16,8 @@ export type NativeMedia = {
   startAudio(capture: boolean): Promise<RouteState>
   stopAudio(): void
   setKeepAlive(on: boolean): void
+  noiseSupported?(): boolean
+  setNoiseSuppression?(on: boolean): void
   drainAudio(): ArrayBuffer
   playPcm(key: string, pcm: Uint8Array): void
   forgetPeer(key: string): void
@@ -68,6 +70,16 @@ export type NativeMedia = {
   hasProximity?(): Promise<boolean>
   startProximity?(): Promise<boolean>
   stopProximity?(): void
+  setPip?(on: boolean, stream: string | null, name: string, wide: boolean, recording: string): void
+  callStart?(roomId: string, name: string, video: boolean, incoming: boolean): void
+  callEnd?(): void
+  callMuted?(muted: boolean): void
+  takeCallAnswer?(): Promise<{ room: string; muted: boolean } | null>
+  rungCall?(): Promise<string | null>
+  endRing?(roomId: string): void
+  setVoip?(on: boolean): void
+  voipToken?(): Promise<string>
+  multitaskingCamera?(): boolean
   addListener(event: string, fn: (payload: any) => void): Subscription
 }
 
@@ -273,6 +285,34 @@ export async function flipCamera(): Promise<'front' | 'back'> {
 export function onRoute(fn: (state: RouteState) => void): () => void {
   if (!native) return () => {}
   const subscription = native.addListener('onRoute', (state: RouteState) => fn(state))
+  return () => subscription.remove()
+}
+
+export function noiseSupported(): boolean {
+  try {
+    return native?.noiseSupported?.() === true
+  } catch {
+    return false
+  }
+}
+
+export function setNoiseSuppression(on: boolean) {
+  native?.setNoiseSuppression?.(on)
+}
+
+export function multitaskingCamera(): boolean {
+  try {
+    return native?.multitaskingCamera?.() === true
+  } catch {
+    return false
+  }
+}
+
+export function onCameraInterrupted(fn: (reason: string | null) => void): () => void {
+  if (!native) return () => {}
+  const subscription = native.addListener('onCameraInterrupted', ({ reason }: any) =>
+    fn(typeof reason === 'string' ? reason : null)
+  )
   return () => subscription.remove()
 }
 

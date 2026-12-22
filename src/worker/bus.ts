@@ -1,11 +1,13 @@
 /* global __DEV__ */
 import { useEffect, useRef } from 'react'
+import { AppState } from 'react-native'
 import FramedStream from 'framed-stream'
 import b4a from 'b4a'
 import bundle from '../worker.bundle.js'
 import pkg from '../../package.json'
 import * as perf from '../lib/perf'
 import { createWorklet } from './worklet'
+import { endSearch, followApp, followSearch, holdIfSearching, multicast } from './multicast'
 
 export type Message = { type: string; [key: string]: any }
 type Listener = (message: Message) => void
@@ -28,6 +30,8 @@ const QUIET = new Set([
   'words',
   'wordlist',
   'audio',
+  'screen-audio',
+  'screen-ink',
   'video',
   'seal',
   'device-link'
@@ -45,7 +49,10 @@ export function start() {
     (!__DEV__).toString(),
     pkg.version,
     pkg.upgrade,
-    pkg.productName ?? pkg.name
+    pkg.productName ?? pkg.name,
+    '',
+    '',
+    String(multicast)
   ])
   pipe = new FramedStream(worklet.IPC)
   pipe.on('data', (data) => {
@@ -75,11 +82,18 @@ export function start() {
     type: 'blind-peers',
     keys: pkg.capy.blindPeers,
     push: pkg.capy.pushPeers,
-    watch: pkg.capy.watchPeers
+    watch: pkg.capy.watchPeers,
+    voip: pkg.capy.voipPeers
   })
   send({ type: 'blind-relays', keys: pkg.capy.blindRelays })
   send({ type: 'feedback-key', key: pkg.capy.feedbackKey })
   for (const text of queue.splice(0)) pipe.write(text)
+  if (multicast) {
+    on(followSearch)
+    AppState.addEventListener('change', followApp)
+    pipe.on('close', endSearch)
+    holdIfSearching()
+  }
 }
 
 export function send(message: Message) {
@@ -122,6 +136,12 @@ export function once(match: (message: Message) => boolean, timeout = 30000): Pro
   })
 }
 
+const sameAsk = (message: Message, reply: Message) =>
+  ['key', 'id', 'link'].every(
+    (field) =>
+      message[field] === undefined || reply[field] === undefined || reply[field] === message[field]
+  )
+
 export function request(
   message: Message,
   answer: string | ((reply: Message) => boolean),
@@ -139,7 +159,12 @@ export function request(
       reject(new Error('The worker did not answer'))
     }, timeout)
     const off = on((reply) => {
-      if (reply.type === 'error' && reply.request === message.type && sameRoom(reply)) {
+      if (
+        reply.type === 'error' &&
+        reply.request === message.type &&
+        sameRoom(reply) &&
+        sameAsk(message, reply)
+      ) {
         clearTimeout(timer)
         off()
         reject(new WorkerError(reply.message, reply))
@@ -163,6 +188,7 @@ export function command(message: Message, { wait = 1500 }: { wait?: number } = {
     const off = on((reply) => {
       if (reply.type !== 'error' || reply.request !== message.type) return
       if (message.roomId !== undefined && reply.roomId !== message.roomId) return
+      if (!sameAsk(message, reply)) return
       clearTimeout(timer)
       off()
       reject(new WorkerError(reply.message, reply))

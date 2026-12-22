@@ -12,8 +12,19 @@ export const media = {
   VideoView: api.VideoView,
   SelfView: api.SelfView,
   tones: api.tones,
+  setNoiseSuppression: api.setNoiseSuppression,
   screenSupport: () => api.screenSupport(),
   startScreen: api.startScreen,
   stopScreen: api.stopScreen,
-  onScreen: api.onScreen
+  onScreen: api.onScreen,
+  setPip: api.setPip,
+  usePip: api.usePip,
+  multitaskingCamera: api.multitaskingCamera,
+  reportCall: api.reportCall,
+  reportMuted: api.reportMuted,
+  reportEnded: api.reportEnded,
+  followCallKit: api.followCallKit,
+  systemRings: api.systemRings,
+  endSystemRing: api.endSystemRing,
+  takeSystemMute: api.takeSystemMute
 }

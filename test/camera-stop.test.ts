@@ -23,7 +23,9 @@ mock.module(src('media/native'), {
     facingNow: () => 'front',
     setCameraRate() {},
     restartCamera: () => Promise.resolve(),
-    cameraStats: () => null
+    cameraStats: () => null,
+    multitaskingCamera: () => false,
+    onCameraInterrupted: () => () => {}
   }
 })
 mock.module(src('media/background'), { exports: { frameAllowed: () => true } })

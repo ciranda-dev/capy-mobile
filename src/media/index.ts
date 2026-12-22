@@ -11,6 +11,7 @@ export { VideoView, SelfView } from './views'
 export { tones } from './tones'
 export type { RingDoes } from './native'
 export { decodeClip } from './chat'
+export { noiseSupported, setNoiseSuppression } from './native'
 export {
   screenSupported,
   screenSupport,
@@ -20,6 +21,19 @@ export {
   onScreen
 } from './screen'
 export type { ScreenState, ScreenEnd, ScreenWords } from './screen'
+export { setPip, usePip } from './pip'
+export {
+  reportCall,
+  reportMuted,
+  reportEnded,
+  followCallKit,
+  systemRings,
+  endSystemRing,
+  takeSystemMute
+} from './callkit'
+export type { CallKitDoes } from './callkit'
+export { multitaskingCamera } from './native'
+export type { PipShows } from './pip'
 
 export class MediaUnavailable extends Error {
   name = 'MediaUnavailable'

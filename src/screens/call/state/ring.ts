@@ -4,7 +4,7 @@ import * as settings from '../../../store/settings'
 import { get as pref } from '../../settings/prefs'
 import { current as statusNow } from '../../settings/status'
 import { lockOn } from '../../../lock/state'
-import { getRoom } from '../../../store/rooms'
+import { getRoom, roomTitle } from '../../../store/rooms'
 import { t } from '../../../i18n'
 import { media } from '../media'
 import { createSignal } from './store'
@@ -52,9 +52,15 @@ const buzzer = createBuzzer({
 })
 let noticed = 0
 let front = AppState.currentState
+let rang: { roomId: string; at: number } | null = null
 
 export function ringingNow() {
   return rules.current()
+}
+
+// a call joined from its ring is an incoming one, for the iPhone's Recents too
+export function rangFor(roomId: string) {
+  return rang?.roomId === roomId && Date.now() - rang.at < RING_FOR
 }
 
 export function setInCall(roomId: string | null) {
@@ -87,15 +93,26 @@ export function reset() {
   sync()
 }
 
+// a VoIP push rang this call: the system's ring is the one heard
+export function systemRang() {
+  sync()
+}
+
 function sync() {
+  const before = shownRing?.roomId
   const now = rules.current()
+  if (now) rang = { roomId: now.roomId, at: Date.now() }
+  // the caller hung up or the ring was let go, which no push tells the system's ring
+  if (before && before !== now?.roomId) media.endSystemRing(before)
+  // answered on another of your devices: the ring here turns quiet
+  if (now?.quiet) media.endSystemRing(now.roomId)
   if ((now?.id ?? 0) !== timerFor) {
     if (timer) clearTimeout(timer)
     timer = null
     timerFor = now?.id ?? 0
     if (now) timer = setTimeout(() => rules.current()?.id === now.id && stop(), RING_FOR)
   }
-  const loud = now && !now.quiet ? now : null
+  const loud = now && !now.quiet && !media.systemRings(now.roomId) ? now : null
   if (sounding && sounding.id !== loud?.id) {
     sounding.stop()
     sounding = null
@@ -141,6 +158,6 @@ function noticeOf(ringing: Ringing): { title: string; body: string } {
   const name = (caller && who(ringing.roomId, caller.key).name) || t('Someone')
   return {
     title: t('{name} is in a call', { name }),
-    body: t('{room} · call', { room: room?.name || t('A room') })
+    body: t('{room} · call', { room: (room && roomTitle(room)) || t('A room') })
   }
 }

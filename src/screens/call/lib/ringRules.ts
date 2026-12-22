@@ -2,7 +2,10 @@ export const RING_FOR = 30000
 export const FRESH = 60000
 export const EMPTY_FOR = 3000
 
-export type RingPerson = { key: string; ms: number; me?: boolean }
+export type RingPerson = { key: string; ms: number; me?: boolean; huddle?: boolean }
+
+export const isHuddle = (people: { key: string; huddle?: boolean }[]) =>
+  people.some((person) => person.huddle === true)
 
 export type Ringing<P extends RingPerson = RingPerson> = {
   id: number
@@ -38,6 +41,7 @@ export function createRingRules<P extends RingPerson = RingPerson>(env: RingEnv)
       const now = env.now()
       const others = people.filter((person) => !person.me)
       const elsewhere = !here && mine > 0
+      const huddle = isHuddle(people)
       const known = seen.get(roomId)
       if (people.length === 0 && !here && !elsewhere) {
         if (known && known.emptySince === null) known.emptySince = now
@@ -51,7 +55,7 @@ export function createRingRules<P extends RingPerson = RingPerson>(env: RingEnv)
         if (ringing.quiet) {
           if (elsewhere) ringing = { ...ringing, others }
           else stop()
-        } else if (others.length === 0 || here || elsewhere) stop()
+        } else if (others.length === 0 || here || elsewhere || huddle) stop()
         else ringing = { ...ringing, others }
       }
       if (here || elsewhere) {
@@ -63,6 +67,7 @@ export function createRingRules<P extends RingPerson = RingPerson>(env: RingEnv)
       }
       if ((ringing && !ringing.quiet) || others.length === 0 || seen.has(roomId)) return
       seen.set(roomId, { emptySince: null })
+      if (huddle) return
       if (Math.max(...others.map((person) => person.ms)) > FRESH) return
       if (env.quieted(roomId)) return
       stop()

@@ -1,6 +1,14 @@
 import { AppState, Platform } from 'react-native'
 import * as bus from '../worker/bus'
-import { holdCamera, facingNow, setCameraRate, restartCamera, cameraStats } from './native'
+import {
+  holdCamera,
+  facingNow,
+  setCameraRate,
+  restartCamera,
+  cameraStats,
+  multitaskingCamera,
+  onCameraInterrupted
+} from './native'
 import * as worklet from './worklet'
 import {
   createRate,
@@ -83,24 +91,39 @@ export function createCallCamera(roomId: string, count: () => VideoCounts, stopp
     worklet.post({ type: 'cam', sid, key, bitrate: rate.bitrate, longest: share.longest }, data)
   }
 
-  // iOS gives a backgrounded app no camera: the others are told it's off, not shown a frozen picture
+  // iOS gives a backgrounded app no camera, but in picture in picture with multitasking camera
+  // access: the others are told it's off, not shown a frozen picture
   function background() {
     if (Platform.OS !== 'ios') return () => {}
     let away = false
+    const pause = () => {
+      if (stopped() || !release || away) return
+      away = true
+      bus.send({ type: 'camera', roomId, on: false })
+    }
+    const resume = () => {
+      if (stopped() || !release || !away) return
+      away = false
+      lastKeyAt = null
+      watcher.begin(performance.now())
+      setState(null)
+      bus.send({ type: 'camera', roomId, on: true })
+    }
+    const multitasking = multitaskingCamera()
     const subscription = AppState.addEventListener('change', (next) => {
-      if (stopped() || !release) return
-      if (next === 'background' && !away) {
-        away = true
-        bus.send({ type: 'camera', roomId, on: false })
-      } else if (next === 'active' && away) {
-        away = false
-        lastKeyAt = null
-        watcher.begin(performance.now())
-        setState(null)
-        bus.send({ type: 'camera', roomId, on: true })
-      }
+      if (next === 'background' && !multitasking) pause()
+      else if (next === 'active') resume()
     })
-    return () => subscription.remove()
+    const offInterrupted = multitasking
+      ? onCameraInterrupted((reason) => {
+          if (reason === 'background') pause()
+          else if (reason === null) resume()
+        })
+      : () => {}
+    return () => {
+      subscription.remove()
+      offInterrupted()
+    }
   }
 
   return {
