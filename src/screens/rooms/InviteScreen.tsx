@@ -9,6 +9,7 @@ import { Avatar, Button, Icon, Screen, Spinner, T } from '../../ui'
 import { QrCode } from '../../ui/QrCode'
 import { useTheme } from '../../theme/theme'
 import { t } from '../../i18n'
+import { useRoomTag } from '../../extension'
 import { roomLook, useRoom } from '../../store/rooms'
 import { copyInvite } from './actions'
 import { FitText } from './parts/Fit'
@@ -22,6 +23,7 @@ export function InviteScreen() {
   const insets = useSafeAreaInsets()
   const navigation = useNavigation<any>()
   const room = useRoom(useRoomId())
+  const tag = useRoomTag(room?.id ?? '')
   const [qr, setQr] = useState<Qr | null>(null)
   const [problem, setProblem] = useState('')
   const [copied, setCopied] = useState<null | boolean>(null)
@@ -136,6 +138,11 @@ export function InviteScreen() {
         >
           {t('Invite to {name}', { name: room.name || '' })}
         </T>
+        {tag ? (
+          <T size={14} weight={600} color={theme.accent} align='center' style={{ marginBottom: 6 }}>
+            {tag}
+          </T>
+        ) : null}
         <T
           size={15}
           muted

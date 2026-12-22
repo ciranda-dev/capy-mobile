@@ -15,6 +15,8 @@ import { MeetingsScreen } from './MeetingsScreen'
 import { FilesScreen } from './FilesScreen'
 import { ReportScreen } from './ReportScreen'
 import { ReportsScreen } from './ReportsScreen'
+import { PeopleScreen } from './PeopleScreen'
+import { ContactScreen } from './ContactScreen'
 import { Landing } from './Landing'
 import { SnackOverlay } from './parts/Snack'
 
@@ -33,7 +35,9 @@ export const screens: ScreenDef[] = [
   { name: 'rooms.Meetings', component: MeetingsScreen },
   { name: 'rooms.Files', component: FilesScreen },
   { name: 'rooms.Report', component: ReportScreen },
-  { name: 'rooms.Reports', component: ReportsScreen }
+  { name: 'rooms.Reports', component: ReportsScreen },
+  { name: 'rooms.People', component: PeopleScreen },
+  { name: 'rooms.Contact', component: ContactScreen }
 ]
 
 export const overlays: ComponentType[] = [Landing, SnackOverlay]

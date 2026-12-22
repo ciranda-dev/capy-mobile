@@ -1,7 +1,7 @@
-import { BYTES, COUNT, TEXT, measure, type Limit } from 'capy-worker/lib/limits'
+import { BYTES, COUNT, TEXT, cleanName, measure, type Limit } from 'capy-worker/lib/limits'
 import { t } from '../i18n'
 
-export { BYTES, COUNT, TEXT, measure, type Limit }
+export { BYTES, COUNT, TEXT, cleanName, measure, type Limit }
 
 const SLACK = 8
 const NEAR = 5

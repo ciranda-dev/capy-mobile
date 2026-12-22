@@ -48,10 +48,19 @@ function handle(message: bus.Message) {
       break
     }
     case 'rooms': {
+      state.listed = true
       const list = records(message.rooms).filter((item) => typeof item.id === 'string')
       const added = list.filter((item) => roomFor(item.id).name === null).map((i) => i.id)
       for (const item of list) {
         const room = roomFor(item.id)
+        room.direct =
+          typeof item.direct?.key === 'string'
+            ? {
+                key: item.direct.key,
+                name: typeof item.direct.name === 'string' ? item.direct.name : '',
+                waiting: item.direct.waiting === true
+              }
+            : null
         room.name = typeof item.name === 'string' ? item.name : ''
         room.invite = typeof item.invite === 'string' ? item.invite : null
         room.photo = item.photo ?? null
@@ -149,7 +158,12 @@ function handle(message: bus.Message) {
       const me = getMe()
       const mine = Array.isArray(message.mine) ? message.mine.filter(Boolean) : []
       if (me && mine.length > 0 && !room.call.some((person) => person?.me)) {
-        room.call.push({ key: me.key, me: false, mine: true })
+        room.call.push({
+          key: me.key,
+          me: false,
+          mine: true,
+          huddle: mine.some((device: any) => device?.huddle === true)
+        })
       }
       room.callInfo = {
         callId: message.callId ?? null,
@@ -258,7 +272,7 @@ function callLook(room: Room) {
   return JSON.stringify([
     room.callInfo?.callId ?? null,
     room.callInfo?.limit ?? null,
-    people.map((person: any) => [person?.key, person?.me === true])
+    people.map((person: any) => [person?.key, person?.me === true, person?.huddle === true])
   ])
 }
 

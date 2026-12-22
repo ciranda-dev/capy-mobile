@@ -3,7 +3,10 @@ import * as Clipboard from 'expo-clipboard'
 import * as bus from '../../worker/bus'
 import { t } from '../../i18n'
 import { confirm } from '../../ui'
-import { leave, presentMembers, type Room } from '../../store/rooms'
+import { leave, presentMembers, roomTitle, type Room } from '../../store/rooms'
+import { contactOf, saveContact } from '../../store/contacts'
+import { navigate } from '../../navigation'
+import { snack } from './parts/Snack'
 
 export const MAX_NAME = 64
 
@@ -22,7 +25,7 @@ export async function confirmLeave(room: Room) {
     .filter(Boolean)
     .join('\n\n')
   const ok = await confirm({
-    title: t('Leave {room}?', { room: room.name || '' }),
+    title: t('Leave {room}?', { room: roomTitle(room) }),
     message,
     action: t('Leave room'),
     destructive: true
@@ -74,4 +77,75 @@ export function sayError(message: string) {
 export function backLabel(name: string | null | undefined) {
   const clean = (name || '').trim()
   return clean && [...clean].length <= 12 ? clean : t('Back')
+}
+
+export const BLOCKED_CONTACT =
+  'You blocked them. You can unblock them in Settings → Privacy & security.'
+
+export async function openContactLink(link: string) {
+  try {
+    const key = await saveContact(link)
+    // the list may not have caught up yet: their request to you, answered, makes you contacts too
+    const state = contactOf(key)?.state
+    snack(
+      state === 'mutual' || state === 'asked' ? t('You’re now contacts') : t('Contact request sent')
+    )
+    navigate('rooms.Contact', { key })
+    return true
+  } catch (err: any) {
+    sayError(saveProblem(err))
+    return false
+  }
+}
+
+export function saveProblem(err: any) {
+  return err?.message === 'Unblock them first'
+    ? t(BLOCKED_CONTACT)
+    : err?.message || 'Something went wrong. Try again.'
+}
+
+export async function runBusy(
+  setBusy: (which: string | null) => void,
+  which: string,
+  job: () => Promise<unknown>
+) {
+  setBusy(which)
+  try {
+    await job()
+  } catch (err: any) {
+    sayError(err?.message || 'Something went wrong. Try again.')
+  } finally {
+    setBusy(null)
+  }
+}
+
+export async function copyText(text: string) {
+  try {
+    await Clipboard.setStringAsync(text)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export async function pasteText() {
+  try {
+    return (await Clipboard.getStringAsync()).trim() || null
+  } catch {
+    return null
+  }
+}
+
+export function confirmBlock(name: string) {
+  return confirm({
+    title: t('Block {name}?', { name }),
+    message:
+      t(
+        'You won’t see their messages or calls, here or on your other devices. In the rooms you own or run, they’re removed and can’t come back with the invite. They aren’t told you blocked them, but they see they were removed.'
+      ) +
+      '\n\n' +
+      t('You can unblock them from their card or in Settings → Privacy & security.'),
+    action: t('Block'),
+    destructive: true
+  })
 }

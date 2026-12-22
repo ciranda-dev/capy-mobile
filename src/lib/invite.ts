@@ -79,6 +79,21 @@ export function deviceLinkOf(text: unknown): string | null {
   return isInvite(tidy.slice(DEVICE_LINK.length)) ? tidy : null
 }
 
+export const CONTACT_LINK = SCHEME + '//contact/'
+const CONTACT_KEY = 52
+const HEX_KEY = /^[0-9a-f]{64}$/
+
+export function contactLinkOf(text: unknown): string | null {
+  if (typeof text !== 'string' || text.length > MAX_TEXT) return null
+  const tidy = tidyInvite(text).replace(/\/+$/, '')
+  if (!tidy.startsWith(CONTACT_LINK)) return null
+  const [key, secret, ...rest] = tidy.slice(CONTACT_LINK.length).split('/')
+  if (rest.length > 0 || (secret !== undefined && !isZ32Key(secret))) return null
+  return isZ32Key(key) || HEX_KEY.test(key) ? tidy : null
+}
+
+const isZ32Key = (text: string) => text.length === CONTACT_KEY && Z32.test(text)
+
 export function isDeviceLink(text: unknown): boolean {
   return typeof text === 'string' && tidyInvite(text.slice(0, MAX_TEXT)).startsWith(DEVICE_LINK)
 }

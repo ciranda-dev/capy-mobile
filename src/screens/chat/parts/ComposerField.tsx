@@ -11,7 +11,7 @@ import type { PanResponderInstance } from 'react-native'
 import { useTheme, type Theme } from '../../../theme/theme'
 import { fonts } from '../../../theme/tokens'
 import { t } from '../../../i18n'
-import type { Room } from '../../../store/rooms'
+import { roomTitle, type Room } from '../../../store/rooms'
 import { Icon, T } from '../../../ui'
 import type { Editing } from '../lib/compose'
 
@@ -91,7 +91,7 @@ export function ComposerField({
 
   const placeholder = edit
     ? edit.caption
-      ? t('Message {room}', { room: room.name || '' })
+      ? t('Message {room}', { room: roomTitle(room) })
       : t('To remove the message, delete it')
     : room.broken
       ? t('This room couldn’t open on this device')
@@ -107,7 +107,7 @@ export function ComposerField({
               ? secure
                 ? t('Reply in the secure room')
                 : t('Reply')
-              : t('Message {room}', { room: room.name || '' })
+              : t('Message {room}', { room: roomTitle(room) })
 
   return (
     <>
