@@ -1,6 +1,7 @@
 import * as settings from '../../../store/settings'
 import { getRoom } from '../../../store/rooms'
 import { setSharing } from '../../../store/sharing'
+import * as bus from '../../../worker/bus'
 import { get as pref } from '../../settings/prefs'
 import { t } from '../../../i18n'
 import * as perf from '../../../lib/perf'
@@ -16,6 +17,8 @@ import { toast } from './toast'
 
 const BACK_FOR = 2000
 const PENDING_MS = 20000
+// the last word after letting go of the mic is no reason to say "you're muted"
+const LET_GO_QUIET = 2000
 
 export const mediaState = {
   ready: false,
@@ -30,7 +33,12 @@ export const mediaState = {
   back: null as Route | null,
   backAt: 0,
   talking: false,
-  videos: new Map<string, { camera: boolean; screen: boolean }>(),
+  holding: false,
+  audioOnly: false,
+  videos: new Map<
+    string,
+    { camera: boolean; screen: { width: number; height: number } | null; wide?: boolean }
+  >(),
   sharing: 'off' as 'off' | 'pending' | 'on',
   effectStopped: false
 }
@@ -42,11 +50,16 @@ let room: string | null = null
 let call: Call | null = null
 let offMedia: (() => void)[] = []
 let mutedWarned = false
+let letGoAt = 0
 let effectPickedAgain = false
 let keptAlive = true
 let handsetOn = true
+let denoising = true
 let backTimer: ReturnType<typeof setTimeout> | null = null
 let pendingTimer: ReturnType<typeof setTimeout> | null = null
+let pausedCamera = false
+let away = false
+let systemMute: boolean | null = null
 
 export function init() {
   settings.subscribe(() => {
@@ -60,6 +73,11 @@ export function init() {
       handsetOn = handset
       call.setHandsetMode(handset)
     }
+    const denoise = pref('noiseSuppression') !== false
+    if (room && denoise !== denoising) {
+      denoising = denoise
+      media.setNoiseSuppression(denoise)
+    }
   })
   media.onScreen((now, why) => shared(now === 'on', why))
 }
@@ -70,11 +88,23 @@ export function startMedia(
     muted,
     camera,
     facing,
-    preview
-  }: { muted: boolean; camera: boolean; facing: Facing; preview: Preview | null },
+    preview,
+    audioOnly = false
+  }: {
+    muted: boolean
+    camera: boolean
+    facing: Facing
+    preview: Preview | null
+    audioOnly?: boolean
+  },
   onReady: (call: Call) => void
 ) {
   room = roomId
+  mediaState.audioOnly = audioOnly
+  if (audioOnly) {
+    camera = false
+    bus.send({ type: 'call-view', roomId, camera: [], screen: [] })
+  }
   mediaState.ready = false
   mediaState.failed = false
   mediaState.muted = muted
@@ -82,6 +112,7 @@ export function startMedia(
   mediaState.picture = null
   mediaState.effectStopped = false
   mediaState.talking = false
+  mediaState.holding = false
   effectPickedAgain = false
   mediaState.facing = facing
   mediaState.videos = new Map()
@@ -94,6 +125,8 @@ export function startMedia(
   }
   keptAlive = pref('keepCallInBackground') !== false
   handsetOn = pref('handsetMode') !== false
+  denoising = pref('noiseSuppression') !== false
+  media.setNoiseSuppression(denoising)
   const here = getRoom(roomId)
   media
     .startCall(roomId, {
@@ -115,9 +148,12 @@ export function startMedia(
     .then((started) => {
       if (room !== roomId) return started.stop()
       call = started
+      if (systemMute !== null && started.muted() !== systemMute) started.setMuted(systemMute)
+      systemMute = null
       mediaState.ready = true
       perf.mark('call media ready')
       readMedia()
+      if (mediaState.audioOnly) cameraOff()
       onReady(started)
       offMedia = [
         started.onRoute(() => {
@@ -135,7 +171,7 @@ export function startMedia(
         }),
         started.onTalking((talking, isMuted) => {
           const audible = talking && !isMuted
-          if (talking && isMuted && !mutedWarned) {
+          if (talking && isMuted && !mutedWarned && Date.now() - letGoAt > LET_GO_QUIET) {
             mutedWarned = true
             toast(t("You're muted. Unmute to be heard."))
           }
@@ -144,8 +180,13 @@ export function startMedia(
           signal.changed()
         }),
         started.onVideo((key, track, size) => {
-          const now = mediaState.videos.get(key) || { camera: false, screen: false }
-          mediaState.videos.set(key, { ...now, [track]: !!size })
+          const now = mediaState.videos.get(key) || { camera: false, screen: null }
+          mediaState.videos.set(
+            key,
+            track === 'screen'
+              ? { ...now, screen: size }
+              : { ...now, camera: !!size, wide: !!size && size.width > size.height }
+          )
           signal.changed()
         }),
         started.onCameraState((picture) => {
@@ -159,6 +200,8 @@ export function startMedia(
             toast(t('Your voice stopped going out. Turn the microphone on again.'))
           } else if (what === 'camera-broken' && !mediaState.picture) {
             toast(t('Your camera stopped sending. Turn it on again.'))
+          } else if (what === 'noise-off') {
+            toast(t('Noise suppression is off for this call.'))
           } else if (what === 'effect-stopped') {
             mediaState.effectStopped = true
             effectPickedAgain = false
@@ -181,6 +224,9 @@ export function startMedia(
 
 export function stopMedia() {
   room = null
+  systemMute = null
+  pausedCamera = false
+  media.setNoiseSuppression(false)
   mutedWarned = false
   levels.clear()
   for (const off of offMedia) off()
@@ -192,6 +238,8 @@ export function stopMedia() {
   }
   call = null
   mediaState.ready = false
+  mediaState.holding = false
+  mediaState.audioOnly = false
   mediaState.videos = new Map()
   mediaState.effectStopped = false
   clearBack()
@@ -211,6 +259,20 @@ function readMedia() {
   mediaState.route = call.pickedRoute()
   mediaState.routes = call.routes()
   mediaState.handset = call.handset()
+  media.reportMuted(mediaState.muted)
+}
+
+export function mutedFromCallKit(muted: boolean) {
+  if (!call) {
+    if (room) systemMute = muted
+    return
+  }
+  if (call.muted() === muted) return
+  call.setMuted(muted)
+  mutedWarned = false
+  mediaState.holding = false
+  readMedia()
+  signal.changed()
 }
 
 function showBack(route: Route) {
@@ -232,7 +294,10 @@ function clearBack() {
 }
 
 export function mutedByOwner() {
-  if (call && !call.muted()) call.setMuted(true)
+  if (!call) return
+  if (!call.muted()) call.setMuted(true)
+  mediaState.holding = false
+  readMedia()
 }
 
 export function toggleMute() {
@@ -242,6 +307,62 @@ export function toggleMute() {
   }
   call.setMuted(!call.muted())
   mutedWarned = false
+  mediaState.holding = false
+  readMedia()
+  signal.changed()
+}
+
+export function holdToTalk(down: boolean) {
+  if (!call) {
+    if (down) toast(t("Couldn't open the microphone."))
+    return
+  }
+  if (down === mediaState.holding) return
+  if (down && !call.muted()) return
+  mediaState.holding = down
+  if (!down) letGoAt = Date.now()
+  call.setMuted(!down)
+  readMedia()
+  signal.changed()
+}
+
+export async function setAudioOnly(on: boolean) {
+  if (!room) return
+  mediaState.audioOnly = on
+  bus.send({ type: 'call-view', roomId: room, camera: on ? [] : null, screen: on ? [] : null })
+  signal.changed()
+  if (!on) return
+  stopShare()
+  await cameraOff()
+}
+
+// iOS stops the camera in the background, and in picture in picture without multitasking camera
+// access: the others see it off, never its last frame
+export async function followApp(next: string, ios: boolean) {
+  if (!ios) return
+  away = next === 'background' && !media.multitaskingCamera()
+  if (!call) return
+  if (away && call.camera()) {
+    pausedCamera = true
+    await cameraOff()
+  } else if (next === 'active' && pausedCamera && !mediaState.audioOnly) {
+    pausedCamera = false
+    const on = await call.setCamera(true).catch(() => false)
+    if (on && away) return pauseAgain()
+    readMedia()
+    signal.changed()
+  }
+}
+
+// a camera that finished opening after Capy went away again is paused too
+function pauseAgain() {
+  pausedCamera = true
+  return cameraOff()
+}
+
+async function cameraOff() {
+  if (!call?.camera()) return
+  await call.setCamera(false).catch(() => toast(t('Couldn’t turn the camera off.')))
   readMedia()
   signal.changed()
 }
@@ -252,6 +373,10 @@ export async function toggleCamera() {
     return
   }
   const want = !call.camera()
+  if (want && mediaState.audioOnly) {
+    toast(t('Audio only is on: no video goes out or comes in. Turn it off in More to use video.'))
+    return
+  }
   if (
     want &&
     (mediaState.effectStopped || getEffectStatus().state === 'stopped') &&
@@ -260,6 +385,8 @@ export async function toggleCamera() {
     setEffectPick({ mode: 'off' })
   }
   const on = await call.setCamera(want)
+  if (want && on && mediaState.audioOnly) return cameraOff()
+  if (want && on && away) return pauseAgain()
   if (want && !on) toast(t("Couldn't open the camera."))
   if (want && on) {
     mediaState.effectStopped = false
