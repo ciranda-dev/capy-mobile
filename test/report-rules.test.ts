@@ -37,6 +37,8 @@ test('someone else’s signed message in an open room may be reported, and nothi
   assert.ok(!mayReportMessage(open, { ...message, locked: true }), 'one this phone can’t read')
   assert.ok(!mayReportMessage(open, { ...message, refused: 'long' }), 'nor one it didn’t take in')
   assert.ok(!mayReportMessage(open, { ...message, left: true }), 'Capy’s own lines')
+  assert.ok(!mayReportMessage(open, { ...message, joined: true }))
+  assert.ok(!mayReportMessage(open, { ...message, removed: true }))
   assert.ok(!mayReportMessage(open, { ...message, renamed: 'New' }))
   assert.ok(!mayReportMessage(open, { ...message, pictured: 'removed' }))
   assert.ok(!mayReportMessage(open, { ...message, meeting: { id: 'm' } }))

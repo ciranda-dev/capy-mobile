@@ -10,21 +10,23 @@ import pkg from '../../../package.json'
 import { t } from '../../i18n'
 import * as bus from '../../worker/bus'
 import { pickPhoto, type Photo } from '../../lib/photo'
+import * as ai from '../../ai'
+import { CHECKING, type PhotoFit } from '../../ai/photo'
 import { backupCheckedAt, usePref } from './prefs'
-import { useStatus } from './status'
+import { shownStatus, untilLabel, useStatus } from './status'
 import { StatusSheet, statusWord } from './StatusSheet'
 import { Note, Page } from './parts/Page'
 import { Tallest } from './parts/Fit'
 import { Actions, showIOSActions, type Action } from './parts/Actions'
 import { ago } from './parts/ago'
 import { useCloseOnBlur } from './parts/blur'
+import { PhotoAiSheet, fitText } from './parts/PhotoAi'
 
 const MIN_NAME = 3
 const MAX_NAME = 24
-const MAX_STATUS = 80
 const LOOK_NAMES = () => [t('Lavender'), t('Mint'), t('Honey'), t('Sky'), t('Rose')]
 
-type Draft = { name: string; look: number; status: string; photo: Photo | null | undefined }
+type Draft = { name: string; look: number; photo: Photo | null | undefined }
 type Check = { name: string; state: 'idle' | 'available' | 'short' | 'long' }
 
 export default function Profile() {
@@ -34,7 +36,7 @@ export default function Profile() {
   const { me } = useMe()
   const status = useStatus()
   usePref('backupChecked')
-  const [draft, setDraft] = useState<Draft>({ name: '', look: 0, status: '', photo: undefined })
+  const [draft, setDraft] = useState<Draft>({ name: '', look: 0, photo: undefined })
   const [check, setCheck] = useState<Check>({ name: '', state: 'idle' })
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -42,20 +44,24 @@ export default function Profile() {
   const [photoProblem, setPhotoProblem] = useState<string | null>(null)
   const [picking, setPicking] = useState(false)
   const [acting, setActing] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [aiFit, setAiFit] = useState<PhotoFit | null>(null)
   useCloseOnBlur(
     () => setPicking(false),
-    () => setActing(false)
+    () => setActing(false),
+    () => setEditing(false)
   )
   const devSheet = useRoute<any>().params?.devSheet
   useEffect(() => {
     if (__DEV__ && devSheet === 'status') setPicking(true)
+    if (__DEV__ && devSheet === 'photo-ai') setEditing(true)
   }, [devSheet])
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const meKey = me?.key
 
   useEffect(() => {
     if (!me) return
-    setDraft({ name: me.name || '', look: me.look || 0, status: me.status || '', photo: undefined })
+    setDraft({ name: me.name || '', look: me.look || 0, photo: undefined })
     setCheck({ name: me.name || '', state: 'idle' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meKey])
@@ -71,6 +77,7 @@ export default function Profile() {
     []
   )
   useEffect(() => () => clearTimeout(timer.current ?? undefined), [])
+  const { available } = ai.useAi()
 
   if (!me) return <Page title={t('Profile')}>{null}</Page>
 
@@ -78,10 +85,7 @@ export default function Profile() {
   const photoChanged = draft.photo !== undefined && (draft.photo === null ? !!me.photo : true)
   const photo = draft.photo === undefined ? me.photo : draft.photo ? draft.photo.url : null
   const dirty =
-    draft.name.trim() !== (me.name || '') ||
-    draft.look !== (me.look || 0) ||
-    draft.status.trim() !== (me.status || '') ||
-    photoChanged
+    draft.name.trim() !== (me.name || '') || draft.look !== (me.look || 0) || photoChanged
 
   const nameState = (() => {
     const typed = draft.name.trim()
@@ -142,6 +146,17 @@ export default function Profile() {
       : [])
   ]
   const photoTitle = photo ? t('Change photo') : t('Upload a photo')
+  // asking whether the model fits reaches QVAC's registry, so only once the person asks for it
+  const checkAi = () => {
+    setAiFit(CHECKING)
+    ai.photoFit().then((fit) => {
+      setAiFit(fit)
+      if (fit.verdict === 'fits') setEditing(true)
+    })
+  }
+  let pressAi: (() => void) | undefined
+  if (aiFit?.verdict === 'fits') pressAi = () => setEditing(true)
+  else if (!aiFit || aiFit.verdict === 'unknown') pressAi = checkAi
 
   function photoMenu() {
     if (!showIOSActions(undefined, photoActions)) setActing(true)
@@ -153,7 +168,8 @@ export default function Profile() {
     const change: Record<string, unknown> = {
       name: draft.name.trim(),
       look: draft.look,
-      status: draft.status.trim()
+      status: shownStatus({ status: me.status, clears: me.clears }),
+      clears: Number(me.clears) || 0
     }
     if (photoChanged) change.photo = draft.photo ? draft.photo.base64 : null
     const done = Promise.race([
@@ -177,7 +193,7 @@ export default function Profile() {
 
   function discard() {
     if (!me) return
-    setDraft({ name: me.name || '', look: me.look || 0, status: me.status || '', photo: undefined })
+    setDraft({ name: me.name || '', look: me.look || 0, photo: undefined })
     setProblem(null)
     setPhotoProblem(null)
   }
@@ -248,7 +264,8 @@ export default function Profile() {
           {name}
         </T>
         <T size={14} muted align='center'>
-          {draft.status.trim() || t('No status yet')}
+          {shownStatus({ status: me.status, clears: me.clears, meeting: status.meeting }) ||
+            t('No status yet')}
         </T>
         <View style={{ flexDirection: 'row', gap: 6, marginTop: 4 }}>
           {checkedAt ? (
@@ -322,6 +339,19 @@ export default function Profile() {
           chevron
           onPress={photoMenu}
         />
+        {available && photo && aiFit?.verdict !== 'unavailable' ? (
+          <Cell
+            icon='ai'
+            title={t('Edit with AI')}
+            subtitle={
+              aiFit
+                ? fitText(aiFit)
+                : t('Turn your photo into a cartoon, a painting or what you say, on this phone.')
+            }
+            chevron={!aiFit || aiFit.verdict === 'fits'}
+            onPress={pressAi}
+          />
+        ) : null}
       </Group>
 
       <GroupHeader>{t('Name and status')}</GroupHeader>
@@ -352,27 +382,16 @@ export default function Profile() {
             </T>
           ]}
         />
-        <T size={13} weight={600} color={theme.text2} style={{ marginTop: 8 }}>
-          {t('Status')}
-        </T>
-        <Input
-          value={draft.status}
-          onChangeText={(value) => edit({ status: value })}
-          maxLength={MAX_STATUS}
-          placeholder={t('What are you up to?')}
-          accessibilityLabel={t('Status')}
-          right={
-            <T size={12} mono faint>
-              {[...draft.status].length + '/' + MAX_STATUS}
-            </T>
-          }
-        />
       </View>
       <Group style={{ marginTop: 16 }}>
         <Cell
           icon='clock'
-          title={t('Your status')}
-          subtitle={t('What people in your rooms see next to your name.')}
+          title={shownStatus({ status: me.status, clears: me.clears }) || t('Set a status')}
+          subtitle={
+            me.status && (me.clears || 0) > Date.now()
+              ? untilLabel(me.clears || 0)
+              : t('What people in your rooms see next to your name.')
+          }
           value={statusWord(status.now)}
           chevron
           onPress={() => setPicking(true)}
@@ -400,6 +419,21 @@ export default function Profile() {
         />
       </Group>
       <StatusSheet visible={picking} onClose={() => setPicking(false)} />
+      {available && photo ? (
+        <PhotoAiSheet
+          visible={editing}
+          photo={photo}
+          fit={aiFit ?? CHECKING}
+          onUse={(made) => {
+            edit({ photo: made })
+            setPhotoProblem(null)
+          }}
+          onClose={() => {
+            setEditing(false)
+            setAiFit(null)
+          }}
+        />
+      ) : null}
       <Actions
         visible={acting}
         title={photoTitle}

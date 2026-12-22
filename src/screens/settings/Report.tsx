@@ -92,7 +92,11 @@ export default function Report() {
     : 'feedback'
   const spec = KINDS[kind]
   const { ready } = useFeedback()
-  const [fields, setFields] = useState<Record<string, string>>({})
+  const [fields, setFields] = useState<Record<string, string>>(() =>
+    typeof route.params?.happened === 'string'
+      ? { happened: route.params.happened }
+      : ({} as Record<string, string>)
+  )
   const [shot, setShot] = useState<Shot | null>(null)
   const [withDiagnostics, setWithDiagnostics] = useState(spec.diagnostics)
   const [preview, setPreview] = useState<string>('')
