@@ -18,6 +18,7 @@ import {
   NotoSansArabic_700Bold
 } from '@expo-google-fonts/noto-sans-arabic'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { ReadAloudBar } from './ui/ReadAloudBar'
 import * as bus from './worker/bus'
 import './worker/busy'
 import * as me from './store/me'
@@ -38,6 +39,7 @@ import { initLock, useLock } from './lock/state'
 import { LockScreen } from './lock/LockScreen'
 import { LeavingCover } from './ui/LeavingCover'
 import { OpenedLink } from './screens/onboarding/OpenedLink'
+import { WordsPrompt } from './screens/settings/WordsPrompt'
 import { confirmBoot } from './lib/ota'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
@@ -96,7 +98,9 @@ export default function App() {
       <ThemeProvider>
         <Bar />
         <Navigator key={language} />
+        <ReadAloudBar />
         <OpenedLink />
+        <WordsPrompt />
         <ConfirmHost />
         <LeavingCover />
         <LockScreen />

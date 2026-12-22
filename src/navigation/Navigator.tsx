@@ -35,11 +35,21 @@ import { openLink } from '../screens/chat/parts/LinkAsk'
 import * as call from '../screens/call'
 import * as meetings from '../screens/meetings'
 import * as settings from '../screens/settings'
+import { extension } from '../extension'
 
 type Area = { screens: ScreenDef[]; overlays?: ComponentType[]; banners?: ComponentType[] }
-const AREAS: Area[] = [onboarding, rooms, chat, call, meetings, settings]
+const AREAS: Area[] = [
+  onboarding,
+  rooms,
+  chat,
+  call,
+  meetings,
+  settings,
+  ...(extension ? [extension] : [])
+]
 
 export const ALL: ScreenDef[] = AREAS.flatMap((area) => area.screens)
+const THAWED = new Set(extension?.screens.map((screen) => screen.name) ?? [])
 const OVERLAYS: ComponentType[] = AREAS.flatMap((area) => area.overlays ?? [])
 const BANNERS: ComponentType[] = AREAS.flatMap((area) => area.banners ?? [])
 
@@ -125,7 +135,7 @@ export function Navigator() {
               key={screen.name}
               name={screen.name}
               component={screen.component}
-              options={screenOptions(screen)}
+              options={screenOptions(screen, THAWED.has(screen.name))}
             />
           ))}
           {gate === 'onboarding' && list.length === 0 ? (
@@ -404,6 +414,12 @@ const DEV_SEND_REFUSED = new Set([
   'device-link-answer',
   'device-link-cancel',
   'get-device-link',
+  'words-send-start',
+  'words-send-cancel',
+  'get-words-send',
+  'words-offer-accept',
+  'words-offer-decline',
+  'get-words-offer',
   'restore-from-file',
   'forget-words-here',
   'open-words',

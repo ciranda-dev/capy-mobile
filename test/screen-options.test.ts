@@ -36,3 +36,9 @@ test('the chat and a thread, whose messages swipe to reply, go back only from th
     assert.match(def[0], /backFromEdge: true/, `${name} goes back only from the edge`)
   }
 })
+
+test('a screen of the extension stays awake behind others, the rest freeze as the stack says', () => {
+  assert.equal('freezeOnBlur' in screenOptions({}), false)
+  assert.equal(screenOptions({}, true).freezeOnBlur, false)
+  assert.equal(screenOptions({ backFromEdge: true }, true).freezeOnBlur, false)
+})

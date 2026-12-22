@@ -1,5 +1,6 @@
 import { t } from '../i18n'
 import { pollOf } from '../lib/polls'
+import { isHuddle } from '../screens/call/lib/ringRules'
 import * as settings from './settings'
 import { lastReadOf } from './roomPrefs'
 import {
@@ -66,7 +67,8 @@ export function unreadMentions(room: Room) {
 
 export function lastMessage(room: Room) {
   for (let i = room.history.length - 1; i >= 0; i--) {
-    if (!isBlocked(room, room.history[i])) return room.history[i]
+    const message = room.history[i]
+    if (!isBlocked(room, message) && !(message.joined && message.mine)) return message
   }
   return null
 }
@@ -136,12 +138,24 @@ export function textOf(message: Message) {
   return text ? what + ' · ' + text : what
 }
 
+export function noticeOf(room: Room, message: Message) {
+  const name = nameOf(room, message.from)
+  if (message.joined) return t('{name} joined the room', { name })
+  if (message.left) return t('{name} left the room', { name })
+  if (message.removed && message.mine) return t('You were removed from the room')
+  if (message.removed) return t('{name} was removed from the room', { name })
+  return null
+}
+
 export function previewOf(room: Room): { text: string; kind: 'call' | 'typing' | 'message' } {
   if (room.call.length > 0) {
     const names = room.call.map((person) =>
       person.me || person.mine ? t('you') : nameOf(room, person.key)
     )
-    return { text: t('In the call: {names}', { names: names.join(', ') }), kind: 'call' }
+    const text = isHuddle(room.call)
+      ? t('In the huddle: {names}', { names: names.join(', ') })
+      : t('In the call: {names}', { names: names.join(', ') })
+    return { text, kind: 'call' }
   }
   if (room.typing.length > 0) {
     const names = room.typing.map((key) => nameOf(room, key))
@@ -167,6 +181,8 @@ export function previewOf(room: Room): { text: string; kind: 'call' | 'typing' |
       kind: 'message'
     }
   }
+  const notice = noticeOf(room, message)
+  if (notice) return { text: notice, kind: 'message' }
   const text = textOf(message)
   if (message.mine) return { text: t('you: {text}', { text }), kind: 'message' }
   if (isLine(message)) {
