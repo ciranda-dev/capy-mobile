@@ -10,7 +10,7 @@ import { CapyLogo } from '../../../ui/Capy'
 import { Translated, useAnyTranslated } from '../../../ai/captions'
 import * as session from '../state/session'
 import { mediaState, toggleCamera } from '../state/callMedia'
-import { nameOf } from '../state/calls'
+import { callNoteIn, nameOf, recordingIn } from '../state/calls'
 import { whyOf } from '../lib/connection'
 import { stage } from './colors'
 import { Signal } from './Signal'
@@ -44,6 +44,31 @@ export function PoorNote({ people }: { people: Person[] }) {
         ) : null}
       </View>
     </Strip>
+  )
+}
+
+export function CallNote({ roomId }: { roomId: string }) {
+  const theme = useTheme()
+  const note = callNoteIn(roomId)
+  if (!note) return null
+  const recorded = recordingIn(roomId)
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        marginHorizontal: 16,
+        marginBottom: 6
+      }}
+    >
+      {recorded ? (
+        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.danger }} />
+      ) : null}
+      <T size={12.5} color={stage.sub} style={{ flex: 1 }}>
+        {note}
+      </T>
+    </View>
   )
 }
 

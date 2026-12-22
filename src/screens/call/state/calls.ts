@@ -3,6 +3,7 @@ import { getMe, tagOf } from '../../../store/me'
 import { getRoom } from '../../../store/rooms'
 import { createSignal } from './store'
 import { listOf, isObject } from '../lib/safe'
+import { callNote } from '../lib/callNote'
 
 export type Quality = {
   level?: string
@@ -22,6 +23,10 @@ export type InCall = {
   hand: number | null
   moveOn: { item: string; since: number } | null
   me: boolean
+  huddle: boolean
+  recording: boolean
+  studio: boolean
+  voices: boolean
   quality: Quality | null
   group: number | null
   lag?: number
@@ -34,6 +39,7 @@ export type MineInCall = {
   speaking: boolean
   video: boolean
   screen: boolean
+  huddle: boolean
   callId: string | null
 }
 
@@ -75,6 +81,7 @@ function take({ roomId, people: sent, callId = null, callMs = null, limit, mine 
         speaking: device.speaking === true,
         video: device.video === true,
         screen: device.screen === true,
+        huddle: device.huddle === true,
         callId: typeof device.callId === 'string' ? device.callId : null
       }))
   )
@@ -92,6 +99,10 @@ function take({ roomId, people: sent, callId = null, callMs = null, limit, mine 
     hand: Number.isFinite(person.hand) ? person.hand : null,
     moveOn: isObject(person.moveOn) ? (person.moveOn as any) : null,
     me: person.me === true,
+    huddle: person.huddle === true,
+    recording: person.recording === true,
+    studio: person.studio === true,
+    voices: person.voices === true,
     quality: isObject(person.quality) ? (person.quality as Quality) : null,
     group: Number.isInteger(person.group) ? person.group : null,
     lag: Number.isFinite(person.lag) ? person.lag : undefined,
@@ -126,6 +137,10 @@ function lookOf(
     list.map((person) => [
       person.key,
       person.me,
+      person.huddle,
+      person.recording,
+      person.studio,
+      person.voices,
       person.speaking,
       person.video,
       person.screen,
@@ -228,4 +243,17 @@ export function who(roomId: string | null | undefined, key: string): Who {
 export function nameOf(roomId: string | null | undefined, key: string) {
   const person = who(roomId, key)
   return person.name || '#' + person.tag
+}
+
+export function callNoteIn(roomId: string | null | undefined) {
+  return callNote(
+    peopleIn(roomId).map((person) => ({
+      ...person,
+      name: person.me ? '' : nameOf(roomId, person.key)
+    }))
+  )
+}
+
+export function recordingIn(roomId: string | null | undefined) {
+  return peopleIn(roomId).some((person) => person.recording || person.studio)
 }

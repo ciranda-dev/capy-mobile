@@ -4,11 +4,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../../../theme/theme'
 import { Icon, T } from '../../../ui'
 import { t } from '../../../i18n'
-import { useRoom } from '../../../store/rooms'
+import { roomTitle, useRoom } from '../../../store/rooms'
 import * as session from '../state/session'
 import { mediaState, stopShare } from '../state/callMedia'
-import { signal as callsSignal } from '../state/calls'
-import { callPeople } from '../parts/people'
+import { callNoteIn, recordingIn, signal as callsSignal } from '../state/calls'
+import { callPeople, shownOf } from '../parts/people'
 import { Tile } from '../parts/Tile'
 import { CallClock } from '../parts/CallHeader'
 
@@ -26,8 +26,9 @@ export function CallBanner() {
   const minimized = useMinimized()
   const room = useRoom(state.roomId)
   if (!minimized) return null
-  const name = room?.name || t('Room')
+  const name = (room && roomTitle(room)) || t('Room')
   const sharing = mediaState.sharing === 'on'
+  const note = callNoteIn(state.roomId)
   return (
     <View
       style={{
@@ -41,6 +42,7 @@ export function CallBanner() {
         accessibilityRole='button'
         accessibilityLabel={
           t('Back to the call in {room}', { room: name }) +
+          (note ? ', ' + note : '') +
           (sharing ? ', ' + t('Sharing your screen') : '')
         }
         onPress={session.showCall}
@@ -61,6 +63,16 @@ export function CallBanner() {
           <T size={14} weight={600} color={theme.success} numberOfLines={1}>
             {t('Back to call') + ' · ' + name}
           </T>
+          {note ? (
+            <T
+              size={12.5}
+              weight={600}
+              color={recordingIn(state.roomId) ? theme.danger : theme.success}
+              numberOfLines={2}
+            >
+              {note}
+            </T>
+          ) : null}
           {sharing ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <Icon name='monitor' size={14} color={theme.warning} />
@@ -135,12 +147,7 @@ function Pip() {
       }),
     [side, width, height, insets.top, insets.bottom, drag]
   )
-  const people = callPeople(state.roomId)
-  const shown =
-    people.find((person) => !person.me && !person.device && person.speaking) ||
-    people.find((person) => !person.me && !person.device) ||
-    people.find((person) => person.device) ||
-    people.find((person) => person.me)
+  const shown = shownOf(callPeople(state.roomId), state.pinned)
   if (!shown) return null
   return (
     <View
