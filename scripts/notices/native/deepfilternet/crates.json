@@ -1,0 +1,1054 @@
+[
+  {
+    "name": "addr2line",
+    "version": "0.21.0",
+    "license": "Apache-2.0 OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/gimli-rs/addr2line",
+    "files": [
+      "addr2line-0.21.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "adler",
+    "version": "1.0.2",
+    "license": "0BSD OR MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/jonas-schievink/adler.git",
+    "files": [
+      "adler-1.0.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "anyhow",
+    "version": "1.0.82",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/dtolnay/anyhow",
+    "files": [
+      "anyhow-1.0.82/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "anymap3",
+    "version": "1.1.0",
+    "license": "BlueOak-1.0.0 OR MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/reivilibre/anymap3",
+    "files": [
+      "anymap3-1.1.0/COPYING",
+      "anymap3-1.1.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "backtrace",
+    "version": "0.3.71",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-lang/backtrace-rs",
+    "files": [
+      "backtrace-0.3.71/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "bit-set",
+    "version": "0.11.1",
+    "license": "Apache-2.0 OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/contain-rs/bit-vec",
+    "files": [
+      "bit-set-0.11.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "bit-vec",
+    "version": "0.10.2",
+    "license": "Apache-2.0 OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/contain-rs/bit-vec",
+    "files": [
+      "bit-vec-0.10.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "bitflags",
+    "version": "2.13.2",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/bitflags/bitflags",
+    "files": [
+      "bitflags-2.13.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "byteorder",
+    "version": "1.5.0",
+    "license": "Unlicense OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/BurntSushi/byteorder",
+    "files": [
+      "byteorder-1.5.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "bytes",
+    "version": "1.6.0",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/tokio-rs/bytes",
+    "files": [
+      "bytes-1.6.0/LICENSE"
+    ]
+  },
+  {
+    "name": "cfg-if",
+    "version": "1.0.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/alexcrichton/cfg-if",
+    "files": [
+      "cfg-if-1.0.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "chacha20",
+    "version": "0.10.2",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/RustCrypto/stream-ciphers",
+    "files": [
+      "chacha20-0.10.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "const-random",
+    "version": "0.1.18",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/tkaitchuck/constrandom",
+    "files": [
+      "const-random-0.1.18/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "cpufeatures",
+    "version": "0.3.2",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/RustCrypto/utils",
+    "files": [
+      "cpufeatures-0.3.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "crc32fast",
+    "version": "1.4.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/srijs/rust-crc32fast",
+    "files": [
+      "crc32fast-1.4.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "crossbeam-channel",
+    "version": "0.5.12",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/crossbeam-rs/crossbeam",
+    "files": [
+      "crossbeam-channel-0.5.12/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "crossbeam-deque",
+    "version": "0.8.5",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/crossbeam-rs/crossbeam",
+    "files": [
+      "crossbeam-deque-0.8.5/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "crossbeam-epoch",
+    "version": "0.9.18",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/crossbeam-rs/crossbeam",
+    "files": [
+      "crossbeam-epoch-0.9.18/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "crossbeam-utils",
+    "version": "0.8.19",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/crossbeam-rs/crossbeam",
+    "files": [
+      "crossbeam-utils-0.8.19/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "dlv-list",
+    "version": "0.5.2",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/sgodwincs/dlv-list-rs",
+    "files": [
+      "dlv-list-0.5.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "downcast-rs",
+    "version": "2.0.2",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/marcianx/downcast-rs",
+    "files": [
+      "downcast-rs-2.0.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "dyn-clone",
+    "version": "1.0.17",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/dtolnay/dyn-clone",
+    "files": [
+      "dyn-clone-1.0.17/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "dyn-hash",
+    "version": "1.0.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/dtolnay/dyn-hash",
+    "files": [
+      "dyn-hash-1.0.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "either",
+    "version": "1.11.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rayon-rs/either",
+    "files": [
+      "either-1.11.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "erased-serde",
+    "version": "0.4.12",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/dtolnay/erased-serde",
+    "files": [
+      "erased-serde-0.4.12/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "errno",
+    "version": "0.3.15",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/lambda-fairy/rust-errno",
+    "files": [
+      "errno-0.3.15/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "filetime",
+    "version": "0.2.23",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/alexcrichton/filetime",
+    "files": [
+      "filetime-0.2.23/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "flate2",
+    "version": "1.0.30",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-lang/flate2-rs",
+    "files": [
+      "flate2-1.0.30/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "float-ord",
+    "version": "0.3.2",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/notriddle/rust-float-ord",
+    "files": [
+      "float-ord-0.3.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "foldhash",
+    "version": "0.2.0",
+    "license": "Zlib",
+    "elected": "Zlib",
+    "repository": "https://github.com/orlp/foldhash",
+    "files": [
+      "foldhash-0.2.0/LICENSE"
+    ]
+  },
+  {
+    "name": "getrandom",
+    "version": "0.4.4",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-random/getrandom",
+    "files": [
+      "getrandom-0.4.4/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "gimli",
+    "version": "0.28.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/gimli-rs/gimli",
+    "files": [
+      "gimli-0.28.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "half",
+    "version": "2.4.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/starkat99/half-rs",
+    "files": [
+      "half-2.4.1/LICENSE",
+      "half-2.4.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "hashbrown",
+    "version": "0.14.5",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-lang/hashbrown",
+    "files": [
+      "hashbrown-0.14.5/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "hashbrown",
+    "version": "0.16.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-lang/hashbrown",
+    "files": [
+      "hashbrown-0.16.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "inventory",
+    "version": "0.3.27",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/dtolnay/inventory",
+    "files": [
+      "inventory-0.3.27/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "itertools",
+    "version": "0.12.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-itertools/itertools",
+    "files": [
+      "itertools-0.12.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "itertools",
+    "version": "0.15.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-itertools/itertools",
+    "files": [
+      "itertools-0.15.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "itoa",
+    "version": "1.0.11",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/dtolnay/itoa",
+    "files": [
+      "itoa-1.0.11/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "lazy_static",
+    "version": "1.5.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-lang-nursery/lazy-static.rs",
+    "files": [
+      "lazy_static-1.5.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "libc",
+    "version": "0.2.192",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-lang/libc",
+    "files": [
+      "libc-0.2.192/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "libm",
+    "version": "0.2.16",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-lang/compiler-builtins",
+    "files": [
+      "libm-0.2.16/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "linux-raw-sys",
+    "version": "0.4.13",
+    "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/sunfishcode/linux-raw-sys",
+    "files": [
+      "linux-raw-sys-0.4.13/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "lock_api",
+    "version": "0.4.14",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/Amanieu/parking_lot",
+    "files": [
+      "lock_api-0.4.14/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "log",
+    "version": "0.4.21",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-lang/log",
+    "files": [
+      "log-0.4.21/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "maplit",
+    "version": "1.0.2",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/bluss/maplit",
+    "files": [
+      "maplit-1.0.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "matrixmultiply",
+    "version": "0.3.8",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/bluss/matrixmultiply/",
+    "files": [
+      "matrixmultiply-0.3.8/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "memchr",
+    "version": "2.7.2",
+    "license": "Unlicense OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/BurntSushi/memchr",
+    "files": [
+      "memchr-2.7.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "memmap2",
+    "version": "0.9.4",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/RazrFalcon/memmap2-rs",
+    "files": [
+      "memmap2-0.9.4/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "miniz_oxide",
+    "version": "0.7.2",
+    "license": "MIT OR Zlib OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide",
+    "files": [
+      "miniz_oxide-0.7.2/LICENSE-MIT.md"
+    ]
+  },
+  {
+    "name": "ndarray",
+    "version": "0.15.6",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-ndarray/ndarray",
+    "files": [
+      "ndarray-0.15.6/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "ndarray",
+    "version": "0.17.2",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-ndarray/ndarray",
+    "files": [
+      "ndarray-0.17.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "nom",
+    "version": "8.0.0",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-bakery/nom",
+    "files": [
+      "nom-8.0.0/LICENSE"
+    ]
+  },
+  {
+    "name": "nom-language",
+    "version": "0.1.0",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-bakery/nom",
+    "files": [
+      "nom-language-0.1.0/LICENSE"
+    ]
+  },
+  {
+    "name": "num-bigint",
+    "version": "0.4.8",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-num/num-bigint",
+    "files": [
+      "num-bigint-0.4.8/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "num-complex",
+    "version": "0.4.5",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-num/num-complex",
+    "files": [
+      "num-complex-0.4.5/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "num-integer",
+    "version": "0.1.46",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-num/num-integer",
+    "files": [
+      "num-integer-0.1.46/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "num-rational",
+    "version": "0.4.2",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-num/num-rational",
+    "files": [
+      "num-rational-0.4.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "num-traits",
+    "version": "0.2.19",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-num/num-traits",
+    "files": [
+      "num-traits-0.2.19/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "object",
+    "version": "0.32.2",
+    "license": "Apache-2.0 OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/gimli-rs/object",
+    "files": [
+      "object-0.32.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "ordered-multimap",
+    "version": "0.7.3",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/sgodwincs/ordered-multimap-rs",
+    "files": [
+      "ordered-multimap-0.7.3/LICENSE"
+    ]
+  },
+  {
+    "name": "parking_lot",
+    "version": "0.12.5",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/Amanieu/parking_lot",
+    "files": [
+      "parking_lot-0.12.5/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "parking_lot_core",
+    "version": "0.9.12",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/Amanieu/parking_lot",
+    "files": [
+      "parking_lot_core-0.9.12/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "primal-check",
+    "version": "0.3.3",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/huonw/primal",
+    "files": [
+      "primal-check-0.3.3/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "prost",
+    "version": "0.14.6",
+    "license": "Apache-2.0",
+    "elected": "Apache-2.0",
+    "repository": "https://github.com/tokio-rs/prost",
+    "files": [
+      "prost-0.14.6/LICENSE"
+    ]
+  },
+  {
+    "name": "rand",
+    "version": "0.10.5",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-random/rand",
+    "files": [
+      "rand-0.10.5/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "rand_core",
+    "version": "0.10.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-random/rand_core",
+    "files": [
+      "rand_core-0.10.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "rand_distr",
+    "version": "0.6.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-random/rand_distr",
+    "files": [
+      "rand_distr-0.6.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "rawpointer",
+    "version": "0.2.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/bluss/rawpointer/",
+    "files": [
+      "rawpointer-0.2.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "rayon",
+    "version": "1.10.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rayon-rs/rayon",
+    "files": [
+      "rayon-1.10.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "rayon-core",
+    "version": "1.12.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rayon-rs/rayon",
+    "files": [
+      "rayon-core-1.12.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "realfft",
+    "version": "3.3.0",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/HEnquist/realfft",
+    "files": [
+      "realfft-3.3.0/LICENSE"
+    ]
+  },
+  {
+    "name": "rubato",
+    "version": "0.14.1",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/HEnquist/rubato",
+    "files": [
+      "rubato-0.14.1/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "rust-ini",
+    "version": "0.21.0",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/zonyitoo/rust-ini",
+    "files": [
+      "rust-ini-0.21.0/LICENSE"
+    ]
+  },
+  {
+    "name": "rustc-demangle",
+    "version": "0.1.23",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/alexcrichton/rustc-demangle",
+    "files": [
+      "rustc-demangle-0.1.23/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "rustfft",
+    "version": "6.2.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/ejmahler/RustFFT",
+    "files": [
+      "rustfft-6.2.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "rustix",
+    "version": "0.38.34",
+    "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/bytecodealliance/rustix",
+    "files": [
+      "rustix-0.38.34/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "ryu",
+    "version": "1.0.17",
+    "license": "Apache-2.0 OR BSL-1.0",
+    "elected": "Apache-2.0",
+    "repository": "https://github.com/dtolnay/ryu",
+    "files": [
+      "ryu-1.0.17/LICENSE-APACHE"
+    ]
+  },
+  {
+    "name": "same-file",
+    "version": "1.0.6",
+    "license": "Unlicense OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/BurntSushi/same-file",
+    "files": [
+      "same-file-1.0.6/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "scopeguard",
+    "version": "1.2.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/bluss/scopeguard",
+    "files": [
+      "scopeguard-1.2.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "serde",
+    "version": "1.0.230",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/serde-rs/serde",
+    "files": [
+      "serde-1.0.230/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "serde_core",
+    "version": "1.0.230",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/serde-rs/serde",
+    "files": [
+      "serde_core-1.0.230/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "serde_json",
+    "version": "1.0.116",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/serde-rs/json",
+    "files": [
+      "serde_json-1.0.116/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "simd-adler32",
+    "version": "0.3.7",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/mcountryman/simd-adler32",
+    "files": [
+      "simd-adler32-0.3.7/LICENSE.md"
+    ]
+  },
+  {
+    "name": "smallvec",
+    "version": "1.13.2",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/servo/rust-smallvec",
+    "files": [
+      "smallvec-1.13.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "strength_reduce",
+    "version": "0.2.4",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "http://github.com/ejmahler/strength_reduce",
+    "files": [
+      "strength_reduce-0.2.4/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "string-interner",
+    "version": "0.20.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/robbepop/string-interner",
+    "files": [
+      "string-interner-0.20.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "tar",
+    "version": "0.4.40",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/alexcrichton/tar-rs",
+    "files": [
+      "tar-0.4.40/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "thiserror",
+    "version": "1.0.59",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/dtolnay/thiserror",
+    "files": [
+      "thiserror-1.0.59/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "tract-core",
+    "version": "0.23.8",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/sonos/tract",
+    "files": [
+      "tract-core-0.23.8/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "tract-data",
+    "version": "0.23.8",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/sonos/tract",
+    "files": [
+      "tract-data-0.23.8/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "tract-extra",
+    "version": "0.23.8",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/sonos/tract",
+    "files": [
+      "tract-extra-0.23.8/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "tract-hir",
+    "version": "0.23.8",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/sonos/tract",
+    "files": [
+      "tract-hir-0.23.8/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "tract-linalg",
+    "version": "0.23.8",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/sonos/tract",
+    "files": [
+      "tract-linalg-0.23.8/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "tract-nnef",
+    "version": "0.23.8",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/sonos/tract",
+    "files": [
+      "tract-nnef-0.23.8/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "tract-onnx",
+    "version": "0.23.8",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/sonos/tract",
+    "files": [
+      "tract-onnx-0.23.8/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "tract-onnx-opl",
+    "version": "0.23.8",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/sonos/tract",
+    "files": [
+      "tract-onnx-opl-0.23.8/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "tract-pulse",
+    "version": "0.23.8",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/sonos/tract",
+    "files": [
+      "tract-pulse-0.23.8/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "tract-pulse-opl",
+    "version": "0.23.8",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/sonos/tract",
+    "files": [
+      "tract-pulse-opl-0.23.8/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "tract-transformers",
+    "version": "0.23.8",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/sonos/tract",
+    "files": [
+      "tract-transformers-0.23.8/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "transpose",
+    "version": "0.2.3",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/ejmahler/transpose",
+    "files": [
+      "transpose-0.2.3/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "trim-in-place",
+    "version": "0.1.7",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/magiclen/trim-in-place",
+    "files": [
+      "trim-in-place-0.1.7/LICENSE"
+    ]
+  },
+  {
+    "name": "typeid",
+    "version": "1.0.3",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/dtolnay/typeid",
+    "files": [
+      "typeid-1.0.3/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "walkdir",
+    "version": "2.5.0",
+    "license": "Unlicense OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/BurntSushi/walkdir",
+    "files": [
+      "walkdir-2.5.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "xattr",
+    "version": "1.3.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/Stebalien/xattr",
+    "files": [
+      "xattr-1.3.1/LICENSE-MIT"
+    ]
+  }
+]

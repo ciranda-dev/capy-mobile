@@ -23,6 +23,7 @@ import java.util.concurrent.Executor
 object CapyAudio {
   const val RATE = 48000
   const val FRAME = 960
+  private const val FRAME_NANOS = FRAME * 1_000_000_000L / RATE
 
   private var context: Context? = null
   private val manager: AudioManager?
@@ -31,7 +32,7 @@ object CapyAudio {
   @Volatile var running = false
     private set
   private var capture = false
-  private var record: AudioRecord? = null
+  @Volatile private var record: AudioRecord? = null
   private var track: AudioTrack? = null
   private var recordThread: Thread? = null
   private var playThread: Thread? = null
@@ -44,6 +45,11 @@ object CapyAudio {
   private var notified = false
 
   private val peers = HashMap<String, CapyJitter>()
+
+  private val denoiseLock = Any()
+  private var denoiseWanted = false
+  private var denoiser: CapyDenoise? = null
+  private var denoiseSlow = false
 
   var onCaptured: (() -> Unit)? = null
   var onRoute: ((String, List<String>) -> Unit)? = null
@@ -94,6 +100,11 @@ object CapyAudio {
     try { record?.stop() } catch (_: Exception) {}
     record?.release()
     record = null
+    val old = synchronized(denoiseLock) {
+      denoiseSlow = false
+      denoiser.also { denoiser = null }
+    }
+    old?.release()
     for (effect in effects) effect.release()
     effects.clear()
     try { track?.stop() } catch (_: Exception) {}
@@ -140,9 +151,11 @@ object CapyAudio {
     if (AutomaticGainControl.isAvailable()) AutomaticGainControl.create(session)?.let { it.enabled = true; effects.add(it) }
     record = made
     made.startRecording()
+    makeDenoiser()
     val thread = Thread({
       android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO)
       val frame = ShortArray(FRAME)
+      val samples = FloatArray(FRAME)
       val bytes = ByteArray(4 + FRAME * 2)
       while (!Thread.currentThread().isInterrupted && record === made) {
         var filled = 0
@@ -155,6 +168,7 @@ object CapyAudio {
           if (running && record === made) onProblem?.invoke("mic-gone")
           break
         }
+        if (!denoise(frame, samples)) onProblem?.invoke("noise-off")
         val at = (System.currentTimeMillis() and 0xffffffffL).toInt()
         bytes[0] = (at and 0xff).toByte()
         bytes[1] = ((at shr 8) and 0xff).toByte()
@@ -179,6 +193,49 @@ object CapyAudio {
     }, "capy-mic")
     recordThread = thread
     thread.start()
+  }
+
+  @Synchronized
+  fun setNoiseSuppression(on: Boolean) {
+    val old = synchronized(denoiseLock) {
+      if (on == denoiseWanted) return
+      denoiseWanted = on
+      denoiser.also { if (!on) denoiser = null }
+    }
+    // taken out under the lock, so the microphone's thread no longer uses it
+    if (!on) old?.release()
+    if (on) makeDenoiser()
+  }
+
+  // loading the model takes hundreds of ms: on a thread of its own, never the microphone's
+  private fun makeDenoiser() {
+    val needed = synchronized(denoiseLock) { denoiseWanted && !denoiseSlow && denoiser == null }
+    if (!needed || record == null) return
+    Thread({
+      val made = CapyDenoise.create()
+      if (made == null) {
+        if (CapyDenoise.supported) onProblem?.invoke("noise-off")
+        return@Thread
+      }
+      synchronized(denoiseLock) {
+        if (denoiseWanted && record != null && denoiser == null) denoiser = made else made.release()
+      }
+    }, "capy-denoise").start()
+  }
+
+  // false once it failed or couldn't keep up, and the microphone goes on as it is
+  private fun denoise(frame: ShortArray, samples: FloatArray): Boolean {
+    synchronized(denoiseLock) {
+      val denoise = denoiser ?: return true
+      for (i in 0 until FRAME) samples[i] = frame[i] / 32768f
+      val kept = denoise.process(samples, FRAME_NANOS)
+      for (i in 0 until FRAME) frame[i] = (samples[i].coerceIn(-1f, 1f) * 32767f).toInt().toShort()
+      if (kept) return true
+      denoise.release()
+      denoiser = null
+      denoiseSlow = true
+      return false
+    }
   }
 
   private fun startTrack(attributes: AudioAttributes) {

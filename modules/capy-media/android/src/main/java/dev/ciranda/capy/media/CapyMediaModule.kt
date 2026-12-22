@@ -17,7 +17,7 @@ class CapyMediaModule : Module() {
 
     Events(
       "onAudio", "onVideoFrame", "onRoute", "onProblem", "onPlayer", "onRingEnded", "onScreenFrame",
-      "onScreen", "onProximity"
+      "onScreen", "onProximity", "onPip"
     )
 
     OnCreate {
@@ -37,10 +37,16 @@ class CapyMediaModule : Module() {
       CapyScreen.onFrame = { sendEvent("onScreenFrame", mapOf<String, Any>()) }
       CapyScreen.onState = { state, why -> sendEvent("onScreen", mapOf("state" to state, "why" to why)) }
       CapyProximity.onState = { state -> sendEvent("onProximity", mapOf("state" to state)) }
+      CapyPip.onState = { on -> sendEvent("onPip", mapOf("on" to on)) }
     }
 
     OnActivityEntersBackground { CapyProximity.paused() }
-    OnActivityEntersForeground { CapyProximity.resumed() }
+    OnActivityEntersForeground {
+      CapyProximity.resumed()
+      CapyPip.resumed(appContext.currentActivity)
+    }
+
+    OnUserLeavesActivity { CapyPip.leaving(appContext.currentActivity) }
 
     OnActivityResult { _, payload ->
       if (payload.requestCode == CapyScreen.REQUEST) CapyScreen.answered(payload.resultCode, payload.data)
@@ -59,6 +65,10 @@ class CapyMediaModule : Module() {
     Function("stopAudio") { CapyAudio.stop() }
 
     Function("setKeepAlive") { _: Boolean -> }
+
+    Function("noiseSupported") { -> CapyDenoise.supported }
+
+    Function("setNoiseSuppression") { on: Boolean -> CapyAudio.setNoiseSuppression(on) }
 
     Function("drainAudio") { -> buffer(CapyAudio.drain()) }
 
@@ -80,6 +90,10 @@ class CapyMediaModule : Module() {
     AsyncFunction("startProximity") { CapyProximity.start() }.runOnQueue(Queues.MAIN)
 
     Function("stopProximity") { CapyProximity.stopSoon() }
+
+    Function("setPip") { on: Boolean, _: String?, _: String, wide: Boolean, _: String ->
+      CapyPip.set(appContext.currentActivity, on, wide)
+    }
 
     Function("startService") { title: String, text: String, camera: Boolean ->
       appContext.reactContext?.let { CapyCallService.start(it, title, text, camera) }
@@ -193,6 +207,7 @@ class CapyMediaModule : Module() {
 
   private fun letGo() {
     CapyProximity.stopSoon()
+    CapyPip.letGo(appContext.currentActivity)
     CapyRinger.stop(null)
     CapyAudio.stop()
     CapyCamera.stop()
