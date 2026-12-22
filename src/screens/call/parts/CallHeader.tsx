@@ -7,6 +7,7 @@ import { fonts } from '../../../theme/tokens'
 import * as session from '../state/session'
 import { clock } from '../lib/clock'
 import { hasActivity } from '../state/polls'
+import * as questions from '../state/questions'
 import { messagesWaiting } from '../panel/MessagesTab'
 import { iconOfTab, labelOfTab } from '../panel/Panel'
 import * as perf from '../../../lib/perf'
@@ -16,6 +17,7 @@ import { Fit } from './Fit'
 export const Header = memo(function Header({
   roomName,
   video,
+  audioOnly,
   count,
   line,
   panelOpen,
@@ -25,6 +27,7 @@ export const Header = memo(function Header({
 }: {
   roomName: string
   video: boolean
+  audioOnly: boolean
   count: number
   line: string
   panelOpen: boolean
@@ -75,8 +78,8 @@ export const Header = memo(function Header({
       >
         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.success }} />
         <Fit
-          shown={video ? t('Video call') : t('Voice call')}
-          variants={[t('Video call'), t('Voice call')]}
+          shown={audioOnly ? t('Audio only') : video ? t('Video call') : t('Voice call')}
+          variants={[t('Video call'), t('Voice call'), t('Audio only')]}
           size={13}
           weight={600}
           color={theme.success}
@@ -138,7 +141,8 @@ export function CallClock({ size = 12.5, color = stage.sub }: { size?: number; c
 
 function PanelDot() {
   const theme = useTheme()
-  if (!messagesWaiting() && !hasActivity()) return null
+  questions.signal.use()
+  if (!messagesWaiting() && !hasActivity() && !questions.hasActivity()) return null
   return (
     <View
       style={{

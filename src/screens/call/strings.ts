@@ -1,5 +1,14 @@
 export default {
   'pt-BR': {
+    'Couldn’t turn the camera off.': 'Não foi possível desligar a câmera.',
+    'Audio only': 'Só áudio',
+    'No video goes out or comes in, for a weak connection':
+      'Nenhum vídeo sai nem chega, para uma conexão fraca',
+    'While you’re muted, hold to talk': 'Com o microfone desativado, segure para falar',
+    'Audio only is on': 'Só áudio está ligado',
+    'Turn off audio only to share your screen': 'Desligue só áudio para compartilhar a tela',
+    'Audio only is on: no video goes out or comes in. Turn it off in More to use video.':
+      'Só áudio está ligado: nenhum vídeo sai nem chega. Desligue em Mais para usar vídeo.',
     'Camera not sending': 'Câmera não está transmitindo',
     'camera not sending, others don’t see you':
       'câmera não está transmitindo, os outros não veem você',
@@ -124,12 +133,85 @@ export default {
     'Blur at lower quality': 'Desfoque com qualidade menor',
     'Your camera went off: the background effect couldn’t keep up.':
       'Sua câmera foi desligada: o efeito de fundo não conseguiu acompanhar.',
+    'Noise suppression is off for this call.': 'A redução de ruído está desligada nesta chamada.',
     'The background effect couldn’t keep up on this phone. Nothing went out without it. Turn the camera on to go on without it.':
       'O efeito de fundo não conseguiu acompanhar neste celular. Nada foi enviado sem ele. Ative a câmera para continuar sem o efeito.',
     'The background effect couldn’t keep up on this phone. Nothing went out without it.':
-      'O efeito de fundo não conseguiu acompanhar neste celular. Nada foi enviado sem ele.'
+      'O efeito de fundo não conseguiu acompanhar neste celular. Nada foi enviado sem ele.',
+    'Upvote the ones you want answered': 'Vote nas que você quer ver respondidas',
+    'No questions yet.': 'Nenhuma pergunta ainda.',
+    ANSWERED: 'RESPONDIDAS',
+    HIDDEN: 'OCULTAS',
+    'Mark answered': 'Marcar como respondida',
+    'Mark as not answered': 'Marcar como não respondida',
+    'Pin to the top': 'Fixar no topo',
+    'Show to the room': 'Mostrar para a sala',
+    'Hide from the room': 'Ocultar da sala',
+    Withdraw: 'Retirar',
+    Anonymous: 'Anônimo',
+    '1 vote': '1 voto',
+    '{count} votes': '{count} votos',
+    'Take back your upvote · {votes}': 'Retirar seu voto · {votes}',
+    'Upvote · {votes}': 'Votar · {votes}',
+    'Answered at {time}, open the transcript there':
+      'Respondida em {time}, abrir a transcrição nesse ponto',
+    'answered at {time}': 'respondida em {time}',
+    'answered|question': 'respondida',
+    'open|question': 'aberta',
+    'Pinned|question': 'Fixada',
+    'Hidden from the room': 'Oculta da sala',
+    'Hidden: only you and the hosts see it': 'Oculta: só você e os anfitriões a veem',
+    'Question options': 'Opções da pergunta',
+    'Ask a question': 'Faça uma pergunta',
+    'Ask anonymously': 'Perguntar anonimamente',
+    'Your name isn’t shown or saved. A host’s app passes it on.':
+      'Seu nome não aparece nem fica salvo. O app de um anfitrião repassa a pergunta.',
+    'Question answered': 'Pergunta respondida',
+    'asked by {name}': 'feita por {name}',
+    'asked anonymously': 'feita anonimamente',
+    'Anonymous questions need a host or a moderator in the call':
+      'Perguntas anônimas precisam de um anfitrião ou moderador na chamada',
+    'Ask anonymously during the call': 'Pergunte anonimamente durante a chamada',
+    'A question is 1 to 300 characters': 'Uma pergunta tem de 1 a 300 caracteres',
+    'Only the host or a moderator can do that': 'Só o anfitrião ou um moderador pode fazer isso',
+    'That question isn’t here': 'Essa pergunta não está aqui',
+    'Passing it to a host’s app…': 'Passando para o app de um anfitrião…',
+    'Nobody in the call took the question yet. It may still show up':
+      'Ninguém na chamada recebeu a pergunta ainda. Ela ainda pode aparecer',
+    'This call has all the questions it can keep':
+      'Esta chamada já tem todas as perguntas que pode guardar',
+    'You asked all the questions one person can in this call':
+      'Você já fez todas as perguntas que uma pessoa pode fazer nesta chamada',
+    'Withdraw your question?': 'Retirar sua pergunta?',
+    'The room stops seeing it. You can’t bring it back.':
+      'A sala deixa de vê-la. Não dá para trazê-la de volta.',
+    'What you missed': 'O que você perdeu',
+    'You weren’t in this call. Get a short summary written on this phone.':
+      'Você não estava nesta chamada. Receba um resumo curto escrito neste celular.',
+    'Draft a follow-up': 'Rascunhar o follow-up',
+    'Follow-up': 'Follow-up',
+    'Edit it, then send it to {room}.': 'Edite e depois envie para {room}.',
+    'Follow-up message': 'Mensagem de follow-up',
+    'Reading the call…': 'Lendo a chamada…',
+    'Download a model in Settings → Notes & AI to get a draft.':
+      'Baixe um modelo em Ajustes → Notas e IA para receber um rascunho.',
+    'The draft is empty': 'O rascunho está vazio',
+    'The summary is empty': 'O resumo está vazio',
+    '{name}’s computer is telling apart the voices of the people with them':
+      'O computador de {name} está distinguindo as vozes das pessoas no mesmo lugar',
+    'The computers of {names} are telling apart the voices of the people with them':
+      'Os computadores de {names} estão distinguindo as vozes das pessoas no mesmo lugar'
   } as Record<string, string | string[]>,
   es: {
+    'Couldn’t turn the camera off.': 'No se pudo apagar la cámara.',
+    'Audio only': 'Solo audio',
+    'No video goes out or comes in, for a weak connection':
+      'No sale ni llega video, para una conexión débil',
+    'While you’re muted, hold to talk': 'Con el micrófono silenciado, mantén pulsado para hablar',
+    'Audio only is on': 'Solo audio está activado',
+    'Turn off audio only to share your screen': 'Desactiva solo audio para compartir la pantalla',
+    'Audio only is on: no video goes out or comes in. Turn it off in More to use video.':
+      'Solo audio está activado: no sale ni llega video. Desactívalo en Más para usar video.',
     'Camera not sending': 'La cámara no está enviando',
     'camera not sending, others don’t see you': 'la cámara no está enviando, los demás no te ven',
     'camera restarting': 'cámara reiniciando',
@@ -254,12 +336,86 @@ export default {
     'Blur at lower quality': 'Desenfoque con menor calidad',
     'Your camera went off: the background effect couldn’t keep up.':
       'Tu cámara se apagó: el efecto de fondo no pudo seguir el ritmo.',
+    'Noise suppression is off for this call.':
+      'La supresión de ruido está apagada en esta llamada.',
     'The background effect couldn’t keep up on this phone. Nothing went out without it. Turn the camera on to go on without it.':
       'El efecto de fondo no pudo seguir el ritmo en este teléfono. No se envió nada sin él. Activa la cámara para continuar sin el efecto.',
     'The background effect couldn’t keep up on this phone. Nothing went out without it.':
-      'El efecto de fondo no pudo seguir el ritmo en este teléfono. No se envió nada sin él.'
+      'El efecto de fondo no pudo seguir el ritmo en este teléfono. No se envió nada sin él.',
+    'Upvote the ones you want answered': 'Vota las que quieres que se respondan',
+    'No questions yet.': 'Aún no hay preguntas.',
+    ANSWERED: 'RESPONDIDAS',
+    HIDDEN: 'OCULTAS',
+    'Mark answered': 'Marcar como respondida',
+    'Mark as not answered': 'Marcar como no respondida',
+    'Pin to the top': 'Fijar arriba',
+    'Show to the room': 'Mostrar a la sala',
+    'Hide from the room': 'Ocultar a la sala',
+    Withdraw: 'Retirar',
+    Anonymous: 'Anónimo',
+    '1 vote': '1 voto',
+    '{count} votes': '{count} votos',
+    'Take back your upvote · {votes}': 'Retirar tu voto · {votes}',
+    'Upvote · {votes}': 'Votar · {votes}',
+    'Answered at {time}, open the transcript there':
+      'Respondida en {time}, abrir la transcripción en ese momento',
+    'answered at {time}': 'respondida en {time}',
+    'answered|question': 'respondida',
+    'open|question': 'abierta',
+    'Pinned|question': 'Fijada',
+    'Hidden from the room': 'Oculta para la sala',
+    'Hidden: only you and the hosts see it': 'Oculta: solo tú y los anfitriones la ven',
+    'Question options': 'Opciones de la pregunta',
+    'Ask a question': 'Haz una pregunta',
+    'Ask anonymously': 'Preguntar de forma anónima',
+    'Your name isn’t shown or saved. A host’s app passes it on.':
+      'Tu nombre no se muestra ni se guarda. La app de un anfitrión pasa la pregunta.',
+    'Question answered': 'Pregunta respondida',
+    'asked by {name}': 'hecha por {name}',
+    'asked anonymously': 'hecha de forma anónima',
+    'Anonymous questions need a host or a moderator in the call':
+      'Las preguntas anónimas necesitan un anfitrión o un moderador en la llamada',
+    'Ask anonymously during the call': 'Pregunta de forma anónima durante la llamada',
+    'A question is 1 to 300 characters': 'Una pregunta tiene de 1 a 300 caracteres',
+    'Only the host or a moderator can do that': 'Solo el anfitrión o un moderador puede hacerlo',
+    'That question isn’t here': 'Esa pregunta no está aquí',
+    'Passing it to a host’s app…': 'Pasándola a la app de un anfitrión…',
+    'Nobody in the call took the question yet. It may still show up':
+      'Nadie en la llamada recibió la pregunta todavía. Aún puede aparecer',
+    'This call has all the questions it can keep':
+      'Esta llamada ya tiene todas las preguntas que puede guardar',
+    'You asked all the questions one person can in this call':
+      'Ya hiciste todas las preguntas que una persona puede hacer en esta llamada',
+    'Withdraw your question?': '¿Retirar tu pregunta?',
+    'The room stops seeing it. You can’t bring it back.':
+      'La sala deja de verla. No puedes recuperarla.',
+    'What you missed': 'Lo que te perdiste',
+    'You weren’t in this call. Get a short summary written on this phone.':
+      'No estuviste en esta llamada. Recibe un resumen breve escrito en este teléfono.',
+    'Draft a follow-up': 'Redactar el seguimiento',
+    'Follow-up': 'Seguimiento',
+    'Edit it, then send it to {room}.': 'Edítalo y luego envíalo a {room}.',
+    'Follow-up message': 'Mensaje de seguimiento',
+    'Reading the call…': 'Leyendo la llamada…',
+    'Download a model in Settings → Notes & AI to get a draft.':
+      'Descarga un modelo en Configuración → Notas e IA para tener un borrador.',
+    'The draft is empty': 'El borrador está vacío',
+    'The summary is empty': 'El resumen está vacío',
+    '{name}’s computer is telling apart the voices of the people with them':
+      'El computador de {name} está distinguiendo las voces de las personas en el mismo lugar',
+    'The computers of {names} are telling apart the voices of the people with them':
+      'Los computadores de {names} están distinguiendo las voces de las personas en el mismo lugar'
   } as Record<string, string | string[]>,
   ar: {
+    'Couldn’t turn the camera off.': 'تعذّر إيقاف الكاميرا.',
+    'Audio only': 'الصوت فقط',
+    'No video goes out or comes in, for a weak connection':
+      'لا يخرج أي فيديو ولا يصل، للاتصال الضعيف',
+    'While you’re muted, hold to talk': 'وأنت مكتوم، اضغط مطولًا لتتحدث',
+    'Audio only is on': 'وضع الصوت فقط مُفعّل',
+    'Turn off audio only to share your screen': 'أوقف وضع الصوت فقط لمشاركة شاشتك',
+    'Audio only is on: no video goes out or comes in. Turn it off in More to use video.':
+      'وضع الصوت فقط مُفعّل: لا يخرج أي فيديو ولا يصل. أوقفه من «المزيد» لاستخدام الفيديو.',
     'Camera not sending': 'الكاميرا لا تُرسل',
     'camera not sending, others don’t see you': 'الكاميرا لا تُرسل، الآخرون لا يرونك',
     'camera restarting': 'الكاميرا تُعاد تشغيلها',
@@ -408,9 +564,80 @@ export default {
     'Blur at lower quality': 'تمويه بجودة أقل',
     'Your camera went off: the background effect couldn’t keep up.':
       'أُوقفت كاميرتك: لم يتمكّن تأثير الخلفية من المواكبة.',
+    'Noise suppression is off for this call.': 'كتم الضوضاء متوقف في هذه المكالمة.',
     'The background effect couldn’t keep up on this phone. Nothing went out without it. Turn the camera on to go on without it.':
       'لم يتمكّن تأثير الخلفية من المواكبة على هذا الهاتف. لم يُرسَل شيء من دونه. شغّل الكاميرا لتتابع من دونه.',
     'The background effect couldn’t keep up on this phone. Nothing went out without it.':
-      'لم يتمكّن تأثير الخلفية من المواكبة على هذا الهاتف. لم يُرسَل شيء من دونه.'
+      'لم يتمكّن تأثير الخلفية من المواكبة على هذا الهاتف. لم يُرسَل شيء من دونه.',
+    'Upvote the ones you want answered': 'صوّت للأسئلة التي تريد إجابتها',
+    'No questions yet.': 'لا أسئلة بعد.',
+    ANSWERED: 'تمت الإجابة عنها',
+    HIDDEN: 'مخفية',
+    'Mark answered': 'تحديد كسؤال تمت الإجابة عنه',
+    'Mark as not answered': 'تحديد كسؤال لم تتم الإجابة عنه',
+    'Pin to the top': 'تثبيت في الأعلى',
+    'Show to the room': 'إظهار للغرفة',
+    'Hide from the room': 'إخفاء عن الغرفة',
+    Withdraw: 'سحب السؤال',
+    Anonymous: 'مجهول',
+    '1 vote': 'صوت واحد',
+    '{count} votes': [
+      'لا أصوات',
+      'صوت واحد',
+      'صوتان',
+      '{count} أصوات',
+      '{count} صوتًا',
+      '{count} صوت'
+    ],
+    'Take back your upvote · {votes}': 'سحب صوتك · {votes}',
+    'Upvote · {votes}': 'صوّت · {votes}',
+    'Answered at {time}, open the transcript there':
+      'أُجيب عنه عند {time}، افتح النص المفرَّغ عند هذه اللحظة',
+    'answered at {time}': 'أُجيب عنه عند {time}',
+    'answered|question': 'أُجيب عنه',
+    'open|question': 'مفتوح',
+    'Pinned|question': 'مثبّت',
+    'Hidden from the room': 'مخفي عن الغرفة',
+    'Hidden: only you and the hosts see it': 'مخفي: لا يراه سواك والمضيفون',
+    'Question options': 'خيارات السؤال',
+    'Ask a question': 'اطرح سؤالًا',
+    'Ask anonymously': 'اسأل دون ذكر اسمك',
+    'Your name isn’t shown or saved. A host’s app passes it on.':
+      'لا يظهر اسمك ولا يُحفظ. ينقل تطبيق أحد المضيفين سؤالك.',
+    'Question answered': 'سؤال أُجيب عنه',
+    'asked by {name}': 'طرحه {name}',
+    'asked anonymously': 'طُرح دون اسم',
+    'Anonymous questions need a host or a moderator in the call':
+      'تحتاج الأسئلة المجهولة إلى مضيف أو مشرف في المكالمة',
+    'Ask anonymously during the call': 'اسأل دون ذكر اسمك أثناء المكالمة',
+    'A question is 1 to 300 characters': 'السؤال من 1 إلى 300 حرف',
+    'Only the host or a moderator can do that': 'لا يستطيع ذلك إلا المضيف أو مشرف',
+    'That question isn’t here': 'هذا السؤال غير موجود هنا',
+    'Passing it to a host’s app…': 'يُمرَّر إلى تطبيق أحد المضيفين…',
+    'Nobody in the call took the question yet. It may still show up':
+      'لم يستلم أحد في المكالمة السؤال بعد. قد يظهر لاحقًا',
+    'This call has all the questions it can keep':
+      'وصلت هذه المكالمة إلى أقصى عدد من الأسئلة يمكنها حفظه',
+    'You asked all the questions one person can in this call':
+      'طرحتَ كل الأسئلة التي يمكن لشخص واحد طرحها في هذه المكالمة',
+    'Withdraw your question?': 'هل تريد سحب سؤالك؟',
+    'The room stops seeing it. You can’t bring it back.':
+      'لن تراه الغرفة بعد الآن. لا يمكنك إعادته.',
+    'What you missed': 'ما فاتك',
+    'You weren’t in this call. Get a short summary written on this phone.':
+      'لم تكن في هذه المكالمة. احصل على ملخص قصير يُكتب على هذا الهاتف.',
+    'Draft a follow-up': 'صياغة رسالة متابعة',
+    'Follow-up': 'المتابعة',
+    'Edit it, then send it to {room}.': 'عدّلها ثم أرسلها إلى {room}.',
+    'Follow-up message': 'رسالة المتابعة',
+    'Reading the call…': 'جارٍ قراءة المكالمة…',
+    'Download a model in Settings → Notes & AI to get a draft.':
+      'نزّل نموذجًا من الإعدادات ← الملاحظات والذكاء الاصطناعي لتحصل على مسودة.',
+    'The draft is empty': 'المسودة فارغة',
+    'The summary is empty': 'الملخص فارغ',
+    '{name}’s computer is telling apart the voices of the people with them':
+      'يميّز كمبيوتر {name} بين أصوات الأشخاص الموجودين معه',
+    'The computers of {names} are telling apart the voices of the people with them':
+      'تميّز أجهزة كمبيوتر {names} بين أصوات الأشخاص الموجودين معها'
   } as Record<string, string | string[]>
 }

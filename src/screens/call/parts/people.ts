@@ -17,12 +17,14 @@ export type Person = Who &
 export function callPeople(roomId: string | null): Person[] {
   if (!roomId) return []
   const list = peopleIn(roomId)
+  const unseen = mediaState.audioOnly ? { video: false, screen: false } : {}
   const others = list
     .filter((person) => !person.me)
     .sort((a, b) => a.at - b.at)
     .map((person) => ({
       ...who(roomId, person.key),
       ...person,
+      ...unseen,
       me: false,
       muted: false,
       place: null,
@@ -44,7 +46,11 @@ export function callPeople(roomId: string | null): Person[] {
         group: null,
         at: Date.now(),
         handAt: null,
-        screen: false
+        screen: false,
+        huddle: false,
+        recording: false,
+        studio: false,
+        voices: false
       }),
       me: true,
       speaking: mediaState.talking,
@@ -69,9 +75,14 @@ export function callPeople(roomId: string | null): Person[] {
         at: device.since,
         handAt: null,
         me: false,
+        huddle: false,
+        recording: false,
+        studio: false,
+        voices: false,
         speaking: device.speaking,
         video: device.video,
         screen: device.screen,
+        ...unseen,
         muted: false,
         place: null,
         tile: device.tile,
@@ -86,6 +97,16 @@ export function callPeople(roomId: string | null): Person[] {
     person.place = i + 1
   })
   return out
+}
+
+export function shownOf(people: Person[], pinned: string | null) {
+  return (
+    people.find((person) => person.tile === pinned && !person.me) ||
+    people.find((person) => !person.me && !person.device && person.speaking) ||
+    people.find((person) => !person.me && !person.device) ||
+    people.find((person) => person.device) ||
+    people.find((person) => person.me)
+  )
 }
 
 export function handsOf(people: Person[]) {

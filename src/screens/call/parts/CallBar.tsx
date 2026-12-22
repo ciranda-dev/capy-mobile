@@ -1,14 +1,18 @@
 import { memo } from 'react'
 import { View, useWindowDimensions } from 'react-native'
+import * as Haptics from 'expo-haptics'
 import { t } from '../../../i18n'
 import * as perf from '../../../lib/perf'
 import { CallButton } from './CallButton'
 
 export const Bar = memo(function Bar({
   muted,
+  holding,
   camera,
+  audioOnly,
   hand,
   onMic,
+  onTalk,
   onCamera,
   onFlip,
   onRoute,
@@ -17,9 +21,12 @@ export const Bar = memo(function Bar({
   onLeave
 }: {
   muted: boolean
+  holding: boolean
   camera: boolean
+  audioOnly: boolean
   hand: boolean
   onMic: () => void
+  onTalk: (down: boolean) => void
   onCamera: () => void
   onFlip: () => void
   onRoute: () => void
@@ -44,17 +51,26 @@ export const Bar = memo(function Bar({
       <CallButton
         size={size}
         icon={muted ? 'mic-off' : 'mic'}
-        kind={muted ? 'off' : undefined}
+        kind={holding ? 'on' : muted ? 'off' : undefined}
         label={muted ? t('Unmute') : t('Mute')}
+        hint={muted ? t('While you’re muted, hold to talk') : undefined}
         onPress={onMic}
+        onLongPress={() => {
+          // a long press cancels the tap, so an unmuted one still mutes
+          if (!muted) return onMic()
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {})
+          onTalk(true)
+        }}
+        onPressOut={() => onTalk(false)}
       />
       <CallButton
         size={size}
         icon={camera ? 'video' : 'video-off'}
         kind={camera ? undefined : 'off'}
         label={camera ? t('Turn off camera') : t('Turn on camera')}
+        hint={audioOnly ? t('Audio only is on') : undefined}
         onPress={onCamera}
-        caret={camera ? 'flip' : undefined}
+        caret={camera && !audioOnly ? 'flip' : undefined}
         onCaret={onFlip}
         caretLabel={t('Switch camera')}
       />
