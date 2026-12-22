@@ -147,6 +147,10 @@ export const ICONS: Record<string, { viewBox: string; body: string }> = {
   shrink: { viewBox: '0 0 24 24', body: '<path d="M20 10h-6V4M4 14h6v6M14 10l6-6M10 14l-6 6"/>' },
   minimize: { viewBox: '0 0 24 24', body: '<path d="M5 19h14"/>' },
   upload: { viewBox: '0 0 24 24', body: '<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>' },
+  laser: {
+    viewBox: '0 0 24 24',
+    body: '<circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2"/>'
+  },
   pencil: {
     viewBox: '0 0 24 24',
     body: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'

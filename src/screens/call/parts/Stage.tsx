@@ -6,7 +6,8 @@ import {
   Pressable,
   ScrollView,
   View,
-  type ViewInstance
+  type ViewInstance,
+  type ViewStyle
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../../../theme/theme'
@@ -21,6 +22,9 @@ import { type Person } from './people'
 import { CornerButton, ZoomBox } from './ZoomBox'
 import { CanvasView } from './CanvasView'
 import { screenKeyOf, type Share } from '../state/shares'
+import { mediaState } from '../state/callMedia'
+import { InkLayer, InkTools, type Tool } from './ScreenInk'
+import { useRoom } from '../../../store/rooms'
 import * as perf from '../../../lib/perf'
 
 export type Frames = Map<string, { x: number; y: number; width: number; height: number }>
@@ -260,18 +264,65 @@ function SharedTile({
     )
   }
   return (
+    <ScreenTile key={guest.share.key} roomId={roomId} guest={guest} corner={corner} frame={frame} />
+  )
+}
+
+function ScreenTile({
+  roomId,
+  guest,
+  corner,
+  frame
+}: {
+  roomId: string
+  guest: { kind: 'screen'; share: Share; person: Person | null }
+  corner: ReactNode
+  frame: ViewStyle
+}) {
+  const [tool, setTool] = useState<Tool>(null)
+  const [pinned, setPinned] = useState(false)
+  // a secure room carries no ink: its workers drop every line
+  const room = useRoom(roomId)
+  const secure = !room || !!room.secure
+  const picture = guest.person && !secure ? mediaState.videos.get(guest.person.key)?.screen : null
+  const screen = guest.share.by
+  return (
     <View style={frame}>
       <ZoomBox label={guest.share.label} corner={corner}>
-        {guest.person ? (
-          <media.VideoView
-            peer={guest.person.key}
-            track='screen'
-            fit='contain'
-            style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 }}
-          />
-        ) : null}
+        {(zoom) => (
+          <>
+            {guest.person ? (
+              <media.VideoView
+                peer={guest.person.key}
+                track='screen'
+                fit='contain'
+                style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 }}
+              />
+            ) : null}
+            {picture ? (
+              <InkLayer
+                roomId={roomId}
+                screen={screen}
+                picture={picture}
+                scale={zoom.scale}
+                tool={tool}
+                pinned={pinned}
+              />
+            ) : null}
+          </>
+        )}
       </ZoomBox>
       <NamePill icon='monitor' text={guest.share.label} />
+      {picture ? (
+        <InkTools
+          roomId={roomId}
+          screen={screen}
+          tool={tool}
+          pinned={pinned}
+          onTool={setTool}
+          onPinned={setPinned}
+        />
+      ) : null}
     </View>
   )
 }

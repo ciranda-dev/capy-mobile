@@ -20,7 +20,7 @@ export function ZoomBox({
   corner,
   before
 }: {
-  children: ReactNode
+  children: ReactNode | ((zoom: Zoom) => ReactNode)
   label: string
   style?: ViewStyle
   corner?: ReactNode
@@ -133,7 +133,7 @@ export function ZoomBox({
           transform: [{ translateX: zoom.x }, { translateY: zoom.y }, { scale: zoom.scale }]
         }}
       >
-        {children}
+        {typeof children === 'function' ? children(zoom) : children}
       </View>
       <View
         pointerEvents='box-none'
