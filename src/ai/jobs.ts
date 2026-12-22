@@ -164,6 +164,22 @@ export function askMeetings(
   return { promise, cancel: () => cancel(id) }
 }
 
+export function writeMissed(facts: unknown) {
+  return job<{ summary: string; model: string }>('missed', 'llm', {
+    t: 'missed',
+    facts,
+    language: settings.get('speechLanguage')
+  })
+}
+
+export function draftFollowUp(facts: unknown) {
+  return job<{ text: string; model: string }>('follow-up', 'llm', {
+    t: 'follow-up',
+    facts,
+    language: settings.get('speechLanguage')
+  })
+}
+
 export function prepareSummary(facts: unknown) {
   return job<{ summary: string; model: string }>('prepare', 'llm', {
     t: 'prepare',
