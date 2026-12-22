@@ -7,6 +7,7 @@ export type Me = {
   name: string | null
   look: number
   status: string
+  clears?: number
   photo: string | null
   words: boolean
 }
