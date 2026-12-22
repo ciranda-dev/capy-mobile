@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { Button, ButtonRow, Cell, Group, GroupHeader } from '../../ui'
 import { useTheme } from '../../theme/theme'
-import { capital, t } from '../../i18n'
-import { askLock, snapshot as lockSnapshot } from '../../lock/state'
-import { gateWhy } from '../../lock/words'
+import { t } from '../../i18n'
+import { askWordsGate } from '../../lock/gate'
 import { native, NO_WATCH, type WatchStatus } from '../../watch/native'
 import {
+  acceptAfter,
   answerWatchLink,
   askWatchLink,
   cancelWatchLink,
@@ -14,6 +14,8 @@ import {
   startWatchLink,
   useWatchLink
 } from '../../watch/link'
+import { useMe } from '../../store/me'
+import { useDevices } from './deviceList'
 import { Note, Page } from './parts/Page'
 
 function useWatchStatus() {
@@ -46,8 +48,12 @@ function failureOf(state: string, failed: string) {
 export default function Watch() {
   const theme = useTheme()
   const status = useWatchStatus()
+  const { me } = useMe()
+  const devices = useDevices()
+  const keeper = (devices || []).find((device) => device.words && !device.me) || null
   const { state, failed, sent } = useWatchLink()
   const [busy, setBusy] = useState(false)
+  const [lockFailed, setLockFailed] = useState(false)
   const phase = failed ? 'failed' : phaseOf(state.state)
 
   useEffect(() => {
@@ -58,8 +64,7 @@ export default function Watch() {
     if (busy) return
     setBusy(true)
     try {
-      const ok = await askLock(gateWhy(lockSnapshot().bio, 'add'), capital(t('add a device')))
-      if (ok) await startWatchLink()
+      await startWatchLink()
     } finally {
       setBusy(false)
     }
@@ -68,9 +73,13 @@ export default function Watch() {
   async function accept() {
     if (busy) return
     setBusy(true)
+    setLockFailed(false)
     try {
-      const ok = await askLock(gateWhy(lockSnapshot().bio, 'accept'), capital(t('add a device')))
-      if (ok) answerWatchLink(true)
+      await acceptAfter(() =>
+        askWordsGate('accept', 'add a device', { title: t('Link this Apple Watch?') })
+      )
+    } catch {
+      setLockFailed(true)
     } finally {
       setBusy(false)
     }
@@ -79,6 +88,20 @@ export default function Watch() {
   let body = null
   if (!status.supported || !status.paired) {
     body = <Note>{t('Pair an Apple Watch with this iPhone in the Watch app first.')}</Note>
+  } else if (me && !me.words) {
+    body =
+      devices === null ? null : (
+        <Note>
+          {keeper
+            ? t(
+                'A watch is added from a device that keeps your 24 words. Send the words to this iPhone from {name} (Settings → Recovery words → Send to another device), or add the watch there with the code the watch shows.',
+                { name: keeper.name || t('Unnamed device') }
+              )
+            : t(
+                'A watch is added from a device that keeps your 24 words. None of your devices keeps them now: they’re only on your paper.'
+              )}
+        </Note>
+      )
   } else if (!status.installed) {
     body = (
       <Note>
@@ -113,6 +136,9 @@ export default function Watch() {
         <Note>
           {t('Add it only if it is your own watch: it reads and writes in your rooms as you.')}
         </Note>
+        {lockFailed ? (
+          <Note color={theme.danger}>{t('Couldn’t ask the lock. Try again.')}</Note>
+        ) : null}
         <ButtonRow>
           <Button
             kind='quiet'
