@@ -1,5 +1,6 @@
 declare module 'b4a' {
   export function toString(data: Uint8Array, encoding?: string): string
+  export function from(data: string, encoding?: string): Uint8Array
 }
 
 declare module 'framed-stream' {
@@ -7,6 +8,7 @@ declare module 'framed-stream' {
     constructor(stream: unknown)
     on(event: 'data', listener: (data: Uint8Array) => void): this
     on(event: 'error', listener: (err: Error) => void): this
+    on(event: 'close', listener: () => void): this
     write(data: string): void
     destroy(): void
   }
@@ -37,4 +39,5 @@ declare module 'capy-worker/lib/limits' {
   export function lengthOf(text: string, count?: 'units' | 'points'): number
   export function measure(text: string, limit: Limit): { left: number; over: number }
   export function fits(text: string, limit: Limit): boolean
+  export function cleanName(name: unknown): string
 }

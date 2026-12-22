@@ -1,14 +1,16 @@
 import { useCallback, useState } from 'react'
-import { Pressable, View } from 'react-native'
+import { Platform, Pressable, View } from 'react-native'
 import { useFocusEffect } from '@react-navigation/native'
 import { Button, Chip, Icon, Input, Strip, T } from '../../../ui'
 import { useTheme } from '../../../theme/theme'
 import { t } from '../../../i18n'
 import { useDevPress } from '../../../dev/press'
 import * as bus from '../../../worker/bus'
+import { multicast } from '../../../worker/multicast'
 import { toast } from '../../call/state/toast'
 import { restart } from '../update'
 import {
+  asksNearby,
   asksPrivate,
   bootstrapOf,
   keepListed,
@@ -23,10 +25,11 @@ import {
   type Reach,
   type Refusal
 } from '../bootstrapRules'
+import { nearbyStripOf, type Nearby } from '../networkState'
 import { Card } from './Page'
 import { ConfirmSheet } from './ConfirmSheet'
 
-export function AdvancedNetwork() {
+export function AdvancedNetwork({ nearby }: { nearby: Nearby | null }) {
   const theme = useTheme()
   const [bootstrap, setBootstrap] = useState<Bootstrap | null>(null)
   const [reaches, setReaches] = useState<Record<string, Reach>>({})
@@ -36,9 +39,13 @@ export function AdvancedNetwork() {
   const [asked, setAsked] = useState('')
   const [removing, setRemoving] = useState(false)
   const [askPrivate, setAskPrivate] = useState<'mode' | 'line' | null>(null)
+  const [askNearby, setAskNearby] = useState<'mode' | 'line' | null>(null)
   const [busy, setBusy] = useState(false)
   const [restarting, setRestarting] = useState(false)
-  const section = sectionOf(bootstrap)
+  const section = sectionOf(bootstrap, multicast)
+  // a restart waiting speaks for the network instead, as on the desktop
+  const strip =
+    section.mode !== 'nearby' && section.restart ? null : nearbyStripOf(nearby, Platform.OS)
 
   function take(message: bus.Message) {
     const next = bootstrapOf(message)
@@ -58,6 +65,11 @@ export function AdvancedNetwork() {
   async function add(confirmed = false) {
     if (adding || !sendable(text)) return
     if (!confirmed && asksPrivate(text, section.mode)) return setAskPrivate('line')
+    // without multicast the local network can't work here, so a line never saves it
+    if (asksNearby(text, section.mode)) {
+      if (!multicast) return setRefused('no-multicast')
+      if (!confirmed) return setAskNearby('line')
+    }
     setAdding(true)
     try {
       take(await bus.request({ type: 'add-bootstrap', text: text.trim() }, 'bootstrap'))
@@ -69,6 +81,7 @@ export function AdvancedNetwork() {
     } finally {
       setAdding(false)
       setAskPrivate(null)
+      setAskNearby(null)
     }
   }
 
@@ -92,14 +105,17 @@ export function AdvancedNetwork() {
       toast(done)
     } catch (err) {
       toast(
-        refusalOf(err) === 'no-nodes'
-          ? t('Add a node to choose a mode.')
-          : t('Couldn’t do that. Try again.')
+        refusalOf(err) !== 'no-nodes'
+          ? t('Couldn’t do that. Try again.')
+          : section.modesOn
+            ? t('Add a node to use the private DHT only.')
+            : t('Add a node to choose a mode.')
       )
     } finally {
       setBusy(false)
       setRemoving(false)
       setAskPrivate(null)
+      setAskNearby(null)
     }
   }
 
@@ -110,7 +126,13 @@ export function AdvancedNetwork() {
   async function pick(mode: Mode) {
     if (busy || mode === section.mode) return
     if (mode === 'private') return setAskPrivate('mode')
+    if (mode === 'nearby') return setAskNearby('mode')
     await change({ type: 'set-bootstrap-mode', mode }, t('Saved'))
+  }
+
+  function useNearby() {
+    if (askNearby === 'line') add(true)
+    else change({ type: 'set-bootstrap-mode', mode: 'nearby' }, t('Saved'))
   }
 
   function usePrivate() {
@@ -135,9 +157,11 @@ export function AdvancedNetwork() {
       ? t('That isn’t an address. Use host:port, such as 203.0.113.10:49742.')
       : refused === 'too-many-nodes'
         ? t('Capy takes up to {count} nodes. Remove one to add another.', { count: MAX_NODES })
-        : refused
-          ? t('Couldn’t do that. Try again.')
-          : t('A node is given as host:port, such as 203.0.113.10:49742.')
+        : refused === 'no-multicast'
+          ? t('This phone can’t use the local network only.')
+          : refused
+            ? t('Couldn’t do that. Try again.')
+            : t('A node is given as host:port, such as 203.0.113.10:49742.')
 
   return (
     <Card style={{ marginTop: 12, gap: 14 }}>
@@ -202,7 +226,9 @@ export function AdvancedNetwork() {
 
       {section.empty ? (
         <T size={13} muted>
-          {t('No nodes added. Capy uses the public network.')}
+          {section.mode === 'nearby'
+            ? t('No nodes added. Capy finds people on the local network.')
+            : t('No nodes added. Capy uses the public network.')}
         </T>
       ) : (
         <View>
@@ -237,16 +263,42 @@ export function AdvancedNetwork() {
           line={t(
             'Isolated. Capy asks only your nodes, so you reach only people on the same private network.'
           )}
-          on={section.modesOn && section.mode === 'private'}
-          disabled={!section.modesOn || busy}
+          on={section.privateOn && section.mode === 'private'}
+          disabled={!section.privateOn || busy}
           onPress={() => pick('private')}
         />
+        {section.nearbyOn ? (
+          <ModeOption
+            title={t('Local network only')}
+            line={t('No internet needed. Capy finds the devices on this Wi-Fi or cable network.')}
+            on={section.mode === 'nearby'}
+            disabled={busy}
+            onPress={() => pick('nearby')}
+          />
+        ) : null}
       </View>
-      {section.modesOn ? null : (
+      {section.privateOn ? null : (
         <T size={13} muted>
-          {t('Add a node to choose a mode.')}
+          {section.modesOn
+            ? t('Add a node to use the private DHT only.')
+            : t('Add a node to choose a mode.')}
         </T>
       )}
+
+      {strip ? (
+        <Strip
+          kind={strip.alert ? undefined : 'accent'}
+          icon={strip.alert ? 'alert' : 'wifi'}
+          style={{ marginHorizontal: 0, marginBottom: 0 }}
+        >
+          <T size={13.5} weight={700} color={strip.alert ? undefined : theme.accent}>
+            {strip.title}
+          </T>
+          <T size={13} muted>
+            {strip.line}
+          </T>
+        </Strip>
+      ) : null}
 
       {section.restart ? (
         <Strip kind='accent' icon='info' style={{ marginHorizontal: 0, marginBottom: 0 }}>
@@ -280,9 +332,13 @@ export function AdvancedNetwork() {
         confirmLabel={t('Remove node')}
         danger
         busy={busy}
-        foot={t(
-          'Capy stops asking this node. With no node left, Capy uses the public network again.'
-        )}
+        foot={
+          section.mode === 'nearby'
+            ? t('Capy stops asking this node.')
+            : t(
+                'Capy stops asking this node. With no node left, Capy uses the public network again.'
+              )
+        }
         onConfirm={remove}
         onClose={() => setRemoving(false)}
       >
@@ -320,6 +376,29 @@ export function AdvancedNetwork() {
           </T>
           <T size={13} color={theme.warning}>
             {t('Capy finds nobody new until one answers. Connections that are already open stay.')}
+          </T>
+        </Strip>
+      </ConfirmSheet>
+
+      <ConfirmSheet
+        visible={askNearby !== null}
+        title={t('Use the local network only?')}
+        body={[
+          t(
+            'Capy stops using the internet to find people. It finds the devices on this network, so you reach only people on the same Wi-Fi or cable network.'
+          )
+        ]}
+        confirmLabel={t('Use local network only')}
+        busy={busy || adding}
+        onConfirm={useNearby}
+        onClose={() => setAskNearby(null)}
+      >
+        <Strip kind='warn' icon='alert' style={{ marginHorizontal: 0, marginBottom: 0 }}>
+          <T size={13.5} weight={700} color={theme.warning}>
+            {t('Some things need the internet')}
+          </T>
+          <T size={13} color={theme.warning}>
+            {t('Pushes to phones and Capy’s updates wait until you go back to the public network.')}
           </T>
         </Strip>
       </ConfirmSheet>

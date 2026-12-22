@@ -40,6 +40,25 @@ function causeOf(nearby: Nearby | null, os: string) {
   }
 }
 
+export function nearbyStripOf(nearby: Nearby | null, os: string) {
+  if (!nearby) return null
+  const why = causeOf(nearby, os)
+  if (why) return { alert: true, ...why }
+  const others = Math.max(0, nearby.nodes - 1)
+  return {
+    alert: false,
+    title: nearby.host
+      ? t('On the local network · {host}', { host: nearby.host })
+      : t('On the local network'),
+    line:
+      others === 0
+        ? t('Looking for other devices on this network…')
+        : others === 1
+          ? t('1 other device found')
+          : t('{count} other devices found', { count: others })
+  }
+}
+
 export function stateOf(
   net: Status | null,
   mode: Mode | null,

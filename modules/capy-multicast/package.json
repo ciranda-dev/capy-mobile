@@ -1,0 +1,7 @@
+{
+  "name": "capy-multicast",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capy's local Expo module: on Android, the Wi-Fi multicast lock the worker's local network search needs while it runs (src/worker/multicast.ts)",
+  "license": "AGPL-3.0-only"
+}

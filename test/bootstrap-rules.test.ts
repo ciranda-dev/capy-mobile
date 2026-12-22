@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   MAX_NODES,
+  asksNearby,
   asksPrivate,
   NOT_TESTED,
   bootstrapOf,
@@ -53,29 +54,54 @@ test('with no node listed, or a mode it doesn’t know, the mode is the public n
 })
 
 test('the section waits for the worker, a worker from before it never shows one', () => {
-  const none = sectionOf(null)
+  const none = sectionOf(null, false)
   assert.equal(none.shown, false)
   assert.equal(none.empty, false, 'no "No nodes added" before the worker said so')
   assert.equal(none.restart, false)
 })
 
 test('the modes are off with no node, and on with one', () => {
-  const empty = sectionOf(bootstrapOf(reply({ nodes: [] })))
+  const empty = sectionOf(bootstrapOf(reply({ nodes: [] })), false)
   assert.equal(empty.shown, true)
   assert.equal(empty.empty, true)
   assert.equal(empty.modesOn, false)
+  assert.equal(empty.privateOn, false)
   assert.equal(empty.count, 0)
-  const one = sectionOf(bootstrapOf(reply({ mode: 'private' })))
+  const one = sectionOf(bootstrapOf(reply({ mode: 'private' })), false)
   assert.equal(one.empty, false)
   assert.equal(one.modesOn, true)
+  assert.equal(one.privateOn, true)
   assert.equal(one.mode, 'private')
   assert.equal(one.count, 1)
 })
 
+test('with multicast the modes are on with no node, but the private DHT still needs one', () => {
+  const empty = sectionOf(bootstrapOf(reply({ nodes: [] })), true)
+  assert.equal(empty.modesOn, true)
+  assert.equal(empty.privateOn, false)
+  assert.equal(sectionOf(bootstrapOf(reply({})), true).privateOn, true)
+})
+
+test('the local network only is a mode of its own, with or without nodes', () => {
+  assert.equal(bootstrapOf(reply({ mode: 'nearby' }))?.mode, 'nearby')
+  assert.equal(bootstrapOf(reply({ nodes: [], mode: 'nearby' }))?.mode, 'nearby')
+  const section = sectionOf(bootstrapOf(reply({ nodes: [], mode: 'nearby' })), true)
+  assert.equal(section.mode, 'nearby')
+  assert.equal(section.nearbyOn, true)
+  assert.equal(sectionOf(bootstrapOf(reply({})), false).nearbyOn, false, 'not without multicast')
+})
+
+test('a local network saved without multicast stays shown, so the public one can be picked', () => {
+  const stuck = sectionOf(bootstrapOf(reply({ nodes: [], mode: 'nearby' })), false)
+  assert.equal(stuck.nearbyOn, true)
+  assert.equal(stuck.modesOn, true)
+  assert.equal(stuck.privateOn, false)
+})
+
 test('the restart line shows only when the saved nodes differ from what runs now', () => {
-  assert.equal(sectionOf(bootstrapOf(reply({ restart: true }))).restart, true)
-  assert.equal(sectionOf(bootstrapOf(reply({ restart: false }))).restart, false)
-  assert.equal(sectionOf(bootstrapOf(reply({ nodes: [], restart: true }))).restart, true)
+  assert.equal(sectionOf(bootstrapOf(reply({ restart: true })), false).restart, true)
+  assert.equal(sectionOf(bootstrapOf(reply({ restart: false })), false).restart, false)
+  assert.equal(sectionOf(bootstrapOf(reply({ nodes: [], restart: true })), false).restart, true)
 })
 
 test('a Test is reachable with its round trip, or unreachable', () => {
@@ -138,4 +164,13 @@ test('a capy-kit line for the private DHT asks first, unless that mode is on', (
   )
   assert.equal(asksPrivate('privately', 'public'), false)
   assert.equal(asksPrivate('', 'public'), false)
+})
+
+test('a line for the local network only asks first, unless that mode is on', () => {
+  assert.equal(asksNearby('nearby 192.168.1.5:49742', 'public'), true)
+  assert.equal(asksNearby('nearby,192.168.1.5:49742', 'private'), true, 'as the worker splits it')
+  assert.equal(asksNearby('nearby 192.168.1.5:49742', 'nearby'), false, 'already on')
+  assert.equal(asksNearby('192.168.1.5:49742', 'public'), false)
+  assert.equal(asksNearby('private 192.168.1.5:49742', 'public'), false)
+  assert.equal(asksNearby('nearby', 'public'), false, 'the worker refuses the word alone')
 })

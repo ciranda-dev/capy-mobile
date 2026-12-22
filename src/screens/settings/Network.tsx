@@ -295,7 +295,7 @@ export default function Network() {
         />
       </Card>
 
-      <AdvancedNetwork />
+      <AdvancedNetwork nearby={nearby} />
 
       <Card style={{ marginTop: 12, paddingVertical: 8 }}>
         <View

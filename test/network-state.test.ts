@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 const src = (path: string) => new URL('../src/' + path + '.ts', import.meta.url).href
 mock.module(src('i18n'), { exports: { t: (text: string) => text } })
 
-const { nearbyOf, runningModeOf, stateOf, testLineOf } =
+const { nearbyOf, nearbyStripOf, runningModeOf, stateOf, testLineOf } =
   await import('../src/screens/settings/networkState.ts')
 
 const net = (status: string, fields = {}) => ({ status, reason: '', relay: false, ...fields })
@@ -109,4 +109,27 @@ test('a test of the network speaks of the local network there', () => {
     testLineOf(answered, { testing: true, unanswered: false, local: true }),
     'Checking the network…'
   )
+})
+
+test('Advanced network says where the local network is and how many others it hears', () => {
+  assert.equal(nearbyStripOf(null, 'android'), null, 'on the public network')
+  assert.deepEqual(nearbyStripOf({ ...heard, nodes: 1 }, 'android'), {
+    alert: false,
+    title: 'On the local network · {host}',
+    line: 'Looking for other devices on this network…'
+  })
+  assert.equal(nearbyStripOf({ ...heard, nodes: 2 }, 'android')?.line, '1 other device found')
+  assert.equal(nearbyStripOf(heard, 'android')?.line, '{count} other devices found')
+  assert.equal(nearbyStripOf({ ...heard, host: null }, 'android')?.title, 'On the local network')
+})
+
+test('Advanced network says why the local network doesn’t work', () => {
+  assert.deepEqual(nearbyStripOf(failed, 'android'), {
+    alert: true,
+    title: 'The local network didn’t start',
+    line: 'Restart Capy to try again.'
+  })
+  const strip = nearbyStripOf(blocked, 'android')
+  assert.equal(strip?.alert, true)
+  assert.equal(strip?.title, 'Capy can’t use the local network')
 })
