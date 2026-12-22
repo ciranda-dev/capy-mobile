@@ -13,10 +13,12 @@ src/            the app: screens by area, store, navigation, theme, ui, and the 
   push/         notifications while Capy is closed
   lock/         the PIN and biometric lock
   watch/        the Apple Watch: its link from this iPhone and each organization's gateway, over WatchConnectivity
+  extension/    the app's one extension point: what it lends a package installed beside it, and what it takes back
   i18n/         the translations (English is the source text; Spanish, Brazilian Portuguese, Arabic)
 workers/        one-line entry points that require the capy-worker package (main, qvac, pdf)
 modules/        local Expo modules, native Swift and Kotlin: capy-media, capy-worklet, capy-push, capy-lock,
-                capy-ota, capy-device, capy-keyboard, capy-stay, capy-watch (iOS only)
+                capy-ota, capy-device, capy-keyboard, capy-stay, capy-multicast (Android only),
+                capy-watch (iOS only)
 plugins/        Expo config plugins that patch the generated native projects
 scripts/        link, upgrade-link and i18n checks, dev helpers
 test/           unit tests (node --test on the TypeScript)
@@ -41,6 +43,16 @@ the app keeps running the old worker without any error. The AI, media and PDF wo
 Bare Kit and the worklets' native addons come from the `expo-bare-kit` config plugin: at prebuild it links the addons
 of the workers `app.json` lists, with `bare-stow`, into a Swift package (`ios/BareKitAddons`) and a Gradle module
 (`android/bare-kit-addons`) that bring Bare Kit along. Run prebuild again after a worker starts using another addon.
+
+## The extension
+
+`src/extension/` is the phone's counterpart of the worker's extension. When `capy-enterprise` is installed in the
+app's `node_modules`, `index.ts` requires its `./native` export and calls its `mount(host)` with what `host.ts` lends.
+It takes back screens for
+the navigator, the sections of the room list, a tag and a mark for a room that belongs to an organization, a block for
+a room's details and a group for Settings. Without the package Metro leaves a `require` that throws, and the app runs
+as it always did. `npm run bundle:bare` packs the worker's half of the package when it is installed
+(`scripts/extension-defer.js`).
 
 ## Over-the-air updates
 
