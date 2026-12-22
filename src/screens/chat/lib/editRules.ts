@@ -25,6 +25,8 @@ type MessageLike = {
   proposal?: unknown
   meeting?: unknown
   left?: unknown
+  joined?: unknown
+  removed?: unknown
   renamed?: unknown
   pictured?: unknown
   files?: unknown
@@ -48,6 +50,7 @@ export function editOffer(
   if (message.proposal !== undefined && message.proposal !== null) return null
   if (message.meeting !== undefined && message.meeting !== null) return null
   if (message.left || message.renamed !== undefined || message.pictured !== undefined) return null
+  if (message.joined || message.removed) return null
   if (message.sticker) return null
   if (message.editable === true) return 'edit'
   const n = message.edited?.n

@@ -12,7 +12,7 @@ import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/nativ
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../../theme/theme'
 import { t } from '../../i18n'
-import { isBlocked, startsGroup, threadsOf, useRoom, onEvent } from '../../store/rooms'
+import { isBlocked, roomTitle, startsGroup, threadsOf, useRoom, onEvent } from '../../store/rooms'
 import { setThreadRead } from '../../store/roomPrefs'
 import { Icon, Screen, T, TopBar } from '../../ui'
 import { MessageRow } from './parts/Bubble'
@@ -217,14 +217,14 @@ export function ThreadScreen() {
   const subtitle =
     (count === 1 ? t('1 reply') : t('{count} replies', { count })) +
     ' · ' +
-    t('in {room}', { room: room.name })
+    t('in {room}', { room: roomTitle(room) })
 
   return (
     <Screen edges={['top']}>
       <TopBar
-        back={room.name}
+        back={roomTitle(room)}
         title={t('Thread')}
-        subtitle={count > 0 ? subtitle : t('in {room}', { room: room.name })}
+        subtitle={count > 0 ? subtitle : t('in {room}', { room: roomTitle(room) })}
       />
       <KeyboardAvoidingView
         style={{ flex: 1, backgroundColor: theme.bg, paddingBottom: keyboardInset }}
@@ -300,15 +300,21 @@ export function ThreadScreen() {
           <Toast text={toast.text} />
         </View>
         <View style={{ backgroundColor: theme.bg, paddingBottom: keyboard ? 0 : insets.bottom }}>
-          {room.banned || room.chatMuted ? (
+          {room.banned || room.chatMuted || room.direct?.waiting ? (
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 16 }}>
-              <Icon name={room.banned ? 'x' : 'mic-off'} size={18} color={theme.text3} />
+              <Icon
+                name={room.banned ? 'x' : room.chatMuted ? 'mic-off' : 'clock'}
+                size={18}
+                color={theme.text3}
+              />
               <T size={14} muted style={{ flex: 1 }}>
                 {room.banned
                   ? t('You were removed from this room. You can still read what was said here.')
-                  : t(
-                      'You’re muted in this room. You can still read it, and write again once you’re unmuted.'
-                    )}
+                  : room.chatMuted
+                    ? t(
+                        'You’re muted in this room. You can still read it, and write again once you’re unmuted.'
+                      )
+                    : t('Wait for them to reply. They got your message as a request.')}
               </T>
             </View>
           ) : (
