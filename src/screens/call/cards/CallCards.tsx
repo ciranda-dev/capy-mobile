@@ -13,6 +13,9 @@ import { list, nextToEdit, putOnNext, scheduleNext, weekAfter } from '../lib/nex
 import { nameOf, who } from '../state/calls'
 import * as ballots from '../../../store/ballots'
 import { approverNames } from '../parts/ApprovalCard'
+import { offered, read, useReadAloud } from '../../../ai/readAloud'
+import { missedCall, mayFollowUp } from '../lib/recapAi'
+import { Missed } from './Missed'
 
 const ROWS = 4
 const FACES = 4
@@ -233,6 +236,32 @@ function RecapCard({ roomId, call }: { roomId: string; call: EndedCall }) {
   const shown = lines.slice(0, ROWS)
   const more = lines.length - shown.length
 
+  useReadAloud()
+  const listen = () =>
+    read(
+      [
+        title,
+        people.length > 0
+          ? t('{names} came', { names: list(people.map((key) => nameOf(roomId, key))) })
+          : t('Nobody else came'),
+        length,
+        ...[
+          [t('Decisions'), decisions.map((item) => textOf(item.text, 300))],
+          [
+            t('Tasks'),
+            tasks.map((task) =>
+              [textOf(task.title, 300), owner(task.owner), textOf(task.due, 40)]
+                .filter(Boolean)
+                .join(', ')
+            )
+          ],
+          [t('Not covered'), left.map((item) => textOf(item.title, 300))]
+        ].flatMap(([name, rows]) => (rows.length ? [name as string, ...rows] : []))
+      ].join('\n'),
+      title,
+      { secure: !!room?.secure }
+    )
+
   const openLine = (line: Line) =>
     line.momentMs !== null
       ? openNotes(roomId, call.id, { tab: 'transcript', at: line.momentMs, mark: line.id })
@@ -348,6 +377,17 @@ function RecapCard({ roomId, call }: { roomId: string; call: EndedCall }) {
       </Pressable>
 
       <View style={{ paddingHorizontal: 14, paddingBottom: 14 }}>
+        {!room?.secure && missedCall(room?.calls, me?.key)?.id === call.id ? (
+          <Missed
+            roomId={roomId}
+            call={call}
+            onMoment={(momentMs) =>
+              momentMs !== null
+                ? openNotes(roomId, call.id, { tab: 'transcript', at: momentMs })
+                : openNotes(roomId, call.id, { tab: 'minutes' })
+            }
+          />
+        ) : null}
         {counts.length > 0 ? (
           <View
             style={{
@@ -524,6 +564,26 @@ function RecapCard({ roomId, call }: { roomId: string; call: EndedCall }) {
 
         <Approved roomId={roomId} callId={call.id} />
 
+        {!room?.secure && offered() ? (
+          <Button
+            small
+            icon='speaker'
+            style={{ marginTop: 12, alignSelf: 'flex-start' }}
+            label={t('Listen')}
+            accessibilityLabel={t('Listen to {what}', { what: title })}
+            onPress={listen}
+          />
+        ) : null}
+
+        {!room?.secure && mayFollowUp(call, me?.key) ? (
+          <Button
+            wide
+            icon='ai'
+            style={{ marginTop: 12 }}
+            label={t('Draft a follow-up')}
+            onPress={() => navigate('call.FollowUp', { roomId, callId: call.id })}
+          />
+        ) : null}
         {onNext ? (
           <Button
             wide
