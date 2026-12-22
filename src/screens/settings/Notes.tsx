@@ -9,6 +9,7 @@ import { get, set, usePref } from './prefs'
 import { Card, Note, Page } from './parts/Page'
 import { ChoiceSheet } from './parts/ChoiceSheet'
 import { ModelCard, type CardState } from './parts/ModelCard'
+import { ReadAloud } from './parts/ReadAloud'
 import { ram, size } from './parts/sizes'
 import * as ai from '../../ai'
 import { CAPTION_LANGUAGES, labelOf } from '../../ai/captions'
@@ -24,6 +25,7 @@ import {
 } from '../../ai/models'
 import { hasModel, language, lastReading, measure, picked, setTranscribing } from '../../ai/state'
 import { pick, refresh } from '../../ai/worklet'
+import * as readAloud from '../../ai/readAloud'
 
 const KEEP_AWAKE = 'capy-ai-download'
 
@@ -73,9 +75,11 @@ export default function Notes() {
   }, [here, state.known])
 
   // iOS suspends the worklet in the background and QVAC's download waits there until Capy is back
+  const voiceComing = !!readAloud.useReadAloud().coming
   const coming =
     (['asr', 'llm', 'embed'] as Kind[]).some((kind) => state.kinds[kind].coming) ||
-    !!state.nmtComing
+    !!state.nmtComing ||
+    voiceComing
   useEffect(() => {
     if (!coming) return
     activateKeepAwakeAsync(KEEP_AWAKE).catch(() => {})
@@ -387,6 +391,8 @@ export default function Notes() {
         onMessages={() => setPicking('messages')}
         onPlace={setScrollY}
       />
+
+      <ReadAloud />
 
       {problem ? (
         <Note style={{ marginTop: 12 }} color={theme.danger}>

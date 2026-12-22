@@ -2,6 +2,7 @@ import * as client from './client'
 import * as settings from '../store/settings'
 import * as bus from '../worker/bus'
 import { getRoom } from '../store/rooms'
+import { getMe } from '../store/me'
 import { createTranscriber, type Segment } from './transcriber'
 import { base64Of, RATE, toWhisper } from './pcm'
 import { hasModel, historyOf, language, picked, remember, transcribing } from './state'
@@ -9,7 +10,7 @@ import { ask, hold, newId, noModelError, ready, release } from './worklet'
 
 const PIECE_S = 25
 
-export async function transcribe(pcm: Int16Array) {
+export async function transcribe(pcm: Int16Array, terms: string[] = []) {
   hold()
   try {
     if (!(await ready('asr'))) throw noModelError()
@@ -18,7 +19,8 @@ export async function transcribe(pcm: Int16Array) {
       t: 'transcribe',
       id,
       pcm: base64Of(pcm),
-      language: language()
+      language: language(),
+      terms
     })
     const model = picked('asr')?.id
     if (model && !historyOf()[model]?.ran) remember(model, { ran: true })
@@ -80,10 +82,16 @@ export function startCallTranscript({
   if (getRoom(roomId)?.secure) return { stop: () => Promise.resolve() }
   hold()
   prepare()
+  let glossary: string[] = []
+  const hints = () => {
+    const room = getRoom(roomId)
+    const names = [...(room?.members.values() ?? [])].map((member) => member.name)
+    return [...new Set([getMe()?.name, ...glossary, ...names].filter((name) => !!name))] as string[]
+  }
   const transcriber = createTranscriber({
     clock,
     transcribing: () => transcribing() && hasModel('asr'),
-    transcribe: (pcm) => transcribe(pcm),
+    transcribe: (pcm) => transcribe(pcm, hints()),
     onSegment: (segment) => {
       const id = callId()
       if (id) bus.send({ type: 'add-segment', roomId, callId: id, ...segment })
@@ -100,8 +108,18 @@ export function startCallTranscript({
     settings.subscribe(() => {
       if (transcribing() && !on) prepare()
       on = transcribing()
+    }),
+    bus.on((message) => {
+      if (
+        message.type === 'glossary' &&
+        message.roomId === roomId &&
+        Array.isArray(message.terms)
+      ) {
+        glossary = message.terms.filter((term: unknown) => typeof term === 'string')
+      }
     })
   ]
+  bus.send({ type: 'get-glossary', roomId })
   let stopped: Promise<void> | null = null
   return {
     stop() {

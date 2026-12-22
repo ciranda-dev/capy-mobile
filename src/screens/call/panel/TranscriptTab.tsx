@@ -136,7 +136,14 @@ function Line({ roomId, segment, last }: { roomId: string; segment: Segment; las
 
 function MarkRow({ roomId, mark }: { roomId: string; mark: Mark }) {
   const theme = useTheme()
-  const decision = mark.kind === 'decision'
+  const label =
+    mark.kind === 'decision'
+      ? t('Decision')
+      : mark.kind === 'question'
+        ? t('Question answered')
+        : t('Task')
+  const icon = mark.kind === 'decision' ? 'flag' : mark.kind === 'question' ? 'help' : 'tasks'
+  const by = mark.by ? nameOf(roomId, mark.by) : t('Anonymous')
   return (
     <View
       style={{
@@ -149,9 +156,7 @@ function MarkRow({ roomId, mark }: { roomId: string; mark: Mark }) {
         alignItems: 'center'
       }}
       accessible
-      accessibilityLabel={
-        (decision ? t('Decision') : t('Task')) + ', ' + clock(mark.momentMs) + ', ' + mark.text
-      }
+      accessibilityLabel={label + ', ' + clock(mark.momentMs) + ', ' + mark.text}
     >
       <View
         style={{
@@ -161,15 +166,15 @@ function MarkRow({ roomId, mark }: { roomId: string; mark: Mark }) {
           backgroundColor: theme.accent
         }}
       >
-        <Icon name={decision ? 'flag' : 'tasks'} size={12} color={theme.onAccent} />
+        <Icon name={icon} size={12} color={theme.onAccent} />
       </View>
       <T size={14.5} style={{ flex: 1 }}>
         <T size={14.5} weight={700}>
-          {(decision ? t('Decision') : t('Task')) + ' '}
+          {label + ' '}
         </T>
         {mark.text}
         <T size={12} muted>
-          {' · ' + nameOf(roomId, mark.by)}
+          {' · ' + by}
         </T>
       </T>
     </View>
