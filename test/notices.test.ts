@@ -274,3 +274,48 @@ test('each phone lists one version of every part of Bare Kit it ships', () => {
   assert.ok(versions.size > 0)
   for (const [key, set] of versions) assert.equal(set.size, 1, key + ': ' + [...set].join(', '))
 })
+
+test('every Rust crate and native library Capy lists has its license text in the tree', () => {
+  const { parse, allowed } = read
+  const data = path.join(import.meta.dirname, '..', 'scripts', 'notices')
+  const native = JSON.parse(fs.readFileSync(path.join(data, 'native.json'), 'utf8'))
+  const fixed = JSON.parse(fs.readFileSync(path.join(data, 'fixed.json'), 'utf8'))
+  const withCrates = [
+    ...Object.entries(native.libraries)
+      .filter(([, lib]: [string, any]) => lib.crates)
+      .map(([id]) => id),
+    ...fixed.code.filter((entry: any) => entry.crates).map((entry: any) => entry.id)
+  ]
+  assert.ok(withCrates.includes('deepfilternet'), 'libDF lists its crates')
+  for (const id of withCrates) {
+    const crates = JSON.parse(fs.readFileSync(path.join(data, 'native', id, 'crates.json'), 'utf8'))
+    assert.ok(crates.length > 0, id)
+    const lock =
+      id === 'deepfilternet'
+        ? fs.readFileSync(path.join(data, '..', 'deepfilternet', 'Cargo.lock'), 'utf8')
+        : null
+    for (const crate of crates) {
+      assert.ok(allowed(parse(crate.license)), crate.name + ' ' + crate.license)
+      assert.ok(
+        read.idsOf(parse(crate.license)).includes(crate.elected),
+        crate.name + ' is offered under ' + crate.elected
+      )
+      if (lock) {
+        assert.ok(
+          lock.includes(`name = "${crate.name}"\nversion = "${crate.version}"`),
+          crate.name + ' ' + crate.version + ' is the pinned one'
+        )
+      }
+      assert.ok(crate.files.length > 0, crate.name + ' has a license file')
+      for (const file of crate.files) {
+        assert.ok(fs.existsSync(path.join(data, 'native', id, 'crates', file)), file)
+      }
+    }
+  }
+  for (const [id, lib] of Object.entries(native.libraries) as [string, any][]) {
+    for (const name of Object.keys(lib.files || {})) {
+      const local = name.replace(/[^A-Za-z0-9._-]+/g, '_')
+      assert.ok(fs.existsSync(path.join(data, 'native', id, local)), id + '/' + local)
+    }
+  }
+})

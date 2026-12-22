@@ -411,7 +411,7 @@
     },
     "nlohmann-json": {
       "name": "JSON for Modern C++ (nlohmann/json)",
-      "version": "as built into @qvac/llm-llamacpp",
+      "version": "as built into @qvac/llm-llamacpp and @qvac/tts-ggml",
       "license": "MIT",
       "url": "https://github.com/nlohmann/json",
       "files": {
@@ -469,6 +469,44 @@
         }
       }
     },
+    "stable-diffusion-cpp": {
+      "name": "stable-diffusion.cpp (in Tether's qvac-fabric)",
+      "version": "as built into @qvac/diffusion-cpp",
+      "license": "MIT",
+      "url": "https://github.com/tetherto/qvac-fabric/tree/0e7a7acb99ddeae8c15363e827bfe7ebd1b08df8/engines/diffusion",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/tetherto/qvac-fabric/0e7a7acb99ddeae8c15363e827bfe7ebd1b08df8/engines/diffusion/LICENSE"
+      }
+    },
+    "ggml": {
+      "name": "ggml",
+      "version": "as built into @qvac/diffusion-cpp",
+      "license": "MIT",
+      "url": "https://github.com/ggml-org/ggml",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/ggml-org/ggml/1b7fc2e968acd728a254926a97e673ce375e0942/LICENSE"
+      }
+    },
+    "darts-clone": {
+      "name": "Darts-clone",
+      "version": "0.32, as built into @qvac/diffusion-cpp (stable-diffusion.cpp thirdparty/darts.h)",
+      "license": "BSD-2-Clause",
+      "url": "https://github.com/s-yata/darts-clone",
+      "files": {
+        "COPYING.md": "https://raw.githubusercontent.com/s-yata/darts-clone/87b71afd6cf784953e3c08f24c64203397f3b724/COPYING.md"
+      }
+    },
+    "mecab": {
+      "name": "MeCab",
+      "version": "as built into @qvac/tts-ggml",
+      "license": "BSD-3-Clause OR LGPL-2.1-only OR GPL-2.0-only",
+      "elected": "BSD-3-Clause",
+      "url": "https://github.com/taku910/mecab",
+      "note": "MeCab is offered under the GPL, the LGPL or the BSD License; Capy takes it under its BSD License.",
+      "files": {
+        "BSD": "https://raw.githubusercontent.com/taku910/mecab/3a07c4eefaffb4e7a0690a7f4e5e0263d3ddb8a3/mecab/BSD"
+      }
+    },
     "picojson": {
       "name": "picojson",
       "version": "as built into @qvac/llm-llamacpp",
@@ -495,11 +533,11 @@
     },
     "qvac-fabric": {
       "name": "qvac-fabric (llama.cpp and ggml, forked by Tether)",
-      "version": "12429.2.0",
+      "version": "12429.4.0",
       "license": "MIT",
       "url": "https://github.com/tetherto/qvac-fabric-llm.cpp",
       "files": {
-        "LICENSE": "https://raw.githubusercontent.com/tetherto/qvac-fabric-llm.cpp/v12429.2.0/LICENSE"
+        "LICENSE": "https://raw.githubusercontent.com/tetherto/qvac-fabric-llm.cpp/v12429.4.0/LICENSE"
       }
     },
     "qvac-fabric-speech": {
@@ -946,7 +984,7 @@
       "contains": []
     },
     "bare-url": {
-      "version": "2.5.2",
+      "version": "2.7.0",
       "contains": []
     },
     "bare-webp": {
@@ -1069,7 +1107,7 @@
       ]
     },
     "@qvac/fabric-*": {
-      "version": "0.38.0",
+      "version": "0.40.0",
       "contains": [
         {
           "lib": "qvac-fabric"
@@ -1083,7 +1121,7 @@
       ]
     },
     "@qvac/llm-llamacpp": {
-      "version": "0.79.0",
+      "version": "0.82.0",
       "contains": [
         {
           "lib": "qvac-addon-cpp"
@@ -1104,7 +1142,7 @@
       ]
     },
     "@qvac/embed-llamacpp": {
-      "version": "0.63.0",
+      "version": "0.66.0",
       "contains": [
         {
           "lib": "qvac-addon-cpp"
@@ -1123,8 +1161,31 @@
         }
       ]
     },
+    "@qvac/diffusion-cpp-*": {
+      "version": "0.40.0",
+      "contains": [
+        {
+          "lib": "stable-diffusion-cpp"
+        },
+        {
+          "lib": "ggml"
+        },
+        {
+          "lib": "darts-clone"
+        },
+        {
+          "lib": "picojson"
+        },
+        {
+          "lib": "stb"
+        },
+        {
+          "lib": "libcxx"
+        }
+      ]
+    },
     "@qvac/asr-ggml-*": {
-      "version": "0.17.0",
+      "version": "0.19.0",
       "contains": [
         {
           "lib": "qvac-fabric-speech"
@@ -1140,8 +1201,28 @@
         }
       ]
     },
+    "@qvac/tts-ggml-*": {
+      "version": "0.22.0",
+      "contains": [
+        {
+          "lib": "qvac-fabric-speech"
+        },
+        {
+          "lib": "qvac-addon-cpp"
+        },
+        {
+          "lib": "libcxx"
+        },
+        {
+          "lib": "mecab"
+        },
+        {
+          "lib": "nlohmann-json"
+        }
+      ]
+    },
     "@qvac/translation-nmtcpp": {
-      "version": "0.32.0",
+      "version": "0.34.0",
       "contains": [
         {
           "lib": "bergamot-translator",
@@ -1190,7 +1271,7 @@
   "worker": {
     "about": "What capy-worker carries compiled (capy-worker is Capy's own, so no package.json of it is read): its PDF reader, PDFium compiled to WebAssembly, a module's bytes as base64 in a .wasm.js file, in the PDF worklet (Android). Each file is recorded with its SHA-256.",
     "files": {
-      "workers/pdfium/capy-pdfium.wasm.js": "4f0fa2cf76e022b40be586b09d10dfacd164bb5a42b870c793182d3f087573a2"
+      "workers/pdfium/capy-pdfium.wasm.js": "47f75abe3824c0d76a4b3fa61976bec493a10ed834814650dc5dc0697ad219d7"
     },
     "contains": [
       {

@@ -46,6 +46,15 @@
       "copyright": "Holepunch",
       "url": "https://docs.pears.com",
       "note": "Capy's rooms, devices and identity follow the examples of the Pear documentation (its multi-room chat, account and Keet identity guides). The documentation states no license; the patterns are credited to Holepunch."
+    },
+    {
+      "id": "deepfilternet",
+      "name": "DeepFilterNet3 and libDF (Hendrik Schröter)",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2021 Hendrik Schröter",
+      "url": "https://github.com/Rikorose/DeepFilterNet",
+      "note": "The noise suppression in calls: libDF with the DeepFilterNet3 model built in, from DeepFilterNet at commit d375b2d with @workadventure/noise-suppression's tract 0.23 patch (MIT, Copyright (c) 2026 WorkAdvetu.re) and Capy's own (scripts/deepfilternet.sh). Code and weights are offered under MIT OR Apache-2.0; Capy takes them under MIT. Its Rust crates, pinned by scripts/deepfilternet/Cargo.lock, are listed here each with its licence. It runs on this phone and sends nothing.",
+      "crates": "libDF"
     }
   ],
   "data": [
@@ -134,8 +143,12 @@
     }
   ],
   "ios": {
-    "React-Core-prebuilt": { "npm": "react-native" },
-    "ReactNativeDependencies": { "npm": "react-native" },
+    "React-Core-prebuilt": {
+      "npm": "react-native"
+    },
+    "ReactNativeDependencies": {
+      "npm": "react-native"
+    },
     "hermes-engine": {
       "name": "Hermes",
       "license": "MIT",
@@ -162,6 +175,46 @@
       "name": "ZXingObjC",
       "license": "Apache-2.0",
       "url": "https://github.com/zxingify/zxingify-objc"
+    },
+    "FirebaseCore": {
+      "name": "Firebase Core",
+      "license": "Apache-2.0",
+      "url": "https://github.com/firebase/firebase-ios-sdk"
+    },
+    "FirebaseCoreInternal": {
+      "name": "Firebase Core Internal",
+      "license": "Apache-2.0",
+      "url": "https://github.com/firebase/firebase-ios-sdk"
+    },
+    "FirebaseInstallations": {
+      "name": "Firebase Installations",
+      "license": "Apache-2.0",
+      "url": "https://github.com/firebase/firebase-ios-sdk"
+    },
+    "FirebaseMessaging": {
+      "name": "Firebase Cloud Messaging",
+      "license": "Apache-2.0",
+      "url": "https://github.com/firebase/firebase-ios-sdk"
+    },
+    "GoogleDataTransport": {
+      "name": "GoogleDataTransport",
+      "license": "Apache-2.0",
+      "url": "https://github.com/google/GoogleDataTransport"
+    },
+    "GoogleUtilities": {
+      "name": "GoogleUtilities",
+      "license": "Apache-2.0",
+      "url": "https://github.com/google/GoogleUtilities"
+    },
+    "nanopb": {
+      "name": "nanopb",
+      "license": "Zlib",
+      "url": "https://github.com/nanopb/nanopb"
+    },
+    "PromisesObjC": {
+      "name": "Promises (Objective-C)",
+      "license": "Apache-2.0",
+      "url": "https://github.com/google/promises"
     }
   },
   "android": [
@@ -378,8 +431,14 @@
       "copyright": "Copyright The JSpecify Authors",
       "url": "https://jspecify.dev"
     },
-    { "group": "host.exp.exponent", "npm": true },
-    { "group": "expo.modules", "npm": true },
+    {
+      "group": "host.exp.exponent",
+      "npm": true
+    },
+    {
+      "group": "expo.modules",
+      "npm": true
+    },
     {
       "group": "com.google.android.gms",
       "name": "Google Play services",

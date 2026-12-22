@@ -255,6 +255,33 @@ function collect(root = ROOT) {
     const where = `react-native ${rn} (its prebuilt native code)`
     sections.native.push(fixedItem(entry, ids, { license, in: [where] }))
   }
+  const cratesOf = (id, inside, places, platforms) => {
+    for (const crate of readJSON(path.join(DATA, 'native', id, 'crates.json'))) {
+      if (!allowed(parse(crate.license))) {
+        problems.push(`the crate ${crate.name} is under ${crate.license}`)
+      }
+      const taken = crate.elected || elect(parse(crate.license))
+      if (!idsOf(parse(crate.license)).includes(taken.split(' WITH ')[0])) {
+        problems.push(`the crate ${crate.name} isn't offered under ${taken}`)
+      }
+      const crateFiles = (crate.files || []).map((file) => {
+        const text = readText(path.join(DATA, 'native', id, 'crates', file))
+        if (!text) problems.push(`no scripts/notices/native/${id}/crates/${file}`)
+        return { name: path.basename(file), text }
+      })
+      sections.native.push({
+        id: `crate:${crate.name}@${crate.version}`,
+        name: crate.name + ' (Rust crate)',
+        version: crate.version,
+        license: taken === crate.license ? taken : `${taken} (offered: ${crate.license})`,
+        copyright: holders([], crateFiles),
+        url: crate.repository || '',
+        in: places.map((place) => place.replace(/,.*$/, '') + ', inside ' + inside),
+        ...platforms,
+        texts: licensed(crateFiles, crate.name, taken)
+      })
+    }
+  }
   for (const [id, used] of [...libraries].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
     const lib = native.libraries[id]
     const also = (one) =>
@@ -285,28 +312,7 @@ function collect(root = ROOT) {
     if (lib.lgpl) item.source = `${tarball}, at ${sourceAt}`
     if (lib.mpl) item.source = lib.source || `${lib.git} at ${lib.ref}`
     sections[lib.lgpl ? 'lgpl' : 'native'].push(item)
-    for (const crate of lib.crates ? readJSON(path.join(DATA, 'native', id, 'crates.json')) : []) {
-      if (!allowed(parse(crate.license))) {
-        problems.push(`the crate ${crate.name} is under ${crate.license}`)
-      }
-      const taken = crate.elected || elect(parse(crate.license))
-      const crateFiles = (crate.files || []).map((file) => {
-        const text = readText(path.join(DATA, 'native', id, 'crates', file))
-        if (!text) problems.push(`no scripts/notices/native/${id}/crates/${file}`)
-        return { name: path.basename(file), text }
-      })
-      sections.native.push({
-        id: `crate:${crate.name}@${crate.version}`,
-        name: crate.name + ' (Rust crate)',
-        version: crate.version,
-        license: taken === crate.license ? taken : `${taken} (offered: ${crate.license})`,
-        copyright: holders([], crateFiles),
-        url: crate.repository || '',
-        in: used.in.map((place) => place.replace(/,.*$/, '') + ', inside resvg'),
-        ...platformsOf(used.platforms),
-        texts: licensed(crateFiles, crate.name, taken)
-      })
-    }
+    if (lib.crates) cratesOf(id, lib.name, used.in, platformsOf(used.platforms))
   }
 
   const core = pods.find((pod) => pod.name === 'React-Core')
@@ -374,6 +380,7 @@ function collect(root = ROOT) {
       }
       if (!ids.length && entry.license !== 'NONE') ids.push(standard(entry.license))
       sections[section].push(fixedItem({ ...entry, id: 'fixed:' + entry.id }, ids))
+      if (entry.crates) cratesOf(entry.id, entry.crates, ['capy-media'], {})
     }
   }
 

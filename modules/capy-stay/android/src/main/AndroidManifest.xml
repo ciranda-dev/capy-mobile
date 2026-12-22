@@ -14,7 +14,7 @@
       android:foregroundServiceType="specialUse">
       <property
         android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-        android:value="Keeps a peer-to-peer messaging connection open while the user chose to stay reachable: there is no server and no push service, so messages and calls from the user's rooms reach the phone only over this connection" />
+        android:value="Keeps a peer-to-peer messaging connection open while the user chose to stay reachable. Capy has no push service on Android, so messages and calls reach the phone only over this connection." />
     </service>
   </application>
 </manifest>

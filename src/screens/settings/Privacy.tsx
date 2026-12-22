@@ -19,6 +19,7 @@ import { useCloseOnBlur } from './parts/blur'
 import { ChoiceSheet } from './parts/ChoiceSheet'
 import { askBiometric, refresh, useLock, type Method } from '../../lock/state'
 import { pinRemove } from '../../lock/pin'
+import { askWithoutPin, forgetDamagedPin, stillDamaged } from '../../lock/gate'
 import { PinSheet, type PinMode } from '../../lock/PinSheet'
 import { bioWords } from '../../lock/words'
 import { useDevPress } from '../../dev/press'
@@ -75,6 +76,13 @@ export default function Privacy() {
   async function move(next: Method) {
     if (next === 'biometric' && !lock.bio) return false
     if (lock.method === 'pin') {
+      if (lock.pin?.damaged && (await stillDamaged())) {
+        const why = next === 'off' ? t('Turn off the lock') : t('Turn on the lock')
+        const result = await forgetDamagedPin(why).catch(() => 'error' as const)
+        if (result === 'error') callToast(t('Couldn’t ask the lock. Try again.'))
+        if (result === 'failed') callToast(t('Couldn’t remove the PIN. Try again.'))
+        return result === 'done'
+      }
       if (next === 'off') return (await askPin('remove')) === true
       const current = await askPin('check')
       if (typeof current !== 'string') return false
@@ -88,6 +96,8 @@ export default function Privacy() {
       return (await askPin('set')) === true
     }
     if (next === 'biometric') return (await askBiometric(t('Turn on the lock'))) === 'ok'
+    // the 24 words' gate falls back to the phone's lock, so a new PIN must pass it first
+    if (!(await askWithoutPin(t('Turn on the lock'), t('Turn on the lock')))) return false
     return (await askPin('set')) === true
   }
 
@@ -185,7 +195,9 @@ export default function Privacy() {
           onPress={
             lock.method === 'pin'
               ? async () => {
-                  await askPin('change')
+                  if (lock.pin?.damaged && (await stillDamaged())) {
+                    if (await askWithoutPin(t('Change PIN'), t('Change PIN'))) await askPin('set')
+                  } else await askPin('change')
                   refresh().catch(() => {})
                 }
               : undefined

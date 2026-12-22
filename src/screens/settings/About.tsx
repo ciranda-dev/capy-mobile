@@ -166,6 +166,12 @@ export default function About() {
           onPress={go('settings.Licenses')}
         />
       </Group>
+      <Note style={{ marginTop: 12 }} size={12.5}>
+        {t(
+          'Capy is open-source software under the AGPL-3.0-only. The source code of this version is at {link}.',
+          { link: 'github.com/ciranda-dev/capy-mobile/releases/tag/v' + pkg.version }
+        )}
+      </Note>
       <T size={12.5} faint align='center' style={{ marginTop: 20 }}>
         {t('Made by Ciranda')}
       </T>
