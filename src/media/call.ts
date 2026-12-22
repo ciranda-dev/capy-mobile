@@ -200,7 +200,7 @@ class CallSession implements Call {
       bus.on((message) => this.fromWorker(message)),
       this.sound.listen(),
       onProblem((what) => {
-        if (what === 'mic-gone') this.problems.emit('mic-gone')
+        if (what === 'mic-gone' || what === 'noise-off') this.problems.emit(what)
       }),
       onEffectStopped(() => {
         if (this.stopped || !this.cam.on()) return
@@ -215,6 +215,8 @@ class CallSession implements Call {
     switch (message.type) {
       case 'audio':
         return this.remote.audio(message)
+      case 'screen-audio':
+        return this.remote.screenAudio(message)
       case 'video':
         return this.remote.video(message)
       case 'keyframe':

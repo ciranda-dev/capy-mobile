@@ -6,6 +6,7 @@ import * as worklet from './worklet'
 import { createReorder, createDrawGate, decodable } from './rules'
 import { wantOf, onWants } from './wants'
 import { heardOf } from './heard'
+import { pipShown } from './pip'
 import { emitter } from './emitter'
 import type { VideoCounts } from './call-counts'
 import type { Track } from './types'
@@ -15,6 +16,7 @@ const knobs = { longest: 640, fps: 30 }
 if (__DEV__) (globalThis as any).__capyPictures = knobs
 const QUIET_AFTER = 300
 const ASK_EVERY = 1000
+const SCREEN_SOUND = ':screen'
 
 type Size = { width: number; height: number }
 
@@ -22,6 +24,8 @@ type Voice = {
   reorder: ReturnType<typeof createReorder<string>>
   level: number
   heardAt: number
+  from: string
+  screen: boolean
 }
 
 type Picture = {
@@ -83,7 +87,25 @@ export function createCallRemote(
     voices.delete(key)
     worklet.post({ type: 'opus-forget', key })
     native!.forgetPeer(key)
-    level(key, 0)
+    if (!voice.screen) level(key, 0)
+  }
+
+  function hear(key: string, from: string, screen: boolean, seq: number, data: string) {
+    let voice = voices.get(key)
+    if (!voice) {
+      voice = {
+        reorder: createReorder<string>((bytes, lost) =>
+          worklet.post({ type: 'opus-in', key, lost, data: bytes, t: Date.now() })
+        ),
+        level: 0,
+        heardAt: 0,
+        from,
+        screen
+      }
+      voices.set(key, voice)
+    }
+    count().opusIn++
+    voice.reorder.push(seq, data)
   }
 
   return {
@@ -95,6 +117,7 @@ export function createCallRemote(
           const voice = voices.get(h.key)
           if (!voice || stopped()) return
           native!.playPcm(h.key, payload)
+          if (voice.screen) return
           voice.level = h.level
           voice.heardAt = performance.now()
           level(h.key, h.level)
@@ -135,19 +158,11 @@ export function createCallRemote(
     },
     audio({ from, seq, data }: bus.Message) {
       if (typeof from !== 'string' || typeof data !== 'string' || typeof seq !== 'number') return
-      let voice = voices.get(from)
-      if (!voice) {
-        voice = {
-          reorder: createReorder<string>((bytes, lost) =>
-            worklet.post({ type: 'opus-in', key: from, lost, data: bytes, t: Date.now() })
-          ),
-          level: 0,
-          heardAt: 0
-        }
-        voices.set(from, voice)
-      }
-      count().opusIn++
-      voice.reorder.push(seq, data)
+      hear(from, from, false, seq, data)
+    },
+    screenAudio({ from, seq, data }: bus.Message) {
+      if (typeof from !== 'string' || typeof data !== 'string' || typeof seq !== 'number') return
+      hear(from + SCREEN_SOUND, from, true, seq, data)
     },
     video({ from, seq, key, data, track }: bus.Message) {
       if (typeof from !== 'string' || typeof data !== 'string' || typeof seq !== 'number') return
@@ -188,7 +203,10 @@ export function createCallRemote(
       picture.waitKey = false
       const want = wantOf(stream)
       const now = performance.now()
-      const show = want !== null && AppState.currentState === 'active' && picture.gate.take(now)
+      const show =
+        want !== null &&
+        (AppState.currentState === 'active' || pipShown()) &&
+        picture.gate.take(now)
       worklet.post({
         type: 'vp8-in',
         stream,
@@ -203,7 +221,9 @@ export function createCallRemote(
     },
     keep(people: any[], mine: unknown) {
       const heard = heardOf(people, Array.isArray(mine) ? mine.filter(Boolean) : [])
-      for (const key of [...voices.keys()]) if (!heard.voices.has(key)) forgetVoice(key)
+      for (const [key, voice] of [...voices]) {
+        if (!(voice.screen ? heard.screen : heard.voices).has(voice.from)) forgetVoice(key)
+      }
       for (const [stream, picture] of [...pictures]) {
         const on = (picture.track === 'screen' ? heard.screen : heard.camera).has(picture.from)
         if (!on) forgetPicture(stream)
