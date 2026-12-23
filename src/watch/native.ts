@@ -12,7 +12,7 @@ export type WatchCode = { nameplate: string; secret: string }
 type Native = {
   status(): Promise<WatchStatus>
   newCode(): Promise<WatchCode>
-  sendLink(nameplate: string, secret: string): Promise<boolean>
+  sendLink(nameplate: string, secret: string, again: boolean): Promise<boolean>
   cancelLink(): Promise<void>
   setGateways(json: string): Promise<void>
   addListener(name: 'status', fn: (status: WatchStatus) => void): { remove(): void }

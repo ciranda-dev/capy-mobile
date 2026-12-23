@@ -5,12 +5,14 @@ import { t } from '../../../i18n'
 import * as session from '../state/session'
 import { callPeople, handsOf, labelOf } from '../parts/people'
 import { hasActivity as pollsActivity } from '../state/polls'
+import * as questions from '../state/questions'
 import { liveNotes, liveSignal } from '../state/sharedNotes'
 import { AgendaTab } from './AgendaTab'
 import { NotesTab } from './NotesTab'
 import { TranscriptTab } from './TranscriptTab'
 import { MessagesTab, messagesWaiting } from './MessagesTab'
 import { PollsTab } from './PollsTab'
+import { QuestionsTab } from './QuestionsTab'
 import { InsightsTab } from './InsightsTab'
 import { CaptionsTab } from './CaptionsTab'
 import * as perf from '../../../lib/perf'
@@ -19,7 +21,7 @@ const { state } = session
 type PanelTab = session.PanelTab
 
 const PRIMARY: PanelTab[] = ['agenda', 'notes', 'transcript', 'messages']
-const MORE: PanelTab[] = ['polls', 'insights', 'captions']
+const MORE: PanelTab[] = ['polls', 'questions', 'insights', 'captions']
 
 export function iconOfTab(tab: PanelTab) {
   return {
@@ -28,6 +30,7 @@ export function iconOfTab(tab: PanelTab) {
     transcript: 'transcript',
     messages: 'message',
     polls: 'layers',
+    questions: 'help',
     insights: 'chart',
     captions: 'captions'
   }[tab]
@@ -40,6 +43,7 @@ export function labelOfTab(tab: PanelTab | 'more') {
     transcript: () => t('Transcript'),
     messages: () => t('Messages'),
     polls: () => t('Polls'),
+    questions: () => t('Questions'),
     insights: () => t('Insights'),
     captions: () => t('Captions'),
     more: () => t('More')
@@ -56,13 +60,14 @@ export function Panel({ roomId, secure }: { roomId: string; secure: boolean }) {
   perf.count('render', 'Panel', 0)
   const theme = useTheme()
   liveSignal.use()
+  questions.signal.use()
   const shown: PanelTab[] = secure ? ['insights', 'messages'] : [...PRIMARY]
   const tab: PanelTab = tabShown(secure)
   const inMore = !secure && MORE.includes(tab)
   const dots: Partial<Record<PanelTab | 'more', boolean>> = {
     notes: !!liveNotes()?.activity() && tab !== 'notes',
     messages: messagesWaiting() && tab !== 'messages',
-    more: pollsActivity() && tab !== 'polls'
+    more: (pollsActivity() && tab !== 'polls') || (questions.hasActivity() && tab !== 'questions')
   }
   const hands = handsOf(callPeople(roomId))
   return (
@@ -164,6 +169,7 @@ export function Panel({ roomId, secure }: { roomId: string; secure: boolean }) {
         {tab === 'transcript' ? <TranscriptTab roomId={roomId} /> : null}
         {tab === 'messages' ? <MessagesTab roomId={roomId} /> : null}
         {tab === 'polls' ? <PollsTab roomId={roomId} /> : null}
+        {tab === 'questions' ? <QuestionsTab roomId={roomId} /> : null}
         {tab === 'insights' ? <InsightsTab roomId={roomId} /> : null}
         {tab === 'captions' ? <CaptionsTab roomId={roomId} /> : null}
       </View>

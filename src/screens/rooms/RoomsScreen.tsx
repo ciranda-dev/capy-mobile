@@ -1,15 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  AppState,
-  FlatList,
-  Pressable,
-  TextInput,
-  View,
-  type TextInputInstance
-} from 'react-native'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { AppState, FlatList, Pressable, View } from 'react-native'
 import { useIsFocused, useNavigation } from '@react-navigation/native'
 import {
   Avatar,
+  Badge,
   Button,
   Dot,
   EmptyState,
@@ -22,7 +16,6 @@ import {
   TopBar
 } from '../../ui'
 import { useTheme } from '../../theme/theme'
-import { fonts } from '../../theme/tokens'
 import { t } from '../../i18n'
 import { useMe } from '../../store/me'
 import {
@@ -31,6 +24,7 @@ import {
   useJoining,
   useRevision,
   cancelJoin,
+  roomTitle,
   type Room
 } from '../../store/rooms'
 import { isPinnedRoom } from '../../store/roomPrefs'
@@ -38,7 +32,9 @@ import { useListedRooms } from '../../store/roomList'
 import { usePref, set as setPref } from '../settings/prefs'
 import { useSharing } from '../../store/sharing'
 import { toast } from '../call/state/toast'
+import { useOfferCount } from '../../store/contacts'
 import { RoomRow } from './parts/RoomRow'
+import { SearchField } from './parts/SearchField'
 import { MarkAvatar } from './parts/RoomAvatar'
 import { RowMenu } from './parts/RowMenu'
 import { UpdateStrip } from './parts/UpdateStrip'
@@ -48,10 +44,16 @@ import { NudgeCard } from './parts/NudgeCard'
 import { AskCards } from '../settings/AskCards'
 import { StatusSheet } from '../settings/StatusSheet'
 import { useStatus } from '../settings/status'
+import { extension } from '../../extension'
 
 const TICK_MS = 15 * 1000
 
-type Item = { kind: 'room'; room: Room } | { kind: 'joining' }
+type Item =
+  | { kind: 'room'; room: Room }
+  | { kind: 'joining' }
+  | { kind: 'header'; key: string; header: ReactNode }
+
+const useSections = extension?.useRoomSections ?? (() => null)
 
 export function RoomsScreen() {
   const theme = useTheme()
@@ -69,16 +71,26 @@ export function RoomsScreen() {
   const [statusOpen, setStatusOpen] = useState(false)
   const status = useStatus()
   const now = useClock()
+  const requests = useOfferCount()
 
   const rooms = useMemo(() => matching(all, query), [all, query])
+  const sections = useSections(rooms)
   const items = useMemo<Item[]>(() => {
+    if (sections && !query) {
+      const list: Item[] = joining ? [{ kind: 'joining' }] : []
+      for (const section of sections) {
+        list.push({ kind: 'header', key: section.key, header: section.header })
+        for (const room of section.rooms) list.push({ kind: 'room', room })
+      }
+      return list
+    }
     const list: Item[] = rooms.map((room) => ({ kind: 'room', room }))
     if (!joining || query) return list
     let cut = rooms.findIndex((room) => !isPinnedRoom(room))
     if (cut === -1) cut = rooms.length
     list.splice(cut, 0, { kind: 'joining' })
     return list
-  }, [rooms, joining, query])
+  }, [rooms, sections, joining, query])
 
   const open = useCallback(
     (room: Room) => navigation.navigate('chat.Chat', { roomId: room.id }),
@@ -94,7 +106,7 @@ export function RoomsScreen() {
       <View style={{ marginHorizontal: empty ? 0 : -8 }}>
         <AskCards />
       </View>
-      {empty ? null : <SearchField value={query} onChange={setQuery} />}
+      {empty ? null : <SearchField value={query} onChange={setQuery} label={t('Search rooms')} />}
       <UpdateStrip />
       <CatchingUp />
       <KeepOpen />
@@ -153,6 +165,25 @@ export function RoomsScreen() {
                 }}
               />
             ) : null}
+            <View>
+              <IconButton
+                name='people'
+                label={
+                  requests > 0
+                    ? t(requests === 1 ? '{label}, {count} request' : '{label}, {count} requests', {
+                        label: t('People'),
+                        count: requests
+                      })
+                    : t('People')
+                }
+                onPress={() => navigation.navigate('rooms.People')}
+              />
+              {requests > 0 ? (
+                <View pointerEvents='none' style={{ position: 'absolute', top: -4, end: -4 }}>
+                  <Badge count={requests > 99 ? '99+' : requests} />
+                </View>
+              ) : null}
+            </View>
             <IconButton name='qr' label={t('Join a room')} onPress={join} />
             {theme.ios ? (
               <IconButton name='plus' label={t('New room')} variant='accent' onPress={newRoom} />
@@ -189,9 +220,17 @@ export function RoomsScreen() {
       ) : (
         <FlatList
           data={items}
-          keyExtractor={(item) => (item.kind === 'room' ? item.room.id : 'joining')}
+          keyExtractor={(item) =>
+            item.kind === 'room'
+              ? item.room.id
+              : item.kind === 'header'
+                ? 'section/' + item.key
+                : 'joining'
+          }
           renderItem={({ item }) =>
-            item.kind === 'joining' ? (
+            item.kind === 'header' ? (
+              <>{item.header}</>
+            ) : item.kind === 'joining' ? (
               <JoiningRow onOpen={() => navigation.navigate('rooms.Waiting')} />
             ) : (
               <RoomRow
@@ -256,7 +295,7 @@ function matching(rooms: Room[], query: string) {
   if (!words) return rooms
   return rooms.filter(
     (room) =>
-      (room.name || '').toLowerCase().includes(words) ||
+      roomTitle(room).toLowerCase().includes(words) ||
       [...room.members.values()].some((member) => member.name?.toLowerCase().includes(words))
   )
 }
@@ -274,60 +313,6 @@ function useClock() {
     }
   }, [])
   return now
-}
-
-function SearchField({ value, onChange }: { value: string; onChange: (text: string) => void }) {
-  const theme = useTheme()
-  const input = useRef<TextInputInstance>(null)
-  return (
-    <Pressable
-      onPress={() => input.current?.focus()}
-      style={{
-        marginHorizontal: 16,
-        marginTop: 8,
-        marginBottom: theme.android ? 8 : 6,
-        height: theme.android ? 52 : 40,
-        borderRadius: theme.android ? 999 : 12,
-        backgroundColor: theme.surface2,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        paddingHorizontal: theme.android ? 16 : 12
-      }}
-    >
-      <Icon name='search' size={18} color={theme.text4} />
-      <TextInput
-        ref={input}
-        value={value}
-        onChangeText={onChange}
-        placeholder={t('Search rooms')}
-        placeholderTextColor={theme.text4}
-        accessibilityLabel={t('Search rooms')}
-        autoCorrect={false}
-        autoCapitalize='none'
-        returnKeyType='search'
-        clearButtonMode='while-editing'
-        selectionColor={theme.accent}
-        style={{
-          flex: 1,
-          fontFamily: fonts[400],
-          fontSize: 16,
-          color: theme.text,
-          paddingVertical: 0,
-          textAlign: 'auto'
-        }}
-      />
-      {value && theme.android ? (
-        <Pressable
-          accessibilityRole='button'
-          accessibilityLabel={t('Clear')}
-          onPress={() => onChange('')}
-        >
-          <Icon name='x' size={18} color={theme.text4} />
-        </Pressable>
-      ) : null}
-    </Pressable>
-  )
 }
 
 function JoiningRow({ onOpen }: { onOpen: () => void }) {

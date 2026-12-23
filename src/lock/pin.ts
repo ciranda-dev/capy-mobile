@@ -6,6 +6,7 @@ export type Answer = {
   waitMs: number
   left: number
   broken?: boolean
+  damaged?: boolean
   failed?: boolean
 }
 
@@ -18,7 +19,9 @@ export const isPin = (value: string) => /^[0-9]{6}$/.test(value)
 
 function answerOf(raw: NativeAnswer | null | undefined): Answer {
   if (!raw || typeof raw !== 'object') return FAILED
-  if (raw.broken === true) return { ok: false, waitMs: 0, left: 0, broken: true }
+  if (raw.broken === true) {
+    return { ok: false, waitMs: 0, left: 0, broken: true, damaged: raw.damaged === true }
+  }
   return {
     ok: raw.ok === true,
     waitMs: Math.max(0, Number(raw.waitMs) || 0),
@@ -35,13 +38,14 @@ export async function pinStatus(): Promise<PinStatus> {
     return {
       set: raw.set === true,
       broken: raw.broken === true,
+      damaged: raw.damaged === true,
       waitMs: Math.max(0, Number(raw.waitMs) || 0),
       left: Math.max(0, Math.trunc(Number(raw.left) || 0)),
       here: true
     }
   } catch {
-    // an unreadable keystore reads as a set PIN that can't be checked, so nothing opens by mistake
-    return { set: true, broken: true, waitMs: 0, left: 0, here: true }
+    // an unreadable keystore reads as a damaged PIN: the phone's own lock stands in for it
+    return { set: true, broken: true, damaged: true, waitMs: 0, left: 0, here: true }
   }
 }
 
@@ -78,6 +82,15 @@ export async function pinRemove(current: string): Promise<Answer> {
     return answerOf(await native.remove(current))
   } catch {
     return FAILED
+  }
+}
+
+export async function pinForget() {
+  if (!native) return false
+  try {
+    return (await native.forget()) === true
+  } catch {
+    return false
   }
 }
 

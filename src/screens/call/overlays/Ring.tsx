@@ -14,7 +14,7 @@ import { useTheme } from '../../../theme/theme'
 import { Avatar, Icon, T } from '../../../ui'
 import { t } from '../../../i18n'
 import { useMe } from '../../../store/me'
-import { getRoom, roomLook } from '../../../store/rooms'
+import { getRoom, roomLook, roomTitle } from '../../../store/rooms'
 import * as ring from '../state/ring'
 import { fullOf, nameOf, signal as callsSignal } from '../state/calls'
 import { openCall } from '../state/session'
@@ -51,7 +51,7 @@ function ElsewhereCard({ roomId }: { roomId: string }) {
   const room = getRoom(roomId)
   const roomName = room?.secure
     ? t('A call in a secure room')
-    : (!sharing && room?.name) || t('A room')
+    : (!sharing && room && roomTitle(room)) || t('A room')
   const join = () => {
     ring.stop()
     openCall(roomId, {})
@@ -135,7 +135,9 @@ function RingCard({ roomId }: { roomId: string }) {
   const callerName = nameOf(roomId, caller.key)
   const count = ringing.others.length
   const full = fullOf(roomId, ringing.others)
-  const roomName = secret ? t('A call in a secure room') : (!sharing && room?.name) || t('A room')
+  const roomName = secret
+    ? t('A call in a secure room')
+    : (!sharing && room && roomTitle(room)) || t('A room')
   const [before, after] = t('{names} is in the call.').split('{names}')
   const join = (camera: boolean) => {
     if (fullOf(roomId)) return
@@ -182,7 +184,7 @@ function RingCard({ roomId }: { roomId: string }) {
         >
           <Pulse />
           <Avatar
-            name={(!sharing && room?.name) || '?'}
+            name={(!sharing && room && roomTitle(room)) || '?'}
             look={room ? roomLook(room) : 0}
             photo={sharing ? undefined : room?.photo}
             size={120}

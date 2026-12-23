@@ -184,7 +184,10 @@ export default {
     'Translate messages to': 'Traduzir mensagens para',
     'From English · to {language}': 'Do inglês · para {language}',
     'For your messages and captions': 'Para suas mensagens e legendas',
-    'Download the model from {language}': 'Baixar o modelo do {language}'
+    'Download the model from {language}': 'Baixar o modelo do {language}',
+    'This room isn’t on this device': 'Esta sala não está neste dispositivo',
+    'It was left or erased here, or it hasn’t come to this device yet.':
+      'Ela foi deixada ou apagada aqui, ou ainda não chegou a este dispositivo.'
   } as Record<string, string | string[]>,
   es: {
     'What you send waits on the blind peers and reaches them when they open Capy; a call can’t ring anyone now.':
@@ -371,7 +374,10 @@ export default {
     'Translate messages to': 'Traducir mensajes a',
     'From English · to {language}': 'Del inglés · a {language}',
     'For your messages and captions': 'Para tus mensajes y subtítulos',
-    'Download the model from {language}': 'Descargar el modelo del {language}'
+    'Download the model from {language}': 'Descargar el modelo del {language}',
+    'This room isn’t on this device': 'Esta sala no está en este dispositivo',
+    'It was left or erased here, or it hasn’t come to this device yet.':
+      'La dejaste o se borró aquí, o todavía no llegó a este dispositivo.'
   } as Record<string, string | string[]>,
   ar: {
     'What you send waits on the blind peers and reaches them when they open Capy; a call can’t ring anyone now.':
@@ -622,6 +628,9 @@ export default {
     'Translate messages to': 'ترجمة الرسائل إلى',
     'From English · to {language}': 'من الإنجليزية · إلى {language}',
     'For your messages and captions': 'لرسائلك وللترجمات المرئية',
-    'Download the model from {language}': 'تنزيل النموذج من {language}'
+    'Download the model from {language}': 'تنزيل النموذج من {language}',
+    'This room isn’t on this device': 'هذه الغرفة ليست على هذا الجهاز',
+    'It was left or erased here, or it hasn’t come to this device yet.':
+      'غادرتها أو حُذفت هنا، أو لم تصل إلى هذا الجهاز بعد.'
   } as Record<string, string | string[]>
 }

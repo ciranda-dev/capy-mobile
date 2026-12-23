@@ -13,7 +13,14 @@ import {
 import { useIsFocused } from '@react-navigation/native'
 import { useTheme } from '../../../theme/theme'
 import { t } from '../../../i18n'
-import { askOlder, inMainChat, markRead, threadsOf, type Room } from '../../../store/rooms'
+import {
+  askOlder,
+  inMainChat,
+  markRead,
+  roomTitle,
+  threadsOf,
+  type Room
+} from '../../../store/rooms'
 import { EmptyState } from '../../../ui'
 import { CallCards } from '../../call'
 import { MeetingCard, ProposalCard } from '../../meetings'
@@ -28,7 +35,7 @@ import { MessageRow, type RowActions } from './Bubble'
 import { createJumper, type Jumper } from './jumper'
 import { PendingFiles } from './PendingFiles'
 import { rowsOf, type Row } from './rows'
-import { DayPill, Divider, SysLine, Typing } from './Lines'
+import { DayPill, Divider, PeopleLine, SysLine, Typing } from './Lines'
 import { LatestButton, useLatestSlot } from './LatestButton'
 import * as perf from '../../../lib/perf'
 import * as frames from '../../../lib/frames'
@@ -305,13 +312,15 @@ export function MessageList(props: Props) {
   const renderItem = ({ item }: { item: Row }) => {
     switch (item.kind) {
       case 'start':
-        return <SysLine text={t('This is the start of {room}.', { room: room.name || '' })} />
+        return <SysLine text={t('This is the start of {room}.', { room: roomTitle(room) })} />
       case 'day':
         return <DayPill label={item.label} />
       case 'joined':
         return <SysLine text={item.text} />
       case 'line':
         return <SysLine text={item.text} color={item.danger ? theme.danger : undefined} />
+      case 'people':
+        return <PeopleLine room={room} people={item.people} words={item.words} />
       case 'new':
         return <Divider text={t('NEW MESSAGES')} color={theme.accent} />
       case 'meeting':

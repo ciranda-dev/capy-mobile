@@ -8,7 +8,8 @@ export function ChoiceSheet({
   options,
   value,
   onPick,
-  onClose
+  onClose,
+  onClosed
 }: {
   visible: boolean
   title: string
@@ -16,10 +17,11 @@ export function ChoiceSheet({
   value: string
   onPick: (value: string) => void
   onClose: () => void
+  onClosed?: () => void
 }) {
   const theme = useTheme()
   return (
-    <Sheet visible={visible} onClose={onClose} scroll>
+    <Sheet visible={visible} onClose={onClose} onClosed={onClosed} scroll>
       <T
         size={20}
         weight={700}

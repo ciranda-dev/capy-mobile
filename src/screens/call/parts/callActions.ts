@@ -1,7 +1,7 @@
 import { t } from '../../../i18n'
 import { get as getPref, set as setPref } from '../../settings/prefs'
 import * as session from '../state/session'
-import { mediaState, setRoute, stopShare } from '../state/callMedia'
+import { mediaState, setAudioOnly, setRoute, stopShare } from '../state/callMedia'
 import * as deckState from '../state/deck'
 import type { Route } from '../media'
 import type { Action } from './ActionSheet'
@@ -26,6 +26,7 @@ export function moreActions({
   role,
   setSheet,
   sharing,
+  audioOnly,
   support,
   backdrop,
   pdf
@@ -36,6 +37,7 @@ export function moreActions({
   role: string | null
   setSheet: (name: Sheetname) => void
   sharing: 'off' | 'pending' | 'on'
+  audioOnly: boolean
   support: 'yes' | 'no' | 'none'
   backdrop: string | null
   pdf: 'on' | 'off' | null
@@ -56,7 +58,7 @@ export function moreActions({
         run: () => setTimeout(() => setSheet('task'), 350)
       }
     )
-    if (support !== 'none') actions.push(shareAction(sharing, support, setSheet))
+    if (support !== 'none') actions.push(shareAction(sharing, support, audioOnly, setSheet))
     if (pdf !== null) {
       actions.push(
         pdf === 'on'
@@ -73,6 +75,7 @@ export function moreActions({
     }
     actions.push(
       { label: t('Polls'), icon: 'layers', run: () => session.openPanel('polls') },
+      { label: t('Questions'), icon: 'help', run: () => session.openPanel('questions') },
       {
         label: t('Captions'),
         icon: 'doc',
@@ -81,6 +84,15 @@ export function moreActions({
       }
     )
   }
+  actions.push({
+    label: t('Audio only'),
+    icon: 'video-off',
+    hint: t('No video goes out or comes in, for a weak connection'),
+    toggle: audioOnly,
+    run: () => {
+      setAudioOnly(!audioOnly)
+    }
+  })
   if (backdrop !== null) {
     actions.push({
       label: t('Background'),
@@ -110,6 +122,7 @@ export function moreActions({
 function shareAction(
   sharing: 'off' | 'pending' | 'on',
   support: 'yes' | 'no',
+  audioOnly: boolean,
   setSheet: (name: Sheetname) => void
 ): Action {
   if (sharing === 'on') {
@@ -120,11 +133,13 @@ function shareAction(
       run: stopShare
     }
   }
-  if (support === 'no') {
+  if (support === 'no' || audioOnly) {
     return {
       label: t('Share your screen'),
       icon: 'monitor',
-      hint: t('Not available on this phone'),
+      hint: audioOnly
+        ? t('Turn off audio only to share your screen')
+        : t('Not available on this phone'),
       disabled: true,
       run: () => {}
     }

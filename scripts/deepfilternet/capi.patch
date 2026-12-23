@@ -1,0 +1,90 @@
+diff --git a/libDF/src/capi.rs b/libDF/src/capi.rs
+index 37f9afd..c0970f2 100644
+--- a/libDF/src/capi.rs
++++ b/libDF/src/capi.rs
+@@ -4,7 +4,7 @@ use std::path::PathBuf;
+ use std::str::FromStr;
+ 
+ use crossbeam_channel::TryRecvError;
+-use ndarray::prelude::*;
++use tract_core::ndarray::prelude::*;
+ 
+ use crate::logging::*;
+ use crate::tract::*;
+@@ -15,7 +15,7 @@ pub struct DFState {
+ }
+ 
+ impl DFState {
+-    fn new(model_path: &str, channels: usize, atten_lim: f32, log_level: Option<&str>) -> Self {
++    fn new(model_path: &str, channels: usize, atten_lim: f32, log_level: Option<&str>) -> Option<Self> {
+         let logger = if let Some(level) = log_level {
+             let (logger, log_receiver) =
+                 DfLogger::build(log::Level::from_str(level).expect("Could not parse log level"));
+@@ -25,18 +25,22 @@ impl DFState {
+             None
+         };
+         let mut r_params = RuntimeParams::default_with_ch(channels); //channel
++        // Both stages on every frame, as the wasm build of the desktop runs them
+         r_params = r_params.with_atten_lim(atten_lim).with_thresholds(
+-            -15.0f32,  //min_db_thresh
+-            35.0f32,   //max_db_erb_thresh
+-            35.0f32,   //max_db_df_thresh
++            f32::NEG_INFINITY,
++            f32::INFINITY,
++            f32::INFINITY,
+         );
+         r_params = r_params.with_post_filter(0.0f32);  //post_filter_beta
+         r_params = r_params.with_mask_reduce(ReduceMask::MAX);  //reduce_mask
+-        let df_params =
+-            DfParams::new(PathBuf::from(model_path)).expect("Could not load model from path");
+-        let m =
+-            DfTract::new(df_params, &r_params).expect("Could not initialize DeepFilter runtime.");
+-        DFState { m, logger }
++        // load and process errors come back as null and NaN, not a panic: the call goes on without it
++        let df_params = if model_path.is_empty() {
++            DfParams::default()
++        } else {
++            DfParams::new(PathBuf::from(model_path)).ok()?
++        };
++        let m = DfTract::new(df_params, &r_params).ok()?;
++        Some(DFState { m, logger })
+     }
+     /// Returns the next log message as String
+     fn get_next_log_message(&mut self) -> Option<String> {
+@@ -99,8 +103,10 @@ pub unsafe extern "C" fn df_create(
+             }
+         }
+     };
+-    let df = DFState::new(path, 1, atten_lim, log_level);
+-    Box::into_raw(df.boxed())
++    match DFState::new(path, 1, atten_lim, log_level) {
++        Some(df) => Box::into_raw(df.boxed()),
++        None => std::ptr::null_mut(),
++    }
+ }
+ 
+ /// Get DeepFilterNet frame size in samples.
+@@ -167,7 +173,7 @@ pub unsafe extern "C" fn df_process_frame(
+     let input = ArrayView2::from_shape_ptr((1, state.m.hop_size), input);
+     let output = ArrayViewMut2::from_shape_ptr((1, state.m.hop_size), output);
+ 
+-    state.m.process(input, output).expect("Failed to process DF frame")
++    state.m.process(input, output).unwrap_or(f32::NAN)
+ }
+ 
+ /// Processes a filter bank sample and return raw gains and DF coefs.
+@@ -199,12 +205,12 @@ pub unsafe extern "C" fn df_process_frame_raw(
+     let mut out_coefs =
+         ArrayViewMut4::from_shape_ptr((1, state.m.df_order, state.m.nb_df, 2), *out_coefs_p);
+     if let Some(gains) = gains {
+-        out_gains.assign(&gains.to_array_view().unwrap());
++        out_gains.assign(&gains.to_plain_array_view().unwrap());
+     } else {
+         *out_gains_p = std::ptr::null_mut();
+     }
+     if let Some(coefs) = coefs {
+-        out_coefs.assign(&coefs.to_array_view().unwrap());
++        out_coefs.assign(&coefs.to_plain_array_view().unwrap());
+     } else {
+         *out_coefs_p = std::ptr::null_mut();
+     }

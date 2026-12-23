@@ -7,6 +7,7 @@ import { nameOf } from '../state/calls'
 import { toast } from '../state/toast'
 import { clock, lengthOf } from '../lib/clock'
 import { isObject, listOf, numberOf, textOf } from '../lib/safe'
+import { cleanView, minutesOf, type Question } from '../lib/questions'
 
 export function whenOf(notes: any) {
   const start = new Date(numberOf(notes.startedAt))
@@ -59,10 +60,31 @@ export function minutesText(roomId: string, notes: any, title: string) {
     m.actionItems,
     (a) => '- [ ] ' + a.task + (a.owner ? ' — ' + a.owner : '') + (a.due ? ' (' + a.due + ')' : '')
   )
+  const asked = minutesOf(cleanView(notes).questions)
+  list(t('Questions'), [...asked.answered, ...asked.open], (question: Question) => {
+    const more = [
+      question.answeredMs !== null ? clock(question.answeredMs) : '',
+      votesOf(question.votes)
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    return (
+      '- [' +
+      (question.answered ? 'x' : ' ') +
+      '] ' +
+      question.text +
+      (more ? ' (' + more + ')' : '')
+    )
+  })
   list(t('Topics'), m.topics, (topic) => '- **' + topic.title + '**: ' + topic.summary)
   list(t('Open questions'), m.openQuestions, (text) => '- ' + text)
   list(t('Next steps'), m.nextSteps, (text) => '- ' + text)
   return lines.join('\n').trim() + '\n'
+}
+
+export function votesOf(count: number) {
+  if (count === 0) return ''
+  return count === 1 ? t('1 vote') : t('{count} votes', { count })
 }
 
 export function transcriptText(roomId: string, notes: any, title: string) {
@@ -75,8 +97,17 @@ export function transcriptText(roomId: string, notes: any, title: string) {
   let turn: { at: string; name: string; words: string[] } | null = null
   for (const segment of listOf(notes.segments).filter(isObject)) {
     if (!segment.text) continue
-    if (!last || last.key !== segment.key || segment.startMs - last.endMs > 1500) {
-      turn = { at: clock(segment.startMs), name: nameOf(roomId, segment.key), words: [] }
+    if (
+      !last ||
+      last.key !== segment.key ||
+      last.voice !== segment.voice ||
+      segment.startMs - last.endMs > 1500
+    ) {
+      turn = {
+        at: clock(segment.startMs),
+        name: segment.name || nameOf(roomId, segment.key),
+        words: []
+      }
       lines.push(turn)
     }
     turn!.words.push(segment.text)

@@ -6,11 +6,12 @@ import { StatusBar } from 'expo-status-bar'
 import { useTheme } from '../../theme/theme'
 import { T } from '../../ui'
 import { t } from '../../i18n'
-import { useRoom } from '../../store/rooms'
+import { roomTitle, useRoom } from '../../store/rooms'
 import * as session from './state/session'
 import {
   effectPicked,
   flipCamera,
+  holdToTalk,
   mediaState,
   shareSupport,
   stopShare,
@@ -34,7 +35,7 @@ import * as background from '../../media/background'
 import { BackgroundSheet } from './parts/BackgroundSheet'
 import { Header } from './parts/CallHeader'
 import { Bar } from './parts/CallBar'
-import { AloneNote, Captions, MarkHint, MarkLine, PoorNote } from './parts/StageNotes'
+import { AloneNote, CallNote, Captions, MarkHint, MarkLine, PoorNote } from './parts/StageNotes'
 import { LeaveSheet, MarkSheet, Reactions, ShareSheet } from './parts/CallSheets'
 import {
   backLine,
@@ -115,6 +116,7 @@ export function Call({ route }: { route: { params?: { roomId?: string } } }) {
   const deck = deckState.deckNow()
   const presenting = deck ? deckState.presenterOf(roomId, deck.view.by, deck.view.mine) : null
   const owner = session.amOwner(roomId)
+  const audioOnly = mediaState.audioOnly
 
   const onTile = (person: Person) => {
     if (people.length > 1) session.setPin(person.tile)
@@ -129,8 +131,9 @@ export function Call({ route }: { route: { params?: { roomId?: string } } }) {
     <View style={{ flex: 1, backgroundColor: stage.bg, paddingTop: insets.top }}>
       <StatusBar style='light' />
       <Header
-        roomName={room?.name || t('Room')}
+        roomName={(room && roomTitle(room)) || t('Room')}
         video={video}
+        audioOnly={audioOnly}
         count={Math.max(1, peopleIn(roomId).length)}
         line={
           mediaState.back
@@ -158,6 +161,7 @@ export function Call({ route }: { route: { params?: { roomId?: string } } }) {
         onLower={() => session.setHand(false)}
         onStopShare={stopShare}
       />
+      <CallNote roomId={roomId} />
       <PoorNote people={people} />
       <View
         style={{ flex: panel ? 0 : 1, minHeight: 0 }}
@@ -187,9 +191,12 @@ export function Call({ route }: { route: { params?: { roomId?: string } } }) {
       )}
       <Bar
         muted={!mediaState.ready || mediaState.muted}
+        holding={mediaState.holding}
         camera={mediaState.camera}
+        audioOnly={audioOnly}
         hand={session.myHand()}
         onMic={toggleMute}
+        onTalk={holdToTalk}
         onCamera={toggleCamera}
         onFlip={flipCamera}
         onRoute={sheets.route}
@@ -214,6 +221,7 @@ export function Call({ route }: { route: { params?: { roomId?: string } } }) {
           role: room ? myRoleWord(room) : null,
           setSheet,
           sharing: mediaState.sharing,
+          audioOnly,
           support: shareSupport(),
           backdrop: background.supported() ? t(background.labelOf(pick)) : null,
           pdf: deckState.canPresent() ? (deckState.presenting() ? 'on' : 'off') : null

@@ -1,6 +1,6 @@
 import { AppState, Platform } from 'react-native'
 import * as Notifications from 'expo-notifications'
-import { rooms, subscribe as onRooms } from '../store/rooms'
+import { roomTitle, rooms, subscribe as onRooms } from '../store/rooms'
 import { isMuted } from '../store/roomPrefs'
 import { unreadCount } from '../store/roomList'
 import { getMe } from '../store/me'
@@ -83,7 +83,7 @@ async function post() {
   const fresh: string[] = []
   for (const room of rooms.values()) {
     const facts: RoomFacts = {
-      name: room.broken ? null : room.name,
+      name: room.broken || room.name === null ? null : roomTitle(room),
       muted: isMuted(room),
       secure: room.secure !== null
     }

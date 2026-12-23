@@ -5,6 +5,7 @@ import {
   FRESH,
   callerOf,
   createRingRules,
+  isHuddle,
   ringOutput
 } from '../src/screens/call/lib/ringRules.ts'
 
@@ -135,6 +136,57 @@ test('reset forgets every call', () => {
   assert.equal(r.current(), null)
   r.changed('room', [ana], { here: false })
   assert.equal(r.current()?.roomId, 'room')
+})
+
+test('a call is a huddle when anyone in it says so', () => {
+  assert.equal(isHuddle([ana, bo]), false)
+  assert.equal(isHuddle([ana, { ...bo, huddle: true }]), true)
+  assert.equal(isHuddle([]), false)
+})
+
+test('a huddle never rings, nor after more people drop in', () => {
+  const r = rules()
+  r.changed('room', [{ ...ana, huddle: true }], { here: false })
+  assert.equal(r.current(), null)
+  r.changed(
+    'room',
+    [
+      { ...ana, huddle: true },
+      { ...bo, huddle: true }
+    ],
+    { here: false }
+  )
+  assert.equal(r.current(), null)
+})
+
+test('a ringing call that turns into a huddle stops ringing', () => {
+  const r = rules()
+  r.changed('room', [ana], { here: false })
+  assert.equal(r.current()?.quiet, false)
+  r.changed('room', [ana, { ...bo, huddle: true }], { here: false })
+  assert.equal(r.current(), null)
+})
+
+test('a huddle on another device of yours still shows the quiet card', () => {
+  const r = rules()
+  r.changed('room', [{ ...ana, huddle: true }], { here: false, mine: 1 })
+  assert.equal(r.current()?.quiet, true)
+})
+
+test('a huddle that loses its flag without emptying does not start ringing', () => {
+  const r = rules()
+  r.changed('room', [{ ...ana, huddle: true }], { here: false })
+  r.changed('room', [bo], { here: false })
+  assert.equal(r.current(), null)
+})
+
+test('a call after a huddle has emptied rings again', () => {
+  const r = rules()
+  r.changed('room', [{ ...ana, huddle: true }], { here: false })
+  r.changed('room', [], { here: false })
+  r.clock.now += EMPTY_FOR
+  r.changed('room', [ana], { here: false })
+  assert.equal(r.current()?.quiet, false)
 })
 
 test('the caller is whoever has been in the call longest', () => {

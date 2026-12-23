@@ -4,6 +4,9 @@ import { t } from '../../../i18n'
 
 export type Kind = 'face' | 'touch' | 'fingerprint' | null
 
+const NO_PASSCODE = ['not_enrolled', 'passcode_not_set']
+const REFUSED = ['user_cancel', 'authentication_failed', 'lockout']
+
 export async function biometricKind(): Promise<Kind> {
   try {
     if (!(await LocalAuthentication.hasHardwareAsync())) return null
@@ -32,18 +35,10 @@ export function lockLabel(kind: Kind) {
   return t('Lock Capy with fingerprint')
 }
 
-// biometricOnly so the phone's passcode never stands in for Capy's PIN
-export async function authenticate(
-  reason: string,
-  options: { biometricOnly?: boolean; fallbackLabel?: string } = {}
-) {
-  return (await ask(reason, options)) === 'ok'
-}
-
 export async function ask(
   reason: string,
   { biometricOnly = false, fallbackLabel }: { biometricOnly?: boolean; fallbackLabel?: string } = {}
-): Promise<'ok' | 'fallback' | 'failed'> {
+): Promise<'ok' | 'fallback' | 'failed' | 'none' | 'unavailable' | 'error'> {
   try {
     const result = await LocalAuthentication.authenticateAsync({
       promptMessage: reason,
@@ -54,8 +49,11 @@ export async function ask(
       biometricsSecurityLevel: biometricOnly ? 'strong' : 'weak'
     })
     if (result.success) return 'ok'
-    return result.error === 'user_fallback' ? 'fallback' : 'failed'
+    if (result.error === 'user_fallback') return 'fallback'
+    if (NO_PASSCODE.includes(result.error)) return 'none'
+    if (result.error === 'not_available') return 'unavailable'
+    return REFUSED.includes(result.error) ? 'failed' : 'error'
   } catch {
-    return 'failed'
+    return 'error'
   }
 }

@@ -8,6 +8,9 @@ registerHooks({
     if (!specifier.startsWith('.') || /\.[jt]sx?$/.test(specifier)) return next(specifier, context)
     const url = new URL(specifier, context.parentURL)
     if (existsSync(fileURLToPath(url.href + '.ts'))) return next(specifier + '.ts', context)
+    if (existsSync(fileURLToPath(url.href + '/index.ts'))) {
+      return next(specifier + '/index.ts', context)
+    }
     return { url: url.href + '.tsx', format: 'module', shortCircuit: true }
   }
 })

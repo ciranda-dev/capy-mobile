@@ -373,10 +373,11 @@
     "name": "siphasher",
     "version": "1.0.1",
     "license": "MIT OR Apache-2.0",
-    "elected": "MIT OR Apache-2.0",
+    "elected": "MIT",
     "repository": "https://github.com/jedisct1/rust-siphash",
     "files": [
-      "siphasher-1.0.1/COPYING"
+      "siphasher-1.0.1/COPYING",
+      "siphasher-1.0.1/LICENSE-MIT"
     ]
   },
   {

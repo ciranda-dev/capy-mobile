@@ -14,10 +14,14 @@ Pod::Spec.new do |s|
   s.dependency 'ExpoModulesCore'
   s.dependency 'CirandaBackdrop'
 
-  s.frameworks = 'AVFoundation', 'Accelerate', 'AudioToolbox', 'CoreMedia', 'CoreVideo', 'ReplayKit'
+  s.frameworks = 'AVFoundation', 'AVKit', 'Accelerate', 'AudioToolbox', 'CallKit', 'CoreMedia', 'CoreVideo', 'PushKit', 'ReplayKit'
   s.source_files = '**/*.{h,m,swift}'
+  # libDF for the noise suppression, when scripts/deepfilternet.sh has built it
+  deepfilternet = File.exist?(File.join(__dir__, 'DeepFilterNet.xcframework'))
+  s.vendored_frameworks = 'DeepFilterNet.xcframework' if deepfilternet
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',
-    'SWIFT_COMPILATION_MODE' => 'wholemodule'
+    'SWIFT_COMPILATION_MODE' => 'wholemodule',
+    'SWIFT_ACTIVE_COMPILATION_CONDITIONS' => deepfilternet ? '$(inherited) CAPY_DEEPFILTERNET' : '$(inherited)'
   }
 end

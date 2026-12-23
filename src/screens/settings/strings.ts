@@ -194,13 +194,6 @@ export default {
     'update ready': 'atualização pronta',
     'Theme, accent, language': 'Tema, destaque, idioma',
     'Transcription on this phone': 'Transcrição neste celular',
-    'This phone forgets the words and keeps everything else.':
-      'Este celular esquece as palavras e guarda todo o resto.',
-    'Reveal with Face ID': 'Revelar com Face ID',
-    'Reveal with fingerprint': 'Revelar com a digital',
-    'Lock Capy with Face ID': 'Bloquear o Capy com Face ID',
-    'Lock Capy with Touch ID': 'Bloquear o Capy com Touch ID',
-    'Lock Capy with fingerprint': 'Bloquear o Capy com a digital',
     '{time} left to answer.': 'Faltam {time} para responder.',
     'Waiting for the new device · {time} left.': 'Esperando o novo dispositivo · faltam {time}.',
     'Works once, for {time} more.': 'Funciona uma vez, por mais {time}.',
@@ -241,8 +234,6 @@ export default {
       'As mensagens e as chamadas dessas pessoas ficam ocultas em todos os seus aparelhos, e elas ficam fora das salas de que você é dono ou que administra. Para bloquear alguém, use o cartão da pessoa numa sala.',
     'Nobody is blocked.': 'Ninguém está bloqueado.',
     Unblock: 'Desbloquear',
-    'Hidden on all your devices and kept out of the rooms you run':
-      'Ocultas em todos os seus aparelhos e fora das salas que você administra',
     'Background in calls': 'Fundo nas chamadas',
     'Blurs your room or puts a picture behind you, on this phone, before your picture goes out. It can miss what you hold or what’s close to you. Calls only: photos and video messages go as the camera sees them.':
       'Desfoca o seu ambiente ou coloca uma imagem atrás de você, neste celular, antes de o seu vídeo ser enviado. Pode se confundir com o que você segura ou com o que está perto de você. Só nas chamadas: fotos e mensagens de vídeo são enviadas como a câmera vê.',
@@ -250,6 +241,11 @@ export default {
     'This phone can’t run the background effect yet.':
       'Este celular ainda não consegue usar o efeito de fundo.',
     'Handset mode': 'Modo ao ouvido',
+    'Noise suppression': 'Redução de ruído',
+    'Takes out typing, fans and traffic around you, on this phone, before your voice goes out.':
+      'Tira digitação, ventiladores e trânsito ao seu redor, neste celular, antes que a sua voz saia.',
+    'This build of Capy can’t run noise suppression.':
+      'Esta versão do Capy não consegue rodar a redução de ruído.',
     'Held to your ear, the call goes to the earpiece and the screen turns off. Away from it, the sound goes back to what you picked.':
       'Encostado no ouvido, a chamada vai para o receptor e a tela se apaga. Longe dele, o som volta para o que você escolheu.',
     'The proximity sensor is read on this phone only, while a call is on, and nothing of it is kept or sent.':
@@ -262,48 +258,62 @@ export default {
     'Android libraries': 'Bibliotecas do Android',
     'Google’s libraries on Android, under Google’s terms':
       'Bibliotecas do Google no Android, sob os termos do Google',
-    'Advanced network': 'Rede avançada',
-    'Add your own bootstrap nodes to join a private network. Most people never need this.':
-      'Adicione seus próprios nós de bootstrap para entrar numa rede privada. A maioria das pessoas nunca precisa disto.',
-    'Bootstrap node': 'Nó de bootstrap',
-    'A node is given as host:port, such as 203.0.113.10:49742.':
-      'Um nó é escrito como host:port, por exemplo 203.0.113.10:49742.',
-    'That isn’t an address. Use host:port, such as 203.0.113.10:49742.':
-      'Isso não é um endereço. Use host:port, por exemplo 203.0.113.10:49742.',
-    'Capy takes up to {count} nodes. Remove one to add another.':
-      'O Capy aceita até {count} nós. Remova um para adicionar outro.',
-    'No nodes added. Capy uses the public network.':
-      'Nenhum nó adicionado. O Capy usa a rede pública.',
-    Mode: 'Modo',
-    'Public DHT plus your nodes': 'DHT pública e seus nós',
-    'Capy uses your nodes and the public network. The default when nodes are listed.':
-      'O Capy usa seus nós e a rede pública. É o padrão quando há nós na lista.',
-    'Private DHT only': 'Só a DHT privada',
-    'Isolated. Capy asks only your nodes, so you reach only people on the same private network.':
-      'Isolada. O Capy pergunta só aos seus nós, então você só alcança pessoas na mesma rede privada.',
-    'Add a node to choose a mode.': 'Adicione um nó para escolher um modo.',
-    'A wrong node means Capy finds nobody': 'Com um nó errado, o Capy não encontra ninguém',
-    'If people stop appearing, remove the nodes you added here.':
-      'Se as pessoas pararem de aparecer, remova os nós que você adicionou aqui.',
-    'Node added': 'Nó adicionado',
-    'Node removed': 'Nó removido',
-    'Use the private DHT only?': 'Usar só a DHT privada?',
-    'Capy stops using the public network to find people. It asks only the nodes you added, so you reach only people on the same private network.':
-      'O Capy para de usar a rede pública para encontrar pessoas. Ele pergunta só aos nós que você adicionou, então você só alcança pessoas na mesma rede privada.',
-    'When every node is down': 'Quando todos os nós caem',
-    'Capy finds nobody new until one answers. Connections that are already open stay.':
-      'O Capy não encontra ninguém novo até um deles responder. As conexões já abertas continuam.',
-    'Use private DHT only': 'Usar só a DHT privada',
-    'Remove this node?': 'Remover este nó?',
-    'Capy stops asking this node. With no node left, Capy uses the public network again.':
-      'O Capy para de perguntar a este nó. Sem nenhum nó, o Capy volta a usar a rede pública.',
-    'Remove node': 'Remover nó',
-    Reachable: 'Acessível',
-    'Reachable · {ms} ms': 'Acessível · {ms} ms',
-    Unreachable: 'Inacessível',
-    'Restart Capy to use the new network.': 'Reinicie o Capy para usar a rede nova.',
-    'Test {name}': 'Testar {name}'
-  } as Record<string, string | string[]>,
+    'Also send the 24 words to this device': 'Enviar também as 24 palavras para este dispositivo',
+    'Then it can add devices and recover the account too. It asks there before they go over.':
+      'Assim ele também pode adicionar dispositivos e recuperar a conta. Ele pergunta lá antes de elas irem.',
+    'Send the words': 'Enviar as palavras',
+    'Send to another device': 'Enviar para outro dispositivo',
+    'The other device asks there first, then keeps the words too.':
+      'O outro dispositivo pergunta lá antes e depois também guarda as palavras.',
+    'None of your other devices can take them: each one keeps them already, is a watch, or hasn’t opened Capy yet.':
+      'Nenhum dos seus outros dispositivos pode recebê-las: cada um já as guarda, é um relógio ou ainda não abriu o Capy.',
+    'Send your 24 words to…': 'Enviar suas 24 palavras para…',
+    'A watch is added from a device that keeps your 24 words. Send the words to this iPhone from {name} (Settings → Recovery words → Send to another device), or add the watch there with the code the watch shows.':
+      'Um relógio é adicionado por um dispositivo que guarda suas 24 palavras. Envie as palavras para este iPhone pelo {name} (Ajustes → Palavras de recuperação → Enviar para outro dispositivo) ou adicione o relógio lá com o código que o relógio mostra.',
+    'A watch is added from a device that keeps your 24 words. None of your devices keeps them now: they’re only on your paper.':
+      'Um relógio é adicionado por um dispositivo que guarda suas 24 palavras. Nenhum dos seus dispositivos as guarda agora: elas estão só no seu papel.',
+    'A device wants to send you your 24 words':
+      'Um dispositivo quer enviar suas 24 palavras para você',
+    'This device keeps your 24 words now.': 'Este dispositivo guarda suas 24 palavras agora.',
+    'From {name}': 'De {name}',
+    'It can add devices and recover the account. Settings → Recovery words shows them.':
+      'Ele pode adicionar dispositivos e recuperar a conta. Ajustes → Palavras de recuperação mostra as palavras.',
+    'You declined the words from {name}.': 'Você recusou as palavras do {name}.',
+    'The offer from {name} expired.': 'A oferta do {name} expirou.',
+    '{name} stopped sending the words.': '{name} parou de enviar as palavras.',
+    'The words didn’t come to this device.': 'As palavras não vieram para este dispositivo.',
+    '{name} wants to send your 24 words to this device':
+      '{name} quer enviar suas 24 palavras para este dispositivo',
+    'Accept only if you asked for this on {name} just now. This device then keeps the words too: it can show them, add devices and recover the account.':
+      'Aceite só se você pediu isso no {name} agora há pouco. Este dispositivo então também guarda as palavras: pode mostrá-las, adicionar dispositivos e recuperar a conta.',
+    'Taking the words…': 'Recebendo as palavras…',
+    'Couldn’t ask the lock. Try again.': 'Não deu para pedir o bloqueio. Tente de novo.',
+    'The words didn’t start going over. Send them from Settings → Recovery words → Send to another device.':
+      'As palavras não começaram a ir. Envie por Ajustes → Palavras de recuperação → Enviar para outro dispositivo.',
+    'Ask {name} to send them again.': 'Peça ao {name} para enviá-las de novo.',
+    'That device can’t take the words any more.':
+      'Esse dispositivo não pode mais receber as palavras.',
+    'You have no other device yet. Add one in Settings → Devices.':
+      'Você ainda não tem outro dispositivo. Adicione um em Ajustes → Dispositivos.',
+    'Add {name} and send it your 24 words?': 'Adicionar {name} e enviar suas 24 palavras para ele?',
+    'Show your 24 words?': 'Mostrar suas 24 palavras?',
+    'Check your 24 words?': 'Conferir suas 24 palavras?',
+    'Send your 24 words to {name}?': 'Enviar suas 24 palavras para {name}?',
+    'Take the 24 words from {name}?': 'Receber as 24 palavras de {name}?',
+    'Add {name} to your account?': 'Adicionar {name} à sua conta?',
+    'Link this Apple Watch?': 'Vincular este Apple Watch?',
+    Cartoon: 'Desenho animado',
+    Anime: 'Anime',
+    Watercolour: 'Aquarela',
+    'Pixel art': 'Pixel art',
+    'Edit with AI': 'Editar com IA',
+    'Say in a few words how to change the photo': 'Diga em poucas palavras como mudar a foto',
+    'The photo must be a WebP of at most 32 KB': 'A foto precisa ser um WebP de no máximo 32 KB',
+    'Editing photos is not available in this build':
+      'Editar fotos não está disponível nesta versão',
+    'Capy is open-source software under the AGPL-3.0-only. The source code of this version is at {link}.':
+      'O Capy é software de código aberto sob a AGPL-3.0-only. O código-fonte desta versão está em {link}.'
+  },
   es: {
     'Turn Capy on in Settings → Privacy & Security → Local Network, then restart Capy.':
       'Activa Capy en Ajustes → Privacidad y seguridad → Red local y luego reinicia Capy.',
@@ -499,13 +509,6 @@ export default {
     'update ready': 'actualización lista',
     'Theme, accent, language': 'Tema, acento, idioma',
     'Transcription on this phone': 'Transcripción en este teléfono',
-    'This phone forgets the words and keeps everything else.':
-      'Este teléfono olvida las palabras y conserva todo lo demás.',
-    'Reveal with Face ID': 'Mostrar con Face ID',
-    'Reveal with fingerprint': 'Mostrar con la huella',
-    'Lock Capy with Face ID': 'Bloquear Capy con Face ID',
-    'Lock Capy with Touch ID': 'Bloquear Capy con Touch ID',
-    'Lock Capy with fingerprint': 'Bloquear Capy con la huella',
     '{time} left to answer.': 'Quedan {time} para responder.',
     'Waiting for the new device · {time} left.': 'Esperando el dispositivo nuevo · quedan {time}.',
     'Works once, for {time} more.': 'Funciona una vez, durante {time} más.',
@@ -547,8 +550,6 @@ export default {
       'Los mensajes y las llamadas de estas personas se ocultan en todos tus dispositivos, y quedan fuera de las salas de las que eres propietario o que administras. Para bloquear a alguien, usa su tarjeta en una sala.',
     'Nobody is blocked.': 'No hay nadie bloqueado.',
     Unblock: 'Desbloquear',
-    'Hidden on all your devices and kept out of the rooms you run':
-      'Ocultas en todos tus dispositivos y fuera de las salas que administras',
     'Background in calls': 'Fondo en las llamadas',
     'Blurs your room or puts a picture behind you, on this phone, before your picture goes out. It can miss what you hold or what’s close to you. Calls only: photos and video messages go as the camera sees them.':
       'Desenfoca tu entorno o pone una imagen detrás de ti, en este teléfono, antes de que se envíe tu video. Puede confundirse con lo que sostienes o con lo que está cerca de ti. Solo en llamadas: las fotos y los mensajes de video se envían como los ve la cámara.',
@@ -556,6 +557,11 @@ export default {
     'This phone can’t run the background effect yet.':
       'Este teléfono todavía no puede usar el efecto de fondo.',
     'Handset mode': 'Modo auricular',
+    'Noise suppression': 'Supresión de ruido',
+    'Takes out typing, fans and traffic around you, on this phone, before your voice goes out.':
+      'Quita el tecleo, los ventiladores y el tráfico a tu alrededor, en este teléfono, antes de que salga tu voz.',
+    'This build of Capy can’t run noise suppression.':
+      'Esta versión de Capy no puede usar la supresión de ruido.',
     'Held to your ear, the call goes to the earpiece and the screen turns off. Away from it, the sound goes back to what you picked.':
       'Junto a tu oído, la llamada pasa al auricular y la pantalla se apaga. Lejos de él, el sonido vuelve a lo que elegiste.',
     'The proximity sensor is read on this phone only, while a call is on, and nothing of it is kept or sent.':
@@ -568,47 +574,61 @@ export default {
     'Android libraries': 'Bibliotecas de Android',
     'Google’s libraries on Android, under Google’s terms':
       'Bibliotecas de Google en Android, bajo los términos de Google',
-    'Advanced network': 'Red avanzada',
-    'Add your own bootstrap nodes to join a private network. Most people never need this.':
-      'Agrega tus propios nodos de arranque para unirte a una red privada. La mayoría de las personas nunca lo necesita.',
-    'Bootstrap node': 'Nodo de arranque',
-    'A node is given as host:port, such as 203.0.113.10:49742.':
-      'Un nodo se escribe como host:port, por ejemplo 203.0.113.10:49742.',
-    'That isn’t an address. Use host:port, such as 203.0.113.10:49742.':
-      'Eso no es una dirección. Usa host:port, por ejemplo 203.0.113.10:49742.',
-    'Capy takes up to {count} nodes. Remove one to add another.':
-      'Capy acepta hasta {count} nodos. Quita uno para agregar otro.',
-    'No nodes added. Capy uses the public network.': 'No agregaste nodos. Capy usa la red pública.',
-    Mode: 'Modo',
-    'Public DHT plus your nodes': 'DHT pública y tus nodos',
-    'Capy uses your nodes and the public network. The default when nodes are listed.':
-      'Capy usa tus nodos y la red pública. Es lo predeterminado cuando hay nodos en la lista.',
-    'Private DHT only': 'Solo la DHT privada',
-    'Isolated. Capy asks only your nodes, so you reach only people on the same private network.':
-      'Aislada. Capy les pregunta solo a tus nodos, así que solo llegas a personas de la misma red privada.',
-    'Add a node to choose a mode.': 'Agrega un nodo para elegir un modo.',
-    'A wrong node means Capy finds nobody': 'Con un nodo incorrecto, Capy no encuentra a nadie',
-    'If people stop appearing, remove the nodes you added here.':
-      'Si las personas dejan de aparecer, quita los nodos que agregaste aquí.',
-    'Node added': 'Nodo agregado',
-    'Node removed': 'Nodo quitado',
-    'Use the private DHT only?': '¿Usar solo la DHT privada?',
-    'Capy stops using the public network to find people. It asks only the nodes you added, so you reach only people on the same private network.':
-      'Capy deja de usar la red pública para encontrar personas. Solo les pregunta a los nodos que agregaste, así que solo llegas a personas de la misma red privada.',
-    'When every node is down': 'Cuando todos los nodos caen',
-    'Capy finds nobody new until one answers. Connections that are already open stay.':
-      'Capy no encuentra a nadie nuevo hasta que uno responda. Las conexiones que ya están abiertas siguen.',
-    'Use private DHT only': 'Usar solo la DHT privada',
-    'Remove this node?': '¿Quitar este nodo?',
-    'Capy stops asking this node. With no node left, Capy uses the public network again.':
-      'Capy deja de preguntarle a este nodo. Sin ningún nodo, Capy vuelve a usar la red pública.',
-    'Remove node': 'Quitar nodo',
-    Reachable: 'Accesible',
-    'Reachable · {ms} ms': 'Accesible · {ms} ms',
-    Unreachable: 'Inaccesible',
-    'Restart Capy to use the new network.': 'Reinicia Capy para usar la red nueva.',
-    'Test {name}': 'Probar {name}'
-  } as Record<string, string | string[]>,
+    'Also send the 24 words to this device': 'Enviar también las 24 palabras a este dispositivo',
+    'Then it can add devices and recover the account too. It asks there before they go over.':
+      'Así también puede agregar dispositivos y recuperar la cuenta. Pregunta allí antes de que pasen.',
+    'Send the words': 'Enviar las palabras',
+    'Send to another device': 'Enviar a otro dispositivo',
+    'The other device asks there first, then keeps the words too.':
+      'El otro dispositivo pregunta allí primero y después también guarda las palabras.',
+    'None of your other devices can take them: each one keeps them already, is a watch, or hasn’t opened Capy yet.':
+      'Ninguno de tus otros dispositivos puede recibirlas: cada uno ya las guarda, es un reloj o todavía no abrió Capy.',
+    'Send your 24 words to…': 'Enviar tus 24 palabras a…',
+    'A watch is added from a device that keeps your 24 words. Send the words to this iPhone from {name} (Settings → Recovery words → Send to another device), or add the watch there with the code the watch shows.':
+      'Un reloj se agrega desde un dispositivo que guarda tus 24 palabras. Envía las palabras a este iPhone desde {name} (Ajustes → Palabras de recuperación → Enviar a otro dispositivo) o agrega el reloj allí con el código que muestra el reloj.',
+    'A watch is added from a device that keeps your 24 words. None of your devices keeps them now: they’re only on your paper.':
+      'Un reloj se agrega desde un dispositivo que guarda tus 24 palabras. Ninguno de tus dispositivos las guarda ahora: solo están en tu papel.',
+    'A device wants to send you your 24 words': 'Un dispositivo quiere enviarte tus 24 palabras',
+    'This device keeps your 24 words now.': 'Este dispositivo guarda tus 24 palabras ahora.',
+    'From {name}': 'De {name}',
+    'It can add devices and recover the account. Settings → Recovery words shows them.':
+      'Puede agregar dispositivos y recuperar la cuenta. Ajustes → Palabras de recuperación las muestra.',
+    'You declined the words from {name}.': 'Rechazaste las palabras de {name}.',
+    'The offer from {name} expired.': 'La oferta de {name} caducó.',
+    '{name} stopped sending the words.': '{name} dejó de enviar las palabras.',
+    'The words didn’t come to this device.': 'Las palabras no llegaron a este dispositivo.',
+    '{name} wants to send your 24 words to this device':
+      '{name} quiere enviar tus 24 palabras a este dispositivo',
+    'Accept only if you asked for this on {name} just now. This device then keeps the words too: it can show them, add devices and recover the account.':
+      'Acepta solo si lo pediste en {name} hace un momento. Este dispositivo también guarda entonces las palabras: puede mostrarlas, agregar dispositivos y recuperar la cuenta.',
+    'Taking the words…': 'Recibiendo las palabras…',
+    'Couldn’t ask the lock. Try again.': 'No se pudo pedir el bloqueo. Inténtalo de nuevo.',
+    'The words didn’t start going over. Send them from Settings → Recovery words → Send to another device.':
+      'Las palabras no empezaron a pasar. Envíalas desde Ajustes → Palabras de recuperación → Enviar a otro dispositivo.',
+    'Ask {name} to send them again.': 'Pide a {name} que las envíe de nuevo.',
+    'That device can’t take the words any more.':
+      'Ese dispositivo ya no puede recibir las palabras.',
+    'You have no other device yet. Add one in Settings → Devices.':
+      'Todavía no tienes otro dispositivo. Agrega uno en Ajustes → Dispositivos.',
+    'Add {name} and send it your 24 words?': '¿Agregar {name} y enviarle tus 24 palabras?',
+    'Show your 24 words?': '¿Mostrar tus 24 palabras?',
+    'Check your 24 words?': '¿Comprobar tus 24 palabras?',
+    'Send your 24 words to {name}?': '¿Enviar tus 24 palabras a {name}?',
+    'Take the 24 words from {name}?': '¿Recibir las 24 palabras de {name}?',
+    'Add {name} to your account?': '¿Agregar {name} a tu cuenta?',
+    'Link this Apple Watch?': '¿Vincular este Apple Watch?',
+    Cartoon: 'Dibujo animado',
+    Anime: 'Anime',
+    Watercolour: 'Acuarela',
+    'Pixel art': 'Pixel art',
+    'Edit with AI': 'Editar con IA',
+    'Say in a few words how to change the photo': 'Di en pocas palabras cómo cambiar la foto',
+    'The photo must be a WebP of at most 32 KB': 'La foto debe ser un WebP de 32 KB como máximo',
+    'Editing photos is not available in this build':
+      'Editar fotos no está disponible en esta versión',
+    'Capy is open-source software under the AGPL-3.0-only. The source code of this version is at {link}.':
+      'Capy es software de código abierto bajo la AGPL-3.0-only. El código fuente de esta versión está en {link}.'
+  },
   ar: {
     'Turn Capy on in Settings → Privacy & Security → Local Network, then restart Capy.':
       'فعّل Capy في الإعدادات ← الخصوصية والأمن ← الشبكة المحلية، ثم أعد تشغيل Capy.',
@@ -807,13 +827,6 @@ export default {
     'update ready': 'التحديث جاهز',
     'Theme, accent, language': 'السمة واللون واللغة',
     'Transcription on this phone': 'التفريغ إلى نص على هذا الهاتف',
-    'This phone forgets the words and keeps everything else.':
-      'ينسى هذا الهاتف الكلمات ويحتفظ بكل ما عداها.',
-    'Reveal with Face ID': 'الكشف بـFace ID',
-    'Reveal with fingerprint': 'الكشف بالبصمة',
-    'Lock Capy with Face ID': 'قفل Capy بـFace ID',
-    'Lock Capy with Touch ID': 'قفل Capy ببصمة Touch ID',
-    'Lock Capy with fingerprint': 'قفل Capy بالبصمة',
     '{time} left to answer.': 'تبقّى {time} للرد.',
     'Waiting for the new device · {time} left.': 'في انتظار الجهاز الجديد · تبقّى {time}.',
     'Works once, for {time} more.': 'يعمل مرة واحدة، لمدة {time} أخرى.',
@@ -853,8 +866,6 @@ export default {
       'تُخفى رسائلهم ومكالماتهم على كل أجهزتك، ويُبعَدون عن الغرف التي تملكها أو تديرها. لحظر شخص، افتح بطاقته في إحدى الغرف.',
     'Nobody is blocked.': 'لا يوجد أحد محظور.',
     Unblock: 'إلغاء الحظر',
-    'Hidden on all your devices and kept out of the rooms you run':
-      'مخفيّون على كل أجهزتك وخارج الغرف التي تديرها',
     'Background in calls': 'الخلفية في المكالمات',
     'Blurs your room or puts a picture behind you, on this phone, before your picture goes out. It can miss what you hold or what’s close to you. Calls only: photos and video messages go as the camera sees them.':
       'يموّه المكان من حولك أو يضع صورة خلفك، على هذا الهاتف، قبل أن تُرسَل صورتك. وقد يخطئ في ما تحمله أو في ما هو قريب منك. في المكالمات فقط: تُرسَل الصور ورسائل الفيديو كما تراها الكاميرا.',
@@ -862,6 +873,11 @@ export default {
     'This phone can’t run the background effect yet.':
       'لا يستطيع هذا الهاتف تشغيل تأثير الخلفية بعد.',
     'Handset mode': 'وضع سماعة الأذن',
+    'Noise suppression': 'كتم الضوضاء',
+    'Takes out typing, fans and traffic around you, on this phone, before your voice goes out.':
+      'يزيل صوت الكتابة والمراوح وحركة المرور من حولك، على هذا الهاتف، قبل أن يخرج صوتك.',
+    'This build of Capy can’t run noise suppression.':
+      'لا يستطيع هذا الإصدار من Capy تشغيل كتم الضوضاء.',
     'Held to your ear, the call goes to the earpiece and the screen turns off. Away from it, the sound goes back to what you picked.':
       'عند وضع الهاتف على أذنك، تنتقل المكالمة إلى سماعة الأذن وتنطفئ الشاشة. وعند إبعاده عنها، يعود الصوت إلى ما اخترته.',
     'The proximity sensor is read on this phone only, while a call is on, and nothing of it is kept or sent.':
@@ -874,45 +890,58 @@ export default {
     'Android libraries': 'مكتبات Android',
     'Google’s libraries on Android, under Google’s terms':
       'مكتبات Google على Android، وفق شروط Google',
-    'Advanced network': 'الشبكة المتقدمة',
-    'Add your own bootstrap nodes to join a private network. Most people never need this.':
-      'أضف عقد الإقلاع الخاصة بك للانضمام إلى شبكة خاصة. معظم الناس لا يحتاجون هذا أبدًا.',
-    'Bootstrap node': 'عقدة إقلاع',
-    'A node is given as host:port, such as 203.0.113.10:49742.':
-      'تُعطى العقدة بصيغة host:port، مثل ‎203.0.113.10:49742.',
-    'That isn’t an address. Use host:port, such as 203.0.113.10:49742.':
-      'هذا ليس عنوانًا. استخدم host:port، مثل ‎203.0.113.10:49742.',
-    'Capy takes up to {count} nodes. Remove one to add another.':
-      'يقبل Capy حتى {count} عقدة. أزل واحدة لإضافة أخرى.',
-    'No nodes added. Capy uses the public network.': 'لا عقد مضافة. Capy يستخدم الشبكة العامة.',
-    Mode: 'الوضع',
-    'Public DHT plus your nodes': 'DHT العامة مع عقدك',
-    'Capy uses your nodes and the public network. The default when nodes are listed.':
-      'Capy يستخدم عقدك والشبكة العامة. الخيار الافتراضي عند إدراج عقد.',
-    'Private DHT only': 'DHT الخاصة فقط',
-    'Isolated. Capy asks only your nodes, so you reach only people on the same private network.':
-      'معزولة. Capy يسأل عقدك فقط، فتصل فقط إلى من هم على الشبكة الخاصة نفسها.',
-    'Add a node to choose a mode.': 'أضف عقدة لاختيار الوضع.',
-    'A wrong node means Capy finds nobody': 'عقدة خاطئة تعني أن Capy لا يجد أحدًا',
-    'If people stop appearing, remove the nodes you added here.':
-      'إن توقف ظهور الأشخاص، أزل العقد التي أضفتها هنا.',
-    'Node added': 'أُضيفت العقدة',
-    'Node removed': 'أُزيلت العقدة',
-    'Use the private DHT only?': 'استخدام DHT الخاصة فقط؟',
-    'Capy stops using the public network to find people. It asks only the nodes you added, so you reach only people on the same private network.':
-      'يتوقف Capy عن استخدام الشبكة العامة للعثور على الأشخاص. يسأل فقط العقد التي أضفتها، فتصل فقط إلى من هم على الشبكة الخاصة نفسها.',
-    'When every node is down': 'عندما تتوقف كل العقد',
-    'Capy finds nobody new until one answers. Connections that are already open stay.':
-      'لا يجد Capy أي شخص جديد حتى تستجيب إحداها. الاتصالات المفتوحة تبقى.',
-    'Use private DHT only': 'استخدام DHT الخاصة فقط',
-    'Remove this node?': 'إزالة هذه العقدة؟',
-    'Capy stops asking this node. With no node left, Capy uses the public network again.':
-      'يتوقف Capy عن سؤال هذه العقدة. إن لم تبقَ أي عقدة، يعود Capy إلى الشبكة العامة.',
-    'Remove node': 'إزالة العقدة',
-    Reachable: 'متاحة',
-    'Reachable · {ms} ms': 'متاح · {ms} مللي ثانية',
-    Unreachable: 'غير متاحة',
-    'Restart Capy to use the new network.': 'أعد تشغيل Capy لاستخدام الشبكة الجديدة.',
-    'Test {name}': 'اختبار {name}'
-  } as Record<string, string | string[]>
+    'Also send the 24 words to this device': 'إرسال الكلمات الـ24 أيضًا إلى هذا الجهاز',
+    'Then it can add devices and recover the account too. It asks there before they go over.':
+      'عندها يمكنه أيضًا إضافة أجهزة واسترداد الحساب. يسأل هناك قبل أن تنتقل إليه.',
+    'Send the words': 'إرسال الكلمات',
+    'Send to another device': 'إرسال إلى جهاز آخر',
+    'The other device asks there first, then keeps the words too.':
+      'يسأل الجهاز الآخر هناك أولًا، ثم يحتفظ بالكلمات هو أيضًا.',
+    'None of your other devices can take them: each one keeps them already, is a watch, or hasn’t opened Capy yet.':
+      'لا يمكن لأي من أجهزتك الأخرى استلامها: كل منها يحتفظ بها بالفعل، أو هو ساعة، أو لم يفتح Capy بعد.',
+    'Send your 24 words to…': 'إرسال كلماتك الـ24 إلى…',
+    'A watch is added from a device that keeps your 24 words. Send the words to this iPhone from {name} (Settings → Recovery words → Send to another device), or add the watch there with the code the watch shows.':
+      'تُضاف الساعة من جهاز يحتفظ بكلماتك الـ24. أرسل الكلمات إلى هذا الـiPhone من {name} (الإعدادات ← كلمات الاسترداد ← إرسال إلى جهاز آخر)، أو أضف الساعة هناك بالرمز الذي تعرضه الساعة.',
+    'A watch is added from a device that keeps your 24 words. None of your devices keeps them now: they’re only on your paper.':
+      'تُضاف الساعة من جهاز يحتفظ بكلماتك الـ24. لا يحتفظ بها أي من أجهزتك الآن: إنها على ورقتك فقط.',
+    'A device wants to send you your 24 words': 'يريد جهاز أن يرسل إليك كلماتك الـ24',
+    'This device keeps your 24 words now.': 'يحتفظ هذا الجهاز بكلماتك الـ24 الآن.',
+    'From {name}': 'من {name}',
+    'It can add devices and recover the account. Settings → Recovery words shows them.':
+      'يمكنه إضافة أجهزة واسترداد الحساب. الإعدادات ← كلمات الاسترداد تعرضها.',
+    'You declined the words from {name}.': 'رفضت الكلمات من {name}.',
+    'The offer from {name} expired.': 'انتهت صلاحية العرض من {name}.',
+    '{name} stopped sending the words.': 'أوقف {name} إرسال الكلمات.',
+    'The words didn’t come to this device.': 'لم تصل الكلمات إلى هذا الجهاز.',
+    '{name} wants to send your 24 words to this device':
+      'يريد {name} إرسال كلماتك الـ24 إلى هذا الجهاز',
+    'Accept only if you asked for this on {name} just now. This device then keeps the words too: it can show them, add devices and recover the account.':
+      'اقبل فقط إن كنت طلبت هذا على {name} للتو. عندها يحتفظ هذا الجهاز بالكلمات أيضًا: يمكنه عرضها وإضافة أجهزة واسترداد الحساب.',
+    'Taking the words…': 'جارٍ استلام الكلمات…',
+    'Couldn’t ask the lock. Try again.': 'تعذّر طلب القفل. حاول مرة أخرى.',
+    'The words didn’t start going over. Send them from Settings → Recovery words → Send to another device.':
+      'لم تبدأ الكلمات في الانتقال. أرسلها من الإعدادات ← كلمات الاسترداد ← إرسال إلى جهاز آخر.',
+    'Ask {name} to send them again.': 'اطلب من {name} إرسالها مرة أخرى.',
+    'That device can’t take the words any more.': 'لم يعد بإمكان ذلك الجهاز استلام الكلمات.',
+    'You have no other device yet. Add one in Settings → Devices.':
+      'ليس لديك جهاز آخر بعد. أضف واحدًا من الإعدادات ← الأجهزة.',
+    'Add {name} and send it your 24 words?': 'هل تريد إضافة {name} وإرسال كلماتك الـ24 إليه؟',
+    'Show your 24 words?': 'هل تريد عرض كلماتك الـ24؟',
+    'Check your 24 words?': 'هل تريد التحقق من كلماتك الـ24؟',
+    'Send your 24 words to {name}?': 'هل تريد إرسال كلماتك الـ24 إلى {name}؟',
+    'Take the 24 words from {name}?': 'هل تريد استلام الكلمات الـ24 من {name}؟',
+    'Add {name} to your account?': 'هل تريد إضافة {name} إلى حسابك؟',
+    'Link this Apple Watch?': 'هل تريد ربط ساعة Apple Watch هذه؟',
+    Cartoon: 'رسوم متحركة',
+    Anime: 'أنمي',
+    Watercolour: 'ألوان مائية',
+    'Pixel art': 'فن البكسل',
+    'Edit with AI': 'عدّل بالذكاء الاصطناعي',
+    'Say in a few words how to change the photo': 'قل ببضع كلمات كيف تغيّر الصورة',
+    'The photo must be a WebP of at most 32 KB':
+      'يجب أن تكون الصورة بصيغة WebP بحجم 32 كيلوبايت على الأكثر',
+    'Editing photos is not available in this build': 'تعديل الصور غير متاح في هذا الإصدار',
+    'Capy is open-source software under the AGPL-3.0-only. The source code of this version is at {link}.':
+      'Capy برنامج مفتوح المصدر بموجب AGPL-3.0-only. الشيفرة المصدرية لهذا الإصدار موجودة في {link}.'
+  }
 }

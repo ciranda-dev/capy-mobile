@@ -2,17 +2,21 @@ import { useSyncExternalStore } from 'react'
 import * as bus from '../../worker/bus'
 import * as settings from '../../store/settings'
 import { getMe, subscribe as onMe } from '../../store/me'
+import { t, lang } from '../../i18n'
+import { timeOf } from '../../store/format'
 
 export type Status = 'active' | 'away' | 'busy' | 'invisible'
-type Snapshot = { status: Status; until: number; now: Status }
+type Snapshot = { status: Status; until: number; now: Status; meeting: boolean }
 
 const HOUR = 60 * 60 * 1000
+
+export const MEETING = '📅'
 const STATUSES: Status[] = ['active', 'away', 'busy', 'invisible']
 
 const known = (status: unknown): Status =>
   STATUSES.includes(status as Status) ? (status as Status) : 'active'
 
-let state: Snapshot = { status: 'active', until: 0, now: 'active' }
+let state: Snapshot = { status: 'active', until: 0, now: 'active', meeting: false }
 let heard = false
 const listeners = new Set<() => void>()
 
@@ -22,7 +26,8 @@ bus.on((message) => {
   state = {
     status: known(message.status),
     until: Number(message.until) || 0,
-    now: known(message.now)
+    now: known(message.now),
+    meeting: message.meeting === true
   }
   heard = true
   const before = settings.get('dndBeforeBusy')
@@ -103,4 +108,22 @@ export function lastsNow(snapshot: Snapshot): 'forever' | 'hour' | 'tomorrow' {
     return kept.lasts
   }
   return snapshot.until - Date.now() > 2 * HOUR ? 'tomorrow' : 'hour'
+}
+
+export function untilLabel(clears: number) {
+  const today = new Date(clears).toDateString() === new Date().toDateString()
+  const day = today
+    ? ''
+    : new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', month: 'short' }).format(
+        clears
+      ) + ' '
+  return t('Until {time}', { time: day + timeOf(clears) })
+}
+
+export function shownStatus(person: { status?: unknown; clears?: number; meeting?: unknown }) {
+  const over = !!person.clears && person.clears <= Date.now()
+  if (typeof person.status === 'string' && person.status && !over) {
+    return person.status.slice(0, 200)
+  }
+  return person.meeting === true ? MEETING + ' ' + t('In a meeting') : ''
 }

@@ -5,13 +5,16 @@ import * as client from './client'
 import * as settings from '../store/settings'
 import * as device from './device'
 import { KEYS, KINDS, MODELS, type Kind } from './models'
+import { PHOTO_MODEL, fitOf, type PhotoFit } from './photo'
 import {
   emptyKind,
   forgetClosed,
   hasModel,
   legacySnapshot,
+  historyOf,
   loadBegan,
   loadEnded,
+  remember,
   picked,
   set,
   setKind,
@@ -29,13 +32,20 @@ import {
   hold,
   homeReady,
   modelFor,
+  modelJobs,
   newId,
+  onSimulator,
+  photoDownloads,
+  progress,
   refresh,
   release,
   stop,
   unavailableError,
-  withTimeout
+  withTimeout,
+  type Counts
 } from './worklet'
+
+const PHOTO_FIT_WAIT = 4 * 60 * 1000
 
 export const MODEL = {
   id: 'WHISPER_BASE_Q8_0',
@@ -226,6 +236,73 @@ export function translateMessage(
   if (mentions.length > 0) frame.mentions = mentions.map(({ start, end }) => ({ start, end }))
   const promise = ask(id, frame).finally(release)
   return { promise, cancel: () => cancel(id) }
+}
+
+export async function photoFit(): Promise<PhotoFit> {
+  if (!client.built()) return fitOf({ verdict: 'unavailable' })
+  hold()
+  try {
+    if (await onSimulator()) return fitOf({ verdict: 'unavailable' })
+    if (historyOf()[PHOTO_MODEL]?.closed) return fitOf({ verdict: 'too-large' })
+    const id = newId('photo-fit')
+    try {
+      return fitOf(await withTimeout(ask(id, { t: 'photo-fit', id }), PHOTO_FIT_WAIT))
+    } finally {
+      client.fail(id, 'The AI stopped answering.')
+    }
+  } catch (err: any) {
+    console.error('ai: photo fit', err?.message)
+    return fitOf(null)
+  } finally {
+    release()
+  }
+}
+
+export function editPhoto(
+  photo: string,
+  instruction: string,
+  {
+    onStep,
+    onDownload
+  }: { onStep: (counts: Counts | null) => void; onDownload: (frame: client.Frame) => void }
+) {
+  if (!client.built()) return { promise: Promise.reject(unavailableError()), cancel: () => {} }
+  const id = newId('photo')
+  hold()
+  loadBegan(PHOTO_MODEL)
+  // only once the model is in, so leaving Capy doesn't throw away a half-done download
+  progress.set(id, (_, counts) => {
+    modelJobs.add(id)
+    onStep(counts)
+  })
+  photoDownloads.add(onDownload)
+  const promise = ask(id, { t: 'photo-edit', id, photo, instruction })
+    .then((answer) => {
+      remember(PHOTO_MODEL, { ran: true })
+      return answer
+    })
+    .finally(() => {
+      loadEnded()
+      keepHomeOut()
+      modelJobs.delete(id)
+      progress.delete(id)
+      photoDownloads.delete(onDownload)
+      release()
+    })
+  return { promise, cancel: () => cancel(id) }
+}
+
+export async function removePhotoModel() {
+  if (!client.built()) throw unavailableError()
+  const id = newId('photo-delete')
+  hold()
+  try {
+    await withTimeout(ask(id, { t: 'photo-delete', id }), STATUS_WAIT)
+  } finally {
+    client.fail(id, 'The AI stopped answering.')
+    keepHomeOut()
+    release()
+  }
 }
 
 if (__DEV__) require('./devtest')

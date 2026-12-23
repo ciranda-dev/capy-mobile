@@ -27,8 +27,9 @@ public class CapyWatchModule: Module {
       return ["nameplate": nameplate, "secret": secret]
     }
 
-    AsyncFunction("sendLink") { (nameplate: String, secret: String) -> Bool in
-      self.watch.sendLink(["nameplate": nameplate, "secret": secret])
+    // again: a watch already linked takes the rooms joined since, with no prompt on it
+    AsyncFunction("sendLink") { (nameplate: String, secret: String, again: Bool) -> Bool in
+      self.watch.sendLink(["nameplate": nameplate, "secret": secret, "again": again ? "1" : "0"])
     }.runOnQueue(.main)
 
     AsyncFunction("cancelLink") {

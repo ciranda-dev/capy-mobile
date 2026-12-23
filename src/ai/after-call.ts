@@ -8,6 +8,7 @@ import { mayHave, picked, verdictNow } from './state'
 import { ready, setInCall, smallerContext, unload } from './worklet'
 import { chapters, writeMinutes } from './jobs'
 import * as found from './found'
+import { stop as stopReading } from './readAloud'
 import { holdOf, mayRun, modelById, roomNow } from './models'
 import { CLOSED, NO_ROOM, NO_ROOM_REST } from './errors'
 import * as device from './device'
@@ -370,11 +371,17 @@ async function prepare(current: Running) {
   const nameOf = (key: string) => nameIn(roomId, key)
   const segments: any[] = Array.isArray(notes.segments) ? notes.segments : []
   const spoken = segments.filter((segment) => segment.text)
+  // a voice a computer named is a person of its own, not the owner of that computer
   const people = [
-    ...new Set([...(notes.people || []).map((p: any) => p.key), ...spoken.map((s) => s.key)])
-  ].map(nameOf)
+    ...new Map<string, string>([
+      ...(notes.people || []).map((p: any) => [p.key, nameOf(p.key)] as [string, string]),
+      ...spoken.map(
+        (s) => [s.name ? s.key + ':' + s.voice : s.key, s.name || nameOf(s.key)] as [string, string]
+      )
+    ]).values()
+  ]
   const transcript = spoken.map((segment) => ({
-    name: nameOf(segment.key),
+    name: segment.name || nameOf(segment.key),
     startMs: segment.startMs,
     endMs: segment.endMs,
     text: segment.text
@@ -548,6 +555,7 @@ export function mount() {
       if (!room) {
         inCall = true
         setInCall(true)
+        stopReading()
         if (running) stopRunning()
       }
       room = now

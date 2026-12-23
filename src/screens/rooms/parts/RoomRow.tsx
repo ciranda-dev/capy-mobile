@@ -4,7 +4,7 @@ import { Badge, Chip, Icon, T } from '../../../ui'
 import { useTheme } from '../../../theme/theme'
 import { t } from '../../../i18n'
 import { shortWhen } from '../../../store/format'
-import { presentMembers, type Room } from '../../../store/rooms'
+import { presentMembers, roomTitle, type Room } from '../../../store/rooms'
 import { isMuted, isPinnedRoom } from '../../../store/roomPrefs'
 import { lastMessage, previewOf, unreadCount, unreadMentions } from '../../../store/roomList'
 import { RoomAvatar } from './RoomAvatar'
@@ -12,6 +12,8 @@ import { Glyph } from './Glyph'
 import { Hidden } from './Hidden'
 import * as frames from '../../../lib/frames'
 import { eraseClock, useClockTick } from '../../chat/lib/secureClock'
+import { isHuddle } from '../../call/lib/ringRules'
+import { useRoomTag } from '../../../extension'
 
 type Props = {
   room: Room
@@ -40,15 +42,21 @@ export const RoomRow = memo(function RoomRow({ room, hidden, now, onOpen, onMenu
   const clock = room.secure ? eraseClock(room.secure, room.call.length > 0, now) : null
   const inCall = room.call.length
   const when = message ? shortWhen(message.at, now) : ''
-  const name = room.name || t('Room')
+  const name = roomTitle(room) || t('Room')
+  const tag = useRoomTag(room.id)
   const label = [
     pinned ? t('{room}, pinned', { room: name }) : name,
+    tag ?? '',
     room.secure ? t('Secure room') : '',
     clock?.text || '',
     group ? t('{online} of {count} online', { online, count: others.length }) : '',
     count > 0 ? t('{count} unread', { count }) : '',
     mentions > 0 ? t('Mentioned you') : '',
-    inCall > 0 ? t('{count} in the call', { count: inCall }) : '',
+    inCall > 0
+      ? isHuddle(room.call)
+        ? t('{count} in the huddle', { count: inCall })
+        : t('{count} in the call', { count: inCall })
+      : '',
     hidden ? '' : preview.text,
     when
   ]

@@ -3,7 +3,8 @@
 The phone's side of Capy's AI: the phone does
 what the desktop does, with models a phone can hold, and only outside calls for the LLM. Everything
 runs on the phone with QVAC; nothing is sent anywhere, nothing downloads without a tap, and no fit
-lookup reaches QVAC's registry for a model that isn't here (`assessModelFit` is never called).
+lookup reaches QVAC's registry for a model that isn't here, except Edit with AI's when it is tapped
+(`assessModelFit` runs only then).
 
 | Kind  | Models (QVAC registry constants)                                                         | For                                                                          |
 | ----- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -85,6 +86,11 @@ state.useTranscribing(): boolean
   doesn't do with `'A phone doesn’t do this: a computer in the room does'`. Its pipe is the desktop's
   (one JSON object per frame, `t` the tag), plus the phone's `in-call`, `nmt-status`, `nmt-load`,
   `nmt-delete` and `delete { kind, model }` (the header of capy-worker's `workers/qvac.js`).
+- **Read aloud** (readAloud.ts, voices.ts): Supertone's Supertonic 3 (`TTS_MULTILINGUAL_SUPERTONIC3_Q8_0`,
+  127 MB, 31 languages) through `speech-status`, `speech-load`, `speech-delete` and `speak`, which answers
+  `speech { id, rate, pcm }` per piece and `spoken`; an error with no id names its `request`. Each piece becomes a WAV in the cache, played by
+  `CapyMedia`'s file player at the chosen speed. Offered under the transcription model's budget
+  (`voiceFits`, a 300 MB floor), never in a secure room.
 - **QVAC's home** (`HOME_DIR`, argv as @qvac/sdk's Expo client starts its worklet) is out of the
   backups (device.ts, `modules/capy-device`): iOS keeps the documents directory and marks `.qvac`
   `isExcludedFromBackup` (again after each download); Android uses the no-backup files directory and
@@ -153,14 +159,15 @@ setInCall(on)                                       // after-call.ts follows the
 stop()                                              // lets the models go and terminates the worklet
 // jobs.ts
 writeMinutes(…), myMinutes(space, callId), detect(kind, payload), chapters(space, callId, transcript, { mode })
-index(space, docs), askMeetings(space, question, { onDelta, today }), prepareSummary(facts)
+index(space, docs), askMeetings(space, question, { onDelta, today }), prepareSummary(facts),
+writeMissed(facts), draftFollowUp(facts)
 // voice.ts
 prepare(), startCallTranscript({ roomId, callId, clock, call, onSegment }), transcribeSamples(samples, rate)
 ```
 
 Kept in this phone's settings (`src/store/settings.ts`): `asrModel`, `llmModel`, `speechLanguage`,
 `captionLanguage`, `autoMinutes`, `suggestFindings`, `suggestQuestions`, `modelTerms` (Llama's and
-Gemma's licenses accepted here), `aiHistory` ({ id: { ran, closed } }), `aiFound` and `afterCalls`
+Gemma's licenses accepted here), `aiHistory` ({ id: { ran, closed } }), `aiFound`, `afterCalls` and `missedRecaps`
 (per identity; Log out and erase removes them). Dev builds only: `capy://dev/set?aiAllowance=<bytes>`
 and `aiFree=<bytes>` stand in for a smaller phone; `devtest.ts` measures the transcription paths and,
 with `llm`, the minutes and the footprint around them (a real phone: QVAC runs no LLM on a simulator).

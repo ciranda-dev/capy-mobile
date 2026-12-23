@@ -18,6 +18,7 @@ import { MessageText, endsInWords, textIsRtl } from './MessageText'
 import { Quote } from './Quote'
 import { LinkCard } from './LinkCard'
 import { InviteCard } from './InviteCard'
+import { ContactCard } from './ContactCard'
 import { FilesView, Removed } from './FilesView'
 import { VoicePlayer } from './VoicePlayer'
 import { ClipPlayer } from './ClipPlayer'
@@ -244,6 +245,13 @@ export const MessageRow = memo(function MessageRow(props: Props) {
   const invite =
     !gone && message.invite ? (
       <InviteCard card={message.invite} mine={mine} onLongPress={longPress} />
+    ) : !gone && typeof message.contact === 'string' ? (
+      <ContactCard
+        personKey={message.contact}
+        link={typeof message.contactLink === 'string' ? message.contactLink : null}
+        mine={mine}
+        onLongPress={longPress}
+      />
     ) : null
 
   const translated = translation ? (

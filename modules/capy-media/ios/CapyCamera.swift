@@ -63,6 +63,7 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
   private var photoDelegates: [Int64: PhotoDelegate] = [:]
 
   var onFrame: (() -> Void)?
+  var onInterrupted: ((String?) -> Void)?
 
   private let wantLock = NSLock()
   private var _wantFrames = false
@@ -213,6 +214,8 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
       kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
     ]
     output.setSampleBufferDelegate(self, queue: queue)
+    // the call's camera keeps going in picture in picture (the voip background mode, iOS 18)
+    if session.isMultitaskingCameraAccessSupported { session.isMultitaskingCameraAccessEnabled = true }
     if session.canAddOutput(output) { session.addOutput(output) }
     if session.canAddOutput(photoOutput) { session.addOutput(photoOutput) }
     watchSession()
@@ -228,12 +231,14 @@ final class CapyCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
         let raw = (note.userInfo?[AVCaptureSessionInterruptionReasonKey] as? NSNumber)?.intValue
         let reason = raw.flatMap { AVCaptureSession.InterruptionReason(rawValue: $0) }
         self?.noting { self?.interrupted = Self.name(of: reason) }
+        self?.onInterrupted?(Self.name(of: reason))
       })
     observers.append(
       center.addObserver(
         forName: AVCaptureSession.interruptionEndedNotification, object: session, queue: nil
       ) { [weak self] _ in
         self?.noting { self?.interrupted = nil }
+        self?.onInterrupted?(nil)
       })
     observers.append(
       center.addObserver(

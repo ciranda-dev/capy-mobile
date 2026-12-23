@@ -11,11 +11,14 @@ import {
   onlineMembers,
   openRoom,
   presentMembers,
+  state as roomsState,
+  useListed,
   useRoom
 } from '../../store/rooms'
 import { useCatching } from '../../store/sync'
 import * as ballots from '../../store/ballots'
-import { EmptyState, Icon, Screen, Strip, T, TopBar } from '../../ui'
+import { EmptyState, Icon, Screen, Spinner, Strip, T, TopBar } from '../../ui'
+import { chatState } from './lib/chatState'
 import { ChatHeader } from './parts/Header'
 import { MessageList } from './parts/MessageList'
 import { Composer } from './parts/Composer'
@@ -35,7 +38,7 @@ import { sendFiles } from './lib/files'
 import { fromCamera, fit } from './lib/pick'
 import { wire } from './lib/wire'
 import { eraseRule } from './lib/secureClock'
-import { stopShareForSecure } from '../call'
+import { HuddleBar, stopShareForSecure } from '../call'
 import { useKeyboardLift } from '../../ui/keyboard'
 import * as perf from '../../lib/perf'
 
@@ -163,9 +166,11 @@ export function ChatScreen() {
   }, [route.params?.messageId])
 
   const secure = !!room?.secure
+  const known = !!room && room.name !== null
+  const listed = useListed()
   useFocusEffect(
     useCallback(() => {
-      if (!roomId) return
+      if (!roomId || !known) return
       openRoom(roomId)
       if (!secure) ballots.ask(roomId)
       if (secure) {
@@ -184,7 +189,7 @@ export function ChatScreen() {
           }
         }
       }
-    }, [roomId, secure])
+    }, [roomId, secure, known])
   )
 
   useEffect(() => {
@@ -279,8 +284,29 @@ export function ChatScreen() {
       </Screen>
     )
   }
-  if (!room || room.name === null) {
-    return <Screen>{null}</Screen>
+  const shown = chatState(room, listed && !roomsState.joining && !roomsState.creating)
+  if (shown === 'loading') {
+    return (
+      <Screen>
+        <TopBar back={t('Rooms')} />
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <Spinner />
+        </View>
+      </Screen>
+    )
+  }
+  if (shown === 'missing' || !room) {
+    return (
+      <Screen>
+        <TopBar back={t('Rooms')} />
+        <View style={{ flex: 1 }}>
+          <EmptyState
+            title={t('This room isn’t on this device')}
+            text={t('It was left or erased here, or it hasn’t come to this device yet.')}
+          />
+        </View>
+      </Screen>
+    )
   }
 
   const others = presentMembers(room).filter((member) => !member.me)
@@ -341,6 +367,7 @@ export function ChatScreen() {
             </T>
           </Strip>
         ) : null}
+        <HuddleBar room={room} />
         <View style={{ flex: 1, overflow: 'hidden' }}>
           <Backdrop />
           <MessageList
@@ -385,18 +412,24 @@ export function ChatScreen() {
             paddingBottom: keyboard ? 0 : insets.bottom
           }}
         >
-          {room.banned || room.chatMuted ? (
+          {room.banned || room.chatMuted || room.direct?.waiting ? (
             <View
               style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 16 }}
               accessibilityLiveRegion='polite'
             >
-              <Icon name={room.banned ? 'x' : 'mic-off'} size={18} color={theme.text3} />
+              <Icon
+                name={room.banned ? 'x' : room.chatMuted ? 'mic-off' : 'clock'}
+                size={18}
+                color={theme.text3}
+              />
               <T size={14} muted style={{ flex: 1 }}>
                 {room.banned
                   ? t('You were removed from this room. You can still read what was said here.')
-                  : t(
-                      'You’re muted in this room. You can still read it, and write again once you’re unmuted.'
-                    )}
+                  : room.chatMuted
+                    ? t(
+                        'You’re muted in this room. You can still read it, and write again once you’re unmuted.'
+                      )
+                    : t('Wait for them to reply. They got your message as a request.')}
               </T>
             </View>
           ) : (

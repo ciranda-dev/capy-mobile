@@ -55,12 +55,21 @@ What else the phone app's builds carry from others, each under its own license:
   (Tether's whisper.cpp, MIT) with parakeet-cpp (Apache-2.0), Bergamot (bergamot-translator,
   Mozilla Public License 2.0; its source is github.com/tetherto/qvac-ext-bergamot-translator at
   the revision the prebuild names), Marian (MIT), SentencePiece,
-  Abseil and the OpenCL ICD loader (Apache-2.0) and Protocol Buffers (BSD-3-Clause).
+  Abseil and the OpenCL ICD loader (Apache-2.0) and Protocol Buffers (BSD-3-Clause); for Edit
+  with AI, stable-diffusion.cpp and ggml (MIT) with Darts-clone (BSD-2-Clause); for Read aloud,
+  tts-ggml (Apache-2.0) with MeCab (offered under the GPL, the LGPL or the BSD License; Capy takes
+  it under BSD-3-Clause) and nlohmann/json (MIT).
+- Noise suppression in calls (Capy's capy-media module): libDF and the DeepFilterNet3 model,
+  Copyright (c) 2021 Hendrik Schröter, offered under MIT or Apache-2.0, taken under MIT, built
+  from source by scripts/deepfilternet.sh with Rust crates under MIT, Apache-2.0 or zlib, each
+  listed with its license in Settings, Licenses.
 - Fonts: Figtree, JetBrains Mono and Noto Sans Arabic (@expo-google-fonts), under the SIL Open
   Font License 1.1.
 - React Native, Hermes, Yoga and Expo (MIT), with React Native's folly (Apache-2.0), boost
   (BSL-1.0), glog, double-conversion and SocketRocket (BSD-3-Clause), fmt (MIT) and fast_float.
-- iOS: SDWebImage and SDWebImageWebPCoder (MIT), libwebp (BSD-3-Clause), ZXingObjC (Apache-2.0).
+- iOS: SDWebImage and SDWebImageWebPCoder (MIT), libwebp (BSD-3-Clause), ZXingObjC (Apache-2.0),
+  and for notifications Firebase Messaging, Google's GoogleDataTransport, GoogleUtilities and
+  Promises (Apache-2.0) with nanopb (zlib).
 - Android: AndroidX, Media3, OkHttp, Okio, Kotlin, Glide, Fresco, LiteRT and the image cropper
   (Apache-2.0, MIT or BSD), and Google's ML Kit barcode scanning, Google Play services and
   Firebase Messaging, which are under Google's own terms (the ML Kit Terms of Service and the
@@ -69,4 +78,6 @@ What else the phone app's builds carry from others, each under its own license:
 The AI models download when the person asks for one, each under its own license: Whisper and
 Silero VAD (MIT), Llama 3.2 (Llama 3.2 Community License and Acceptable Use Policy; "Built with
 Llama"), Qwen3 (Apache-2.0), EmbeddingGemma (Gemma Terms of Use and Prohibited Use Policy) and the
-Bergamot translation models (MPL-2.0), with the use restrictions of QVAC's model registry.
+Bergamot translation models (MPL-2.0), FLUX.2 [klein] 4B by Black Forest Labs (Apache-2.0) for
+Edit with AI and Supertonic 3 by Supertone (BigScience Open RAIL-M License, with its use
+restrictions) for Read aloud, with the use restrictions of QVAC's model registry.

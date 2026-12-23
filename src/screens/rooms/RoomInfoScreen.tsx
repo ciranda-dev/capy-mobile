@@ -11,6 +11,7 @@ import {
   mayRun,
   onlineMembers,
   presentMembers,
+  roomTitle,
   useRoom,
   type Member,
   type Room
@@ -18,7 +19,8 @@ import {
 import { isMuted, setMuted } from '../../store/roomPrefs'
 import { getMe } from '../../store/me'
 import { RoomAvatar } from './parts/RoomAvatar'
-import { MemberChips, presenceOf } from './parts/Chips'
+import { MemberChips, SmallChip, presenceOf } from './parts/Chips'
+import { shownStatus } from '../settings/status'
 import { Glyph } from './parts/Glyph'
 import { backLabel, confirmLeave, copyInvite } from './actions'
 import { FitButton } from './parts/Fit'
@@ -30,6 +32,10 @@ import { eraseClock, eraseRule, useClockTick } from '../chat/lib/secureClock'
 import { usePictureViewer } from '../chat/parts/Viewer'
 import { useDevPress } from '../../dev/press'
 import { useReports } from './reports'
+import { extension, usePersonOrg } from '../../extension'
+import { addableTo } from '../../lib/contacts'
+import { useContacts } from '../../store/contacts'
+import { AddPeopleSheet } from './parts/AddPeopleSheet'
 
 export function RoomInfoScreen() {
   const room = useRoom(useRoomId())
@@ -73,13 +79,21 @@ function Info({ room }: { room: Room }) {
   useMeetings()
   const next = records ? nextMeetingLine(room.id) : ''
   const go = (name: string) => () => navigation.navigate(name, { roomId: room.id })
+  const contacts = useContacts()
+  const people =
+    room.banned || room.direct?.waiting || (room.secure && !isOwner(room))
+      ? []
+      : addableTo(contacts, new Set(presentMembers(room).map((member) => member.key)), room.id)
+  const [adding, setAdding] = useState(false)
   const picture = usePictureViewer()
-  const photo = room.photo && !room.secure ? room.photo : null
-  useDevPress(t('Room picture'), photo ? () => picture.open(photo, room.name || '') : null)
+  const title = roomTitle(room)
+  const shown = room.direct ? room.members.get(room.direct.key)?.photo : room.photo
+  const photo = shown && !room.secure ? shown : null
+  useDevPress(t('Room picture'), photo ? () => picture.open(photo, title) : null)
   return (
     <Screen>
       <TopBar
-        back={backLabel(room.name)}
+        back={backLabel(title)}
         title={t('Room info')}
         actions={
           mayRun(room) ? (
@@ -116,7 +130,7 @@ function Info({ room }: { room: Room }) {
               accessibilityRole='imagebutton'
               accessibilityLabel={t('Room picture')}
               accessibilityHint={t('Opens it full size')}
-              onPress={() => picture.open(photo, room.name || '')}
+              onPress={() => picture.open(photo, title)}
               style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
             >
               <RoomAvatar room={room} size={96} />
@@ -125,7 +139,7 @@ function Info({ room }: { room: Room }) {
             <RoomAvatar room={room} size={96} />
           )}
           <T size={22} weight={800} align='center' accessibilityRole='header'>
-            {room.name}
+            {title}
           </T>
           {room.secure ? (
             <T size={13} color={theme.danger} align='center'>
@@ -137,6 +151,7 @@ function Info({ room }: { room: Room }) {
           </T>
         </View>
         <Actions room={room} />
+        {extension?.RoomFacts ? <extension.RoomFacts roomId={room.id} /> : null}
         {room.banned ? (
           <T size={13} muted style={{ marginHorizontal: 20, marginTop: 12 }}>
             {t('You were removed from this room. You can still read what was said here.')}
@@ -204,9 +219,13 @@ function Info({ room }: { room: Room }) {
         </Group>
         <GroupHeader>{t('Members') + ' · ' + count}</GroupHeader>
         <Group>
+          {people.length > 0 ? (
+            <Cell icon='plus' title={t('Add people')} onPress={() => setAdding(true)} />
+          ) : null}
           {members.map((member) => (
             <MemberCell
               key={member.key}
+              roomId={room.id}
               member={member}
               opens={!room.secure || !!member.me}
               onPress={() =>
@@ -222,6 +241,12 @@ function Info({ room }: { room: Room }) {
         </T>
         {room.secure ? <EraseGroup room={room} /> : <LeaveGroup room={room} />}
       </ScrollView>
+      <AddPeopleSheet
+        room={room}
+        people={people}
+        visible={adding}
+        onClose={() => setAdding(false)}
+      />
       {picture.viewer}
     </Screen>
   )
@@ -282,17 +307,20 @@ function Actions({ room }: { room: Room }) {
 }
 
 function MemberCell({
+  roomId,
   member,
   opens,
   onPress
 }: {
+  roomId: string
   member: Member
   opens: boolean
   onPress: () => void
 }) {
   const theme = useTheme()
-  const status = member.status || (member.online ? t('Shown as online') : '')
+  const status = shownStatus(member) || (member.online ? t('Shown as online') : '')
   const name = member.name || t('Unnamed')
+  const org = usePersonOrg(roomId, member.key)
   const body = (pressed = false) => (
     <View
       style={{
@@ -318,6 +346,7 @@ function MemberCell({
           <T weight={600} numberOfLines={1} style={{ flexShrink: 1 }}>
             {name}
           </T>
+          {org ? <SmallChip label={org} /> : null}
           <MemberChips member={member} />
         </View>
         <T size={13} muted numberOfLines={1} style={{ marginTop: 1 }}>
@@ -330,7 +359,7 @@ function MemberCell({
   return (
     <Pressable
       accessibilityRole='button'
-      accessibilityLabel={[name, ...chipWords(member), status].join(', ')}
+      accessibilityLabel={[name, ...(org ? [org] : []), ...chipWords(member), status].join(', ')}
       onPress={onPress}
     >
       {({ pressed }) => body(pressed)}

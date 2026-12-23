@@ -8,7 +8,7 @@ import * as bus from '../../../worker/bus'
 import { useTheme } from '../../../theme/theme'
 import { t } from '../../../i18n'
 import { getMe } from '../../../store/me'
-import { myRole, threadsOf, type Room } from '../../../store/rooms'
+import { myRole, nameOf, threadsOf, type Room } from '../../../store/rooms'
 import { Icon, MenuCancel, MenuRows, confirm, usePresentation } from '../../../ui'
 import { toggleReaction, reactionsOf, EmojiOf } from './Reactions'
 import { Picker } from './Picker'
@@ -25,6 +25,7 @@ import { snapshot } from '../../../ai/state'
 import { pollOf, pollText } from '../../../lib/polls'
 import * as ballots from '../../../store/ballots'
 import { askClosePoll } from './PollCard'
+import { offered, read, useReadAloud } from '../../../ai/readAloud'
 
 const QUICK = ['👍', '❤️', '😂', '🎉', '👀', '🙏']
 const TITLE_MAX = 300
@@ -57,6 +58,7 @@ export function ActionsSheet(props: Props) {
   const insets = useSafeAreaInsets()
   const navigation = useNavigation<any>()
   const [more, setMore] = useState(false)
+  useReadAloud()
   const [leaving, setLeaving] = useState(false)
   const queued = useRef<(() => void) | null>(null)
   const shownSheet = usePresentation(!!message && !leaving, () => {
@@ -160,6 +162,27 @@ export function ActionsSheet(props: Props) {
     } else {
       rows.push({ icon: 'languages', title: t('Translate'), run: () => translate(room, message) })
     }
+  }
+  if (
+    !secure &&
+    !poll &&
+    !message.sticker &&
+    typeof message.text === 'string' &&
+    message.text.trim() &&
+    offered()
+  ) {
+    rows.push({
+      icon: 'speaker',
+      title: t('Read aloud'),
+      run: () =>
+        read(
+          capyAsText(message.text),
+          t('Message from {name}', { name: nameOf(room, message.from) }),
+          {
+            secure
+          }
+        )
+    })
   }
   if (poll && pollNow?.mayClose && !pollNow.closed) {
     rows.push({

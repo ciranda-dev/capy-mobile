@@ -16,6 +16,8 @@ export type Member = {
   look?: number
   photo?: string | null
   status?: string
+  clears?: number
+  meeting?: boolean
   presence?: Presence
   online?: boolean
   me?: boolean
@@ -90,6 +92,7 @@ export type Room = {
   meetings: any[]
   tasks: Task[]
   secure: { capacity?: number; eraseAt?: number; [f: string]: any } | null
+  direct: { key: string; name: string; waiting: boolean } | null
 }
 
 type Joining = { invite: string; since: number }
@@ -107,7 +110,8 @@ export const state = {
   current: null as string | null,
   creating: false,
   joining: null as Joining | null,
-  signedIn: false
+  signedIn: false,
+  listed: false
 }
 
 let rev = 0
@@ -172,6 +176,10 @@ export function useRoom(id: string | null | undefined) {
   return id ? (rooms.get(id) ?? null) : null
 }
 
+export function useListed() {
+  return useSyncExternalStore(subscribe, () => state.listed)
+}
+
 export function useJoining(held = false) {
   useRevision(held)
   return state.joining ? { ...state.joining, still: stillWaiting() } : null
@@ -216,7 +224,8 @@ export function roomFor(id: string): Room {
       calls: [],
       meetings: [],
       tasks: [],
-      secure: null
+      secure: null,
+      direct: null
     }
     rooms.set(id, room)
   }
@@ -235,6 +244,7 @@ export function forgetRoom(id: string) {
 }
 
 export function resetRooms() {
+  state.listed = false
   rooms.clear()
   joinedBy.clear()
   state.current = null
@@ -284,7 +294,13 @@ export function markRead(room: Room) {
 }
 
 export function isLine(message: Message) {
-  return !!message.left || message.renamed !== undefined || message.pictured !== undefined
+  return (
+    !!message.left ||
+    !!message.joined ||
+    !!message.removed ||
+    message.renamed !== undefined ||
+    message.pictured !== undefined
+  )
 }
 
 export function inMainChat(message: Message) {
@@ -340,6 +356,10 @@ export function myRole(room: Room) {
   return mine.role === 'admin' || mine.role === 'moderator' ? mine.role : 'member'
 }
 
+export function roomTitle(room: Room) {
+  return room.direct?.name || room.name || ''
+}
+
 export function isOwner(room: Room) {
   return myRole(room) === 'owner'
 }
@@ -366,7 +386,8 @@ export function openRoom(id: string) {
     state.current = id
     const lastRead = lastReadOf(room)
     room.newFrom = lastRead
-      ? (room.history.find((m) => m.id > lastRead && !m.mine && inMainChat(m))?.id ?? null)
+      ? (room.history.find((m) => m.id > lastRead && !m.mine && !isLine(m) && inMainChat(m))?.id ??
+        null)
       : null
     room.readAtOpen = lastRead
     if (!room.syncing && !room.refused) bus.send({ type: 'get-tasks', roomId: id })

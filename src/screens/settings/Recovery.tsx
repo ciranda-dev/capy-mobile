@@ -21,22 +21,25 @@ import { native } from '../../lock/native'
 import { useTheme } from '../../theme/theme'
 import { fonts } from '../../theme/tokens'
 import { useMe } from '../../store/me'
-import { t, capital } from '../../i18n'
+import { t } from '../../i18n'
 import * as bus from '../../worker/bus'
 import * as reminders from '../../store/reminders'
 import { backupCheckedAt, markBackupChecked, usePref } from './prefs'
 import { Card, Heading, Note, Page } from './parts/Page'
 import { ago } from './parts/ago'
 import { Widest } from './parts/Fit'
-import { authenticate, biometricKind, revealLabel, type Kind } from './parts/biometrics'
+import { biometricKind, revealLabel, type Kind } from './parts/biometrics'
 import { ConfirmSheet } from './parts/ConfirmSheet'
+import { ChoiceSheet } from './parts/ChoiceSheet'
 import { useCloseOnBlur } from './parts/blur'
 import { useDevices } from './deviceList'
-import { askLock, cancelLock, snapshot as lockSnapshot } from '../../lock/state'
+import { cancelLock } from '../../lock/state'
 import { useCaptured, useScreenshot } from '../../lock/capture'
 import { CaptureNote } from '../../lock/CaptureNote'
-import { gateWhy } from '../../lock/words'
-import { dateOf } from '../onboarding/linking'
+import { dateOf, platformName } from '../onboarding/linking'
+import { askSend, isLive, sendAfter, sendViewOf, takers, useWordsSend } from './wordsSend'
+import { askWordsGate } from '../../lock/gate'
+import { WordsSendStatus } from './parts/WordsSend'
 
 const SHOWN_FOR = 60
 const CHECK_LABELS = ['Check', 'Type 1 more', 'Type 2 more', 'Type 3 words']
@@ -94,7 +97,20 @@ function WordsHere() {
   const other = (devices || []).find((device) => device.words && !device.me) || null
   const [forgetting, setForgetting] = useState(false)
   const [forgetBusy, setForgetBusy] = useState(false)
-  useCloseOnBlur(() => setForgetting(false))
+  const [picking, setPicking] = useState(false)
+  const [sendNote, setSendNote] = useState('')
+  const sendable = takers(devices)
+  const others = (devices || []).filter((device) => !device.me)
+  const sendableNow = useRef(sendable)
+  sendableNow.current = sendable
+  const sending = isLive(sendViewOf(useWordsSend()).phase)
+  useCloseOnBlur(
+    () => setForgetting(false),
+    () => setPicking(false),
+    () => {
+      sendTo.current = null
+    }
+  )
   usePref('backupChecked')
   reminders.useRecord(me?.key)
   const intent = useRoute<any>().params?.intent as 'reveal' | 'check' | undefined
@@ -107,6 +123,7 @@ function WordsHere() {
 
   useEffect(() => {
     biometricKind().then(setKind)
+    askSend()
   }, [])
 
   ScreenCapture.usePreventScreenCapture('recovery-words')
@@ -179,17 +196,18 @@ function WordsHere() {
     return Array.isArray(reply.words) ? (reply.words as string[]) : []
   }
 
-  function ask(reason: string) {
-    if (lockSnapshot().method !== 'off') {
-      return askLock(gateWhy(lockSnapshot().bio, 'words'), capital(t(reason)))
+  async function ask(reason: string, title: string) {
+    try {
+      return await askWordsGate('words', reason, { title })
+    } catch {
+      setNote({ line: t('Couldn’t ask the lock. Try again.') })
+      return false
     }
-    if (kind === null) return Promise.resolve(true)
-    return authenticate(capital(t(reason)))
   }
 
   async function show() {
     if (capturedNow.current) return
-    if (!(await ask('show your recovery words'))) return
+    if (!(await ask('show your recovery words', t('Show your 24 words?')))) return
     try {
       const all = await fetchWords()
       if (all.length !== 24 || capturedNow.current) return
@@ -235,7 +253,7 @@ function WordsHere() {
   async function startTest() {
     let all = words
     if (!all) {
-      if (!(await ask('test your recovery words'))) return
+      if (!(await ask('test your recovery words', t('Check your 24 words?')))) return
       try {
         all = await fetchWords()
       } catch {
@@ -247,6 +265,34 @@ function WordsHere() {
     const chosen = new Set<number>()
     while (chosen.size < 3) chosen.add(Math.floor(Math.random() * all.length))
     setQuiz({ all, positions: [...chosen].sort((a, b) => a - b) })
+  }
+
+  function pick() {
+    sendTo.current = null
+    setSendNote('')
+    setPicking(true)
+  }
+
+  // the lock asks once the sheet is gone: the PIN gate draws under a Modal
+  const sendTo = useRef<string | null>(null)
+  async function send() {
+    const device = sendTo.current
+    sendTo.current = null
+    if (!device) return
+    const name = sendableNow.current.find((one) => one.key === device)?.name || t('Unnamed device')
+    try {
+      const result = await sendAfter(
+        device,
+        () =>
+          askWordsGate('send', 'send your 24 words', {
+            title: t('Send your 24 words to {name}?', { name })
+          }),
+        (key) => sendableNow.current.some((one) => one.key === key)
+      )
+      if (result === 'gone') setSendNote(t('That device can’t take the words any more.'))
+    } catch {
+      setSendNote(t('Couldn’t ask the lock. Try again.'))
+    }
   }
 
   const checkAsked = useRef(false)
@@ -481,6 +527,57 @@ function WordsHere() {
           <Button kind='ghost' wide label={t('Check 3 words')} onPress={startTest} />
         </View>
       )}
+
+      {devices === null ? null : (
+        <>
+          <GroupHeader>{t('Send the words')}</GroupHeader>
+          <Group>
+            <Cell
+              icon='send'
+              title={t('Send to another device')}
+              subtitle={
+                sendable.length
+                  ? t('The other device asks there first, then keeps the words too.')
+                  : others.length
+                    ? t(
+                        'None of your other devices can take them: each one keeps them already, is a watch, or hasn’t opened Capy yet.'
+                      )
+                    : t('You have no other device yet. Add one in Settings → Devices.')
+              }
+              chevron={sendable.length > 0 && !sending}
+              onPress={sendable.length > 0 && !sending ? pick : undefined}
+            />
+          </Group>
+          <View style={{ paddingHorizontal: 16, marginTop: 6 }}>
+            {sendNote ? (
+              <T
+                size={12.5}
+                color={theme.danger}
+                style={{ marginBottom: 6 }}
+                accessibilityLiveRegion='polite'
+              >
+                {sendNote}
+              </T>
+            ) : null}
+            <WordsSendStatus onAgain={sendable.length > 0 ? pick : undefined} />
+          </View>
+        </>
+      )}
+      <ChoiceSheet
+        visible={picking}
+        title={t('Send your 24 words to…')}
+        options={sendable.map((device) => ({
+          value: device.key,
+          label: device.name || t('Unnamed device'),
+          sub: platformName(device.platform)
+        }))}
+        value=''
+        onPick={(key) => {
+          sendTo.current = key
+        }}
+        onClose={() => setPicking(false)}
+        onClosed={send}
+      />
 
       <GroupHeader>{t('Keep the words on one device')}</GroupHeader>
       <Group>

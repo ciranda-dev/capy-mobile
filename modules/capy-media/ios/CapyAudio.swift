@@ -30,6 +30,13 @@ final class CapyAudio {
     }
   }
   private var capture = false
+  // CallKit activates and deactivates the session of a call it was told of (CapyCallKit)
+  private var callKit = false
+  private var activeByCallKit = false
+  private var waiting = false
+  private var waitingRoute: String?
+  private var ownSession = false
+  private var waits = 0
   private var keepAlive = true
   private var backgrounded = false
   private var observers: [NSObjectProtocol] = []
@@ -38,6 +45,11 @@ final class CapyAudio {
   private var captured = Data()
   private var notified = false
   private var pending = [Float]()
+  private var denoiseWanted = false
+  private var denoiser: CapyDenoise?
+  private var denoiseSlow = false
+  private var generation = 0
+  private let modelLock = NSLock()
 
   private var peersLock = os_unfair_lock()
   private var peers: [String: CapyJitter] = [:]
@@ -51,17 +63,31 @@ final class CapyAudio {
     dispatchPrecondition(condition: .onQueue(queue))
     self.capture = capture
     if running {
-      if capture && !tapped { try restart() }
+      if capture && !tapped && !waiting { try restart() }
+      makeDenoiser()
       return
     }
-    let session = AVAudioSession.sharedInstance()
-    try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetoothHFP])
-    try? session.setPreferredSampleRate(CapyAudio.rate)
-    try? session.setPreferredIOBufferDuration(0.01)
-    try session.setActive(true)
+    try CapyAudio.session()
+    if callKit && !activeByCallKit {
+      waiting = true
+      waits += 1
+      let wait = waits
+      // a CallKit that never activates the session (a refused call, the simulator) leaves it to Capy
+      queue.asyncAfter(deadline: .now() + 2) {
+        guard self.waiting, self.waits == wait else { return }
+        NSLog("capy-media: CallKit did not activate the audio session")
+        self.wake(activating: true)
+      }
+    } else {
+      if !callKit {
+        try AVAudioSession.sharedInstance().setActive(true)
+        ownSession = true
+      }
+      try build()
+    }
     observe()
-    try build()
     running = true
+    makeDenoiser()
     report()
   }
 
@@ -69,6 +95,8 @@ final class CapyAudio {
     dispatchPrecondition(condition: .onQueue(queue))
     if !running { return }
     running = false
+    waiting = false
+    waitingRoute = nil
     teardown()
     for observer in observers { NotificationCenter.default.removeObserver(observer) }
     observers.removeAll()
@@ -79,8 +107,105 @@ final class CapyAudio {
     captured.removeAll()
     pending.removeAll()
     notified = false
+    let old = denoiser
+    denoiser = nil
+    denoiseSlow = false
+    generation += 1
     capturedLock.unlock()
-    try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+    withExtendedLifetime(old) {}
+    if ownSession {
+      ownSession = false
+      try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+    }
+  }
+
+  static func session() throws {
+    let session = AVAudioSession.sharedInstance()
+    try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetoothHFP])
+    try? session.setPreferredSampleRate(CapyAudio.rate)
+    try? session.setPreferredIOBufferDuration(0.01)
+  }
+
+  static func configure() {
+    do { try session() } catch {
+      NSLog("capy-media: no call audio session: \(error.localizedDescription)")
+    }
+  }
+
+  func setCallKit(_ on: Bool) {
+    queue.async {
+      self.callKit = on
+      if on { return }
+      self.activeByCallKit = false
+      if self.waiting { self.wake(activating: true) }
+    }
+  }
+
+  func activated() {
+    queue.async {
+      self.activeByCallKit = true
+      if self.waiting { self.wake(activating: false) }
+    }
+  }
+
+  func deactivated() {
+    queue.async {
+      self.activeByCallKit = false
+      guard self.running, self.callKit, !self.waiting else { return }
+      self.teardown()
+      self.waiting = true
+    }
+  }
+
+  private func wake(activating: Bool) {
+    waiting = false
+    guard running else { return }
+    do {
+      if activating {
+        try AVAudioSession.sharedInstance().setActive(true)
+        ownSession = true
+      }
+      try build()
+      if let route = waitingRoute { try setRoute(route) }
+    } catch {
+      onProblem?("mic-gone")
+    }
+    waitingRoute = nil
+    report()
+  }
+
+  func setNoiseSuppression(_ on: Bool) {
+    capturedLock.lock()
+    let changed = denoiseWanted != on
+    denoiseWanted = on
+    // dropped outside the lock, so drain() never waits on the model's teardown
+    let old = on ? nil : denoiser
+    if !on { denoiser = nil }
+    capturedLock.unlock()
+    withExtendedLifetime(old) {}
+    if changed && on { queue.async { self.makeDenoiser() } }
+  }
+
+  // loading the model takes hundreds of ms: off the audio queue and the microphone's thread
+  private func makeDenoiser() {
+    dispatchPrecondition(condition: .onQueue(queue))
+    capturedLock.lock()
+    let needed = capture && denoiseWanted && !denoiseSlow && denoiser == nil
+    capturedLock.unlock()
+    guard needed && running else { return }
+    DispatchQueue.global(qos: .userInitiated).async {
+      guard let made = CapyDenoise() else {
+        if CapyDenoise.supported { self.onProblem?("noise-off") }
+        return
+      }
+      self.queue.async {
+        self.capturedLock.lock()
+        if self.running && self.capture && self.denoiseWanted && self.denoiser == nil {
+          self.denoiser = made
+        }
+        self.capturedLock.unlock()
+      }
+    }
   }
 
   func setKeepAlive(_ on: Bool) {
@@ -167,24 +292,53 @@ final class CapyAudio {
     let count = Int(out.frameLength)
     capturedLock.lock()
     pending.append(contentsOf: UnsafeBufferPointer(start: samples, count: count))
-    var made = false
+    var frames = [[Float]]()
     while pending.count >= CapyAudio.frame {
+      frames.append(Array(pending[0..<CapyAudio.frame]))
+      pending.removeFirst(CapyAudio.frame)
+    }
+    let denoise = denoiser
+    let started = generation
+    capturedLock.unlock()
+    if frames.isEmpty { return }
+    // the model runs with the lock free, so drain() on the JavaScript thread never waits for it
+    var slow = false
+    if let denoise = denoise {
+      // a tap that restarts can overlap the old one's last callback; the model takes one at a time
+      modelLock.lock()
+      for i in frames.indices where !slow {
+        slow = !denoise.process(&frames[i], seconds: Double(CapyAudio.frame) / CapyAudio.rate)
+      }
+      modelLock.unlock()
+    }
+    capturedLock.lock()
+    // stopped while the model ran: these frames belong to the call that ended
+    if generation != started {
+      capturedLock.unlock()
+      return
+    }
+    if slow && denoiser === denoise {
+      denoiser = nil
+      denoiseSlow = true
+    } else {
+      slow = false
+    }
+    for frame in frames {
       var at = UInt32(truncatingIfNeeded: Int64(Date().timeIntervalSince1970 * 1000))
       withUnsafeBytes(of: &at) { captured.append(contentsOf: $0) }
       var pcm = [Int16](repeating: 0, count: CapyAudio.frame)
       for i in 0..<CapyAudio.frame {
-        let value = max(-1, min(1, pending[i]))
+        let value = max(-1, min(1, frame[i]))
         pcm[i] = Int16(value * 32767)
       }
       pcm.withUnsafeBytes { captured.append(contentsOf: $0) }
-      pending.removeFirst(CapyAudio.frame)
-      made = true
     }
     let most = (4 + CapyAudio.frame * 2) * 100
     if captured.count > most { captured.removeFirst(captured.count - most) }
-    let notify = made && !notified
-    if notify { notified = true }
+    let notify = !notified
+    notified = true
     capturedLock.unlock()
+    if slow { onProblem?("noise-off") }
     if notify { onCaptured?() }
   }
 
@@ -253,6 +407,10 @@ final class CapyAudio {
 
   func setRoute(_ route: String) throws {
     dispatchPrecondition(condition: .onQueue(queue))
+    if waiting {
+      waitingRoute = route
+      return
+    }
     let session = AVAudioSession.sharedInstance()
     let inputs = session.availableInputs ?? []
     switch route {
@@ -294,7 +452,7 @@ final class CapyAudio {
       ) { [weak self] note in
         let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
         self?.queue.async {
-          guard let self = self, self.running else { return }
+          guard let self = self, self.running, !self.waiting else { return }
           if raw == AVAudioSession.InterruptionType.ended.rawValue {
             try? AVAudioSession.sharedInstance().setActive(true)
             do { try self.restart() } catch { self.onProblem?("mic-gone") }
@@ -306,7 +464,8 @@ final class CapyAudio {
         forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil
       ) { [weak self] _ in
         self?.queue.async {
-          guard let self = self, self.running, !self.backgrounded || self.keepAlive else { return }
+          guard let self = self, self.running, !self.waiting, !self.backgrounded || self.keepAlive
+          else { return }
           do { try self.restart() } catch { self.onProblem?("mic-gone") }
         }
       })
@@ -315,7 +474,7 @@ final class CapyAudio {
         forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: nil
       ) { [weak self] _ in
         self?.queue.async {
-          guard let self = self, self.running else { return }
+          guard let self = self, self.running, !self.waiting else { return }
           try? AVAudioSession.sharedInstance().setActive(true)
           do { try self.restart() } catch { self.onProblem?("mic-gone") }
         }
@@ -327,7 +486,7 @@ final class CapyAudio {
         self?.queue.async {
           guard let self = self, self.running else { return }
           self.backgrounded = true
-          if !self.keepAlive { self.teardown() }
+          if !self.keepAlive && !self.waiting { self.teardown() }
         }
       })
     observers.append(
@@ -338,7 +497,7 @@ final class CapyAudio {
           guard let self = self, self.running else { return }
           let was = self.backgrounded
           self.backgrounded = false
-          if was && !self.keepAlive {
+          if was && !self.keepAlive && !self.waiting {
             try? AVAudioSession.sharedInstance().setActive(true)
             do { try self.build() } catch { self.onProblem?("mic-gone") }
           }

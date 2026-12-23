@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Image, Pressable, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { useTheme } from '../../../theme/theme'
@@ -12,11 +13,13 @@ const CAPY = require('../../../../assets/icon.png')
 export function InviteCard({
   card,
   mine,
-  onLongPress
+  onLongPress,
+  actions
 }: {
   card: Card
   mine: boolean
   onLongPress: () => void
+  actions?: ReactNode
 }) {
   const theme = useTheme()
   const navigation = useNavigation<any>()
@@ -42,7 +45,7 @@ export function InviteCard({
             navigation.navigate('rooms.Waiting')
           }
         : undefined
-  useDevPress(label, press)
+  useDevPress(label, actions ? undefined : press)
   return (
     <View
       style={{
@@ -72,38 +75,60 @@ export function InviteCard({
           </T>
         </View>
       </View>
-      <Pressable
-        accessibilityRole='button'
-        accessibilityState={{ disabled: !press }}
-        disabled={!press}
-        onPress={press}
-        onLongPress={onLongPress}
-        style={({ pressed }) => ({
-          marginTop: 8,
-          minHeight: 36,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: theme.android ? 999 : 10,
-          backgroundColor: mine
-            ? pressed
-              ? 'rgba(255,255,255,0.28)'
-              : 'rgba(255,255,255,0.18)'
-            : !press
-              ? theme.btnPrimaryBgOff
-              : pressed
-                ? theme.btnPrimaryBgActive
-                : theme.accent
-        })}
-      >
-        <T
-          size={14}
-          weight={600}
-          color={mine || press ? theme.onAccent : theme.btnPrimaryInkOff}
-          numberOfLines={1}
-        >
-          {label}
-        </T>
-      </Pressable>
+      {actions ?? (
+        <CardButton label={label} mine={mine} onPress={press} onLongPress={onLongPress} />
+      )}
     </View>
+  )
+}
+
+export function CardButton({
+  label,
+  mine,
+  onPress,
+  onLongPress,
+  accessibilityLabel
+}: {
+  label: string
+  mine: boolean
+  onPress?: () => void
+  onLongPress: () => void
+  accessibilityLabel?: string
+}) {
+  const theme = useTheme()
+  return (
+    <Pressable
+      accessibilityRole='button'
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled: !onPress }}
+      disabled={!onPress}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      style={({ pressed }) => ({
+        marginTop: 8,
+        minHeight: 36,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: theme.android ? 999 : 10,
+        backgroundColor: mine
+          ? pressed
+            ? 'rgba(255,255,255,0.28)'
+            : 'rgba(255,255,255,0.18)'
+          : !onPress
+            ? theme.btnPrimaryBgOff
+            : pressed
+              ? theme.btnPrimaryBgActive
+              : theme.accent
+      })}
+    >
+      <T
+        size={14}
+        weight={600}
+        color={mine || onPress ? theme.onAccent : theme.btnPrimaryInkOff}
+        numberOfLines={1}
+      >
+        {label}
+      </T>
+    </Pressable>
   )
 }

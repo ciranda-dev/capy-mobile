@@ -139,7 +139,16 @@ export const tones = {
       does
     }
   },
-  chime(kind: 'join' | 'leave'): void {
+  chime(kind: 'join' | 'leave' | 'record'): void {
+    if (kind === 'record') {
+      const bytes = rendered('chime-record', 1.4, (out) => {
+        note(out, 0.02, 659.25, 0.4, 0.08)
+        note(out, 0.18, 659.25, 0.4, 0.08)
+        note(out, 0.34, 880, 0.5, 0.08)
+      })
+      play('chime', bytes, false, false)
+      return
+    }
     const [first, second] = kind === 'join' ? [523.25, 783.99] : [783.99, 523.25]
     const bytes = rendered('chime-' + kind, 1.2, (out) => {
       note(out, 0.02, first, 0.5, 0.08)

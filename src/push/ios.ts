@@ -2,7 +2,7 @@ import * as Notifications from 'expo-notifications'
 import * as bus from '../worker/bus'
 import * as settings from '../store/settings'
 import * as me from '../store/me'
-import { rooms, subscribe as onRooms } from '../store/rooms'
+import { roomTitle, rooms, subscribe as onRooms } from '../store/rooms'
 import { isMuted } from '../store/roomPrefs'
 import { get as pref, set as setPref } from '../screens/settings/prefs'
 import { lockOn } from '../lock/state'
@@ -11,10 +11,13 @@ import { t } from '../i18n'
 import { push } from './native'
 import { setStatus, current } from './state'
 import { diffTopics, tableOf, wantedTopics, type RoomFacts } from './rules'
+import { onVoipToken, stopVoip, syncVoip, voipGateway } from './voip'
+import pkg from '../../package.json'
 
 const SETTLE_MS = 1500
 const ASK_MS = 10000
 const HELD = 'pushTopics'
+const GATEWAY = voipGateway((pkg.capy as { callGateway?: unknown }).callGateway)
 
 let wired = false
 let timer: ReturnType<typeof setTimeout> | null = null
@@ -42,6 +45,7 @@ export function init() {
   setStatus(pref('pushWhenClosed') === true ? 'on' : 'off')
   onRooms(soon)
   settings.subscribe(soon)
+  onVoipToken(soon)
   me.subscribe(() => {
     if (loggedOut() && pref('pushWhenClosed') === true && current() !== 'off') {
       turnOff()
@@ -108,6 +112,7 @@ async function forget() {
   } catch (err) {
     console.warn('push:', err)
   }
+  await stopVoip(GATEWAY)
   settings.set(HELD, [])
 }
 
@@ -168,8 +173,18 @@ async function run() {
     lastTable = table
     keepForPushes()
   }
+  // Do not disturb and Sound off keep a ring a silent notification, as before
+  const rings =
+    pref('dnd') === true || pref('sound') === false
+      ? []
+      : [...wanted].filter(([, { kind }]) => kind === 'ring').map(([topic]) => topic)
+  // a ring the VoIP gateway took rings as a call, so Firebase's would be a second one
+  const calls = await syncVoip(rings, GATEWAY)
   const held: string[] = settings.get(HELD) || []
-  const { add, drop } = diffTopics(held, wanted.keys())
+  const { add, drop } = diffTopics(
+    held,
+    [...wanted.keys()].filter((topic) => !calls.has(topic))
+  )
   const now = new Set(held)
   for (const topic of drop) {
     try {
@@ -199,7 +214,7 @@ function roomFacts() {
   const out = new Map<string, RoomFacts>()
   for (const room of rooms.values()) {
     out.set(room.id, {
-      name: room.broken ? null : room.name,
+      name: room.broken || room.name === null ? null : roomTitle(room),
       muted: isMuted(room),
       secure: room.secure !== null
     })

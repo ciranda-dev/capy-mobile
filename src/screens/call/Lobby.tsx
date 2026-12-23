@@ -3,15 +3,24 @@ import { BackHandler, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import { useTheme } from '../../theme/theme'
-import { Button, Icon, T } from '../../ui'
+import { Button, Icon, Switch, T } from '../../ui'
 import { t } from '../../i18n'
-import { useRoom } from '../../store/rooms'
+import { roomTitle, useRoom } from '../../store/rooms'
 import { useMe } from '../../store/me'
 import * as settings from '../../store/settings'
+import { get as getPref, set as setPref, usePref } from '../settings/prefs'
 import { navigate } from '../../navigation'
 import { LastTime, hasLastTime } from '../meetings'
 import * as session from './state/session'
-import { mineIn, nameOf, othersIn, signal as callsSignal } from './state/calls'
+import {
+  callNoteIn,
+  mineIn,
+  nameOf,
+  othersIn,
+  recordingIn,
+  signal as callsSignal
+} from './state/calls'
+import { isHuddle } from './lib/ringRules'
 import { media, type Facing, type Preview, type Route } from './media'
 import { stage } from './parts/colors'
 import { ActionSheet } from './parts/ActionSheet'
@@ -36,9 +45,10 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
   const roomId = lobby?.roomId || route.params?.roomId || ''
   const room = useRoom(roomId)
   const secure = !!room?.secure
+  const audioOnly = usePref('audioOnly')
   const [micOn, setMicOn] = useState(() => settings.get('joinWithMic') !== false)
   const [cameraOn, setCameraOn] = useState(
-    () => lobby?.camera ?? settings.get('joinWithCamera') === true
+    () => !audioOnly && (lobby?.camera ?? settings.get('joinWithCamera') === true)
   )
   const [facing, setFacing] = useState<Facing>('front')
   const [level, setLevel] = useState(0)
@@ -66,6 +76,7 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
         perf.mark('lobby preview open')
         if (closed) return opened.close()
         preview.current = opened
+        if (getPref('audioOnly')) opened.setCamera(false).catch(() => {})
         setRouteNow(opened.route())
         setRoutes(opened.routes())
         offs.push(
@@ -119,29 +130,42 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
   const others = othersIn(roomId)
   const yours = mineIn(roomId).length
   const start = others.length === 0 && yours === 0
+  const huddle = start
+    ? !!lobby?.huddle
+    : isHuddle(others) || mineIn(roomId).some((device) => device.huddle)
   const online = room
     ? [...room.members.values()].filter((person) => person.online && !person.me)
     : []
   const alone = session.lobbyAlone(roomId)
+  const note = callNoteIn(roomId)
   const names = [
     ...others.map((person) => nameOf(roomId, person.key)),
     ...(yours > 0 ? [t('You (other device)')] : [])
   ]
-  const sub = start
-    ? t('Nobody is in the call yet')
-    : others.length === 0
-      ? t('Your other device is in the call.')
-      : names.length === 1
-        ? t('{names} is in the call.', { names: names[0] })
-        : t('{names} are in the call.', {
-            names:
-              names.length === 2
-                ? t('{first} and {second}', { first: names[0], second: names[1] })
-                : t('{names} and {count} more', {
-                    names: names.slice(0, 2).join(', '),
-                    count: names.length - 2
-                  })
+  const listed =
+    names.length === 1
+      ? names[0]
+      : names.length === 2
+        ? t('{first} and {second}', { first: names[0], second: names[1] })
+        : t('{names} and {count} more', {
+            names: names.slice(0, 2).join(', '),
+            count: names.length - 2
           })
+  const sub = start
+    ? huddle
+      ? t('Nobody is in the huddle yet')
+      : t('Nobody is in the call yet')
+    : others.length === 0
+      ? huddle
+        ? t('Your other device is in the huddle.')
+        : t('Your other device is in the call.')
+      : names.length === 1
+        ? huddle
+          ? t('{names} is in the huddle.', { names: listed })
+          : t('{names} is in the call.', { names: listed })
+        : huddle
+          ? t('{names} are in the huddle.', { names: listed })
+          : t('{names} are in the call.', { names: listed })
 
   const toggleCamera = async () => {
     const want = !cameraOn
@@ -150,10 +174,15 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
     }
     setEffectStopped(false)
     setCameraOn(want)
-    if (preview.current) {
-      const on = await preview.current.setCamera(want)
-      if (want && !on) setCameraOn(false)
-    }
+    const on = preview.current ? await preview.current.setCamera(want) : want
+    if (want && !on) setCameraOn(false)
+    else if (want) setPref('audioOnly', false)
+  }
+  const pickAudioOnly = (on: boolean) => {
+    setPref('audioOnly', on)
+    if (!on || !cameraOn) return
+    setCameraOn(false)
+    preview.current?.setCamera(false).catch(() => {})
   }
   const flip = async () => {
     if (preview.current) setFacing(await preview.current.flip())
@@ -161,18 +190,19 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
   const join = () => {
     if (alone) return
     settings.set('joinWithMic', micOn)
-    settings.set('joinWithCamera', cameraOn)
+    if (!audioOnly) settings.set('joinWithCamera', cameraOn)
     handed.current = true
     const ok = session.joinFromLobby({
       muted: !micOn,
-      camera: cameraOn,
+      camera: cameraOn && !audioOnly,
       facing,
-      preview: preview.current
+      preview: preview.current,
+      audioOnly
     })
     if (!ok) handed.current = false
   }
   const meeting = lobby?.meeting || null
-  const name = room?.name || t('Room')
+  const name = (room && roomTitle(room)) || t('Room')
 
   return (
     <View style={{ flex: 1, backgroundColor: stage.bg, paddingTop: insets.top }}>
@@ -213,6 +243,11 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
           <T size={12} color={stage.sub} numberOfLines={1}>
             {sub}
           </T>
+          {note ? (
+            <T size={12} weight={600} color={recordingIn(roomId) ? theme.danger : stage.sub}>
+              {note}
+            </T>
+          ) : null}
         </View>
         <Pressable
           accessibilityRole='button'
@@ -267,7 +302,7 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
               style={{ letterSpacing: -0.26 }}
               accessibilityRole='header'
             >
-              {t('Start a call?')}
+              {huddle ? t('Start a huddle?') : t('Start a call?')}
             </T>
             {alone ? (
               <T size={13} color={stage.sub}>
@@ -279,11 +314,21 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
                   'Nobody is connected to you right now. Whoever opens Capy while the call is on sees it.'
                 )}
               </T>
+            ) : huddle ? (
+              <T size={13} color={stage.sub}>
+                {room && roomTitle(room)
+                  ? t('Nobody’s phone rings. Everyone in {room} sees the huddle and can drop in.', {
+                      room: roomTitle(room)
+                    })
+                  : t(
+                      'Nobody’s phone rings. Everyone in the room sees the huddle and can drop in.'
+                    )}
+              </T>
             ) : (
               <T size={13} color={stage.sub}>
-                {room?.name
+                {room && roomTitle(room)
                   ? t('Everyone in {room} who has Capy open sees the call and can join.', {
-                      room: room.name
+                      room: roomTitle(room)
                     })
                   : t('Everyone in the room who has Capy open sees the call and can join.')}
               </T>
@@ -317,7 +362,7 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
               paddingVertical: 10,
               paddingHorizontal: theme.ios ? 16 : 20,
               minHeight: 56,
-              borderBottomWidth: secure ? 0 : 1,
+              borderBottomWidth: 1,
               borderColor: theme.border,
               backgroundColor: pressed ? theme.rowPressed : 'transparent'
             })}
@@ -335,6 +380,29 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
               {routes.length > 1 ? <Icon name='chev-d' size={18} color={theme.text4} /> : null}
             </View>
           </Pressable>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 12,
+              paddingVertical: 10,
+              paddingHorizontal: theme.ios ? 16 : 20,
+              minHeight: 56,
+              borderBottomWidth: secure ? 0 : 1,
+              borderColor: theme.border
+            }}
+          >
+            <Tile icon='video-off' />
+            <View style={{ flex: 1 }}>
+              <T size={16} weight={600}>
+                {t('Audio only')}
+              </T>
+              <T size={13} muted>
+                {t('No video goes out or comes in, for a weak connection')}
+              </T>
+            </View>
+            <Switch value={audioOnly} onValueChange={pickAudioOnly} label={t('Audio only')} />
+          </View>
           {secure ? null : <AsrSwitch />}
         </View>
       </ScrollView>
@@ -356,9 +424,15 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
           label={
             start
               ? online.length === 0 && !secure
-                ? t('Start call anyway')
-                : t('Start call')
-              : t('Join call')
+                ? huddle
+                  ? t('Start huddle anyway')
+                  : t('Start call anyway')
+                : huddle
+                  ? t('Start huddle')
+                  : t('Start call')
+              : huddle
+                ? t('Join huddle')
+                : t('Join call')
           }
           disabled={alone}
           onPress={join}

@@ -39,6 +39,8 @@ test('nothing else offers Edit', () => {
   assert.equal(editOffer(room, { ...mine, meeting: { id: 'x' } }, 10), null, 'a meeting line')
   assert.equal(editOffer(room, { ...mine, sticker: 'capy-hi' }, 10), null, 'a sticker (v1)')
   assert.equal(editOffer(room, { ...mine, left: true }, 10), null, 'Capy’s own lines')
+  assert.equal(editOffer(room, { ...mine, joined: true }, 10), null)
+  assert.equal(editOffer(room, { ...mine, removed: true }, 10), null)
   assert.equal(editOffer(room, { ...mine, renamed: 'New' }, 10), null)
   assert.equal(editOffer(room, { ...mine, pictured: 'removed' }, 10), null)
   for (const state of ['banned', 'chatMuted', 'syncing', 'refused', 'waiting'] as const) {

@@ -23,10 +23,11 @@ import {
 import { useTheme } from '../../theme/theme'
 import { t } from '../../i18n'
 import * as rooms from '../../store/rooms'
-import { MAX_NAME } from './actions'
-import { checkInvite, parseInvite } from '../../lib/invite'
+import { MAX_NAME, openContactLink } from './actions'
+import { checkInvite, contactLinkOf, parseInvite } from '../../lib/invite'
 import { takeFailure } from './Landing'
 import { Glyph } from './parts/Glyph'
+import { extension } from '../../extension'
 
 const CAPACITIES = [2, 3, 4, 5, 6, 7, 8]
 const SHADE = 'rgba(0,0,0,0.55)'
@@ -232,6 +233,7 @@ function Create({ secure: startSecure }: { secure: boolean }) {
           onPress={submit}
         />
       </View>
+      {extension?.NewRoomGroup ? <extension.NewRoomGroup /> : null}
     </ScrollView>
   )
 }
@@ -448,6 +450,7 @@ function Join({
           'Someone in the room lets you in. If nobody is online, the join waits in the background and the room opens when it’s let in.'
         )}
       </T>
+      {extension?.NewRoomGroup ? <extension.NewRoomGroup /> : null}
     </ScrollView>
   )
 }
@@ -482,6 +485,12 @@ function Scanner({ active, onInvite }: { active: boolean; onInvite: (invite: str
           barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
           onBarcodeScanned={({ data }) => {
             if (read.current) return
+            const contact = contactLinkOf(String(data || ''))
+            if (contact) {
+              read.current = true
+              openContactLink(contact).then(() => setTimeout(() => (read.current = false), 2000))
+              return
+            }
             const clean = parseInvite(String(data || ''))
             if (!clean) {
               setWrong(true)

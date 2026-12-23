@@ -235,19 +235,27 @@ async function run(request: string) {
     result.platform = `${Platform.OS} ${Platform.Version}`
     if (has('transcribe-off')) require('../ai/state').setTranscribing(false)
     if (has('mic')) {
-      mark('mic-start')
-      const preview = await openPreview({ camera: false })
-      const levels: number[] = []
-      const off = preview.onLevel((level) => levels.push(level))
-      await wait(3000)
-      off()
-      mark('mic-done', {
-        levels: levels.length,
-        highest: Math.max(0, ...levels),
-        route: preview.route(),
-        routes: preview.routes()
+      mark('mic-start', {
+        noise: has('noise'),
+        noiseSupported: native?.noiseSupported?.() === true
       })
-      preview.close()
+      if (has('noise')) native?.setNoiseSuppression?.(true)
+      try {
+        const preview = await openPreview({ camera: false })
+        const levels: number[] = []
+        const off = preview.onLevel((level) => levels.push(level))
+        await wait(3000)
+        off()
+        mark('mic-done', {
+          levels: levels.length,
+          highest: Math.max(0, ...levels),
+          route: preview.route(),
+          routes: preview.routes()
+        })
+        preview.close()
+      } finally {
+        if (has('noise')) native?.setNoiseSuppression?.(false)
+      }
     }
     if (has('tones')) {
       mark('tones-start')

@@ -1,7 +1,7 @@
 /* global __DEV__ */
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
-import { useNavigation, useRoute } from '@react-navigation/native'
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native'
 import * as bus from '../../worker/bus'
 import { Avatar, Button, Group, Screen, Sheet, T, TopBar, confirm, isPhoto } from '../../ui'
 import { usePictureViewer } from '../chat/parts/Viewer'
@@ -10,24 +10,21 @@ import { useTheme } from '../../theme/theme'
 import { t } from '../../i18n'
 import { useRoom, type Member, type Room } from '../../store/rooms'
 import { MemberChips, presenceOf, presenceWord } from './parts/Chips'
+import { shownStatus, untilLabel } from '../settings/status'
 import { Glyph } from './parts/Glyph'
 import { SheetItem } from './parts/SheetItem'
-import { sayError } from './actions'
+import { backLabel, sayError } from './actions'
 import { FitButton } from './parts/Fit'
 import { useRoomId } from './parts/roomParam'
 import { mayBlockPerson } from './lib/blockRules'
 import { mayReportPerson } from './lib/reportRules'
+import { refreshContacts, useContacts } from '../../store/contacts'
+import { ContactButtons } from './parts/ContactButtons'
 
 const ROLE_ACTIONS: Record<string, string> = {
   admin: 'Make admin',
   moderator: 'Make moderator',
   member: 'Remove role'
-}
-
-type Contact = {
-  key: string
-  blocked?: boolean
-  rooms?: { id: string; name: string }[]
 }
 
 export function MemberScreen() {
@@ -50,7 +47,10 @@ export function MemberScreen() {
 function Card({ room, member }: { room: Room; member: Member }) {
   const theme = useTheme()
   const navigation = useNavigation<any>()
-  const contact = useContact(member.key, !member.me && !room.secure)
+  const contacts = useContacts()
+  useFocusEffect(useCallback(() => refreshContacts(), []))
+  const contact =
+    member.me || room.secure ? null : (contacts?.find((item) => item.key === member.key) ?? null)
   const pending = usePending(room, member)
   const name = member.name || t('Unnamed')
   const blocked = contact?.blocked ?? !!member.blocked
@@ -117,10 +117,25 @@ function Card({ room, member }: { room: Room; member: Member }) {
             }}
           >
             <T size={14} muted>
-              {presenceWord(member)}
-              {member.status ? ' · ' + member.status : ''}
+              {[
+                presenceWord(member),
+                shownStatus(member),
+                member.status && (member.clears || 0) > Date.now()
+                  ? untilLabel(member.clears || 0)
+                  : ''
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </T>
           </View>
+          {contacts && mayBlockPerson(room, member) && !blocked ? (
+            <ContactButtons
+              personKey={member.key}
+              name={name}
+              state={contact?.state ?? null}
+              editBack={backLabel(name)}
+            />
+          ) : null}
           {others.length > 0 ? (
             <T size={13} muted align='center'>
               {alsoWith(others.map((other) => other.name))}
@@ -486,26 +501,6 @@ function alsoWith(names: string[]) {
     second: names[1],
     count: names.length - 2
   })
-}
-
-function useContact(key: string, wanted: boolean) {
-  const [contact, setContact] = useState<Contact | null>(null)
-  const pick = (list: unknown) => {
-    if (!Array.isArray(list)) return
-    const found = list.find((item) => item && typeof item === 'object' && item.key === key)
-    setContact(found ? (found as Contact) : null)
-  }
-  useEffect(() => {
-    if (!wanted) return
-    bus.request({ type: 'get-contacts' }, 'contacts').then(
-      (reply) => pick(reply.contacts),
-      () => {}
-    )
-  }, [key, wanted]) // eslint-disable-line react-hooks/exhaustive-deps
-  bus.useWorker('contacts', (message) => {
-    if (wanted) pick(message.contacts)
-  })
-  return contact
 }
 
 function usePending(room: Room, member: Member) {

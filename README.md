@@ -21,6 +21,12 @@
 - **Rooms built around calls.** Voice and video calls for standups, 1:1s, interviews and retros, scheduled in the room or started at once.
 - **Notes made on your device.** A transcript by speaker, the minutes, decisions and action items, written on your phone with [QVAC](https://github.com/tetherto/qvac), never by a cloud service.
 - **Decide together.** Polls in the room, where everyone sees who voted for what; find a time for a meeting, each person marking the proposed times Yes, If needed or No; and approve a call's minutes, a signed approval of exactly the words the room keeps.
+- **Huddles and Q&A.** A huddle rings nobody; in a call, people vote the questions they want answered up.
+- **Calls that follow you.** Picture in picture when you leave the app, hold to talk, and audio-only calls.
+- **Clear sound.** Noise suppression on the phone.
+- **Status and contacts.** An emoji and a line of text, "In a meeting" during a call, and contacts you message once they accept.
+- **Your Apple Watch.** Add it from the phone with one tap.
+- **Your rooms and your company's.** With Capy Enterprise, your organization's rooms sit next to your own.
 - **Secure rooms.** For 2 to 8 people: they keep nothing but their chat and are erased when the call ends.
 - **Peer to peer.** Rooms, messages and files go straight between the people in them, end-to-end encrypted.
 - **No accounts, no servers that can read them.** You sign in with 24 words, kept only on your phone.
@@ -29,8 +35,10 @@
 
 | System                      | Where                                                                      | Version | Status     |
 | --------------------------- | -------------------------------------------------------------------------- | ------- | ---------- |
-| iPhone, iOS 16.4 or later   | [App Store](https://apps.apple.com/app/capy-private-meetings/id6826570196) | 0.1.0   | Beta       |
-| Android 10 or later (arm64) | A private beta on Google Play                                              | 0.1.0   | Test build |
+| iPhone, iOS 16.4 or later   | [App Store](https://apps.apple.com/app/capy-private-meetings/id6826570196) | 0.1.2   | Beta       |
+| Android 10 or later (arm64) | A private beta on Google Play                                              | 0.1.2   | Test build |
+
+Add your Apple Watch from the phone (or from the Mac); it then works on its own, with no iPhone nearby.
 
 For an invite to the Android beta, write to hello@ciranda.dev. Capy for macOS, Windows and Linux is [capy](https://github.com/ciranda-dev/capy).
 

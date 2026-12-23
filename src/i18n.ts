@@ -12,6 +12,7 @@ import chatParts from './screens/chat/parts/strings'
 import call from './screens/call/strings'
 import meetings from './screens/meetings/strings'
 import settingsStrings from './screens/settings/strings'
+import settingsParts from './screens/settings/parts/strings'
 import lockStrings from './lock/strings'
 import aiStrings from './ai/strings'
 
@@ -26,6 +27,7 @@ const AREAS: AreaStrings[] = [
   call,
   meetings,
   settingsStrings,
+  settingsParts,
   lockStrings,
   aiStrings
 ]

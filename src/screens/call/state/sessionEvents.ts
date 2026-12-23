@@ -1,10 +1,15 @@
+import { AppState, Platform } from 'react-native'
 import * as bus from '../../../worker/bus'
 import { onLeaving } from '../../../store/leaving'
+import { getMe, subscribe as onMe } from '../../../store/me'
+import { getRoom, subscribe as onRooms } from '../../../store/rooms'
 import { t } from '../../../i18n'
 import * as calls from './calls'
 import * as ring from './ring'
 import * as agenda from './agenda'
+import * as missed from './missed'
 import * as polls from './polls'
+import * as questions from './questions'
 import * as round from './round'
 import * as deck from './deck'
 import { toast } from './toast'
@@ -12,11 +17,13 @@ import { listOf, isObject } from '../lib/safe'
 import { startNotesDoc } from './sharedNotes'
 import { media } from '../media'
 import { signal } from './sessionSignal'
-import { init as initMedia, mutedByOwner } from './callMedia'
+import { followApp, init as initMedia, mutedByOwner, mutedFromCallKit } from './callMedia'
 import { controlsDone } from './controls'
+import * as ink from './ink'
 import {
   state,
   insightsSignal,
+  answer,
   leave,
   closeLobby,
   float,
@@ -36,9 +43,12 @@ export function init() {
   calls.init()
   ring.init()
   agenda.init()
+  missed.init()
   polls.init()
+  questions.init()
   round.init()
   deck.init()
+  AppState.addEventListener('change', (next) => followApp(next, Platform.OS === 'ios'))
   onLeaving(() => {
     closeLobby()
     if (state.roomId) leave({ quiet: true, toChat: false })
@@ -61,6 +71,7 @@ export function init() {
     )
     if (before.length > 0 && newHand) media.tones.handUp()
     controlsDone(roomId, list)
+    ink.follow(roomId, callId, list, calls.mineIn(roomId))
     syncOthers(list)
     if (changed) signal.changed()
   })
@@ -81,6 +92,9 @@ export function init() {
         if (message.roomId !== state.roomId) return
         leave({ tell: false, toChat: true })
         toast(t('The call filled up just before you. You can join when someone leaves'))
+        return
+      case 'screen-ink':
+        if (message.roomId === state.roomId) ink.take(message)
         return
       case 'reaction':
         if (message.roomId !== state.roomId) return
@@ -136,6 +150,43 @@ export function init() {
     }
   })
   initMedia()
+  media.followCallKit({
+    ringing: ring.systemRang,
+    answer: (roomId) => whenKnown(roomId, () => answer(roomId)),
+    end: (roomId) => {
+      if (waiting?.roomId === roomId) waiting.cancel()
+      if (state.roomId === roomId) leave({ toChat: true })
+      else if (ring.ringingNow()?.roomId === roomId) ring.stop()
+    },
+    mute: mutedFromCallKit
+  })
+}
+
+const KNOWN_MS = 30000
+let waiting: { roomId: string; cancel: () => void } | null = null
+
+// a call answered with Capy closed waits for the worker to know the room and who is in its call
+function whenKnown(roomId: string, go: () => void) {
+  waiting?.cancel()
+  const known = () => !!getMe() && !!getRoom(roomId) && calls.othersIn(roomId).length > 0
+  if (known()) return go()
+  const offs: (() => void)[] = []
+  const done = () => {
+    clearTimeout(timer)
+    for (const off of offs) off()
+    waiting = null
+  }
+  const timer = setTimeout(() => {
+    done()
+    if (!state.roomId) media.reportEnded()
+  }, KNOWN_MS)
+  waiting = { roomId, cancel: done }
+  const check = () => {
+    if (!known()) return
+    done()
+    go()
+  }
+  offs.push(onMe(check), onRooms(check), calls.onCall(check))
 }
 
 function controlled({ roomId, by, action }: any) {

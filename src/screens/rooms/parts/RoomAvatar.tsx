@@ -1,7 +1,8 @@
 import { View } from 'react-native'
-import { Avatar, Icon } from '../../../ui'
+import { Avatar, Icon, lookOf } from '../../../ui'
 import { useTheme } from '../../../theme/theme'
-import { roomLook, type Room } from '../../../store/rooms'
+import { roomLook, roomTitle, type Room } from '../../../store/rooms'
+import { extension } from '../../../extension'
 
 export function RoomAvatar({
   room,
@@ -12,6 +13,29 @@ export function RoomAvatar({
   room: Room
   size?: number
   online?: boolean
+  background?: string
+}) {
+  const Mark = extension?.RoomMark
+  if (Mark) {
+    return (
+      <View>
+        <Plain room={room} size={size} online={online} background={background} />
+        <Mark roomId={room.id} size={size} />
+      </View>
+    )
+  }
+  return <Plain room={room} size={size} online={online} background={background} />
+}
+
+function Plain({
+  room,
+  size,
+  online,
+  background
+}: {
+  room: Room
+  size: number
+  online: boolean
   background?: string
 }) {
   const theme = useTheme()
@@ -31,11 +55,12 @@ export function RoomAvatar({
       </View>
     )
   }
+  const person = room.direct ? room.members.get(room.direct.key) : null
   return (
     <Avatar
-      name={room.name}
-      look={roomLook(room)}
-      photo={room.photo}
+      name={roomTitle(room)}
+      look={room.direct ? (person?.look ?? lookOf(room.direct.key)) : roomLook(room)}
+      photo={room.direct ? person?.photo : room.photo}
       size={size}
       presence={online ? 'active' : null}
       background={background}

@@ -32,6 +32,7 @@ let inCall = false
 export const progress = new Map<string, (percentage: number, counts: Counts | null) => void>()
 export const deltas = new Map<string, (text: string) => void>()
 export const modelJobs = new Set<string>()
+export const photoDownloads = new Set<(frame: client.Frame) => void>()
 
 export function newId(prefix: string) {
   return prefix + ':' + ++nextId
@@ -125,6 +126,10 @@ client.on((frame) => {
   const kind = kindOf(frame.kind)
   switch (frame.t) {
     case 'progress':
+      if (frame.kind === 'image') {
+        for (const fn of photoDownloads) fn(frame)
+        return
+      }
       if (frame.kind === 'nmt') {
         if (frame.model && frame.model === state.nmtComing) {
           set({ nmtPercent: finite(frame.percentage) })
@@ -142,7 +147,8 @@ client.on((frame) => {
       break
     case 'waiting':
     case 'resumed':
-      if (kind) setKind(kind, { waiting: frame.t === 'waiting' })
+      if (frame.kind === 'image') for (const fn of photoDownloads) fn(frame)
+      else if (kind) setKind(kind, { waiting: frame.t === 'waiting' })
       break
     case 'loaded':
       if (frame.kind === 'nmt') {
@@ -209,6 +215,19 @@ client.on((frame) => {
       progress.get(frame.id)?.(finite(frame.percentage) ?? 0, counts)
       break
     }
+    case 'photo-step':
+      if (
+        Number.isInteger(frame.step) &&
+        Number.isInteger(frame.total) &&
+        frame.step >= 0 &&
+        frame.step <= frame.total
+      ) {
+        progress.get(frame.id)?.(0, {
+          done: frame.step,
+          total: frame.total
+        })
+      }
+      break
     case 'answer-delta':
       if (typeof frame.text === 'string') deltas.get(frame.id)?.(frame.text)
       break
@@ -219,9 +238,14 @@ client.on((frame) => {
     case 'chapters':
     case 'answer':
     case 'prepared':
+    case 'missed-written':
+    case 'follow-up-drafted':
     case 'indexed':
     case 'translated':
     case 'message-translated':
+    case 'photo-fit':
+    case 'photo-edited':
+    case 'photo-deleted':
       client.settle(frame.id, frame)
       break
     case 'error': {
@@ -284,7 +308,7 @@ export function noModelError() {
   return Object.assign(new client.AiError('No model on this phone'), { noModel: true })
 }
 
-// QVAC runs no LLM on a simulator: the first decode aborts in ggml and takes the app down
+// QVAC runs no ggml model on a simulator: the first decode aborts in ggml and takes the app down
 export async function onSimulator() {
   return (lastReading() ?? (await measure()))?.simulator === true
 }
@@ -354,6 +378,7 @@ function letGo() {
   for (const kind of ['llm', 'embed'] as Kind[]) {
     if (snapshot().kinds[kind].loaded) unload(kind).catch(() => {})
   }
+  client.send({ t: 'unload', kind: 'image' })
 }
 AppState.addEventListener('change', (next) => {
   if (lastApp === 'active' && next !== 'active') letGo()

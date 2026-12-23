@@ -164,7 +164,7 @@ class PinLock private constructor(private val context: Context) {
     return diff == 0
   }
 
-  private fun waitLeft(record: Record): Pair<Long, Record> {
+  private fun waitLeft(record: Record, bestEffort: Boolean = false): Pair<Long, Record> {
     if (record.waitMs <= 0) return Pair(0L, record)
     val now = boot()
     if (now >= 0 && record.boot == now) {
@@ -174,7 +174,7 @@ class PinLock private constructor(private val context: Context) {
     val elapsed = minOf(record.waitMs, maxOf(0L, wall() - record.waitFrom))
     val moved =
       record.copy(boot = now, monoFrom = mono() - elapsed, waitFrom = wall() - elapsed)
-    write(moved)
+    if (bestEffort) runCatching { write(moved) } else write(moved)
     return Pair(maxOf(0L, record.waitMs - elapsed), moved)
   }
 
@@ -187,10 +187,13 @@ class PinLock private constructor(private val context: Context) {
   private val broken: Map<String, Any> =
     mapOf("ok" to false, "waitMs" to 0.0, "left" to 0, "broken" to true)
 
+  private val damaged: Map<String, Any> =
+    mapOf("ok" to false, "waitMs" to 0.0, "left" to 0, "broken" to true, "damaged" to true)
+
   // a try is written down as wrong before hashing, so quitting mid-check never gives it back
   private fun check(pin: String): Pair<Map<String, Any>, Boolean> {
     val loaded = load()
-    if (loaded is Loaded.Broken) return Pair(broken, false)
+    if (loaded is Loaded.Broken) return Pair(damaged, false)
     if (loaded !is Loaded.Set) {
       return Pair(mapOf("ok" to false, "set" to false, "waitMs" to 0.0, "left" to 0), false)
     }
@@ -221,12 +224,14 @@ class PinLock private constructor(private val context: Context) {
   fun status(): Map<String, Any> =
     when (val loaded = load()) {
       is Loaded.None -> mapOf("set" to false, "broken" to false, "waitMs" to 0.0, "left" to FREE)
-      is Loaded.Broken -> mapOf("set" to true, "broken" to true, "waitMs" to 0.0, "left" to 0)
+      is Loaded.Broken ->
+        mapOf("set" to true, "broken" to true, "damaged" to true, "waitMs" to 0.0, "left" to 0)
       is Loaded.Set -> {
         if (loaded.record.fails >= MAX_FAILS) {
           mapOf("set" to true, "broken" to true, "waitMs" to 0.0, "left" to 0)
         } else {
-          val (wait, record) = waitLeft(loaded.record)
+          // a failed re-anchor must not read as a damaged PIN, so the wait still counts
+          val (wait, record) = waitLeft(loaded.record, bestEffort = true)
           mapOf(
             "set" to true,
             "broken" to false,
@@ -240,7 +245,8 @@ class PinLock private constructor(private val context: Context) {
   @Synchronized
   fun set(pin: String): Map<String, Any> {
     if (!isPin(pin)) return mapOf("ok" to false, "reason" to "invalid")
-    if (load() !is Loaded.None) return mapOf("ok" to false, "reason" to "set")
+    // a damaged record can't be checked, so a new PIN may replace it
+    if (load() is Loaded.Set) return mapOf("ok" to false, "reason" to "set")
     write(fresh(pin))
     return mapOf("ok" to true)
   }

@@ -30,9 +30,11 @@ libvpx. So:
   which the app reads through a socket in its app group).
 - **The pipe protocol is the desktop's, unchanged**: `audio` { roomId, seq, at, data } and `video`
   { roomId, seq, at, key, data, track? } with base64 frames, `keyframe`, `camera`, `speaking`. The
-  shared worker cuts and numbers the datagrams (20-byte header, kinds 1/2/3, per-datagram
-  numbers only to apps whose voice state says `media: 2`), so the bytes on the wire are the
-  desktop's own.
+  shared worker cuts and numbers the datagrams (20-byte header, kinds 1/2/3/6, per-datagram
+  numbers to apps whose voice state says `media: 2`, the two frames before each voice frame
+  riding along to apps that say `media: 3`), so the bytes on the wire are the desktop's own.
+  A frame still lost is played from the one before it, fading (`worklet/levels.js` `concealed`),
+  not as silence.
 
 ## For the call area: `import * as media from '../../media'`
 
@@ -76,8 +78,8 @@ call.onVideo((key, track, size) => …)  // a remote picture started (size { wid
 call.onProblem((what) => …)            // 'mic-gone' | 'voice-broken' | 'camera-broken'
 call.cameraNow()                       // null | 'restarting' | 'stalled' (your camera on, no frames)
 call.onCameraState((state) => …)       // the same, as it changes (your tile says it)
-call.onSamples((samples) => …, needed) // Float32Array, each 20 ms of your mic at 48 kHz mono, before
-                                       // any filter, only while unmuted (a transcript on this phone);
+call.onSamples((samples) => …, needed) // Float32Array, each 20 ms of your mic at 48 kHz mono, after the
+                                       // noise suppression when it is on, only while unmuted (a transcript on this phone);
                                        // needed() false: the piece comes empty (nothing converted)
 call.setKeepAlive(false)               // the setting changed mid-call
 call.stop()                            // after you send 'leave-call'; stops mic, speaker, camera, service
@@ -149,7 +151,9 @@ the privacy screen holds on, and a meeting's reminder or a ring names nobody and
 What the call area still does itself: `join-call`, `leave-call`, `hand`, `react`, `end-call`,
 `call-control` (an owner's mute → `call.setMuted(true)`), `test-connection` for "Your connection",
 and reading `call` / `insights` (the worker's measured `quality` per person: loss, round trip).
-Media handles the `audio`, `video` and `keyframe` messages of the room in the call and nothing else.
+Media handles the `audio`, `screen-audio`, `video` and `keyframe` messages of the room in the call and nothing else.
+A shared screen's sound (`screen-audio`, its own seq) is decoded and played under the key `<identity>:screen`, never
+mixed into that person's voice and never their level; the phone never sends it.
 
 ## Background effects
 
@@ -186,6 +190,19 @@ desktop's: `off`, `light`, `strong`, `image` (four bundled pictures, or up to th
 - **Counts only**: `background.stats()` (p50/p95 ms, level, frames refused, the thermal state), never
   a frame or a mask.
 
+## Noise suppression
+
+DeepFilterNet3 on the microphone in calls, before Opus: the desktop's engine (libDF at the same
+commit and patch, both stages on every frame, 25 dB at most; no pause gate here), built from source by
+`scripts/deepfilternet.sh` into `modules/capy-media` (an xcframework and an arm64 `libdf.so`, with a
+small JNI shim; `CapyDenoise.swift` / `.kt`, `capydenoise.c`, `CapyDeepFilterNet.h`). `media.noiseSupported()`
+is false in a build without it, and Settings says so.
+Settings' `noiseSuppression` (on by default) is set by the call (`media.setNoiseSuppression`),
+so voice and video messages recorded outside a call go as the microphone hears them. The model loads off the microphone's
+thread. A model that fails to load or on a frame, or a phone that spends over half of real time on
+it for two 2 s windows in a row, gives the microphone back as it is for that call, and the call says
+so (`'noise-off'`). It adds 30 ms.
+
 ## Handset mode
 
 What a phone does on a phone call: held to the ear, the sound goes
@@ -207,11 +224,58 @@ to the earpiece and the screen turns off; taken away, it goes back to the route 
   switch off, the camera on, the phone going to sleep, another app in front and a JavaScript
   reload. Android stops Capy's activity while the sensor has the screen off (AppState says
   `background`); the module keeps the sensor through that, and `ear.ts` tells the lock it is no
-  time away (`lock/state.ts`). No permission is asked (Android's `WAKE_LOCK` is a normal one); no
-  CallKit, no ConnectionService.
+  time away (`lock/state.ts`). No permission is asked (Android's `WAKE_LOCK` is a normal one); the
+  sensor is Capy's own, not CallKit's (below), and Android has no ConnectionService.
 - **Nothing is kept**: no reading is stored, logged, put in the call log or sent; the room hears
   nothing of it (a route isn't presence).
 - **Checking without a sensor**: `devtest.ts` `handset` feeds near and far to the call in a room.
+
+## Picture in picture
+
+With Capy in the background during a call, the call goes on in the system's small window, showing
+one person: the pinned one, else whoever talks, else the first one in (`people.ts` `shownOf`, the
+in-app mini window's pick too). The call area says what to show with
+`media.setPip({ stream, name, wide })` (`stream` is a `VideoView`'s `key|camera`, or null for the
+name alone; `wide` makes the window 16:9 instead of 9:16) and `media.setPip(null)` when it must not
+show; `media.usePip()` is true while the small window is up. It is off with Settings'
+`keepCallInBackground` off, in a secure room, with the privacy screen or the app lock on, and while
+you share your screen.
+
+- **iOS** (`CapyPip.swift`): `AVPictureInPictureController` with a video call content source
+  on the app's root view, `canStartPictureInPictureAutomaticallyFromInline`, and an
+  `AVPictureInPictureVideoCallViewController` holding a `CapyVideoView` of that stream or the
+  person's initial and name. The `audio` background mode keeps the call. With `voip` too (iOS 18,
+  CallKit below) the capture session has multitasking camera access, so your own camera keeps
+  going in the small window; `call-camera.ts` then tells the others it's off only while iOS
+  interrupts it (`onCameraInterrupted` `background`: no small window), and `callMedia.ts`
+  `followApp` no longer turns it off. Where `multitaskingCamera()` is false it turns off in the
+  background, as before.
+- **Android** (`CapyPip.kt`, `plugins/with-picture-in-picture.js` for the activity's
+  `supportsPictureInPicture`): `PictureInPictureParams` at 9:16, or 16:9 for a wide picture, with
+  `setAutoEnterEnabled` on Android 12+, `enterPictureInPictureMode` on the user's leave hint before
+  it. The small window shows the activity, so `PipWindow.tsx` draws only the picture or avatar over
+  everything while `usePip()` says so.
+
+## CallKit and VoIP pushes (iOS)
+
+Every call is the system's too (`CapyCallKit.swift`, `callkit.ts`): `reportCall` when you start or
+join one (outgoing, or incoming and answered when it rang here, `ring.ts` `rangFor`), `reportEnded`
+when you leave, `reportMuted` with each mute; the system's hang up and mute come back through
+`followCallKit` (`sessionEvents.ts`). So a call shows in the iPhone's Recents with the room's name
+(`Capy` with the privacy screen or Lock Capy on) and Capy's icon, and a cellular call that comes in
+is handled as a call. A secure room's call is never reported. The audio session is CallKit's: it
+activates and deactivates it (`didActivate`, `didDeactivate`), and `CapyAudio` starts the engine
+then; when CallKit refuses a call or never activates (the simulator), the session is Capy's own as
+before, so a call never loses its sound to CallKit.
+
+With Capy closed, a call that starts rings like a phone call: the room's `ring` push topic (capy-worker
+`push.js`, pushed only when a call starts) is registered with the VoIP gateway (`package.json`
+`capy.callGateway`, `src/push/voip.ts`: `POST /v1/push/voip` with the PushKit token) instead of
+Firebase, and the worker sends rings through `capy.voipPeers` too. The gateway sends an APNs VoIP
+push (`topic` and the sealed proof, nothing more), `CapyVoip.swift` reports it to CallKit at once
+with the room's name from the push table (`src/push/rules.ts` `tableOf`, the notification
+extension's), and answering joins the call (`session.ts` `answer`). A gateway without VoIP (404)
+leaves the rings with Firebase, as before.
 
 ## For the chat area: `require('../../../media/chat').media`
 
@@ -245,6 +309,7 @@ screen is on). Frames are never logged; the dev log counts them.
   `handset.ts` / `handset-rules.ts` / `ear.ts` handset mode's sensor, rules and the lock's side ·
   `devtest.ts` the device check (dev builds) ·
   `native.ts` the module, shared by every user · `worklet.ts` the codec worklet's client ·
+  `pip.ts` picture in picture ·
   `views.tsx` VideoView / SelfView / ClipView · `tones.ts` the call's sounds · `rules.ts` the
   desktop's reorder.js, adapt.js and guard.js ported · `wants.ts` the views' sizes
 - `worklet/` (Bare): `index.js` the pipe, `codecs.js` Opus / VP8, `levels.js` levelOf and vad.js,
@@ -256,7 +321,7 @@ screen is on). Frames are never logged; the dev log counts them.
 A request file in the app's documents runs a measured check with no taps, as `src/ai/devtest.ts`
 does (iOS: `xcrun simctl get_app_container <udid> dev.ciranda.capy data` → `Documents/`; Android:
 `adb push` then `adb shell run-as dev.ciranda.capy cp … files/`). Write `capy-media-test.txt` with
-the words of what to run (`mic`, `tones`, `camera`, `voice`, `wav`, `transcribe`, `clip`,
+the words of what to run (`mic` and `noise` for it with the noise suppression on, `tones`, `camera`, `voice`, `wav`, `transcribe`, `clip`,
 `play-room`, `call-wav`, `handset`, `transcribe-off`, `cam-flood`, `seconds=N`, `loops=N`, `room="<name or id>"`; the
 file's header says each) and read `capy-media-test-result.json`. A simulator's microphone is silent
 and an emulator started with `-no-audio` hears nothing, so `wav` and `call-wav` stand a WAV

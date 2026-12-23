@@ -84,7 +84,7 @@ export function stateOf(callId: string): Found {
 export type Entry = { key: string; name: string; startMs: number; text: string }
 
 export function entriesOf(
-  segments: { key: string; startMs: number; text?: string }[],
+  segments: { key: string; startMs: number; text?: string; name?: string | null }[],
   nameOf: (key: string) => string
 ): Entry[] {
   return (segments || [])
@@ -92,7 +92,7 @@ export function entriesOf(
     .sort((a, b) => a.startMs - b.startMs)
     .map((segment) => ({
       key: segment.key,
-      name: nameOf(segment.key),
+      name: segment.name || nameOf(segment.key),
       startMs: segment.startMs,
       text: segment.text as string
     }))

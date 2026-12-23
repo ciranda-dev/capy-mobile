@@ -6,7 +6,7 @@ public class CapyMediaModule: Module {
 
     Events(
       "onAudio", "onVideoFrame", "onRoute", "onProblem", "onPlayer", "onRingEnded", "onScreenFrame",
-      "onScreen", "onProximity")
+      "onScreen", "onProximity", "onPip", "onCallKit", "onVoipToken", "onCameraInterrupted")
 
     OnCreate {
       letGo()
@@ -27,6 +27,14 @@ public class CapyMediaModule: Module {
       CapyProximity.shared.onState = { [weak self] state in
         self?.sendEvent("onProximity", ["state": state])
       }
+      CapyPip.shared.onState = { [weak self] on in self?.sendEvent("onPip", ["on": on]) }
+      CapyCamera.shared.onInterrupted = { [weak self] reason in
+        self?.sendEvent("onCameraInterrupted", ["reason": reason as Any])
+      }
+      CapyCallKit.shared.onAction = { [weak self] action, more in
+        self?.sendEvent("onCallKit", more.merging(["action": action]) { kept, _ in kept })
+      }
+      CapyVoip.shared.onToken = { [weak self] token in self?.sendEvent("onVoipToken", ["token": token]) }
     }
 
     OnDestroy {
@@ -53,6 +61,14 @@ public class CapyMediaModule: Module {
 
     Function("setKeepAlive") { (on: Bool) in
       CapyAudio.shared.setKeepAlive(on)
+    }
+
+    Function("noiseSupported") { () -> Bool in
+      return CapyDenoise.supported
+    }
+
+    Function("setNoiseSuppression") { (on: Bool) in
+      CapyAudio.shared.setNoiseSuppression(on)
     }
 
     Function("drainAudio") { () -> ArrayBuffer in
@@ -94,6 +110,53 @@ public class CapyMediaModule: Module {
 
     Function("stopProximity") {
       DispatchQueue.main.async { CapyProximity.shared.stop() }
+    }
+
+    Function("setPip") { (on: Bool, stream: String?, name: String, wide: Bool, recording: String) in
+      DispatchQueue.main.async {
+        CapyPip.shared.set(on: on, stream: stream, name: name, wide: wide, recording: recording)
+      }
+    }
+
+    // on the JavaScript thread, so the session is CallKit's before the call's startAudio asks for it
+    Function("callStart") { (room: String, name: String, video: Bool, incoming: Bool) in
+      CapyAudio.shared.setCallKit(true)
+      DispatchQueue.main.async {
+        CapyCallKit.shared.start(room: room, name: name, video: video, incoming: incoming)
+      }
+    }
+
+    Function("callEnd") {
+      CapyAudio.shared.setCallKit(false)
+      DispatchQueue.main.async { CapyCallKit.shared.end() }
+    }
+
+    Function("callMuted") { (muted: Bool) in
+      DispatchQueue.main.async { CapyCallKit.shared.mute(muted) }
+    }
+
+    AsyncFunction("takeCallAnswer") { () -> [String: Any]? in
+      return CapyCallKit.shared.takeAnswer()
+    }.runOnQueue(.main)
+
+    AsyncFunction("rungCall") { () -> String? in
+      return CapyCallKit.shared.rung
+    }.runOnQueue(.main)
+
+    Function("endRing") { (room: String) in
+      DispatchQueue.main.async { CapyCallKit.shared.endRing(room) }
+    }
+
+    Function("setVoip") { (on: Bool) in
+      DispatchQueue.main.async { CapyVoip.shared.set(on) }
+    }
+
+    AsyncFunction("voipToken") { () -> String in
+      return CapyVoip.shared.token
+    }.runOnQueue(.main)
+
+    Function("multitaskingCamera") { () -> Bool in
+      return CapyCamera.shared.session.isMultitaskingCameraAccessSupported
     }
 
     Function("startService") { (_: String, _: String, _: Bool) in }
@@ -219,7 +282,11 @@ public class CapyMediaModule: Module {
 private func letGo() {
   let audio = CapyAudio.shared
   audio.queue.async { audio.stop() }
-  DispatchQueue.main.async { CapyProximity.shared.stop() }
+  DispatchQueue.main.async {
+    CapyProximity.shared.stop()
+    CapyPip.shared.set(on: false, stream: nil, name: "", wide: false)
+  }
+  DispatchQueue.main.async { CapyCallKit.shared.letGo() }
   CapyCamera.shared.stop()
   CapyScreen.shared.stop()
   CapyRinger.shared.stop(nil)

@@ -11,6 +11,9 @@ import { BackgroundSheet } from '../call/parts/BackgroundSheet'
 import { Note, Page } from './parts/Page'
 import { SwitchCell } from './Notifications'
 
+const noiseWords = () =>
+  t('Takes out typing, fans and traffic around you, on this phone, before your voice goes out.')
+
 const handsetWords = () =>
   t(
     'Held to your ear, the call goes to the earpiece and the screen turns off. Away from it, the sound goes back to what you picked.'
@@ -96,6 +99,28 @@ export default function Media() {
           {t('This build of Capy can’t use the microphone yet.')}
         </Note>
       )}
+      {media.available() ? (
+        <Group>
+          {media.noiseSupported() ? (
+            <SwitchCell
+              prefKey='noiseSuppression'
+              icon='mic'
+              title={t('Noise suppression')}
+              subtitle={noiseWords()}
+              hint={noiseWords()}
+            />
+          ) : (
+            <View accessible accessibilityState={{ disabled: true }}>
+              <Cell
+                icon='mic'
+                title={t('Noise suppression')}
+                subtitle={t('This build of Capy can’t run noise suppression.')}
+                value={t('Not available')}
+              />
+            </View>
+          )}
+        </Group>
+      ) : null}
 
       <GroupHeader>{t('Camera')}</GroupHeader>
       <Note>{t('Calls start with the front camera; flip it in the call.')}</Note>

@@ -3,13 +3,15 @@ import { Pressable, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { useTheme } from '../../../theme/theme'
 import { t } from '../../../i18n'
-import { onlineMembers, presentMembers, roomLook, type Room } from '../../../store/rooms'
+import { onlineMembers, presentMembers, roomTitle, type Room } from '../../../store/rooms'
 import { useCatching } from '../../../store/sync'
-import { Avatar, Icon, MenuSheet, T } from '../../../ui'
+import { Icon, MenuSheet, T } from '../../../ui'
+import { RoomAvatar } from '../../rooms/parts/RoomAvatar'
 import { eraseClock, useClockTick } from '../lib/secureClock'
-import { openCall } from '../../call'
+import { isHuddle, openCall } from '../../call'
 import { typingText } from './rows'
 import { tick } from './native'
+import { useRoomTag } from '../../../extension'
 
 export function ChatHeader({ room, onInfo }: { room: Room; onInfo: () => void }) {
   const theme = useTheme()
@@ -23,6 +25,7 @@ export function ChatHeader({ room, onInfo }: { room: Room; onInfo: () => void })
   const people = Array.isArray(room.call) ? room.call : []
   const inCall = people.length
   const here = people.some((person) => person?.me)
+  const huddle = isHuddle(people)
   const others = presentMembers(room).filter((member) => !member.me)
   const alone = others.length > 0 && othersOnline === 0
   const looking = useCatching()
@@ -35,9 +38,11 @@ export function ChatHeader({ room, onInfo }: { room: Room; onInfo: () => void })
       : count === 1
         ? t('1 member')
         : t('{count} members', { count })
+  const tag = useRoomTag(room.id)
   const parts: { text: string; color?: string; clock?: boolean }[] = []
   useClockTick(secure)
   const clock = secure ? eraseClock(room.secure, inCall > 0) : null
+  if (tag) parts.push({ text: tag, color: theme.accent })
   if (secure) {
     parts.push({ text: clock?.text || t('Secure room'), color: theme.warning, clock: true })
     parts.push({
@@ -58,11 +63,13 @@ export function ChatHeader({ room, onInfo }: { room: Room; onInfo: () => void })
       ? t('Start voice call')
       : here
         ? t('Back to the call, {count} in it', { count: inCall })
-        : t('Join the call, {count} in it', { count: inCall })
+        : huddle
+          ? t('Join the huddle, {count} in it', { count: inCall })
+          : t('Join the call, {count} in it', { count: inCall })
 
-  const start = (camera = false) => {
+  const start = (camera = false, startHuddle = false) => {
     setMore(false)
-    if (canCall) openCall(room.id, { camera })
+    if (canCall) openCall(room.id, { camera, huddle: startHuddle || huddle })
   }
 
   return (
@@ -97,7 +104,7 @@ export function ChatHeader({ room, onInfo }: { room: Room; onInfo: () => void })
       <Pressable
         accessibilityRole='button'
         accessibilityLabel={
-          t('Room info') + ', ' + (room.name || '') + ', ' + parts.map((p) => p.text).join(', ')
+          t('Room info') + ', ' + roomTitle(room) + ', ' + parts.map((p) => p.text).join(', ')
         }
         onPress={onInfo}
         style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 }}
@@ -116,11 +123,11 @@ export function ChatHeader({ room, onInfo }: { room: Room; onInfo: () => void })
             <Icon name='lock' size={18} color={theme.danger} />
           </View>
         ) : (
-          <Avatar name={room.name || '?'} look={roomLook(room)} photo={room.photo} size={34} />
+          <RoomAvatar room={room} size={34} />
         )}
         <View style={{ flex: 1, minWidth: 0 }}>
           <T size={theme.android ? 20 : 17} weight={700} numberOfLines={1}>
-            {room.name || ''}
+            {roomTitle(room)}
           </T>
           <T size={theme.android ? 13 : 12} weight={500} muted numberOfLines={1}>
             {parts.map((part, i) => (
@@ -191,6 +198,17 @@ export function ChatHeader({ room, onInfo }: { room: Room; onInfo: () => void })
             disabled: !canCall,
             run: () => start(true)
           },
+          ...(inCall === 0
+            ? [
+                {
+                  icon: 'people',
+                  label: t('Start a huddle'),
+                  hint: t('Nobody’s phone rings'),
+                  disabled: !canCall,
+                  run: () => start(false, true)
+                }
+              ]
+            : []),
           ...(!secure
             ? [
                 {

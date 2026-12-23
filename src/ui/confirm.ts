@@ -17,9 +17,14 @@ type Asking = Ask & { answer: (yes: boolean) => void }
 type Host = (asking: Asking | null) => void
 
 let host: Host | null = null
+let open: ((yes: boolean) => void) | null = null
 
 export function setConfirmHost(next: Host | null) {
   host = next
+}
+
+export function cancelConfirm() {
+  open?.(false)
 }
 
 export function confirm(ask: Ask): Promise<boolean> {
@@ -28,16 +33,17 @@ export function confirm(ask: Ask): Promise<boolean> {
       alertOf(ask, resolve)
       return
     }
+    open?.(false)
     let done = false
-    host({
-      ...ask,
-      answer: (yes) => {
-        if (done) return
-        done = true
-        host?.(null)
-        resolve(yes)
-      }
-    })
+    const answer = (yes: boolean) => {
+      if (done) return
+      done = true
+      if (open === answer) open = null
+      host?.(null)
+      resolve(yes)
+    }
+    open = answer
+    host({ ...ask, answer })
   })
 }
 

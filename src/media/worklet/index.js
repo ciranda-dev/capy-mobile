@@ -11,7 +11,7 @@ const {
   FRAME,
   even
 } = require('./codecs')
-const { levelOf, createVad } = require('./levels')
+const { levelOf, createVad, concealed } = require('./levels')
 const { VoiceRecorder, ClipRecorder, readAudio, wav, poster } = require('./webm')
 
 const ipc = new FramedStream(Bare.IPC)
@@ -21,6 +21,7 @@ let platform = Bare.platform
 const FALL = 0.12
 const PEER_FALL = 0.25
 const MAX_GAP = 5
+const FRESH_AUDIO = 200
 const REBUILD_EVERY = 1000
 const LATE_AUDIO = 500
 const LATE_VIDEO = 600
@@ -196,9 +197,14 @@ const handlers = {
     if (!pcm) return
     const target = levelOf(pcm)
     peer.level = target > peer.level ? target : peer.level + (target - peer.level) * PEER_FALL
-    const gap = lost > 0 && lost <= MAX_GAP ? lost * pcm.length : 0
-    const out = new Int16Array(gap + pcm.length)
-    out.set(pcm, gap)
+    const gap = lost > 0 && lost <= MAX_GAP ? lost : 0
+    const out = new Int16Array((gap + 1) * pcm.length)
+    if (peer.last?.length === pcm.length && Date.now() - peer.lastAt < FRESH_AUDIO) {
+      for (let n = 0; n < gap; n++) out.set(concealed(peer.last, n, gap), n * pcm.length)
+    }
+    out.set(pcm, gap * pcm.length)
+    peer.last = pcm
+    peer.lastAt = Date.now()
     send({ type: 'pcm', key, level: peer.level }, out)
   },
 

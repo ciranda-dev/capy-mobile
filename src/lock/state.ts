@@ -19,7 +19,7 @@ type State = {
   bio: Kind
   pin: PinStatus | null
   locked: boolean
-  choosing: boolean
+  choosing: 'offer' | 'unlock' | null
   away: boolean
   gate: Gate | null
 }
@@ -30,7 +30,7 @@ let state: State = {
   bio: null,
   pin: null,
   locked: false,
-  choosing: false,
+  choosing: null,
   away: false,
   gate: null
 }
@@ -92,8 +92,14 @@ export function unlock() {
   update({ locked: false })
 }
 
+// an offer comes while Capy is open, so only the lock screen's own way in may unlock from it
+export function choosePin(how: 'offer' | 'unlock') {
+  update({ choosing: how })
+}
+
 export function doneChoosing() {
-  update({ choosing: false, locked: false })
+  if (!state.choosing) return
+  update(state.choosing === 'offer' ? { choosing: null } : { choosing: null, locked: false })
 }
 
 export async function askLock(why: Why, reason: string): Promise<boolean> {
@@ -142,10 +148,10 @@ export function initLock() {
     const now = me.snapshot()
     const signedIn = before.state !== 'boot' && before.me === null && now.me !== null
     before = now
-    if (signedIn) update({ locked: false, choosing: false })
+    if (signedIn) update({ locked: false, choosing: null })
   })
   onPinReset((why) => {
-    if (why === 'proof' && state.locked) update({ choosing: true })
+    if (why === 'proof' && state.locked) update({ choosing: 'unlock' })
     refresh().catch(() => {})
   })
   onEarAway(() => {
@@ -165,7 +171,11 @@ export function initLock() {
       const away = at !== null ? Date.now() - at : 0
       const relock =
         state.method !== 'off' && at !== null && away >= (after >= 0 ? after : 60) * 1000
-      update({ away: false, locked: state.locked || relock })
+      update({
+        away: false,
+        locked: state.locked || relock,
+        choosing: relock && state.choosing === 'offer' ? null : state.choosing
+      })
       return
     }
     if (!tripping) {

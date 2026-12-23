@@ -9,6 +9,8 @@ export function CallButton({
   label,
   onPress,
   onLongPress,
+  onPressOut,
+  hint,
   kind,
   caret,
   onCaret,
@@ -20,6 +22,8 @@ export function CallButton({
   label: string
   onPress: () => void
   onLongPress?: () => void
+  onPressOut?: () => void
+  hint?: string
   kind?: 'off' | 'on' | 'leave'
   caret?: string
   onCaret?: () => void
@@ -60,9 +64,12 @@ export function CallButton({
       <Pressable
         accessibilityRole='button'
         accessibilityLabel={label}
+        accessibilityHint={hint}
         accessibilityState={selected === undefined ? undefined : { selected }}
         onPress={onPress}
         onLongPress={onLongPress}
+        onPressOut={onPressOut}
+        delayLongPress={400}
         style={({ pressed }) => ({
           width: kind === 'leave' ? Math.round(size * 1.19) : size,
           height: size,

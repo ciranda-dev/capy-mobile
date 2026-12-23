@@ -4,7 +4,9 @@ import * as ScreenCapture from 'expo-screen-capture'
 import * as bus from '../../../worker/bus'
 import { navigate, navigationRef } from '../../../navigation'
 import { getMe } from '../../../store/me'
-import { getRoom } from '../../../store/rooms'
+import { getRoom, roomTitle } from '../../../store/rooms'
+import { get as pref } from '../../settings/prefs'
+import { lockOn } from '../../../lock/state'
 import * as settings from '../../../store/settings'
 import { t } from '../../../i18n'
 import { createSignal } from './store'
@@ -21,11 +23,13 @@ import { aloneIn } from '../lib/devices'
 import { startNotesDoc, stopNotesDoc } from './sharedNotes'
 import * as agenda from './agenda'
 import * as polls from './polls'
+import * as questions from './questions'
 import * as round from './round'
 import * as deck from './deck'
 import * as canvas from './canvas'
+import * as ink from './ink'
 import { startMedia, stopMedia } from './callMedia'
-import { startRingback, endRingback, setPresent, chimeFor } from './ringback'
+import { startRingback, endRingback, setPresent, chimeFor, noticeFor } from './ringback'
 import { startNetTest, stopNetTest } from './netTest'
 import { expectControl } from './controls'
 
@@ -42,7 +46,7 @@ export const START_ALONE = 'Start the call when someone else is here'
 type Meeting = { meetingId: string; occurrence: string; title?: string } | null
 export type Segment = { key: string; startMs: number; endMs: number; text: string; lang?: string }
 export type Mark = {
-  kind: 'decision' | 'task'
+  kind: 'decision' | 'task' | 'question'
   id: string
   momentMs: number
   text: string
@@ -51,15 +55,16 @@ export type Mark = {
 export type Float = { id: number; key: string | null; emoji: string; name: string; at: number }
 type Caption = { key: string; id: number; text: string; at: number }
 export type PanelTab =
-  'agenda' | 'notes' | 'transcript' | 'messages' | 'polls' | 'insights' | 'captions'
+  'agenda' | 'notes' | 'transcript' | 'messages' | 'polls' | 'questions' | 'insights' | 'captions'
 
-type Lobby = { roomId: string; camera: boolean; meeting: Meeting }
+type Lobby = { roomId: string; camera: boolean; meeting: Meeting; huddle: boolean }
 
 type JoinOptions = {
   muted: boolean
   camera: boolean
   facing: Facing
   preview: Preview | null
+  audioOnly?: boolean
 }
 
 export const state = {
@@ -99,7 +104,11 @@ function someoneElseOnline(roomId: string) {
 
 export function openCall(
   roomId: string,
-  { camera = false, meeting = null }: { camera?: boolean; meeting?: Meeting } = {}
+  {
+    camera = false,
+    meeting = null,
+    huddle = false
+  }: { camera?: boolean; meeting?: Meeting; huddle?: boolean } = {}
 ) {
   if (state.roomId === roomId) return showCall()
   perf.begin('call')
@@ -109,7 +118,7 @@ export function openCall(
   }
   const full = calls.fullOf(roomId)
   if (full) return toast(t('This call is full · {count} of {limit}', full))
-  state.lobby = { roomId, camera, meeting }
+  state.lobby = { roomId, camera, meeting, huddle }
   signal.changed()
   navigate('call.Lobby', { roomId })
 }
@@ -140,7 +149,7 @@ export function joinFromLobby(opts: JoinOptions) {
   }
   if (lobbyAlone(lobby.roomId)) return false
   state.lobby = null
-  perf.sync('open the call', () => open(lobby.roomId, opts, lobby.meeting))
+  perf.sync('open the call', () => open(lobby.roomId, opts, lobby.meeting, lobby.huddle))
   if (navigationRef.isReady()) {
     navigationRef.dispatch(StackActions.replace('call.Call', { roomId: lobby.roomId }))
   }
@@ -148,7 +157,7 @@ export function joinFromLobby(opts: JoinOptions) {
   return true
 }
 
-function open(roomId: string, options: JoinOptions, meeting: Meeting) {
+function open(roomId: string, options: JoinOptions, meeting: Meeting, huddle: boolean) {
   if (state.roomId === roomId) return
   if (state.roomId) leave({ quiet: true })
   state.roomId = roomId
@@ -164,8 +173,13 @@ function open(roomId: string, options: JoinOptions, meeting: Meeting) {
   state.rangOut = false
   setPresent(calls.othersIn(roomId))
   captioned.clear()
+  // before the ring lets go: a ring the system shows for this room is answered, not ended
+  if (!secureOf(roomId)) {
+    media.reportCall(roomId, callName(roomId), options.camera, ring.rangFor(roomId))
+  }
   ring.setInCall(roomId)
   deck.follow(roomId)
+  questions.follow(roomId)
   if (secureOf(roomId)) guard(true)
   bus.send(
     meeting
@@ -174,7 +188,9 @@ function open(roomId: string, options: JoinOptions, meeting: Meeting) {
           roomId,
           meeting: { meetingId: meeting.meetingId, occurrence: meeting.occurrence }
         }
-      : { type: 'join-call', roomId }
+      : huddle && calls.peopleIn(roomId).length === 0 && calls.mineIn(roomId).length === 0
+        ? { type: 'join-call', roomId, huddle: true }
+        : { type: 'join-call', roomId }
   )
   const callId = calls.callIdOf(roomId)
   if (callId) {
@@ -196,6 +212,29 @@ function open(roomId: string, options: JoinOptions, meeting: Meeting) {
   if (asr.transcribing() && !secureOf(roomId)) asr.prepare()
   startMedia(roomId, options, (started) => transcribe(roomId, started))
   signal.changed()
+}
+
+function callName(roomId: string) {
+  if (pref('privacyScreen') === true || lockOn()) return 'Capy'
+  const room = getRoom(roomId)
+  return (room && roomTitle(room)) || t('A room')
+}
+
+// answered on the lock screen or in the system's call screen: straight into the call
+export function answer(roomId: string) {
+  if (state.roomId === roomId) return showCall()
+  const full = calls.fullOf(roomId)
+  // a caller who hung up meanwhile: joining would start a new call and ring everyone
+  if (full || lobbyAlone(roomId) || calls.othersIn(roomId).length === 0) {
+    media.reportEnded()
+    if (full) toast(t('This call is full · {count} of {limit}', full))
+    return
+  }
+  if (state.lobby) closeLobby()
+  if (ring.ringingNow()?.roomId === roomId) ring.stop()
+  const muted = media.takeSystemMute() === true
+  open(roomId, { muted, camera: false, facing: 'front', preview: null }, null, false)
+  showCall()
 }
 
 function transcribe(roomId: string, call: Call) {
@@ -254,11 +293,14 @@ export function leave(options: { quiet?: boolean; tell?: boolean; toChat?: boole
   transcript?.stop().catch(() => {})
   transcript = null
   stopMedia()
+  media.reportEnded()
   stopNotesDoc()
   round.drop(roomId)
   polls.drop(roomId)
   deck.follow(null)
+  questions.follow(null)
   canvas.stop()
+  ink.leave()
   ring.setInCall(null)
   guard(false)
   if (!quiet) media.tones.chime('leave')
@@ -436,6 +478,7 @@ export function showOnStage(key: string) {
 export function syncOthers(list: calls.InCall[]) {
   const keys = new Set(list.filter((person) => !person.me).map((person) => person.key))
   chimeFor(keys)
+  noticeFor(calls.peopleIn(state.roomId), calls.callNoteIn(state.roomId))
   if (!aloneIn(keys.size, calls.mineIn(state.roomId).length) && state.waiting) {
     state.waiting = false
     endRingback()

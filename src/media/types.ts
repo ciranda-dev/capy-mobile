@@ -4,7 +4,7 @@ export type Facing = 'front' | 'back'
 export type Route = 'earpiece' | 'speaker' | 'bluetooth' | 'wired'
 export type Permission = 'granted' | 'denied' | 'undetermined'
 export type Track = 'camera' | 'screen'
-export type Problem = 'mic-gone' | 'voice-broken' | 'camera-broken' | 'effect-stopped'
+export type Problem = 'mic-gone' | 'voice-broken' | 'camera-broken' | 'effect-stopped' | 'noise-off'
 export type CameraState = null | 'restarting' | 'stalled'
 
 export interface Preview {

@@ -20,6 +20,8 @@ type MessageLike = {
   verified?: boolean
   deleted?: boolean
   left?: boolean
+  joined?: boolean
+  removed?: boolean
   renamed?: unknown
   pictured?: unknown
   meeting?: unknown
@@ -34,6 +36,7 @@ export function mayReportMessage(room: RoomLike, message: MessageLike | null | u
   if (message.mine || !message.verified || message.deleted || message.locked) return false
   if (message.refused) return false
   if (message.left || message.renamed !== undefined || message.pictured !== undefined) return false
+  if (message.joined || message.removed) return false
   if (message.meeting) return false
   return typeof message.from === 'string' && KEY.test(message.from)
 }

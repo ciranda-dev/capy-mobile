@@ -81,4 +81,16 @@ function waveformOf(energies, bars = 48, frame = 960) {
   return levels.map((level) => Math.max(4, Math.min(100, Math.round((level / peak) * 100))))
 }
 
-module.exports = { levelOf, energyOf, createVad, waveformOf }
+// a lost frame plays the last one heard back and forth from where it ended, fading out over the gap, not silence
+function concealed(last, index, count) {
+  const out = new Int16Array(last.length)
+  const from = 1 - index / count
+  const to = 1 - (index + 1) / count
+  for (let i = 0; i < out.length; i++) {
+    const at = index % 2 === 0 ? last.length - 1 - i : i
+    out[i] = Math.round(last[at] * (from + ((to - from) * i) / out.length))
+  }
+  return out
+}
+
+module.exports = { levelOf, energyOf, createVad, waveformOf, concealed }

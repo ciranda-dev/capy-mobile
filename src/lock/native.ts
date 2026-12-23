@@ -5,11 +5,18 @@ export type NativeAnswer = {
   waitMs: number
   left: number
   broken?: boolean
+  damaged?: boolean
   set?: boolean
   reason?: 'invalid' | 'set'
 }
 
-export type NativeStatus = { set: boolean; broken: boolean; waitMs: number; left: number }
+export type NativeStatus = {
+  set: boolean
+  broken: boolean
+  damaged?: boolean
+  waitMs: number
+  left: number
+}
 
 export type NativeLock = {
   isCaptured?(): Promise<boolean>

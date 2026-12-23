@@ -10,12 +10,15 @@ import {
 } from '../../../store/rooms'
 import { lookOf } from './bubbleLook'
 
+const JOINS_GAP = 10 * 60 * 1000
+
 export type Row =
   | { kind: 'start'; key: string }
   | { kind: 'day'; key: string; label: string }
   | { kind: 'joined'; key: string; text: string }
   | { kind: 'new'; key: string }
   | { kind: 'line'; key: string; text: string; danger?: boolean }
+  | { kind: 'people'; key: string; people: any[]; words: string }
   | { kind: 'meeting'; key: string; message: any }
   | { kind: 'proposal'; key: string; message: any }
   | { kind: 'call'; key: string; call: any }
@@ -47,13 +50,17 @@ export function rowsOf(
   extra: { texts: any[]; files: any[]; shots?: { key: string; at: number }[] }
 ): Row[] {
   const items: Row[] = []
-  const shown = room.history.filter((message) => !isBlocked(room, message) && inMainChat(message))
+  const shown = room.history.filter(
+    (message) =>
+      !isBlocked(room, message) && inMainChat(message) && !(message.joined && message.mine)
+  )
   const myNewest = [...room.history]
     .reverse()
-    .find((message) => message.mine && inMainChat(message))
+    .find((message) => message.mine && inMainChat(message) && !message.joined)
   const joined =
     room.joined && room.history.length > 0 && room.history[0].at < room.joined ? room.joined : null
   let joinedShown = false
+  let joins: Extract<Row, { kind: 'people' }> | null = null
   let previous: any = null
   let group: Extract<Row, { kind: 'message' }> | null = null
   if (room.reachedStart) items.push({ kind: 'start', key: 'start' })
@@ -104,12 +111,35 @@ export function rowsOf(
       items.push({ kind: 'new', key: 'new' })
     }
     const who = () => authorOf(room, message).name || t('Someone')
-    if (message.left) {
+    if (message.joined) {
       closeGroup()
+      if (joins && items.at(-1) === joins && message.at - previous.at <= JOINS_GAP) {
+        joins.people.push(message)
+        joins.words = t('{names} joined · {time}', { time: timeOf(joins.people[0].at) })
+      } else {
+        joins = {
+          kind: 'people',
+          key: message.id,
+          people: [message],
+          words: t('{name} joined · {time}', { time: timeOf(message.at) })
+        }
+        items.push(joins)
+      }
+      previous = message
+      continue
+    }
+    if (message.left || message.removed) {
+      closeGroup()
+      const time = timeOf(message.at)
       items.push({
-        kind: 'line',
+        kind: 'people',
         key: message.id,
-        text: t('{name} left · {time}', { name: who(), time: timeOf(message.at) })
+        people: [message],
+        words: message.left
+          ? t('{name} left · {time}', { time })
+          : message.mine
+            ? t('You were removed · {time}', { time })
+            : t('{name} was removed · {time}', { time })
       })
       previous = message
       continue

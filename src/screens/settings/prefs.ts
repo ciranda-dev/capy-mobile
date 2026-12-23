@@ -4,6 +4,7 @@ import { forgetOpened } from '../../navigation/opened'
 import { forgetRoomsHere } from '../../store/rooms'
 import { forgetRoomPrefsMigrated } from '../../store/roomPrefs'
 import { forget as forgetReminders } from '../../store/reminders'
+import { forgetMissed } from '../call/state/missed'
 
 export const DEFAULTS = {
   readReceipts: true,
@@ -27,6 +28,8 @@ export const DEFAULTS = {
   stayConnected: true,
   keepCallInBackground: true,
   handsetMode: true,
+  audioOnly: false,
+  noiseSuppression: true,
   sendAsSeen: true,
   transcribe: false,
   autoMinutes: true,
@@ -35,6 +38,9 @@ export const DEFAULTS = {
   captions: false,
   captionLanguage: 'off',
   translateTo: null as string | null,
+  readAloudSpeed: 1,
+  readAloudVoices: {} as Record<string, string>,
+  readAloudHere: false,
   speechLanguage: 'auto',
   asrModel: null as string | null,
   llmModel: null as string | null,
@@ -98,6 +104,7 @@ export function forgetBackup(key: string) {
 export function forgetIdentityHere(key: string) {
   forgetBackup(key)
   forgetReminders(key)
+  forgetMissed(key)
   forgetOpened(key)
   forgetRoomPrefsMigrated(key)
   forgetRoomsHere()

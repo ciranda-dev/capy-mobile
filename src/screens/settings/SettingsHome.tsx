@@ -31,6 +31,7 @@ import { ago } from './parts/ago'
 import { useCloseOnBlur } from './parts/blur'
 import { useDevPress } from '../../dev/press'
 import { native as watchNative } from '../../watch/native'
+import { extension } from '../../extension'
 
 const watchable = watchNative !== null
 
@@ -166,6 +167,8 @@ export default function SettingsHome() {
             />
           ) : null}
         </Group>
+
+        {extension?.SettingsGroup ? <extension.SettingsGroup /> : null}
 
         <GroupHeader>{t('Preferences')}</GroupHeader>
         <Group>

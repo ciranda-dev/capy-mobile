@@ -121,7 +121,7 @@ final class PinLock {
     return diff == 0
   }
 
-  private func waitLeft(_ record: inout Record) throws -> Int64 {
+  private func waitLeft(_ record: inout Record, bestEffort: Bool = false) throws -> Int64 {
     if record.waitMs <= 0 { return 0 }
     let now = boot()
     var elapsed: Int64
@@ -132,7 +132,7 @@ final class PinLock {
       record.boot = now
       record.monoFrom = mono() - elapsed
       record.waitFrom = wall() - elapsed
-      try write(record)
+      if bestEffort { try? write(record) } else { try write(record) }
     }
     return max(0, record.waitMs - elapsed)
   }
@@ -147,12 +147,15 @@ final class PinLock {
   }
 
   private let brokenAnswer: [String: Any] = ["ok": false, "waitMs": 0.0, "left": 0, "broken": true]
+  private let damagedAnswer: [String: Any] = [
+    "ok": false, "waitMs": 0.0, "left": 0, "broken": true, "damaged": true,
+  ]
 
   // a try is written down as wrong before hashing, so quitting mid-check never gives it back
   private func check(_ pin: String) throws -> (answer: [String: Any], ok: Bool) {
     let loaded = try load()
     guard case .set(var record) = loaded else {
-      if case .broken = loaded { return (brokenAnswer, false) }
+      if case .broken = loaded { return (damagedAnswer, false) }
       return (["ok": false, "set": false, "waitMs": 0.0, "left": 0], false)
     }
     if record.fails >= PinLock.maxFails { return (brokenAnswer, false) }
@@ -189,12 +192,13 @@ final class PinLock {
       case .none:
         return ["set": false, "broken": false, "waitMs": 0.0, "left": PinLock.free]
       case .broken:
-        return ["set": true, "broken": true, "waitMs": 0.0, "left": 0]
+        return ["set": true, "broken": true, "damaged": true, "waitMs": 0.0, "left": 0]
       case .set(var record):
         if record.fails >= PinLock.maxFails {
           return ["set": true, "broken": true, "waitMs": 0.0, "left": 0]
         }
-        let wait = try waitLeft(&record)
+        // a failed re-anchor must not read as a damaged PIN, so the wait still counts
+        let wait = try waitLeft(&record, bestEffort: true)
         return [
           "set": true, "broken": false, "waitMs": Double(wait), "left": leftOf(record, wait)
         ]
@@ -205,11 +209,10 @@ final class PinLock {
   func set(_ pin: String) throws -> [String: Any] {
     return try queue.sync {
       if !PinLock.isPin(pin) { return ["ok": false, "reason": "invalid"] }
-      if case .none = try load() {
-        try write(try fresh(pin))
-        return ["ok": true]
-      }
-      return ["ok": false, "reason": "set"]
+      // a damaged record can't be checked, so a new PIN may replace it
+      if case .set = try load() { return ["ok": false, "reason": "set"] }
+      try write(try fresh(pin))
+      return ["ok": true]
     }
   }
 

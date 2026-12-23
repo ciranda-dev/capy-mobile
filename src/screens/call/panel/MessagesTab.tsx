@@ -7,7 +7,7 @@ import { t } from '../../../i18n'
 import * as bus from '../../../worker/bus'
 import { navigate } from '../../../navigation'
 import * as rooms from '../../../store/rooms'
-import { textOf } from '../../../store/roomList'
+import { noticeOf, textOf } from '../../../store/roomList'
 import { timeOf } from '../../../store/format'
 import * as session from '../state/session'
 
@@ -47,7 +47,12 @@ export function MessagesTab({ roomId }: { roomId: string }) {
   const scroller = useRef<ScrollViewInstance>(null)
   const list = room
     ? room.history
-        .filter((message) => rooms.inMainChat(message) && !rooms.isBlocked(room, message))
+        .filter(
+          (message) =>
+            rooms.inMainChat(message) &&
+            !rooms.isBlocked(room, message) &&
+            !(message.joined && message.mine)
+        )
         .slice(-SHOWN)
     : []
   const newest = list[list.length - 1]
@@ -98,7 +103,8 @@ export function MessagesTab({ roomId }: { roomId: string }) {
             if (rooms.isLine(message)) {
               return (
                 <T key={message.id} size={12} muted align='center'>
-                  {rooms.nameOf(room as rooms.Room, message.from) + ' ' + textOf(message)}
+                  {noticeOf(room as rooms.Room, message) ??
+                    rooms.nameOf(room as rooms.Room, message.from) + ' ' + textOf(message)}
                 </T>
               )
             }

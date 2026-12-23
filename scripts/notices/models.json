@@ -41,13 +41,23 @@
       "texts": ["Llama-3.2-Community-License.txt", "Llama-3.2-Acceptable-Use-Policy.txt"]
     },
     {
-      "ids": ["QWEN3_1_7B_INST_Q4", "QWEN3_4B_INST_Q4_K_M"],
+      "ids": ["QWEN3_1_7B_INST_Q4", "QWEN3_4B_INST_Q4_K_M", "QWEN3_4B_Q4_K_M"],
       "name": "Qwen3 (1.7B and 4B)",
       "by": "the Qwen team, Alibaba Cloud",
       "license": "Apache-2.0",
       "licenseName": "Apache License 2.0",
       "url": "https://huggingface.co/Qwen",
-      "attribution": "Qwen3 by the Qwen team (Alibaba Cloud), under the Apache License 2.0, in GGUF from Unsloth (1.7B) and Qwen (4B, through Tether's QVAC).",
+      "attribution": "Qwen3 by the Qwen team (Alibaba Cloud), under the Apache License 2.0, in GGUF from Unsloth (1.7B) and Qwen (4B, through Tether's QVAC); the 4B that Edit with AI uses as its text encoder is in GGUF from Unsloth.",
+      "texts": ["Apache-2.0.txt"]
+    },
+    {
+      "ids": ["FLUX_2_KLEIN_4B_Q4_0", "FLUX_2_KLEIN_4B_VAE"],
+      "name": "FLUX.2 [klein] 4B",
+      "by": "Black Forest Labs",
+      "license": "Apache-2.0",
+      "licenseName": "Apache License 2.0",
+      "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B",
+      "attribution": "FLUX.2 [klein] 4B by Black Forest Labs, under the Apache License 2.0, in GGUF from Unsloth (huggingface.co/unsloth/FLUX.2-klein-4B-GGUF), with its own VAE. Edit with AI uses it to change your profile photo on your device.",
       "texts": ["Apache-2.0.txt"]
     },
     {
@@ -71,6 +81,16 @@
       "url": "https://github.com/mozilla/firefox-translations-models",
       "attribution": "Firefox Translations models by Mozilla, under the Mozilla Public License 2.0, compiled for QVAC by Tether. One downloads for each pair of languages captions and messages are translated between.",
       "texts": ["MPL-2.0.txt"]
+    },
+    {
+      "ids": ["TTS_MULTILINGUAL_SUPERTONIC3_Q8_0"],
+      "name": "Supertonic 3",
+      "by": "Supertone",
+      "license": "LicenseRef-OpenRAIL-M",
+      "licenseName": "BigScience Open RAIL-M License",
+      "url": "https://huggingface.co/Supertone/supertonic-3",
+      "attribution": "Supertonic 3 by Supertone, under the BigScience Open RAIL-M License, converted to GGUF and quantized to 8 bits by Tether (QVAC). Read aloud uses it to say the minutes, a recap or a message on this phone. Its use must follow the use-based restrictions in Attachment A of that license.",
+      "texts": ["Supertonic-OpenRAIL-M.txt"]
     }
   ]
 }

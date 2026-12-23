@@ -49,7 +49,11 @@ export default {
     'Capy couldn’t open your files. Try again, or type your words.':
       'O Capy não conseguiu abrir seus arquivos. Tente de novo ou digite suas palavras.',
     'Capy couldn’t open your files. Close Capy and open it again, or type your words.':
-      'O Capy não conseguiu abrir seus arquivos. Feche o Capy e abra de novo, ou digite suas palavras.'
+      'O Capy não conseguiu abrir seus arquivos. Feche o Capy e abra de novo, ou digite suas palavras.',
+    'Send a contact request?': 'Enviar um pedido de contato?',
+    'They get your name, and you can write to each other once they accept.':
+      'A pessoa recebe seu nome, e vocês podem conversar quando ela aceitar.',
+    'Send request': 'Enviar pedido'
   } as Record<string, string | string[]>,
   es: {
     'Your messages, rooms and meetings are encrypted end to end and go straight between people whenever they can. No sign-up and no account on a server: Capy makes your identity on this phone.':
@@ -101,7 +105,11 @@ export default {
     'Capy couldn’t open your files. Try again, or type your words.':
       'Capy no pudo abrir tus archivos. Inténtalo de nuevo o escribe tus palabras.',
     'Capy couldn’t open your files. Close Capy and open it again, or type your words.':
-      'Capy no pudo abrir tus archivos. Cierra Capy y vuelve a abrirlo, o escribe tus palabras.'
+      'Capy no pudo abrir tus archivos. Cierra Capy y vuelve a abrirlo, o escribe tus palabras.',
+    'Send a contact request?': '¿Enviar una solicitud de contacto?',
+    'They get your name, and you can write to each other once they accept.':
+      'Recibe tu nombre, y pueden escribirse cuando acepte.',
+    'Send request': 'Enviar solicitud'
   } as Record<string, string | string[]>,
   ar: {
     'Your messages, rooms and meetings are encrypted end to end and go straight between people whenever they can. No sign-up and no account on a server: Capy makes your identity on this phone.':
@@ -153,6 +161,10 @@ export default {
     'Capy couldn’t open your files. Try again, or type your words.':
       'تعذّر على Capy فتح ملفاتك. حاول مرة أخرى، أو اكتب كلماتك.',
     'Capy couldn’t open your files. Close Capy and open it again, or type your words.':
-      'تعذّر على Capy فتح ملفاتك. أغلق Capy ثم افتحه من جديد، أو اكتب كلماتك.'
+      'تعذّر على Capy فتح ملفاتك. أغلق Capy ثم افتحه من جديد، أو اكتب كلماتك.',
+    'Send a contact request?': 'إرسال طلب اتصال؟',
+    'They get your name, and you can write to each other once they accept.':
+      'يصله اسمك، ويمكنكما المراسلة بعد أن يقبل.',
+    'Send request': 'إرسال الطلب'
   } as Record<string, string | string[]>
 }

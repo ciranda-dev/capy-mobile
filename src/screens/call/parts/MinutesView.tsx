@@ -1,4 +1,4 @@
-import { View, ScrollView } from 'react-native'
+import { Pressable, View, ScrollView } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { aiNoticeText, CapySays, Icon, T } from '../../../ui'
 import { t } from '../../../i18n'
@@ -9,6 +9,8 @@ import { who } from '../state/calls'
 import { StepsCard } from '../cards/StepsCard'
 import { clock } from '../lib/clock'
 import { isObject, listOf, numberOf, textOf } from '../lib/safe'
+import { cleanView, minutesOf } from '../lib/questions'
+import { votesOf } from './notesExport'
 import { Stamp } from '../panel/TranscriptTab'
 import { ApprovalCard } from './ApprovalCard'
 import { ChaptersSection, FoundSection, PreparedCard, WriteNow } from './PhoneNotes'
@@ -32,7 +34,7 @@ export function MinutesView({
   roomText: boolean
   spoken: boolean
   myKey: string
-  onOpenAt: (ms: number) => void
+  onOpenAt: (ms: number, mark?: string) => void
 }) {
   const theme = useTheme()
   const room = useRoom(roomId)
@@ -40,6 +42,8 @@ export function MinutesView({
   const llmHere = useAi().kinds.llm.downloaded.length > 0
   const marks = listOf(notes.marks).filter(isObject)
   const decisions = marks.filter((mark) => mark.kind === 'decision')
+  const asked = minutesOf(cleanView(notes).questions)
+  const questions = [...asked.answered, ...asked.open]
   const live = (room?.tasks || []).filter((task) => task.callId === callId)
   const insights = isObject(notes.insights) ? notes.insights : null
   const by = minutes?.by ? who(roomId, minutes.by) : null
@@ -47,7 +51,7 @@ export function MinutesView({
   const transcript = listOf(notes.segments)
     .filter((segment) => isObject(segment) && segment.text)
     .map((segment) => ({
-      name: who(roomId, segment.key).name || '',
+      name: segment.name || who(roomId, segment.key).name || '',
       startMs: segment.startMs,
       text: segment.text
     }))
@@ -177,6 +181,41 @@ export function MinutesView({
                 </View>
               ))
           )}
+        </>
+      ) : null}
+      {questions.length > 0 ? (
+        <>
+          {section(t('Questions'))}
+          {questions.map((question, i) => (
+            <Pressable
+              key={question.id}
+              accessibilityRole={question.answeredMs !== null ? 'link' : undefined}
+              disabled={question.answeredMs === null}
+              onPress={() => onOpenAt(question.answeredMs ?? 0, question.id)}
+              style={({ pressed }) => ({
+                flexDirection: 'row',
+                gap: 10,
+                paddingVertical: 8,
+                borderBottomWidth: i < questions.length - 1 ? 1 : 0,
+                borderColor: theme.border,
+                backgroundColor: pressed ? theme.rowPressed : 'transparent'
+              })}
+            >
+              {question.answeredMs !== null ? <Stamp text={clock(question.answeredMs)} /> : null}
+              <T size={14.5} style={{ flex: 1, writingDirection: 'auto' } as any}>
+                {question.text}
+                <T size={12.5} muted>
+                  {' · ' +
+                    [
+                      question.answered ? t('answered|question') : t('open|question'),
+                      votesOf(question.votes)
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                </T>
+              </T>
+            </Pressable>
+          ))}
         </>
       ) : null}
       {listOf(minutes?.topics).length > 0 ? (

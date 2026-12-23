@@ -1,7 +1,7 @@
 import { View } from 'react-native'
 import { MenuCancel, MenuSeparator, Sheet, T } from '../../../ui'
 import { t } from '../../../i18n'
-import { markRead, type Room } from '../../../store/rooms'
+import { markRead, roomTitle, type Room } from '../../../store/rooms'
 import { isMuted, isPinnedRoom, setMuted, setPinnedRoom } from '../../../store/roomPrefs'
 import { unreadCount } from '../../../store/roomList'
 import { confirmLeave } from '../actions'
@@ -31,7 +31,7 @@ export function RowMenu({ room, onClose }: { room: Room | null; onClose: () => v
           >
             <RoomAvatar room={room} size={34} />
             <T weight={700} numberOfLines={1} style={{ flex: 1 }}>
-              {room.name}
+              {roomTitle(room)}
             </T>
           </View>
           <SheetItem
