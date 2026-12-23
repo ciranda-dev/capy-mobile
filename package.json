@@ -156,7 +156,9 @@
   "overrides": {
     "@qvac/inference": {
       "zod": "^4.6.6"
-    }
+    },
+    "plist": "^5.0.1",
+    "domutils": "^4.1.0"
   },
   "private": true
 }
