@@ -39,7 +39,6 @@ export type Pending = {
   at: number
   seq: number
   failed: boolean
-  guessed: boolean
   messageId: string | null
   older: string[]
 }
@@ -65,7 +64,6 @@ export function sendText(roomId: string, text: string, extras: Record<string, un
     extras,
     at: Date.now(),
     failed: false,
-    guessed: false,
     messageId: null,
     // records this row is not: my copies of its text already here, then those other rows took
     older: (getRoom(roomId)?.history || [])
@@ -107,6 +105,8 @@ function sentAs(item: Pending, message: Message) {
     item.text === message.text &&
     (item.extras.thread || null) === (message.thread || null) &&
     (item.extras.also === true) === (message.also === true) &&
+    // the worker stores a thread message with no reply of its own as a reply to the thread
+    (item.extras.reply || item.extras.thread || null) === (message.reply || null) &&
     (item.extras.sticker || null) === (message.sticker || null)
   )
 }
@@ -139,9 +139,8 @@ function arrived(roomId: string, messages: Message[]) {
     if (!message?.mine) continue
     let item = left.find((other) => other.messageId === message.id)
     if (!item && typeof message.text === 'string') {
-      item =
-        left.find((other) => !other.failed && sentAs(other, message)) ||
-        left.find((other) => other.guessed && sentAs(other, message))
+      // a failed row stays failed: a wrong guess shows Remove, a hidden refusal loses the text
+      item = left.find((other) => !other.failed && sentAs(other, message))
       if (item) take(roomId, message.id, item)
     }
     if (!item) continue
@@ -168,7 +167,7 @@ function added(roomId: string, ref: unknown, messageId: unknown) {
   if (!landed) {
     const answered = item || (mine && mine.id !== messageId ? mine.item : null)
     if (answered) {
-      next = restore(next, { ...answered, messageId, failed: false, guessed: false })
+      next = restore(next, { ...answered, messageId, failed: false })
     }
   } else {
     const wrong = untake(roomId, (entry) => entry.id === messageId && entry.item.ref !== ref)
@@ -185,7 +184,7 @@ function refused(roomId: string, ref: unknown) {
     const failed = item || gone?.item
     if (!failed) return
     const left = list.filter((other) => other !== item)
-    pending.set(roomId, restore(left, { ...failed, failed: true, guessed: false }))
+    pending.set(roomId, restore(left, { ...failed, failed: true }))
     return
   }
   // a worker that names no ref leaves a guess: the oldest send still out, else the newest taken
@@ -193,16 +192,13 @@ function refused(roomId: string, ref: unknown) {
   if (live) {
     pending.set(
       roomId,
-      list.map((item) => (item === live ? { ...item, failed: true, guessed: true } : item))
+      list.map((item) => (item === live ? { ...item, failed: true } : item))
     )
     return
   }
   const newest = (taken.get(roomId) || []).at(-1)
   const gone = newest ? untake(roomId, (entry) => entry === newest) : null
-  if (!gone) return
-  // a guess: the record that took it may be its own, so that record may still take it
-  const older = gone.item.older.filter((id) => id !== gone.id)
-  pending.set(roomId, restore(list, { ...gone.item, older, failed: true, guessed: true }))
+  if (gone) pending.set(roomId, restore(list, { ...gone.item, failed: true }))
 }
 
 let wired = false

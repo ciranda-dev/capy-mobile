@@ -93,7 +93,11 @@ test('the record landing at once after the send replaces the sending row', () =>
   const roomId = room()
   sends.sendText(roomId, 'now', { thread: id(9), also: true })
   assert.equal(sends.pendingOf(roomId).length, 1)
-  heard({ type: 'messages', roomId, messages: [mine(10, 'now', { thread: id(9), also: true })] })
+  heard({
+    type: 'messages',
+    roomId,
+    messages: [mine(10, 'now', { thread: id(9), reply: id(9), also: true })]
+  })
   assert.equal(sends.pendingOf(roomId).length, 0)
   assert.equal(sends.pendingOf(roomId, id(9)).length, 0)
 })
@@ -250,12 +254,16 @@ test('a row failed by its ref is not taken by a later record of the same text', 
   )
 })
 
-test('a row failed by a guess is taken by its record when it lands after all', () => {
+test('a row failed by a guess stays failed when a record of its text lands', () => {
   const roomId = room()
   sends.sendText(roomId, 'maybe')
   heard({ type: 'error', request: 'add-message', roomId, message: 'no' })
   heard({ type: 'messages', roomId, messages: [mine(1, 'maybe')] })
-  assert.equal(sends.pendingOf(roomId).length, 0)
+  assert.deepEqual(
+    sends.pendingOf(roomId).map((item) => item.failed),
+    [true],
+    'Remove clears a wrong guess; a hidden refusal would lose the text'
+  )
 })
 
 test('an answer clears a failure that was only a guess', () => {
@@ -404,21 +412,66 @@ test('a thread-only reply and one also sent to the room do not take each otherâ€
   const roomId = room()
   sends.sendText(roomId, 'ok', { thread: id(9) })
   sends.sendText(roomId, 'ok', { thread: id(9), also: true })
-  heard({ type: 'messages', roomId, messages: [mine(10, 'ok', { thread: id(9), also: true })] })
+  heard({
+    type: 'messages',
+    roomId,
+    messages: [mine(10, 'ok', { thread: id(9), reply: id(9), also: true })]
+  })
   assert.deepEqual(
     sends.pendingOf(roomId, id(9)).map((item) => item.extras.also === true),
     [false]
   )
 })
 
-test('a refusal without a ref guessing a taken row leaves it for its own record', () => {
+test('a refusal without a ref bringing back a taken row keeps it from the record that took it', () => {
   const roomId = room()
   sends.sendText(roomId, 'mine')
   heard({ type: 'messages', roomId, messages: [mine(1, 'mine')] })
   heard({ type: 'error', request: 'add-message', roomId, message: 'no' })
-  assert.equal(sends.pendingOf(roomId)[0].failed, true)
   heard({ type: 'messages', roomId, messages: [mine(1, 'mine')] })
-  assert.equal(sends.pendingOf(roomId).length, 0, 'it was its own record after all')
+  assert.deepEqual(
+    sends.pendingOf(roomId).map((item) => item.failed),
+    [true]
+  )
+})
+
+test('a reply and a plain message of the same text do not take each otherâ€™s row', () => {
+  const roomId = room()
+  sends.sendText(roomId, 'ok', { reply: id(5) })
+  sends.sendText(roomId, 'ok')
+  heard({ type: 'messages', roomId, messages: [mine(6, 'ok')] })
+  assert.deepEqual(
+    sends.pendingOf(roomId).map((item) => item.extras.reply),
+    [id(5)]
+  )
+})
+
+test('a thread reply is taken by its record, which the worker stores as a reply to the thread', () => {
+  const roomId = room()
+  sends.sendText(roomId, 'in thread', { thread: id(9) })
+  heard({
+    type: 'messages',
+    roomId,
+    messages: [mine(11, 'in thread', { thread: id(9), reply: id(9) })]
+  })
+  assert.equal(sends.pendingOf(roomId, id(9)).length, 0)
+})
+
+test('a reply inside a thread is taken by its record, which keeps that reply', () => {
+  const roomId = room()
+  sends.sendText(roomId, 'that one', { thread: id(9), reply: id(5) })
+  heard({
+    type: 'messages',
+    roomId,
+    messages: [mine(12, 'that one', { thread: id(9), reply: id(9) })]
+  })
+  assert.equal(sends.pendingOf(roomId, id(9)).length, 1, 'a plain thread reply is not it')
+  heard({
+    type: 'messages',
+    roomId,
+    messages: [mine(13, 'that one', { thread: id(9), reply: id(5) })]
+  })
+  assert.equal(sends.pendingOf(roomId, id(9)).length, 0)
 })
 
 test('a refusal without a ref still fails the oldest send', () => {
