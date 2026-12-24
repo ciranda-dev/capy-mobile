@@ -19,18 +19,25 @@ function pinned() {
       throw new Error('capy.watch.sha256.' + sdk + ' is not a SHA-256')
     }
   }
-  return watch
+  return watch.from ? { ...watch, from: path.resolve(__dirname, '..', watch.from) } : watch
 }
 
 function urlOf(base, version, sdk) {
   return `${base}/v${version}/CapyWatch-${version}-${sdk}.zip`
 }
 
-// the zip as capy-watch's release built it, or no build at all
-async function fetchApp(dir, { version, sha256 }, sdk, base = RELEASES) {
+async function zipOf({ version, from }, sdk, base) {
+  // a test build may take the zips from a folder, still checked against the pinned SHA-256
+  if (from) return fs.readFileSync(path.join(from, `CapyWatch-${version}-${sdk}.zip`))
   const res = await fetch(urlOf(base, version, sdk))
   if (!res.ok) throw new Error(`Capy for Apple Watch ${version} (${sdk}): HTTP ${res.status}`)
-  const zip = Buffer.from(await res.arrayBuffer())
+  return Buffer.from(await res.arrayBuffer())
+}
+
+// the zip as capy-watch's release built it, or no build at all
+async function fetchApp(dir, watch, sdk, base = RELEASES) {
+  const { version, sha256 } = watch
+  const zip = await zipOf(watch, sdk, base)
   const hash = crypto.createHash('sha256').update(zip).digest('hex')
   if (hash !== sha256[sdk]) {
     throw new Error(`Capy for Apple Watch ${version} (${sdk}): SHA-256 ${hash}, not the pinned one`)

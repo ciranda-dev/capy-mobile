@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "O Capy usa a câmera para ler o código de convite de uma sala e para as fotos, mensagens de vídeo e chamadas que você escolhe compartilhar.",
+    "NSMicrophoneUsageDescription": "O Capy usa o microfone para chamadas, para as mensagens de voz e de vídeo que você escolhe enviar e, se você ativar, para transcrever a sua própria voz neste celular.",
+    "NSFaceIDUsageDescription": "O Capy pede o Face ID antes de mostrar suas palavras de recuperação ou de abrir quando está bloqueado.",
+    "NSPhotoLibraryUsageDescription": "O Capy abre suas fotos só quando você escolhe uma para enviar em uma sala ou para usar como foto.",
+    "NSPhotoLibraryAddUsageDescription": "O Capy salva uma foto ou um vídeo na sua biblioteca só quando você toca em Salvar.",
+    "NSLocalNetworkUsageDescription": "O Capy se conecta direto às pessoas das suas salas, também quando elas estão no mesmo Wi-Fi que você."
+  }
+}

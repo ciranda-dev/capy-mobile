@@ -16,6 +16,7 @@ export function LobbyPreview({
   failed,
   unavailable,
   effectStopped,
+  cameraBlocked,
   onBackground,
   onFlip,
   onMic,
@@ -28,6 +29,7 @@ export function LobbyPreview({
   failed: boolean
   unavailable: boolean
   effectStopped: boolean
+  cameraBlocked: boolean
   onBackground: () => void
   onFlip: () => void
   onMic: () => void
@@ -69,7 +71,9 @@ export function LobbyPreview({
             ? t(
                 'The background effect couldn’t keep up on this phone. Nothing went out without it.'
               )
-            : t('Your camera is off')}
+            : cameraBlocked
+              ? t('Capy can’t use the camera. Allow it in Settings.')
+              : t('Your camera is off')}
       </T>
       {cameraOn && !unavailable && background.supported() ? (
         <Pressable

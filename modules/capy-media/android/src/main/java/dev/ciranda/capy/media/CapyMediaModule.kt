@@ -64,6 +64,8 @@ class CapyMediaModule : Module() {
 
     Function("stopAudio") { CapyAudio.stop() }
 
+    Function("takeMic") { -> CapyAudio.takeMic() }
+
     Function("setKeepAlive") { _: Boolean -> }
 
     Function("noiseSupported") { -> CapyDenoise.supported }

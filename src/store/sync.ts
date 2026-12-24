@@ -16,6 +16,8 @@ const POLL_MS = 500
 const QUIET_MS = 4000
 const ALONE_MS = 20 * 1000
 const ALONE_SHOWN_MS = 8 * 1000
+// a room the worker can't finish opening (its first reads wait on peers) must not keep the strip up forever
+const OPENING_STUCK_MS = 60 * 1000
 
 const IDLE: Sync = {
   catching: false,
@@ -32,6 +34,8 @@ let timer: ReturnType<typeof setTimeout> | null = null
 let asking = false
 let applied = -1
 let movedAt = 0
+let opened = 0
+let openedAt = 0
 
 function set(next: Partial<Sync>) {
   const changed = (Object.keys(next) as (keyof Sync)[]).some((key) => current[key] !== next[key])
@@ -50,7 +54,9 @@ function begin(why: 'start' | 'back') {
   if (timer) clearTimeout(timer)
   applied = -1
   movedAt = 0
-  set({ ...IDLE, catching: true, why, since: performance.now() })
+  opened = 0
+  openedAt = performance.now()
+  set({ ...IDLE, catching: true, why, since: openedAt })
   timer = setTimeout(poll, 0)
 }
 
@@ -79,10 +85,15 @@ async function poll() {
     if (reachedNow && !current.reached) movedAt = now
     if (applied >= 0 && at > applied) movedAt = now
     applied = at
+    if (opening !== opened) {
+      opened = opening
+      openedAt = now
+    }
     const reached = current.reached || reachedNow
     set({ reached, opening, alone: !reached && opening === 0 && now - current.since >= ALONE_MS })
     if (reached && opening === 0 && now - movedAt >= QUIET_MS) return stop()
   }
+  if (current.opening > 0 && now - openedAt >= OPENING_STUCK_MS) return stop()
   if (
     !current.reached &&
     current.opening === 0 &&

@@ -10,6 +10,7 @@ import {
   language,
   lastReading,
   loadEnded,
+  loading,
   measure,
   picked,
   remember,
@@ -32,6 +33,8 @@ let inCall = false
 export const progress = new Map<string, (percentage: number, counts: Counts | null) => void>()
 export const deltas = new Map<string, (text: string) => void>()
 export const modelJobs = new Set<string>()
+// jobs getting their model ready: not modelJobs yet, as the load's own end is told by modelJobs emptying
+export const starting = new Set<string>()
 export const photoDownloads = new Set<(frame: client.Frame) => void>()
 
 export function newId(prefix: string) {
@@ -99,6 +102,7 @@ export function smallerContext() {
 }
 
 client.onStarted(() => {
+  stuck.clear()
   set({ known: false })
   configure()
   if (inCall) client.send({ t: 'in-call', on: true })
@@ -116,7 +120,7 @@ settings.subscribe(() => {
 })
 
 const kindOf = (value: unknown): Kind | null =>
-  value === 'asr' || value === 'llm' || value === 'embed' ? value : null
+  KINDS.includes(value as Kind) ? (value as Kind) : null
 
 const finite = (value: unknown) =>
   typeof value === 'number' && Number.isFinite(value) ? value : null
@@ -156,12 +160,14 @@ client.on((frame) => {
         return
       }
       if (!kind) return
-      if (modelJobs.size === 0) loadEnded()
+      // a picture read loads docTR too: only the model being marked ends its mark
+      if (modelJobs.size === 0 && loading() === frame.model) loadEnded()
       setKind(kind, { loaded: true, model: frame.model, percentage: null, waiting: false })
       client.settle('load:' + kind, frame)
       break
     case 'unloaded':
       if (!kind) return
+      stuck.delete(kind)
       setKind(kind, { loaded: false })
       client.settle('unload:' + kind, frame)
       break
@@ -181,7 +187,12 @@ client.on((frame) => {
       }
       set({ kinds, known: true, unreachable: null })
       keepPick()
-      if (KINDS.some((each) => each !== 'embed' && kinds[each].model !== modelFor(each))) {
+      // embed and ocr have one model each: there is nothing to pick between
+      if (
+        KINDS.some(
+          (each) => each !== 'embed' && each !== 'ocr' && kinds[each].model !== modelFor(each)
+        )
+      ) {
         configure()
       }
       client.settle('status', frame)
@@ -246,6 +257,7 @@ client.on((frame) => {
     case 'photo-fit':
     case 'photo-edited':
     case 'photo-deleted':
+    case 'image-read':
       client.settle(frame.id, frame)
       break
     case 'error': {
@@ -263,6 +275,7 @@ client.on((frame) => {
       else if (frame.kind === 'nmt' && typeof frame.model === 'string') {
         client.fail('load:nmt:' + frame.model, said.message, cancelled, flags)
       } else if (kind) {
+        stuck.delete(kind)
         loadEnded()
         client.fail('load:' + kind, said.message, cancelled, flags)
         client.fail('unload:' + kind, said.message, cancelled, flags)
@@ -274,6 +287,48 @@ client.on((frame) => {
       break
   }
 })
+
+// the asks that load or run a model besides modelJobs: a photo edit counts from its load, not its first step
+const MODEL_ASKS = ['load:', 'unload:', 'photo:', 'nmt:', 'message:', 'asr:', 'speak:']
+
+// a job that loads or runs a model: a status ask or one given up on holds nothing back
+export function modelBusy(except?: Kind) {
+  return (
+    modelJobs.size > 0 ||
+    starting.size > 0 ||
+    coming(except) ||
+    client.pendingKeys().some((key) => MODEL_ASKS.some((prefix) => key.startsWith(prefix)))
+  )
+}
+
+const TURN_MS = 1000
+
+// the reader's own download never loads beside a job that runs, nor takes its model: it waits its turn
+export async function turnOf(kind: Kind, stopped: () => boolean) {
+  for (;;) {
+    if (stopped()) {
+      throw Object.assign(new client.AiError('The download was cancelled.'), { cancelled: true })
+    }
+    if (!modelBusy(kind)) return
+    await new Promise((resolve) => setTimeout(resolve, TURN_MS))
+  }
+}
+
+// a reading in flight, or the reader's own download, loads it though it doesn't show as loaded yet
+const there = (kind: Kind) =>
+  snapshot().kinds[kind].loaded ||
+  (kind === 'ocr' &&
+    (snapshot().kinds.ocr.coming !== null ||
+      client.pendingKeys().some((key) => key.startsWith('ocr:'))))
+
+export function unloadSoon(kind: Kind) {
+  if (there(kind)) letGoOf(kind)
+}
+
+// the photo, translation and voice models load only once the reader is gone, as llm and embed do
+export function readerAside() {
+  return there('ocr') ? letGoOf('ocr') : Promise.resolve()
+}
 
 export function hold() {
   users++
@@ -291,14 +346,20 @@ export function release() {
   }, IDLE_MS)
 }
 
-function coming() {
+function coming(except?: Kind) {
   const state = snapshot()
-  return KINDS.some((kind) => state.kinds[kind].coming !== null) || state.nmtComing !== null
+  return (
+    KINDS.some((kind) => kind !== except && state.kinds[kind].coming !== null) ||
+    state.nmtComing !== null
+  )
 }
 
 export async function stop() {
   await client.stop()
-  if (!client.running()) await device.qvacCacheRemove()
+  if (!client.running()) {
+    stuck.clear()
+    await device.qvacCacheRemove()
+  }
   const kinds = { ...snapshot().kinds }
   for (const kind of KINDS) kinds[kind] = { ...kinds[kind], loaded: false }
   set({ kinds, known: false })
@@ -350,10 +411,66 @@ export async function refresh() {
   return snapshot()
 }
 
-export async function ready(kind: Kind) {
+// a check only: it makes no room, so a screen asking lets go of no model
+export async function present(kind: Kind) {
   if (!client.built()) return false
   if (!snapshot().known || !client.running()) await refresh()
   return hasModel(kind)
+}
+
+export async function ready(kind: Kind) {
+  if (!(await present(kind))) return false
+  await makeRoom(kind)
+  return true
+}
+
+// the picture reader and llm, embed or asr never stay loaded together: both may not fit in a phone's memory.
+// A call's transcription is never let go for the reader, nor waits behind a read the worker can't stop
+// own: the caller's own download, which counts as coming and so as a job; it waits for the reader to go, asr too
+export async function makeRoom(kind: Kind, own = false) {
+  const others: Kind[] =
+    kind === 'ocr'
+      ? ['llm', 'embed', ...(inCall ? [] : (['asr'] as Kind[]))]
+      : ['llm', 'embed', 'asr'].includes(kind)
+        ? ['ocr']
+        : []
+  // the reader never takes a model from a job that runs: it waits its turn instead
+  if (kind === 'ocr' && !own && modelBusy()) return
+  const going = others.filter(there).map(letGoOf)
+  if (kind !== 'asr' || own) await Promise.all(going)
+}
+
+// an unload waits behind its kind's job in the worker, and a picture read may never end; one already on
+// its way is waited for, not asked twice
+const letting = new Map<Kind, Promise<void>>()
+// a job the worker can't stop holds its kind until it says it unloaded or a new worker starts: asking again
+// would only wait again
+const stuck = new Set<Kind>()
+
+// told to unload anyway, behind the job, with nothing left waiting: its 'unloaded' frame clears the mark
+export function setStuck(kind: Kind) {
+  stuck.add(kind)
+  if (client.running()) client.send({ t: 'unload', kind })
+}
+
+export const isStuck = (kind: Kind) => stuck.has(kind)
+
+function letGoOf(kind: Kind) {
+  const already = letting.get(kind)
+  if (already) return already
+  if (stuck.has(kind)) return Promise.resolve()
+  const going = (async () => {
+    const timer = setTimeout(() => {
+      // a download loading it is slow, not stuck
+      if (!snapshot().kinds[kind].coming) stuck.add(kind)
+      client.fail('unload:' + kind, 'The model is still busy', true)
+    }, UNLOAD_WAIT)
+    await unload(kind).catch(() => {})
+    clearTimeout(timer)
+  })()
+  letting.set(kind, going)
+  going.finally(() => letting.delete(kind))
+  return going
 }
 
 export function setInCall(on: boolean) {
@@ -366,6 +483,14 @@ export function cancel(id: string) {
   if (client.running()) client.send({ t: 'cancel', id })
 }
 
+// a job the worker can't stop is let go of here, so nothing waits behind it
+const UNLOAD_WAIT = 10000
+
+export function giveUp(id: string, message: string) {
+  cancel(id)
+  client.fail(id, message, true)
+}
+
 export function unload(kind: Kind) {
   if (!client.running()) return Promise.resolve()
   return ask('unload:' + kind, { t: 'unload', kind }).then(() => undefined)
@@ -375,8 +500,8 @@ let lastApp = AppState.currentState
 function letGo() {
   if (!client.running()) return
   for (const id of [...modelJobs]) cancel(id)
-  for (const kind of ['llm', 'embed'] as Kind[]) {
-    if (snapshot().kinds[kind].loaded) unload(kind).catch(() => {})
+  for (const kind of ['llm', 'embed', 'ocr'] as Kind[]) {
+    if (there(kind)) letGoOf(kind)
   }
   client.send({ t: 'unload', kind: 'image' })
 }

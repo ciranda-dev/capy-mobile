@@ -345,6 +345,23 @@ class CallSession implements Call {
     this.service()
   }
 
+  takeMic() {
+    if (this.stopped) return false
+    try {
+      // JavaScript can reach a build whose native side predates it
+      if (!native!.takeMic?.()) return false
+    } catch (err) {
+      console.warn('take mic:', err)
+      return false
+    }
+    try {
+      this.service()
+    } catch (err) {
+      console.warn('call service:', err)
+    }
+    return true
+  }
+
   private service() {
     if (Platform.OS !== 'android' || this.stopped) return
     if (this._keepAlive) {

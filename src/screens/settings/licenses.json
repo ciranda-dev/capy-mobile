@@ -1,10 +1,10 @@
 {
   "app": {
     "name": "Capy",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "holder": "Ciranda",
-    "sourceAt": "https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.2",
-    "tarball": "capy-mobile-0.1.2-lgpl-sources.tar.gz"
+    "sourceAt": "https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.3",
+    "tarball": "capy-mobile-0.1.3-lgpl-sources.tar.gz"
   },
   "sections": [
     {
@@ -13,7 +13,7 @@
         {
           "id": "capy",
           "name": "Capy",
-          "version": "0.1.2",
+          "version": "0.1.3",
           "license": "AGPL-3.0-only",
           "copyright": [
             "Copyright © 2026 Ciranda"
@@ -45,7 +45,7 @@
             "t2e1d16c72fd7",
             "tce1a7fc84f7e"
           ],
-          "source": "capy-mobile-0.1.2-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.2"
+          "source": "capy-mobile-0.1.3-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.3"
         },
         {
           "id": "lib:gpac",
@@ -61,7 +61,7 @@
           "texts": [
             "te422c007b8a4"
           ],
-          "source": "capy-mobile-0.1.2-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.2"
+          "source": "capy-mobile-0.1.3-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.3"
         },
         {
           "id": "lib:libde265",
@@ -77,7 +77,7 @@
           "texts": [
             "t02cc1585a206"
           ],
-          "source": "capy-mobile-0.1.2-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.2"
+          "source": "capy-mobile-0.1.3-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.3"
         },
         {
           "id": "lib:libexif",
@@ -93,7 +93,7 @@
           "texts": [
             "t0dab6c9ba636"
           ],
-          "source": "capy-mobile-0.1.2-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.2"
+          "source": "capy-mobile-0.1.3-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.3"
         },
         {
           "id": "lib:libheif",
@@ -109,7 +109,7 @@
           "texts": [
             "tfa81ce652315"
           ],
-          "source": "capy-mobile-0.1.2-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.2"
+          "source": "capy-mobile-0.1.3-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.3"
         }
       ]
     },
@@ -261,7 +261,7 @@
           "copyright": [],
           "url": "https://abseil.io",
           "in": [
-            "capy-worker 1.4.2 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.4.3 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "",
           "platforms": [
@@ -282,7 +282,7 @@
           ],
           "url": "https://pdfium.googlesource.com/pdfium/+/refs/heads/main/third_party/agg23/",
           "in": [
-            "capy-worker 1.4.2 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.4.3 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "AGG 2.3's own permissive notice (copy, use, modify, sell and distribute, with the notice kept), which PDFium's README.pdfium declares as MIT.",
           "platforms": [
@@ -488,7 +488,7 @@
           "copyright": [],
           "url": "https://github.com/jk-jeon/dragonbox",
           "in": [
-            "capy-worker 1.4.2 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.4.3 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "",
           "platforms": [
@@ -508,7 +508,7 @@
           ],
           "url": "https://github.com/fastfloat/fast_float",
           "in": [
-            "capy-worker 1.4.2 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.4.3 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "",
           "platforms": [
@@ -529,7 +529,7 @@
           ],
           "url": "https://freetype.org",
           "in": [
-            "capy-worker 1.4.2 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.4.3 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "FreeType is dual-licensed under the FreeType License and the GNU GPL 2.0; Capy uses it under the FreeType License (FTL). Portions of this software are copyright © 2026 The FreeType Project (www.freetype.org). All rights reserved.",
           "platforms": [
@@ -621,7 +621,7 @@
           ],
           "url": "https://icu.unicode.org",
           "in": [
-            "capy-worker 1.4.2 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.4.3 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "Only its character properties and bidirectional text code, with no data file.",
           "platforms": [
@@ -641,7 +641,7 @@
           ],
           "url": "https://www.littlecms.com",
           "in": [
-            "capy-worker 1.4.2 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.4.3 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "",
           "platforms": [
@@ -689,6 +689,7 @@
             "@qvac/fabric-android-arm64 0.40.0",
             "@qvac/fabric-ios 0.40.0",
             "@qvac/llm-llamacpp 0.82.0",
+            "@qvac/ocr-ggml 0.41.0",
             "@qvac/translation-nmtcpp 0.34.0",
             "@qvac/tts-ggml-android-arm64 0.22.0",
             "@qvac/tts-ggml-ios 0.22.0"
@@ -743,6 +744,7 @@
           ],
           "url": "https://libjpeg-turbo.org",
           "in": [
+            "@qvac/ocr-ggml 0.41.0, statically linked",
             "bare-jpeg 1.2.1, statically linked"
           ],
           "note": "",
@@ -762,7 +764,7 @@
           ],
           "url": "https://libjpeg-turbo.org",
           "in": [
-            "capy-worker 1.4.2 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.4.3 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "This software is based in part on the work of the Independent JPEG Group.",
           "platforms": [
@@ -850,6 +852,30 @@
           "url": "https://www.libpng.org",
           "in": [
             "bare-png 1.1.1, statically linked"
+          ],
+          "note": "",
+          "texts": [
+            "tbdb0a645ea18"
+          ]
+        },
+        {
+          "id": "lib:libpng-1.6.59",
+          "name": "libpng",
+          "version": "1.6.59",
+          "license": "libpng-2.0",
+          "copyright": [
+            "Copyright (c) 1995-2026 The PNG Reference Library Authors.",
+            "Copyright (c) 2018-2026 Cosmin Truta.",
+            "Copyright (c) 2000-2002, 2004, 2006-2018 Glenn Randers-Pehrson.",
+            "Copyright (c) 1996-1997 Andreas Dilger.",
+            "Copyright (c) 1995-1996 Guy Eric Schalnat, Group 42, Inc.",
+            "Copyright (c) 2000-2002, 2004, 2006-2018 Glenn Randers-Pehrson, are",
+            "Copyright (c) 1998-2000 Glenn Randers-Pehrson, are derived from",
+            "Copyright (c) 1996-1997 Andreas Dilger, are derived from libpng-0.88,"
+          ],
+          "url": "https://www.libpng.org",
+          "in": [
+            "@qvac/ocr-ggml 0.41.0, statically linked"
           ],
           "note": "",
           "texts": [
@@ -972,6 +998,7 @@
           ],
           "url": "https://libtiff.gitlab.io/libtiff/",
           "in": [
+            "@qvac/ocr-ggml 0.41.0, statically linked",
             "bare-tiff 1.1.1, statically linked"
           ],
           "note": "",
@@ -1088,6 +1115,24 @@
           ]
         },
         {
+          "id": "lib:libwebp-1.6.0",
+          "name": "libwebp",
+          "version": "1.6.0",
+          "license": "BSD-3-Clause",
+          "copyright": [
+            "Copyright (c) 2010, Google Inc. All rights reserved."
+          ],
+          "url": "https://chromium.googlesource.com/webm/libwebp",
+          "in": [
+            "@qvac/ocr-ggml 0.41.0, statically linked"
+          ],
+          "note": "",
+          "texts": [
+            "te293d1dddc97",
+            "tcc3273e0694e"
+          ]
+        },
+        {
           "id": "lib:llvm-runtimes-wasm",
           "name": "libc++, libc++abi, libunwind and compiler-rt (LLVM), for WebAssembly",
           "version": "23.1.2",
@@ -1098,7 +1143,7 @@
           ],
           "url": "https://llvm.org",
           "in": [
-            "capy-worker 1.4.2 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.4.3 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "",
           "platforms": [
@@ -1200,6 +1245,21 @@
           ]
         },
         {
+          "id": "lib:opencv",
+          "name": "OpenCV",
+          "version": "4.14.0",
+          "license": "Apache-2.0",
+          "copyright": [],
+          "url": "https://opencv.org",
+          "in": [
+            "@qvac/ocr-ggml 0.41.0, statically linked"
+          ],
+          "note": "",
+          "texts": [
+            "t074e6e32c86a"
+          ]
+        },
+        {
           "id": "lib:openjpeg",
           "name": "OpenJPEG (as PDFium carries it)",
           "version": "2.5.4",
@@ -1217,7 +1277,7 @@
           ],
           "url": "https://www.openjpeg.org",
           "in": [
-            "capy-worker 1.4.2 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.4.3 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "",
           "platforms": [
@@ -1272,7 +1332,7 @@
           ],
           "url": "https://pdfium.googlesource.com/pdfium/",
           "in": [
-            "capy-worker 1.4.2 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.4.3 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "Compiled to WebAssembly (wasm32-wasip1) by capy-worker's addons/pdfium, without V8, XFA or Skia, and run by bare-wasm-abi in the worker to present PDFs in calls.",
           "platforms": [
@@ -1333,6 +1393,7 @@
             "@qvac/asr-ggml-ios 0.19.0",
             "@qvac/embed-llamacpp 0.66.0",
             "@qvac/llm-llamacpp 0.82.0",
+            "@qvac/ocr-ggml 0.41.0",
             "@qvac/translation-nmtcpp 0.34.0",
             "@qvac/tts-ggml-android-arm64 0.22.0",
             "@qvac/tts-ggml-ios 0.22.0"
@@ -1355,6 +1416,7 @@
             "@qvac/embed-llamacpp 0.66.0",
             "@qvac/fabric-android-arm64 0.40.0",
             "@qvac/fabric-ios 0.40.0",
+            "@qvac/ocr-ggml 0.41.0",
             "@qvac/translation-nmtcpp 0.34.0"
           ],
           "note": "",
@@ -2463,7 +2525,7 @@
           ],
           "url": "https://github.com/WebAssembly/wasi-libc",
           "in": [
-            "capy-worker 1.4.2 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.4.3 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "The C library of the WebAssembly build of PDFium (holepunchto/wasi-sysroot 0.1.1), with parts of musl (MIT), cloudlibc (BSD-2-Clause) and dlmalloc (CC0).",
           "platforms": [
@@ -2478,6 +2540,21 @@
           ]
         },
         {
+          "id": "lib:xz-5.8.4",
+          "name": "XZ Utils (liblzma)",
+          "version": "5.8.4",
+          "license": "0BSD",
+          "copyright": [],
+          "url": "https://tukaani.org/xz/",
+          "in": [
+            "@qvac/ocr-ggml 0.41.0, statically linked"
+          ],
+          "note": "",
+          "texts": [
+            "te3f18c71e10d"
+          ]
+        },
+        {
           "id": "lib:zlib",
           "name": "zlib",
           "version": "1.3.2",
@@ -2487,6 +2564,7 @@
           ],
           "url": "https://zlib.net",
           "in": [
+            "@qvac/ocr-ggml 0.41.0, statically linked",
             "bare-png 1.1.1, statically linked",
             "bare-tiff 1.1.1, statically linked",
             "bare-zlib 1.4.1, statically linked"
@@ -2523,7 +2601,7 @@
           ],
           "url": "https://chromium.googlesource.com/chromium/src/third_party/zlib/",
           "in": [
-            "capy-worker 1.4.2 (its PDF reader, WebAssembly), statically linked"
+            "capy-worker 1.4.3 (its PDF reader, WebAssembly), statically linked"
           ],
           "note": "",
           "platforms": [
@@ -5527,6 +5605,24 @@
           "texts": [
             "t6a3163676c0e",
             "t5de7d9031560"
+          ]
+        },
+        {
+          "id": "npm:@qvac/ocr-ggml@0.41.0",
+          "name": "@qvac/ocr-ggml",
+          "version": "0.41.0",
+          "license": "Apache-2.0",
+          "copyright": [
+            "Copyright 2026 Tether Data, S.A. de C.V.",
+            "Copyright (C) Tether Operations Limited"
+          ],
+          "url": "https://github.com/tetherto/qvac",
+          "in": [
+            "the AI worklet"
+          ],
+          "texts": [
+            "t6a3163676c0e",
+            "t90c26b2d6289"
           ]
         },
         {
@@ -10259,6 +10355,25 @@
             "t0d944a9110fe",
             "t3bc27751c1ff"
           ]
+        },
+        {
+          "id": "model:OCR_DOCTR_RECOGNIZER",
+          "models": [
+            "OCR_DOCTR_RECOGNIZER",
+            "OCR_DOCTR_DETECTOR"
+          ],
+          "name": "docTR (DBNet and CRNN, MobileNetV3)",
+          "by": "Mindee",
+          "license": "Apache License 2.0",
+          "copyright": [],
+          "url": "https://github.com/mindee/doctr",
+          "builtWith": "",
+          "notice": "",
+          "note": "docTR's text detector and recognizer by Mindee, under the Apache License 2.0, converted to GGUF by Tether (QVAC). It reads, on this phone, the words on the pictures in your rooms.",
+          "texts": [
+            "t074e6e32c86a",
+            "t3bc27751c1ff"
+          ]
         }
       ]
     }
@@ -10339,6 +10454,10 @@
     "t5de7d9031560": {
       "name": "@qvac/logging NOTICE",
       "text": "@qvac/logging\nCopyright 2026 Tether Data, S.A. de C.V.\n\nThis product includes third-party components under their\nrespective licenses. @qvac/logging itself is licensed under\nApache-2.0; bundled dependencies are governed by the licenses\nlisted below.\n\n=========================================================================\nJavaScript Dependencies\n=========================================================================\n\n--- apache-2.0 (Apache License 2.0) ---\n\n  bare-env@3.0.0\n    https://github.com/holepunchto/bare-env\n  bare-os@3.9.1\n    https://github.com/holepunchto/bare-os\n"
+    },
+    "t90c26b2d6289": {
+      "name": "@qvac/ocr-ggml NOTICE",
+      "text": "@qvac/ocr-ggml\nCopyright (C) Tether Operations Limited\n\nLicensed under the Apache License, Version 2.0 (the \"License\"). You may\nobtain a copy of the License at:\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT\nWARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the\nLicense for the specific language governing permissions and limitations\nunder the License.\n\n----------------------------------------------------------------------\nThird-party components and provenance\n----------------------------------------------------------------------\n\nThis package incorporates source code lifted, with adaptation, from the\nfollowing projects. Each component retains its own license; the project\nlinks cited below contain the canonical license text.\n\n1. EasyOCR (Apache License 2.0)\n   https://github.com/JaidedAI/EasyOCR\n   The detection (CRAFT) and recognition (CRNN gen-2) pipeline shape,\n   pre/post-processing math, and language tables in\n   `addon/src/pipeline/*` and `addon/src/easyocr-ggml/*` are derived\n   from the upstream EasyOCR Python reference.\n\n2. EasyOcr-ggml (Apache License 2.0)\n   https://github.com/tetherto/easy-ocr-ggml\n   The GGML graph builders, GGUF weight loaders, and BN-folded weight\n   tables in `addon/src/ggml/*` and `addon/src/easyocr-ggml/*` are\n   lifted verbatim (with minor namespace adjustments) from this sibling\n   project.\n\n3. ggml (MIT License)\n   https://github.com/ggml-org/ggml\n   Consumed at runtime through `@qvac/fabric`. The dynamic backend shared\n   libraries it ships (CPU, Vulkan, OpenCL, …) are ggml's outputs and inherit\n   ggml's MIT license.\n\n4. OpenCV (Apache License 2.0)\n   https://github.com/opencv/opencv\n   Consumed at build time via vcpkg's `opencv4` port. Used for image\n   decode, geometric transforms, and connected-component analysis in\n   the detection / bounding-box pipeline.\n\n5. @qvac/inference-addon-cpp (Apache License 2.0)\n   https://github.com/tetherto/qvac-lib-inference-addon-cpp\n   Provides the `IModel`, `JsInterface`, and output-handler base\n   classes that the C++ side of this addon inherits from.\n\n6. @qvac/translation-nmtcpp (Apache License 2.0)\n   https://github.com/tetherto/qvac/tree/main/packages/translation-nmtcpp\n   Build / vcpkg / triplet / bare-module plumbing in this package is\n   adapted from the sibling translation addon.\n\n7. @qvac/ocr-onnx (Apache License 2.0)\n   https://github.com/tetherto/qvac/tree/main/packages/ocr-onnx\n   The JS-side public surface (constructor shape, image-decode\n   convention, output row schema) is modelled after this sibling so\n   downstream callers can swap engines transparently.\n"
     },
     "tab2214eee33e": {
       "name": "@qvac/registry-client NOTICE",
@@ -10611,6 +10730,10 @@
     "tc8b789cf5a74": {
       "name": "wasi-libc cloudlibc LICENSE",
       "text": "Copyright (c) 2015-2017 Nuxi (https://nuxi.nl/) and contributors.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions\nare met:\n1. Redistributions of source code must retain the above copyright\n   notice, this list of conditions and the following disclaimer.\n2. Redistributions in binary form must reproduce the above copyright\n   notice, this list of conditions and the following disclaimer in the\n   documentation and/or other materials provided with the distribution.\n\nTHIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND\nANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\nIMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE\nARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS\nOR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)\nHOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT\nLIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY\nOUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF\nSUCH DAMAGE.\n"
+    },
+    "te3f18c71e10d": {
+      "name": "BSD Zero Clause License",
+      "text": "Copyright (C) YEAR by AUTHOR EMAIL\n\nPermission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.\n"
     },
     "te32ff4e00d9d": {
       "name": "zlib License",

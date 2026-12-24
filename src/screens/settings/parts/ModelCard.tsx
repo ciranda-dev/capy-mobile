@@ -13,6 +13,7 @@ export type CardState = {
   percentage: number | null
   bytes: { downloaded: number; total: number } | null
   waiting: boolean
+  queued: boolean
   failed: string | null
   verdict: Verdict
   disk: { ok: boolean; needs: number; free: number | null }
@@ -180,12 +181,14 @@ export function ModelCard({
               <T size={12} mono muted numberOfLines={1}>
                 {state.waiting
                   ? t("Still looking for the model's source…")
-                  : state.bytes
-                    ? t('{done} of {size}', {
-                        done: size(state.bytes.downloaded),
-                        size: size(state.bytes.total)
-                      })
-                    : t('{percent}% of {size}', { percent, size: size(model.size) })}
+                  : state.queued
+                    ? t('Waits for the AI work in progress…')
+                    : state.bytes
+                      ? t('{done} of {size}', {
+                          done: size(state.bytes.downloaded),
+                          size: size(state.bytes.total)
+                        })
+                      : t('{percent}% of {size}', { percent, size: size(model.size) })}
               </T>
             </>
           ) : state.here ? (

@@ -1972,7 +1972,7 @@ export default {
   'The room answered with something this app can’t read':
     'ردّت الغرفة بشيء لا يستطيع هذا التطبيق قراءته',
   'No video message is recording with that id': 'لا توجد رسالة فيديو قيد التسجيل بهذا المعرّف',
-  'capacity must be 2 to 8 people': 'يجب أن تتراوح capacity بين 2 و8 أشخاص',
+  'capacity must be 2 to 16 people': 'يجب أن تتراوح capacity بين 2 و16 شخصًا',
   'Unknown join version': 'إصدار انضمام غير معروف',
   'Unknown welcome version': 'إصدار ترحيب غير معروف',
   'keys must be a list of blind peer keys': 'يجب أن تكون keys قائمة بمفاتيح نظراء عُميان',
@@ -6136,6 +6136,29 @@ export default {
   'Adding your rooms to the watch…': 'جارٍ إضافة غرفك إلى الساعة…',
   'Your watch is linked. Rooms on it: {count}': 'ساعتك مرتبطة. الغرف عليها: {count}',
   'Link Apple Watch': 'ربط Apple Watch',
+  'The link stopped before your watch took your new rooms. Try again.':
+    'توقف الربط قبل أن تتلقى ساعتك غرفك الجديدة. حاول مرة أخرى.',
+  'Your watch hasn’t answered. If Capy on it asks to be linked, link it as a new watch.':
+    'لم تردّ ساعتك. إن طلب Capy عليها أن تُربط، فاربطها كساعة جديدة.',
+  'Open Capy on your watch. It takes the rooms you joined since, by itself.':
+    'افتح Capy على ساعتك. ستتلقى تلقائيًا الغرف التي انضممت إليها منذ ذلك الحين.',
+  'Your watch hasn’t answered. A watch already linked doesn’t take a new link: to link another one, switch to it in the Watch app on this iPhone first.':
+    'لم تردّ ساعتك. الساعة المرتبطة مسبقًا لا تقبل ربطًا جديدًا: لربط ساعة أخرى، انتقل إليها أولًا في تطبيق Watch على هذا الـ iPhone.',
+  'Open Capy on the watch to link. A watch already linked doesn’t take a new link: to link another one, switch to it in the Watch app on this iPhone first.':
+    'افتح Capy على الساعة التي تريد ربطها. الساعة المرتبطة مسبقًا لا تقبل ربطًا جديدًا: لربط ساعة أخرى، انتقل إليها أولًا في تطبيق Watch على هذا الـ iPhone.',
+  'Your watch hasn’t answered yet. Open Capy on it, or try again.':
+    'لم تردّ ساعتك بعد. افتح Capy عليها أو حاول مرة أخرى.',
+  'Link as a new watch': 'ربطها كساعة جديدة',
+  'Your watch is up to date. Rooms added: {count}': 'ساعتك محدّثة. الغرف المضافة: {count}',
+  'Ready to use: open Capy on your watch. Rooms you join later reach it by themselves.':
+    'جاهزة للاستخدام: افتح Capy على ساعتك. الغرف التي تنضم إليها لاحقًا تصلها تلقائيًا.',
+  'Link another watch': 'ربط ساعة أخرى',
+  'Link again': 'الربط مرة أخرى',
+  'A watch is being added': 'تجري إضافة ساعة',
+  'Your account didn’t take this watch back. If it was removed, add it with Link another watch.':
+    'لم يقبل حسابك هذه الساعة مجددًا. إن كانت قد أُزيلت، فأضفها عبر ربط ساعة أخرى.',
+  'No watch is waiting to be added': 'لا توجد ساعة بانتظار الإضافة',
+  'This code has expired': 'انتهت صلاحية هذا الرمز',
   'Read and answer your rooms on your wrist. Your watch gets your rooms and, for each organization, the gateway it names.':
     'اقرأ غرفك وردّ عليها من معصمك. تتلقى ساعتك غرفك، ولكل مؤسسة البوابة التي تحددها.',
   'Your rooms on your wrist': 'غرفك على معصمك',

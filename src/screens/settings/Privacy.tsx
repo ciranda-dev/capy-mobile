@@ -106,6 +106,8 @@ export default function Privacy() {
     setBusy(true)
     try {
       if (await move(next)) set('lock', next === 'biometric' ? 'biometric' : 'off')
+    } catch {
+      callToast(t('Couldn’t ask the lock. Try again.'))
     } finally {
       setBusy(false)
       await refresh().catch(() => {})
@@ -195,9 +197,13 @@ export default function Privacy() {
           onPress={
             lock.method === 'pin'
               ? async () => {
-                  if (lock.pin?.damaged && (await stillDamaged())) {
-                    if (await askWithoutPin(t('Change PIN'), t('Change PIN'))) await askPin('set')
-                  } else await askPin('change')
+                  try {
+                    if (lock.pin?.damaged && (await stillDamaged())) {
+                      if (await askWithoutPin(t('Change PIN'), t('Change PIN'))) await askPin('set')
+                    } else await askPin('change')
+                  } catch {
+                    callToast(t('Couldn’t ask the lock. Try again.'))
+                  }
                   refresh().catch(() => {})
                 }
               : undefined

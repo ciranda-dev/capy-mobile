@@ -1,5 +1,7 @@
 export default {
   'pt-BR': {
+    'More than 8 people: everyone in it needs Capy 1.0.15 or later on a computer, or 0.1.2 or later on a phone. An older Capy is refused.':
+      'Mais de 8 pessoas: todos nela precisam do Capy 1.0.15 ou mais recente no computador, ou 0.1.2 ou mais recente no celular. Um Capy mais antigo é recusado.',
     'Now you have a room, keep the key to it: your 24 words are the only way back into this account if this phone is lost or wiped. Nobody can reset them, not even us. It takes a minute, on paper.':
       'Agora que você tem uma sala, guarde a chave dela: suas 24 palavras são o único jeito de voltar para esta conta se este celular for perdido ou apagado. Ninguém consegue redefini-las, nem nós. Leva um minuto, no papel.',
     'Capy opens straight into your rooms. {lock} or a six-digit PIN can ask first, for a phone that is lent or lost. It locks Capy on this phone; it doesn’t encrypt what it keeps.':
@@ -57,8 +59,8 @@ export default {
     Kind: 'Tipo',
     'Messages, calls, files, meetings and notes. Stays until you leave it.':
       'Mensagens, chamadas, arquivos, reuniões e notas. Fica até você sair dela.',
-    '2 to 8 people, chat and one call, then erased with no choice. No files, transcripts, minutes or AI.':
-      'De 2 a 8 pessoas, conversa e uma chamada, depois apagada sem escolha. Sem arquivos, transcrições, atas nem IA.',
+    '2 to 16 people, chat and one call, then erased with no choice. No files, transcripts, minutes or AI.':
+      'De 2 a 16 pessoas, conversa e uma chamada, depois apagada sem escolha. Sem arquivos, transcrições, atas nem IA.',
     'On iPhone a screenshot can’t be blocked. Capy hides the room in the app switcher and tells the room when one is taken.':
       'No iPhone não dá para bloquear capturas de tela. O Capy esconde a sala no seletor de apps e avisa a sala quando alguém tira uma.',
     'Screenshots and screen recording are blocked while it’s open.':
@@ -77,7 +79,8 @@ export default {
     'Scan the invite’s QR code': 'Escanear o código QR do convite',
     'Catching up…': 'Atualizando…',
     'Opening…': 'Abrindo…',
-    'Opening your rooms…': 'Abrindo suas salas…',
+    'Opening 1 room…': 'Abrindo 1 sala…',
+    'Opening {count} rooms…': 'Abrindo {count} salas…',
     'Looking for the people in your rooms…': 'Procurando as pessoas das suas salas…',
     'Nobody from your rooms is online right now. Capy keeps looking.':
       'Ninguém das suas salas está online agora. O Capy continua procurando.',
@@ -250,6 +253,8 @@ export default {
     'Capy didn’t answer. Try again.': 'O Capy não respondeu. Tente de novo.'
   } as Record<string, string | string[]>,
   es: {
+    'More than 8 people: everyone in it needs Capy 1.0.15 or later on a computer, or 0.1.2 or later on a phone. An older Capy is refused.':
+      'Más de 8 personas: todos en ella necesitan Capy 1.0.15 o posterior en un ordenador, o 0.1.2 o posterior en un teléfono. Un Capy anterior es rechazado.',
     'Now you have a room, keep the key to it: your 24 words are the only way back into this account if this phone is lost or wiped. Nobody can reset them, not even us. It takes a minute, on paper.':
       'Ahora que tienes una sala, guarda su llave: tus 24 palabras son la única forma de volver a esta cuenta si pierdes este teléfono o se borra. Nadie puede restablecerlas, ni siquiera nosotros. Toma un minuto, en papel.',
     'Capy opens straight into your rooms. {lock} or a six-digit PIN can ask first, for a phone that is lent or lost. It locks Capy on this phone; it doesn’t encrypt what it keeps.':
@@ -307,8 +312,8 @@ export default {
     Kind: 'Tipo',
     'Messages, calls, files, meetings and notes. Stays until you leave it.':
       'Mensajes, llamadas, archivos, reuniones y notas. Se queda hasta que la dejes.',
-    '2 to 8 people, chat and one call, then erased with no choice. No files, transcripts, minutes or AI.':
-      'De 2 a 8 personas, chat y una llamada, y luego se borra sin opción. Sin archivos, transcripciones, actas ni IA.',
+    '2 to 16 people, chat and one call, then erased with no choice. No files, transcripts, minutes or AI.':
+      'De 2 a 16 personas, chat y una llamada, y luego se borra sin opción. Sin archivos, transcripciones, actas ni IA.',
     'On iPhone a screenshot can’t be blocked. Capy hides the room in the app switcher and tells the room when one is taken.':
       'En el iPhone no se pueden bloquear las capturas de pantalla. Capy oculta la sala en el selector de apps y avisa a la sala cuando alguien hace una.',
     'Screenshots and screen recording are blocked while it’s open.':
@@ -327,7 +332,8 @@ export default {
     'Scan the invite’s QR code': 'Escanear el código QR de la invitación',
     'Catching up…': 'Poniéndose al día…',
     'Opening…': 'Abriendo…',
-    'Opening your rooms…': 'Abriendo tus salas…',
+    'Opening 1 room…': 'Abriendo 1 sala…',
+    'Opening {count} rooms…': 'Abriendo {count} salas…',
     'Looking for the people in your rooms…': 'Buscando a la gente de tus salas…',
     'Nobody from your rooms is online right now. Capy keeps looking.':
       'Nadie de tus salas está en línea ahora. Capy sigue buscando.',
@@ -500,6 +506,8 @@ export default {
     'Capy didn’t answer. Try again.': 'Capy no respondió. Inténtalo de nuevo.'
   } as Record<string, string | string[]>,
   ar: {
+    'More than 8 people: everyone in it needs Capy 1.0.15 or later on a computer, or 0.1.2 or later on a phone. An older Capy is refused.':
+      'أكثر من 8 أشخاص: يحتاج كل من فيها إلى Capy ‏1.0.15 أو أحدث على الحاسوب، أو 0.1.2 أو أحدث على الهاتف. يُرفض أي Capy أقدم.',
     'Now you have a room, keep the key to it: your 24 words are the only way back into this account if this phone is lost or wiped. Nobody can reset them, not even us. It takes a minute, on paper.':
       'صارت لديك غرفة، فاحتفظ بمفتاحها: كلماتك الـ24 هي الطريق الوحيد للعودة إلى هذا الحساب إذا ضاع هذا الهاتف أو مُسح. لا أحد يستطيع إعادة تعيينها، ولا حتى نحن. يستغرق الأمر دقيقة، على ورقة.',
     'Capy opens straight into your rooms. {lock} or a six-digit PIN can ask first, for a phone that is lent or lost. It locks Capy on this phone; it doesn’t encrypt what it keeps.':
@@ -561,8 +569,8 @@ export default {
     Kind: 'النوع',
     'Messages, calls, files, meetings and notes. Stays until you leave it.':
       'رسائل ومكالمات وملفات واجتماعات وملاحظات. تبقى حتى تغادرها.',
-    '2 to 8 people, chat and one call, then erased with no choice. No files, transcripts, minutes or AI.':
-      'من 2 إلى 8 أشخاص، دردشة ومكالمة واحدة، ثم تُمحى بلا خيار. لا ملفات ولا نصوص مفرّغة ولا محاضر ولا ذكاء اصطناعي.',
+    '2 to 16 people, chat and one call, then erased with no choice. No files, transcripts, minutes or AI.':
+      'من 2 إلى 16 شخصًا، دردشة ومكالمة واحدة، ثم تُمحى بلا خيار. لا ملفات ولا نصوص مفرّغة ولا محاضر ولا ذكاء اصطناعي.',
     'On iPhone a screenshot can’t be blocked. Capy hides the room in the app switcher and tells the room when one is taken.':
       'لا يمكن منع لقطات الشاشة على iPhone. يخفي Capy الغرفة في مبدّل التطبيقات ويُعلم الغرفة عند التقاط لقطة.',
     'Screenshots and screen recording are blocked while it’s open.':
@@ -581,7 +589,15 @@ export default {
     'Scan the invite’s QR code': 'مسح رمز QR للدعوة',
     'Catching up…': 'جارٍ اللحاق بما فاتك…',
     'Opening…': 'جارٍ الفتح…',
-    'Opening your rooms…': 'جارٍ فتح غرفك…',
+    'Opening 1 room…': 'جارٍ فتح غرفة واحدة…',
+    'Opening {count} rooms…': [
+      'جارٍ فتح غرفك…',
+      'جارٍ فتح غرفة واحدة…',
+      'جارٍ فتح غرفتين…',
+      'جارٍ فتح {count} غرف…',
+      'جارٍ فتح {count} غرفة…',
+      'جارٍ فتح {count} غرفة…'
+    ],
     'Looking for the people in your rooms…': 'جارٍ البحث عن الأشخاص في غرفك…',
     'Nobody from your rooms is online right now. Capy keeps looking.':
       'لا أحد من غرفك متصل الآن. يواصل Capy البحث.',

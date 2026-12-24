@@ -7,6 +7,7 @@ import {
   deltas,
   hold,
   modelJobs,
+  starting,
   newId,
   noModelError,
   onSimulator,
@@ -38,24 +39,30 @@ function job<T = client.Frame>(
   const id = newId(prefix)
   const promise = (async () => {
     if (!client.built()) throw unavailableError()
-    if (needs && !(await ready(kind))) throw noModelError()
-    if (needs && (await onSimulator())) throw simulatorError()
-    hold()
-    if (onProgress) progress.set(id, onProgress)
-    if (onDelta) deltas.set(id, onDelta)
-    if (needs) modelJobs.add(id)
-    const model = picked(kind)?.id
-    if (needs && model && !snapshot().kinds[kind].loaded) loadBegan(model)
+    // counted from before it gets ready, so the picture reader doesn't load in the gap
+    if (needs) starting.add(id)
+    let held = false
     try {
+      if (needs && !(await ready(kind))) throw noModelError()
+      if (needs && (await onSimulator())) throw simulatorError()
+      hold()
+      held = true
+      if (onProgress) progress.set(id, onProgress)
+      if (onDelta) deltas.set(id, onDelta)
+      if (needs) modelJobs.add(id)
+      starting.delete(id)
+      const model = picked(kind)?.id
+      if (needs && model && !snapshot().kinds[kind].loaded) loadBegan(model)
       const answer = (await ask(id, { ...frame, id })) as T
       if (needs && model) remember(model, { ran: true })
       return answer
     } finally {
-      if (needs) loadEnded()
+      starting.delete(id)
+      if (needs && held) loadEnded()
       modelJobs.delete(id)
       progress.delete(id)
       deltas.delete(id)
-      release()
+      if (held) release()
     }
   })()
   return { promise, cancel: () => cancel(id) }
@@ -143,12 +150,16 @@ export function askMeetings(
   const id = newId('ask')
   const promise = (async () => {
     if (!client.built()) throw unavailableError()
-    if (!(await ready('embed')) || !hasModel('llm')) throw noModelError()
-    if (await onSimulator()) throw simulatorError()
-    hold()
-    if (onDelta) deltas.set(id, onDelta)
-    modelJobs.add(id)
+    starting.add(id)
+    let held = false
     try {
+      if (!(await ready('embed')) || !hasModel('llm')) throw noModelError()
+      if (await onSimulator()) throw simulatorError()
+      hold()
+      held = true
+      if (onDelta) deltas.set(id, onDelta)
+      modelJobs.add(id)
+      starting.delete(id)
       const frame: client.Frame = { t: 'ask', id, space, question }
       if (today) frame.today = today
       const answer = (await ask(id, frame)) as any
@@ -156,9 +167,10 @@ export function askMeetings(
       if (model) remember(model, { ran: true })
       return answer
     } finally {
+      starting.delete(id)
       modelJobs.delete(id)
       deltas.delete(id)
-      release()
+      if (held) release()
     }
   })()
   return { promise, cancel: () => cancel(id) }

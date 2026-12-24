@@ -28,8 +28,8 @@ import { checkInvite, contactLinkOf, parseInvite } from '../../lib/invite'
 import { takeFailure } from './Landing'
 import { Glyph } from './parts/Glyph'
 import { extension } from '../../extension'
+import { CAPACITIES } from './lib/capacity'
 
-const CAPACITIES = [2, 3, 4, 5, 6, 7, 8]
 const SHADE = 'rgba(0,0,0,0.55)'
 
 type Mode = 'create' | 'join'
@@ -136,7 +136,7 @@ function Create({ secure: startSecure }: { secure: boolean }) {
           danger
           title={t('Secure room')}
           line={t(
-            '2 to 8 people, chat and one call, then erased with no choice. No files, transcripts, minutes or AI.'
+            '2 to 16 people, chat and one call, then erased with no choice. No files, transcripts, minutes or AI.'
           )}
           on={secure}
           onPress={() => setSecure(true)}
@@ -196,6 +196,13 @@ function Create({ secure: startSecure }: { secure: boolean }) {
               ? t('2 people: you and one other')
               : t('{count} people', { count: capacity })}
           </T>
+          {capacity > 8 ? (
+            <T size={13} muted style={{ marginHorizontal: 20, marginTop: 4 }}>
+              {t(
+                'More than 8 people: everyone in it needs Capy 1.0.15 or later on a computer, or 0.1.2 or later on a phone. An older Capy is refused.'
+              )}
+            </T>
+          ) : null}
           <Strip
             kind='warn'
             icon='warn'

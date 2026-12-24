@@ -5,7 +5,7 @@ import * as settings from '../store/settings'
 import * as rooms from '../store/rooms'
 import { getMe, subscribe as onMe } from '../store/me'
 import { mayHave, picked, verdictNow } from './state'
-import { ready, setInCall, smallerContext, unload } from './worklet'
+import { present, setInCall, smallerContext, unload } from './worklet'
 import { chapters, writeMinutes } from './jobs'
 import * as found from './found'
 import { stop as stopReading } from './readAloud'
@@ -85,6 +85,26 @@ export function stateOf(callId: string) {
 
 export function inACall() {
   return inCall
+}
+
+export function afterCallBusy() {
+  return running !== null || queue.length > 0
+}
+
+const starts = new Set<() => void>()
+export function onCallStarted(fn: () => void) {
+  starts.add(fn)
+  return () => {
+    starts.delete(fn)
+  }
+}
+
+const ends = new Set<() => void>()
+export function onCallEnded(fn: () => void) {
+  ends.add(fn)
+  return () => {
+    ends.delete(fn)
+  }
 }
 
 function setState(callId: string, fields: Partial<CallState>) {
@@ -301,6 +321,7 @@ async function next() {
     running = null
     if (settings.get(RUNNING)) settings.set(RUNNING, null, { quiet: true })
     if (!current.cancelled || !inCall) later()
+    changed()
   }
 }
 
@@ -339,7 +360,7 @@ async function prepare(current: Running) {
   const { roomId, callId, everything, force } = current
   const me = getMe()
   if (!me || secure(roomId)) return
-  if (!mayHave('llm') || !(await ready('llm'))) {
+  if (!mayHave('llm') || !(await present('llm'))) {
     setState(callId, { step: null, noModel: true, rows: null })
     return
   }
@@ -555,6 +576,7 @@ export function mount() {
       if (!room) {
         inCall = true
         setInCall(true)
+        for (const fn of [...starts]) fn()
         stopReading()
         if (running) stopRunning()
       }
@@ -569,6 +591,7 @@ export function mount() {
       call = null
       inCall = false
       setInCall(false)
+      for (const fn of [...ends]) fn()
       if (was.call) ended(was.room, was.call)
       else later()
     }

@@ -66,6 +66,15 @@ export default {
     'On a phone the notes models read 4,096 tokens at a time: a long call is written in parts, then put together.':
       'No celular, os modelos de notas leem 4.096 tokens por vez: uma chamada longa é escrita em partes, depois juntadas.',
     'Search & ask model': 'Modelo de Buscar e perguntar',
+    'Text reading model': 'Modelo de leitura de texto',
+    'With it, Capy reads the pictures in your rooms while it is open and no call is on, and search finds their words.':
+      'Com ele, o Capy lê as imagens das suas salas enquanto está aberto e sem chamada, e a busca encontra as palavras delas.',
+    'Capy closed twice while it read pictures, so it stopped reading them. Remove the model and download it again to try once more.':
+      'O Capy fechou duas vezes enquanto lia imagens, então parou de lê-las. Remova o modelo e baixe-o de novo para tentar mais uma vez.',
+    'Waits for the AI work in progress…': 'Aguardando o trabalho da IA em andamento…',
+    'Reads the words on pictures in your rooms, so search finds them':
+      'Lê as palavras das imagens das suas salas, para a busca encontrá-las',
+    'Latin letters': 'Alfabeto latino',
     'Asking about a room’s calls needs this model and a minutes model. It never runs during a call.':
       'Perguntar sobre as chamadas de uma sala precisa deste modelo e de um modelo de atas. Ele nunca roda durante uma chamada.',
     'Keep Capy open while a model downloads: on a phone the download waits while Capy is in the background. Downloads come over Wi‑Fi or your plan, from QVAC’s peer-to-peer network; nothing goes to a server.':
@@ -183,6 +192,15 @@ export default {
     'On a phone the notes models read 4,096 tokens at a time: a long call is written in parts, then put together.':
       'En un teléfono, los modelos de notas leen 4096 tokens a la vez: una llamada larga se redacta por partes y luego se une.',
     'Search & ask model': 'Modelo de Buscar y preguntar',
+    'Text reading model': 'Modelo de lectura de texto',
+    'With it, Capy reads the pictures in your rooms while it is open and no call is on, and search finds their words.':
+      'Con él, Capy lee las imágenes de tus salas mientras está abierto y sin llamada, y la búsqueda encuentra sus palabras.',
+    'Capy closed twice while it read pictures, so it stopped reading them. Remove the model and download it again to try once more.':
+      'Capy se cerró dos veces mientras leía imágenes, así que dejó de leerlas. Quita el modelo y descárgalo de nuevo para intentarlo otra vez.',
+    'Waits for the AI work in progress…': 'Esperando a que termine el trabajo de la IA en curso…',
+    'Reads the words on pictures in your rooms, so search finds them':
+      'Lee las palabras de las imágenes de tus salas, para que la búsqueda las encuentre',
+    'Latin letters': 'Alfabeto latino',
     'Asking about a room’s calls needs this model and a minutes model. It never runs during a call.':
       'Preguntar sobre las llamadas de una sala necesita este modelo y un modelo de actas. Nunca se ejecuta durante una llamada.',
     'Keep Capy open while a model downloads: on a phone the download waits while Capy is in the background. Downloads come over Wi‑Fi or your plan, from QVAC’s peer-to-peer network; nothing goes to a server.':
@@ -298,6 +316,15 @@ export default {
     'On a phone the notes models read 4,096 tokens at a time: a long call is written in parts, then put together.':
       'على الهاتف تقرأ نماذج الملاحظات 4096 رمزًا في كل مرة: تُكتب المكالمة الطويلة على أجزاء ثم تُجمع.',
     'Search & ask model': 'نموذج البحث والسؤال',
+    'Text reading model': 'نموذج قراءة النص',
+    'With it, Capy reads the pictures in your rooms while it is open and no call is on, and search finds their words.':
+      'به يقرأ Capy الصور في غرفك وهو مفتوح ولا مكالمة جارية، فيجد البحث كلماتها.',
+    'Capy closed twice while it read pictures, so it stopped reading them. Remove the model and download it again to try once more.':
+      'أُغلق Capy مرتين أثناء قراءة الصور، فتوقف عن قراءتها. أزل النموذج ونزّله من جديد لتجربته مرة أخرى.',
+    'Waits for the AI work in progress…': 'بانتظار انتهاء عمل الذكاء الاصطناعي الجاري…',
+    'Reads the words on pictures in your rooms, so search finds them':
+      'يقرأ الكلمات في صور غرفك ليجدها البحث',
+    'Latin letters': 'الحروف اللاتينية',
     'Asking about a room’s calls needs this model and a minutes model. It never runs during a call.':
       'يحتاج السؤال عن مكالمات الغرفة إلى هذا النموذج وإلى نموذج للمحاضر. ولا يعمل أبدًا أثناء مكالمة.',
     'Keep Capy open while a model downloads: on a phone the download waits while Capy is in the background. Downloads come over Wi‑Fi or your plan, from QVAC’s peer-to-peer network; nothing goes to a server.':

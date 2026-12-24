@@ -65,6 +65,7 @@ type JoinOptions = {
   facing: Facing
   preview: Preview | null
   audioOnly?: boolean
+  micBlocked?: boolean
 }
 
 export const state = {

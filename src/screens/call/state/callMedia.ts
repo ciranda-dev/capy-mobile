@@ -1,3 +1,4 @@
+import { Platform } from 'react-native'
 import * as settings from '../../../store/settings'
 import { getRoom } from '../../../store/rooms'
 import { setSharing } from '../../../store/sharing'
@@ -60,6 +61,7 @@ let pendingTimer: ReturnType<typeof setTimeout> | null = null
 let pausedCamera = false
 let away = false
 let systemMute: boolean | null = null
+let micBlocked = false
 
 export function init() {
   settings.subscribe(() => {
@@ -82,6 +84,28 @@ export function init() {
   media.onScreen((now, why) => shared(now === 'on', why))
 }
 
+// Android's native capture never asks for the microphone or the camera, iOS asks as it opens them
+function ask(what: string, request: () => Promise<boolean>) {
+  if (Platform.OS !== 'android') return Promise.resolve(true)
+  return request().catch((err) => {
+    console.warn('permission ' + what + ':', err)
+    return false
+  })
+}
+
+export const allowMic = () => ask('microphone', () => media.requestMic())
+export const allowCamera = () => ask('camera', () => media.requestCamera())
+
+export async function openLobbyPreview(camera: boolean, facing: Facing) {
+  const mic = await allowMic()
+  const allowed = camera && (await allowCamera())
+  const preview = await media.openPreview({ camera: allowed, facing }).catch((err) => {
+    console.warn('lobby preview:', err?.message)
+    return null
+  })
+  return { mic, camera: allowed, preview }
+}
+
 export function startMedia(
   roomId: string,
   {
@@ -89,17 +113,21 @@ export function startMedia(
     camera,
     facing,
     preview,
-    audioOnly = false
+    audioOnly = false,
+    micBlocked: blocked = false
   }: {
     muted: boolean
     camera: boolean
     facing: Facing
     preview: Preview | null
     audioOnly?: boolean
+    micBlocked?: boolean
   },
   onReady: (call: Call) => void
 ) {
   room = roomId
+  micBlocked = blocked
+  if (blocked) muted = true
   mediaState.audioOnly = audioOnly
   if (audioOnly) {
     camera = false
@@ -123,6 +151,7 @@ export function startMedia(
     mediaState.failed = true
     return
   }
+  if (blocked) toast(t('Capy can’t use the microphone. Allow it in Settings.'))
   keptAlive = pref('keepCallInBackground') !== false
   handsetOn = pref('handsetMode') !== false
   denoising = pref('noiseSuppression') !== false
@@ -194,7 +223,7 @@ export function startMedia(
           signal.changed()
         }),
         started.onProblem((what) => {
-          if (what === 'mic-gone') {
+          if (what === 'mic-gone' && !micBlocked) {
             toast(t('Your microphone went away. Plug it back in, or pick another one.'))
           } else if (what === 'voice-broken') {
             toast(t('Your voice stopped going out. Turn the microphone on again.'))
@@ -225,6 +254,7 @@ export function startMedia(
 export function stopMedia() {
   room = null
   systemMute = null
+  micBlocked = false
   pausedCamera = false
   media.setNoiseSuppression(false)
   mutedWarned = false
@@ -305,6 +335,7 @@ export function toggleMute() {
     toast(t("Couldn't open the microphone."))
     return
   }
+  if (micBlocked && call.muted()) return void takeMic(call, true)
   call.setMuted(!call.muted())
   mutedWarned = false
   mediaState.holding = false
@@ -318,10 +349,27 @@ export function holdToTalk(down: boolean) {
     return
   }
   if (down === mediaState.holding) return
+  if (down && micBlocked) return void takeMic(call, false)
   if (down && !call.muted()) return
   mediaState.holding = down
   if (!down) letGoAt = Date.now()
   call.setMuted(!down)
+  readMedia()
+  signal.changed()
+}
+
+async function takeMic(here: Call, unmute: boolean) {
+  if (!(await allowMic())) {
+    if (call === here) toast(t('Capy can’t use the microphone. Allow it in Settings.'))
+    return
+  }
+  if (call !== here || !micBlocked) return
+  if (!here.takeMic()) {
+    toast(t("Couldn't open the microphone."))
+    return
+  }
+  micBlocked = false
+  if (unmute && here.muted()) here.setMuted(false)
   readMedia()
   signal.changed()
 }
@@ -372,11 +420,17 @@ export async function toggleCamera() {
     toast(t("Couldn't open the camera."))
     return
   }
+  const here = call
   const want = !call.camera()
   if (want && mediaState.audioOnly) {
     toast(t('Audio only is on: no video goes out or comes in. Turn it off in More to use video.'))
     return
   }
+  if (want && !(await allowCamera())) {
+    toast(t('Capy can’t use the camera. Allow it in Settings.'))
+    return
+  }
+  if (call !== here) return
   if (
     want &&
     (mediaState.effectStopped || getEffectStatus().state === 'stopped') &&

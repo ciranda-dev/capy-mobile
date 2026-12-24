@@ -5,7 +5,7 @@ import { useTheme } from '../../../theme/theme'
 import { AiNotice, Button, Icon, T } from '../../../ui'
 import { t } from '../../../i18n'
 import { timeOf } from '../../../store/format'
-import { ready } from '../../../ai/worklet'
+import { present } from '../../../ai/worklet'
 import { writeMissed } from '../../../ai/jobs'
 import { inACall } from '../../../ai/after-call'
 import {
@@ -42,7 +42,7 @@ export function Missed({
       const { minutes, facts } = await factsFor(roomId, call)
       if (!hasFacts(facts)) return put({ phase: 'nothing' })
       put({ questions: await questionsFor(roomId, call.id, minutes) })
-      if (!(await ready('llm'))) return put({ phase: 'no-model' })
+      if (!(await present('llm'))) return put({ phase: 'no-model' })
       put({ phase: 'writing' })
       const done = await writeMissed(facts).promise
       put({ phase: 'done', summary: textOf(done?.summary, 2000) })

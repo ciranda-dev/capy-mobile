@@ -31,6 +31,7 @@ import { PollCard } from './PollCard'
 import { pollOf } from '../../../lib/polls'
 import { stickerOf } from '../data/stickers'
 import { isKept } from '../lib/kept'
+import { discard, retry } from '../lib/sends'
 import { EASE, glowSteps } from '../lib/jump'
 import { isCalm } from '../lib/calm'
 import { tick } from './native'
@@ -525,6 +526,32 @@ export const MessageRow = memo(function MessageRow(props: Props) {
               mine={mine}
               onOpen={() => props.onOpenThread(message.id)}
             />
+          ) : null}
+          {message.pending && message.failed && message.item ? (
+            <View
+              style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 24, paddingTop: 4 }}
+            >
+              <Pressable
+                accessibilityRole='button'
+                accessibilityLabel={t('Retry') + ': ' + message.text}
+                hitSlop={10}
+                onPress={() => retry(message.item)}
+              >
+                <T size={12} weight={700} color={theme.accent}>
+                  {t('Retry')}
+                </T>
+              </Pressable>
+              <Pressable
+                accessibilityRole='button'
+                accessibilityLabel={t('Remove') + ': ' + message.text}
+                hitSlop={10}
+                onPress={() => discard(message.item)}
+              >
+                <T size={12} weight={700} color={theme.text3}>
+                  {t('Remove')}
+                </T>
+              </Pressable>
+            </View>
           ) : null}
         </View>
       </Animated.View>

@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "يستخدم Capy الكاميرا لمسح رمز دعوة الغرفة، وللصور ورسائل الفيديو والمكالمات التي تختار مشاركتها.",
+    "NSMicrophoneUsageDescription": "يستخدم Capy الميكروفون للمكالمات، ولرسائل الصوت والفيديو التي تختار إرسالها، وإن فعّلت ذلك، لتفريغ صوتك أنت إلى نص على هذا الهاتف.",
+    "NSFaceIDUsageDescription": "يطلب Capy بصمة الوجه Face ID قبل أن يعرض كلمات الاستعادة أو يفتح وهو مقفل.",
+    "NSPhotoLibraryUsageDescription": "لا يفتح Capy صورك إلا عندما تختار صورة لإرسالها في غرفة أو لاستخدامها كصورة.",
+    "NSPhotoLibraryAddUsageDescription": "لا يحفظ Capy صورة أو فيديو في مكتبتك إلا عندما تضغط على حفظ.",
+    "NSLocalNetworkUsageDescription": "يتصل Capy مباشرة بالأشخاص في غرفك، حتى عندما يكونون على شبكة Wi-Fi نفسها التي تتصل بها."
+  }
+}

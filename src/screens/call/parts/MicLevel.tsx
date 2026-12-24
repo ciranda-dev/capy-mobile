@@ -5,12 +5,14 @@ import { t } from '../../../i18n'
 
 export function MicLevel({
   micOn,
+  blocked,
   level,
   failed,
   unavailable,
   opened
 }: {
   micOn: boolean
+  blocked: boolean
   level: number
   failed: boolean
   unavailable: boolean
@@ -45,13 +47,15 @@ export function MicLevel({
       <T size={13} muted style={{ flex: 1 }} numberOfLines={2}>
         {unavailable
           ? t('Calls need a newer build of Capy')
-          : !micOn
-            ? t('You’ll join muted')
-            : failed
-              ? t("Couldn't open the microphone.")
-              : opened
-                ? t('Say something to test your mic')
-                : t('Opening your microphone…')}
+          : blocked
+            ? t('Capy can’t use the microphone. Allow it in Settings.')
+            : !micOn
+              ? t('You’ll join muted')
+              : failed
+                ? t("Couldn't open the microphone.")
+                : opened
+                  ? t('Say something to test your mic')
+                  : t('Opening your microphone…')}
       </T>
     </View>
   )

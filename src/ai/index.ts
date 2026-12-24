@@ -14,6 +14,7 @@ import {
   historyOf,
   loadBegan,
   loadEnded,
+  loading,
   remember,
   picked,
   set,
@@ -25,6 +26,8 @@ import {
   type ModelState
 } from './state'
 import {
+  makeRoom,
+  modelBusy,
   STATUS_WAIT,
   ask,
   cancel,
@@ -37,15 +40,21 @@ import {
   onSimulator,
   photoDownloads,
   progress,
+  readerAside,
   refresh,
   release,
   stop,
+  turnOf,
   unavailableError,
   withTimeout,
   type Counts
 } from './worklet'
 
 const PHOTO_FIT_WAIT = 4 * 60 * 1000
+// cancelled before the worker was asked to load: nothing there to stop
+const stopping = new Set<Kind | 'nmt'>()
+
+const cancelledError = () => Object.assign(new client.AiError('Cancelled'), { cancelled: true })
 
 export const MODEL = {
   id: 'WHISPER_BASE_Q8_0',
@@ -69,6 +78,7 @@ export async function download(kind: Kind = 'asr', id: string = modelFor(kind)) 
   const model = MODELS[kind].find((entry) => entry.id === id)
   if (!model) throw new client.AiError('Capy does not offer that model')
   if (snapshot().kinds[kind].coming) return
+  stopping.delete(kind)
   hold()
   setKind(kind, {
     coming: id,
@@ -79,24 +89,41 @@ export async function download(kind: Kind = 'asr', id: string = modelFor(kind)) 
     failed: null
   })
   forgetClosed(id)
+  let began = false
   try {
     configure()
+    // the reader waits for a job that runs; llm, embed and asr only ever let the reader go
+    if (kind === 'ocr') {
+      setKind(kind, { queued: true })
+      // a job that started while it made room sends it back to wait
+      do {
+        await turnOf(kind, () => stopping.has(kind))
+        await makeRoom(kind, true)
+      } while (modelBusy(kind))
+      setKind(kind, { queued: false })
+    } else await makeRoom(kind, true)
+    if (stopping.has(kind)) throw cancelledError()
+    began = true
     loadBegan(id)
     await ask('load:' + kind, { t: 'load', kind })
+    // a model loaded already sends no 'loaded' frame to end the mark
+    if (loading() === id) loadEnded()
     if (kind !== 'asr') await ask('unload:' + kind, { t: 'unload', kind }).catch(() => null)
     setKind(kind, { coming: null, percentage: null, waiting: false })
     if (!settings.get(KEYS[kind])) settings.set(KEYS[kind], id)
   } catch (err: any) {
-    loadEnded()
+    if (began) loadEnded()
     setKind(kind, {
       coming: null,
       percentage: null,
       waiting: false,
+      queued: false,
       error: err?.cancelled ? null : String(err?.message ?? err),
       failed: err?.cancelled ? null : id
     })
     throw err
   } finally {
+    stopping.delete(kind)
     configure()
     keepHomeOut()
     release()
@@ -105,6 +132,7 @@ export async function download(kind: Kind = 'asr', id: string = modelFor(kind)) 
 }
 
 export function cancelDownload(kind: Kind = 'asr') {
+  stopping.add(kind)
   if (client.running()) client.send({ t: 'cancel-load', kind })
 }
 
@@ -137,7 +165,7 @@ export async function removeAll() {
   for (const kind of KINDS) if (settings.get(KEYS[kind])) settings.set(KEYS[kind], null)
   setTranscribing(false)
   set({
-    kinds: { asr: emptyKind(), llm: emptyKind(), embed: emptyKind() },
+    kinds: { asr: emptyKind(), llm: emptyKind(), embed: emptyKind(), ocr: emptyKind() },
     nmt: {},
     known: false
   })
@@ -179,7 +207,10 @@ export async function nmtDownload(model: string) {
   if (snapshot().nmtComing) return
   hold()
   set({ nmtComing: model, nmtPercent: 0, nmtError: null })
+  stopping.delete('nmt')
   try {
+    await readerAside()
+    if (stopping.has('nmt')) throw cancelledError()
     await ask('load:nmt:' + model, { t: 'nmt-load', model })
     set({ nmtComing: null, nmtPercent: null })
   } catch (err: any) {
@@ -197,6 +228,7 @@ export async function nmtDownload(model: string) {
 }
 
 export function cancelNmt() {
+  stopping.add('nmt')
   if (client.running()) client.send({ t: 'cancel-load', kind: 'nmt' })
 }
 
@@ -214,6 +246,7 @@ export async function translate(text: string, { from = '', to }: { from?: string
   hold()
   try {
     const id = newId('nmt')
+    await readerAside()
     return await ask(id, { t: 'translate', id, text, from, to })
   } finally {
     release()
@@ -234,8 +267,20 @@ export function translateMessage(
   const frame: client.Frame = { t: 'translate-message', id, text, to, secure: secure !== false }
   if (from) frame.from = from
   if (mentions.length > 0) frame.mentions = mentions.map(({ start, end }) => ({ start, end }))
-  const promise = ask(id, frame).finally(release)
-  return { promise, cancel: () => cancel(id) }
+  let stopped = false
+  const promise = readerAside()
+    .then(() => {
+      if (stopped) throw cancelledError()
+      return ask(id, frame)
+    })
+    .finally(release)
+  return {
+    promise,
+    cancel: () => {
+      stopped = true
+      cancel(id)
+    }
+  }
 }
 
 export async function photoFit(): Promise<PhotoFit> {
@@ -269,27 +314,40 @@ export function editPhoto(
   if (!client.built()) return { promise: Promise.reject(unavailableError()), cancel: () => {} }
   const id = newId('photo')
   hold()
-  loadBegan(PHOTO_MODEL)
   // only once the model is in, so leaving Capy doesn't throw away a half-done download
   progress.set(id, (_, counts) => {
     modelJobs.add(id)
     onStep(counts)
   })
   photoDownloads.add(onDownload)
-  const promise = ask(id, { t: 'photo-edit', id, photo, instruction })
+  let stopped = false
+  let began = false
+  const promise = readerAside()
+    .then(() => {
+      if (stopped) throw cancelledError()
+      began = true
+      loadBegan(PHOTO_MODEL)
+      return ask(id, { t: 'photo-edit', id, photo, instruction })
+    })
     .then((answer) => {
       remember(PHOTO_MODEL, { ran: true })
       return answer
     })
     .finally(() => {
-      loadEnded()
+      if (began) loadEnded()
       keepHomeOut()
       modelJobs.delete(id)
       progress.delete(id)
       photoDownloads.delete(onDownload)
       release()
     })
-  return { promise, cancel: () => cancel(id) }
+  return {
+    promise,
+    cancel: () => {
+      stopped = true
+      cancel(id)
+    }
+  }
 }
 
 export async function removePhotoModel() {
