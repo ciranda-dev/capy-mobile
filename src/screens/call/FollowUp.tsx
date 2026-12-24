@@ -9,7 +9,7 @@ import { useKeyboardLift } from '../../ui/keyboard'
 import { t } from '../../i18n'
 import { useRoom } from '../../store/rooms'
 import { TEXT, measure } from '../../lib/limits'
-import { ready } from '../../ai/worklet'
+import { present } from '../../ai/worklet'
 import { draftFollowUp } from '../../ai/jobs'
 import { inACall } from '../../ai/after-call'
 import { sendText } from '../chat/lib/sends'
@@ -43,7 +43,7 @@ export function FollowUp({ route }: { route: { params?: { roomId?: string; callI
       const { facts } = await factsFor(roomId, call)
       if (!current()) return
       if (!hasFacts(facts)) return setStatus(t('Nothing was marked in this call'))
-      const hasModel = await ready('llm')
+      const hasModel = await present('llm')
       if (!current()) return
       if (!hasModel) {
         return setStatus(t('Download a model in Settings → Notes & AI to get a draft.'))

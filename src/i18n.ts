@@ -83,9 +83,18 @@ export function setLanguage(code: string, { auto = false }: { auto?: boolean } =
   rtl = chosen.rtl
 }
 
+// an RTL phone may open the app RTL (Android, iOS with ar.lproj): reload into its own direction once, never in a loop
 export function applyDirection() {
   I18nManager.allowRTL(rtl)
-  if (I18nManager.isRTL !== rtl) I18nManager.forceRTL(rtl)
+  if (I18nManager.isRTL === rtl) {
+    if (typeof settings.get('directionReloaded') === 'boolean') {
+      settings.set('directionReloaded', null, { quiet: true })
+    }
+    return
+  }
+  if (settings.get('directionReloaded') === rtl) return I18nManager.forceRTL(rtl)
+  settings.set('directionReloaded', rtl, { quiet: true })
+  reloadInto(rtl)
 }
 
 const beforeReload = new Set<() => void>()

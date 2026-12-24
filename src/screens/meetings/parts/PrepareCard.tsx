@@ -5,7 +5,7 @@ import * as bus from '../../../worker/bus'
 import { useTheme } from '../../../theme/theme'
 import { AiNotice, Button, T } from '../../../ui'
 import { t } from '../../../i18n'
-import { ready } from '../../../ai/worklet'
+import { present } from '../../../ai/worklet'
 import { prepareSummary } from '../../../ai/jobs'
 import { inACall } from '../../../ai/after-call'
 
@@ -68,7 +68,7 @@ export function PrepareCard({
         setPhase('nothing')
         return
       }
-      if (!(await ready('llm'))) {
+      if (!(await present('llm'))) {
         setPhase('no-model')
         return
       }

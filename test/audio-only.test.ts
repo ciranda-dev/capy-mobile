@@ -47,6 +47,7 @@ let call = fakeCall()
 let multitasking = false
 const reported: boolean[] = []
 
+mock.module('react-native', { exports: { Platform: { OS: 'ios' } } })
 mock.module(src('store/settings'), { exports: { subscribe: () => () => {} } })
 mock.module(src('store/rooms'), { exports: { getRoom: () => ({ name: 'Room' }) } })
 mock.module(src('store/sharing'), { exports: { setSharing() {} } })

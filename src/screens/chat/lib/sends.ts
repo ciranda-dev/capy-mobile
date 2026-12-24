@@ -1,5 +1,5 @@
 import * as bus from '../../../worker/bus'
-import type { Message } from '../../../store/rooms'
+import { getRoom, type Message } from '../../../store/rooms'
 import { keyed } from './live'
 
 const MAX = 8192
@@ -37,27 +37,50 @@ export type Pending = {
   text: string
   extras: Record<string, unknown>
   at: number
+  seq: number
   failed: boolean
+  messageId: string | null
+  older: string[]
 }
 
+type Taken = { id: string; item: Pending }
+
+const TAKEN = 50
 export const pending = keyed<Pending[]>()
+// rows a record took by their text, until the worker's answer says whose record it was
+const taken = new Map<string, Taken[]>()
+// a worker outliving a reload of this side must not take its old refs for new ones
+const run = Math.random().toString(36).slice(2, 8)
 let nextRef = 0
 
 export function sendText(roomId: string, text: string, extras: Record<string, unknown> = {}) {
+  wire()
+  const seq = ++nextRef
   const item: Pending = {
-    ref: 'text-' + ++nextRef,
+    ref: 'text-' + run + '-' + seq,
+    seq,
     roomId,
     text,
     extras,
     at: Date.now(),
-    failed: false
+    failed: false,
+    messageId: null,
+    // records this row is not: my copies of its text already here, then those other rows took
+    older: (getRoom(roomId)?.history || [])
+      .filter((message) => message.mine && message.text === text)
+      .map((message) => message.id)
   }
   pending.update(roomId, (list = []) => [...list, item])
-  bus.send({ type: 'add-message', roomId, text, ...extras })
+  bus.send({ type: 'add-message', roomId, text, ...extras, ref: item.ref })
 }
 
 export function retry(item: Pending) {
-  pending.update(item.roomId, (list = []) => list.filter((other) => other.ref !== item.ref))
+  const list = pending.get(item.roomId) || []
+  if (!list.some((other) => other.ref === item.ref && other.failed)) return
+  pending.set(
+    item.roomId,
+    list.filter((other) => other.ref !== item.ref)
+  )
   sendText(item.roomId, item.text, item.extras)
 }
 
@@ -73,22 +96,109 @@ export function pendingOf(roomId: string, thread: string | null = null) {
   )
 }
 
+function sentAs(item: Pending, message: Message) {
+  return (
+    item.messageId === null &&
+    !message.files &&
+    !message.clip &&
+    !item.older.includes(message.id) &&
+    item.text === message.text &&
+    (item.extras.thread || null) === (message.thread || null) &&
+    (item.extras.also === true) === (message.also === true) &&
+    // the worker stores a thread message with no reply of its own as a reply to the thread
+    (item.extras.reply || item.extras.thread || null) === (message.reply || null) &&
+    (item.extras.sticker || null) === (message.sticker || null)
+  )
+}
+
+function restore(list: Pending[], item: Pending) {
+  const at = list.findIndex((other) => other.seq > item.seq)
+  return at === -1 ? [...list, item] : [...list.slice(0, at), item, ...list.slice(at)]
+}
+
+function take(roomId: string, id: string, item: Pending) {
+  taken.set(roomId, [...(taken.get(roomId) || []), { id, item }].slice(-TAKEN))
+}
+
+function untake(roomId: string, match: (entry: Taken) => boolean) {
+  const list = taken.get(roomId) || []
+  const found = list.find(match)
+  if (!found) return null
+  taken.set(
+    roomId,
+    list.filter((entry) => entry !== found)
+  )
+  return { id: found.id, item: { ...found.item, older: [...found.item.older, found.id] } }
+}
+
 function arrived(roomId: string, messages: Message[]) {
   const list = pending.get(roomId)
   if (!list?.length) return
-  const mine = messages.filter((message) => message?.mine && typeof message.text === 'string')
-  if (mine.length === 0) return
-  const left = [...list]
-  for (const message of mine) {
-    const at = left.findIndex(
-      (item) =>
-        item.text === message.text &&
-        (item.extras.thread || null) === (message.thread || null) &&
-        (item.extras.sticker || null) === (message.sticker || null)
+  let left = list
+  for (const message of messages) {
+    if (!message?.mine) continue
+    let item = left.find((other) => other.messageId === message.id)
+    if (!item && typeof message.text === 'string') {
+      // a failed row stays failed: a wrong guess shows Remove, a hidden refusal loses the text
+      item = left.find((other) => !other.failed && sentAs(other, message))
+      if (item) take(roomId, message.id, item)
+    }
+    if (!item) continue
+    const notThis = (other: Pending) =>
+      other.text === message.text ? { ...other, older: [...other.older, message.id] } : other
+    left = left.filter((other) => other !== item).map(notThis)
+    taken.set(
+      roomId,
+      (taken.get(roomId) || []).map((entry) =>
+        entry.id === message.id ? entry : { ...entry, item: notThis(entry.item) }
+      )
     )
-    if (at !== -1) left.splice(at, 1)
   }
-  if (left.length !== list.length) pending.set(roomId, left)
+  if (left !== list) pending.set(roomId, left)
+}
+
+function added(roomId: string, ref: unknown, messageId: unknown) {
+  if (typeof ref !== 'string' || typeof messageId !== 'string') return
+  const list = pending.get(roomId) || []
+  const landed = !!getRoom(roomId)?.known.has(messageId)
+  const item = list.find((other) => other.ref === ref)
+  const mine = item ? null : untake(roomId, (entry) => entry.item.ref === ref)
+  let next = item ? list.filter((other) => other !== item) : list
+  if (!landed) {
+    const answered = item || (mine && mine.id !== messageId ? mine.item : null)
+    if (answered) {
+      next = restore(next, { ...answered, messageId, failed: false })
+    }
+  } else {
+    const wrong = untake(roomId, (entry) => entry.id === messageId && entry.item.ref !== ref)
+    if (wrong) next = restore(next, wrong.item)
+  }
+  if (next !== list) pending.set(roomId, next)
+}
+
+function refused(roomId: string, ref: unknown) {
+  const list = pending.get(roomId) || []
+  if (typeof ref === 'string') {
+    const item = list.find((other) => other.ref === ref)
+    const gone = item ? null : untake(roomId, (entry) => entry.item.ref === ref)
+    const failed = item || gone?.item
+    if (!failed) return
+    const left = list.filter((other) => other !== item)
+    pending.set(roomId, restore(left, { ...failed, failed: true }))
+    return
+  }
+  // a worker that names no ref leaves a guess: the oldest send still out, else the newest taken
+  const live = list.find((item) => !item.failed && item.messageId === null)
+  if (live) {
+    pending.set(
+      roomId,
+      list.map((item) => (item === live ? { ...item, failed: true } : item))
+    )
+    return
+  }
+  const newest = (taken.get(roomId) || []).at(-1)
+  const gone = newest ? untake(roomId, (entry) => entry === newest) : null
+  if (gone) pending.set(roomId, restore(list, { ...gone.item, failed: true }))
 }
 
 let wired = false
@@ -98,18 +208,13 @@ export function wire() {
   bus.on((message) => {
     if (message.type === 'messages' && typeof message.roomId === 'string') {
       arrived(message.roomId, Array.isArray(message.messages) ? message.messages : [])
+    } else if (message.type === 'message-added' && typeof message.roomId === 'string') {
+      added(message.roomId, message.ref, message.messageId)
     } else if (message.type === 'error' && message.request === 'add-message') {
-      const roomId = typeof message.roomId === 'string' ? message.roomId : null
-      if (!roomId) return
-      const list = pending.get(roomId) || []
-      const first = list.find((item) => !item.failed)
-      if (!first) return
-      pending.set(
-        roomId,
-        list.map((item) => (item === first ? { ...item, failed: true } : item))
-      )
+      if (typeof message.roomId === 'string') refused(message.roomId, message.ref)
     } else if (message.type === 'identity' && message.state !== 'ready') {
       pending.clear()
+      taken.clear()
       drafts.clear()
       edits.clear()
     } else if (
@@ -117,6 +222,7 @@ export function wire() {
       typeof message.roomId === 'string'
     ) {
       pending.delete(message.roomId)
+      taken.delete(message.roomId)
       for (const key of [...drafts.keys()]) {
         if (key === message.roomId || key.startsWith(message.roomId + ':')) drafts.delete(key)
       }

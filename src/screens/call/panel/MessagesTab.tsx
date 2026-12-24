@@ -4,7 +4,7 @@ import { useTheme } from '../../../theme/theme'
 import { fonts } from '../../../theme/tokens'
 import { Avatar, Button, Icon, T } from '../../../ui'
 import { t } from '../../../i18n'
-import * as bus from '../../../worker/bus'
+import { sendText } from '../../chat/lib/sends'
 import { navigate } from '../../../navigation'
 import * as rooms from '../../../store/rooms'
 import { noticeOf, textOf } from '../../../store/roomList'
@@ -69,7 +69,7 @@ export function MessagesTab({ roomId }: { roomId: string }) {
   const send = () => {
     const words = text.trim()
     if (!words || room?.chatMuted) return
-    bus.send({ type: 'add-message', roomId, text: words })
+    sendText(roomId, words)
     setText('')
   }
   return (

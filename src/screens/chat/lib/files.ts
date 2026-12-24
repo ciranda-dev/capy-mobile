@@ -221,8 +221,15 @@ export function removeJob(job: Job) {
 export function jobsOf(roomId: string, thread: string | null = null) {
   const room = getRoom(roomId)
   const list = jobs.get(roomId) || []
-  const left = list.filter((job) => !(job.state === 'sent' && room?.known.has(job.messageId!)))
-  if (left.length !== list.length) setTimeout(() => jobs.set(roomId, left), 0)
+  const landed = (job: Job) => job.state === 'sent' && !!room?.known.has(job.messageId!)
+  const left = list.filter((job) => !landed(job))
+  if (left.length !== list.length) {
+    setTimeout(() => {
+      const now = jobs.get(roomId) || []
+      const kept = now.filter((job) => !landed(job))
+      if (kept.length !== now.length) jobs.set(roomId, kept)
+    }, 0)
+  }
   return left.filter((job) =>
     thread === null ? !job.extras.thread || job.extras.also === true : job.extras.thread === thread
   )

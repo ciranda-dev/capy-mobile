@@ -15,6 +15,7 @@ type Subscription = { remove(): void }
 export type NativeMedia = {
   startAudio(capture: boolean): Promise<RouteState>
   stopAudio(): void
+  takeMic?(): boolean
   setKeepAlive(on: boolean): void
   noiseSupported?(): boolean
   setNoiseSuppression?(on: boolean): void

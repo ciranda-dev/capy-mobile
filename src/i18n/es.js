@@ -1762,7 +1762,7 @@ export default {
     'La sala respondió con algo que esta app no puede leer',
   'No video message is recording with that id':
     'Ningún mensaje de video se está grabando con ese id',
-  'capacity must be 2 to 8 people': 'capacity debe ser de 2 a 8 personas',
+  'capacity must be 2 to 16 people': 'capacity debe ser de 2 a 16 personas',
   'Unknown join version': 'Versión de unión desconocida',
   'Unknown welcome version': 'Versión de bienvenida desconocida',
   'keys must be a list of blind peer keys': 'keys debe ser una lista de claves de blind peers',
@@ -5536,6 +5536,29 @@ export default {
   'Adding your rooms to the watch…': 'Añadiendo tus salas al reloj…',
   'Your watch is linked. Rooms on it: {count}': 'Tu reloj está vinculado. Salas en él: {count}',
   'Link Apple Watch': 'Vincular Apple Watch',
+  'The link stopped before your watch took your new rooms. Try again.':
+    'La vinculación se detuvo antes de que tu reloj recibiera las salas nuevas. Inténtalo de nuevo.',
+  'Your watch hasn’t answered. If Capy on it asks to be linked, link it as a new watch.':
+    'Tu reloj no respondió. Si Capy en él pide vincularse, vincúlalo como un reloj nuevo.',
+  'Open Capy on your watch. It takes the rooms you joined since, by itself.':
+    'Abre Capy en tu reloj. Recibe por sí solo las salas a las que te uniste desde entonces.',
+  'Your watch hasn’t answered. A watch already linked doesn’t take a new link: to link another one, switch to it in the Watch app on this iPhone first.':
+    'Tu reloj no respondió. Un reloj ya vinculado no acepta una vinculación nueva: para vincular otro, primero cambia a él en la app Watch de este iPhone.',
+  'Open Capy on the watch to link. A watch already linked doesn’t take a new link: to link another one, switch to it in the Watch app on this iPhone first.':
+    'Abre Capy en el reloj que vas a vincular. Un reloj ya vinculado no acepta una vinculación nueva: para vincular otro, primero cambia a él en la app Watch de este iPhone.',
+  'Your watch hasn’t answered yet. Open Capy on it, or try again.':
+    'Tu reloj aún no respondió. Abre Capy en él o inténtalo de nuevo.',
+  'Link as a new watch': 'Vincular como reloj nuevo',
+  'Your watch is up to date. Rooms added: {count}': 'Tu reloj está al día. Salas añadidas: {count}',
+  'Ready to use: open Capy on your watch. Rooms you join later reach it by themselves.':
+    'Listo para usar: abre Capy en tu reloj. Las salas a las que te unas después le llegan solas.',
+  'Link another watch': 'Vincular otro reloj',
+  'Link again': 'Vincular de nuevo',
+  'A watch is being added': 'Se está añadiendo un reloj',
+  'Your account didn’t take this watch back. If it was removed, add it with Link another watch.':
+    'Tu cuenta no aceptó de nuevo este reloj. Si se eliminó, añádelo con Vincular otro reloj.',
+  'No watch is waiting to be added': 'Ningún reloj está esperando para añadirse',
+  'This code has expired': 'Este código caducó',
   'Read and answer your rooms on your wrist. Your watch gets your rooms and, for each organization, the gateway it names.':
     'Lee y responde tus salas en la muñeca. Tu reloj recibe tus salas y, para cada organización, el gateway que esta indica.',
   'Your rooms on your wrist': 'Tus salas en la muñeca',

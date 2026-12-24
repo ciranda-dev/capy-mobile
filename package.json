@@ -1,7 +1,7 @@
 {
   "name": "capy-mobile",
   "productName": "Capy",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Capy for iOS and Android: private peer-to-peer meeting rooms, on Pear for Mobile",
   "upgrade": "pear://ejrhd4cwrsxmb1f9x9h5jmq1wqknzc18sz5uzukni659oa6giefo",
   "main": "index.ts",
@@ -29,7 +29,7 @@
     "bundle:bare": "npx bare-pack --host ios-arm64 --host ios-arm64-simulator --host ios-x64-simulator --host android-arm64 --linked --defer pear-runtime/package $(node scripts/extension-defer.js) --out ./src/worker.bundle.js ./workers/main.js",
     "bundle:media": "npx bare-pack --host ios-arm64 --host ios-arm64-simulator --host ios-x64-simulator --host android-arm64 --linked --out ./src/media/worklet.bundle.js ./src/media/worklet/index.js",
     "bundle:pdf": "npx bare-pack --host android-arm64 --linked --out ./src/pdf/pdf.bundle.js ./workers/pdf.js",
-    "bundle:qvac": "npx bare-pack --host ios-arm64 --host ios-arm64-simulator --host ios-x64-simulator --host android-arm64 --linked --defer ./ggml --defer @qvac/inference/parakeet-transcription/plugin --defer @qvac/inference/ggml-ocr/plugin --defer bare-runtime/spawn --defer @qvac/turbovec-ggml --out ./src/ai/qvac.bundle.js ./workers/qvac.js",
+    "bundle:qvac": "npx bare-pack --host ios-arm64 --host ios-arm64-simulator --host ios-x64-simulator --host android-arm64 --linked --defer ./ggml --defer @qvac/inference/parakeet-transcription/plugin --defer bare-runtime/spawn --defer @qvac/turbovec-ggml --out ./src/ai/qvac.bundle.js ./workers/qvac.js",
     "bundle:react-native": "mkdir -p out/ios/Capy out/android/Capy && npx expo export:embed --platform ios --dev false --entry-file index.ts --bundle-output out/ios/Capy/app.bundle --sourcemap-output out/ios/app.bundle.map --assets-dest out/ios/Capy && npx expo export:embed --platform android --dev false --entry-file index.ts --bundle-output out/android/Capy/app.bundle --sourcemap-output out/android/app.bundle.map --assets-dest out/android/Capy",
     "build": "npx pear-build --ios-arm64 ./out/ios/Capy --ios-arm64-simulator ./out/ios/Capy --ios-x64-simulator ./out/ios/Capy --android-arm64 ./out/android/Capy --package ./package.json --config ./pear.json --target dist",
     "update": "npm run bundle:bare && npm run bundle:media && npm run bundle:qvac && npm run bundle:pdf && npm run bundle:react-native && node scripts/notices.js --check && npm run build",
@@ -72,10 +72,10 @@
     "site": "https://capy.ciranda.dev",
     "releases": "https://github.com/ciranda-dev/capy-mobile/releases",
     "watch": {
-      "version": "0.1.2",
+      "version": "0.1.3",
       "sha256": {
-        "watchos": "53afabd97a3d4de2a22f0273817d3f228218752b19faa33133abc93bff61f466",
-        "watchsimulator": "34a4e0543a6bd90b9cba20ce98d24a6b97ae7a4441b474e6733054a4d7c4fc42"
+        "watchos": "93ea73f191f72881e39d442a097b76a90a5d6ff176eee185dbae440939e016bc",
+        "watchsimulator": "746bb7610e27b8bcf2370cb135d4e66356fd186c37b245d3ec710c457a6a30a2"
       }
     }
   },
@@ -106,7 +106,7 @@
     "bare-ffmpeg": "^1.6.1",
     "bare-fs": "^4.10.0",
     "bare-path": "^3.1.3",
-    "capy-worker": "github:ciranda-dev/capy-worker#semver:^1.4.2",
+    "capy-worker": "github:ciranda-dev/capy-worker#semver:^1.4.3",
     "expo": "~58.1.4",
     "expo-bare-kit": "^0.4.1",
     "expo-brightness": "~58.0.3",
@@ -159,6 +159,9 @@
     },
     "plist": "^5.0.1",
     "domutils": "^4.1.0"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   },
   "private": true
 }

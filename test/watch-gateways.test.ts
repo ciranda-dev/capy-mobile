@@ -210,7 +210,10 @@ test('a link: the iPhone’s code to its worker and to the watch, then the worke
     name: '',
     code: '',
     rooms: 3,
-    added: 2
+    added: 2,
+    again: false,
+    slow: false,
+    reason: ''
   })
   assert.equal(link.phaseOf('added'), 'done')
   assert.equal(link.phaseOf('expired'), 'failed')

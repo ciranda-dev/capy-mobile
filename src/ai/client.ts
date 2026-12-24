@@ -137,6 +137,10 @@ export function fail(
   entry.reject(errorOf(message, { ...flags, cancelled }))
 }
 
+export function pendingKeys() {
+  return [...waiting.keys()]
+}
+
 export function pending() {
   return waiting.size
 }

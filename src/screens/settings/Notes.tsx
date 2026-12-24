@@ -15,6 +15,7 @@ import * as ai from '../../ai'
 import { CAPTION_LANGUAGES, labelOf } from '../../ai/captions'
 import { modelRows, targetOf } from '../chat/lib/translateRules'
 import {
+  KINDS,
   MODELS,
   diskOf,
   recommendedOf,
@@ -26,6 +27,7 @@ import {
 import { hasModel, language, lastReading, measure, picked, setTranscribing } from '../../ai/state'
 import { pick, refresh } from '../../ai/worklet'
 import * as readAloud from '../../ai/readAloud'
+import { readerStopped } from '../../ai/pictures'
 
 const KEEP_AWAKE = 'capy-ai-download'
 
@@ -67,19 +69,14 @@ export default function Notes() {
     }, [look])
   )
 
-  const here = (['asr', 'llm', 'embed'] as Kind[])
-    .map((kind) => state.kinds[kind].downloaded.join())
-    .join('|')
+  const here = KINDS.map((kind) => state.kinds[kind].downloaded.join()).join('|')
   useEffect(() => {
     ai.used().then(setUsed)
   }, [here, state.known])
 
   // iOS suspends the worklet in the background and QVAC's download waits there until Capy is back
   const voiceComing = !!readAloud.useReadAloud().coming
-  const coming =
-    (['asr', 'llm', 'embed'] as Kind[]).some((kind) => state.kinds[kind].coming) ||
-    !!state.nmtComing ||
-    voiceComing
+  const coming = KINDS.some((kind) => state.kinds[kind].coming) || !!state.nmtComing || voiceComing
   useEffect(() => {
     if (!coming) return
     activateKeepAwakeAsync(KEEP_AWAKE).catch(() => {})
@@ -105,6 +102,7 @@ export default function Notes() {
       percentage: kind.coming === model.id ? kind.percentage : null,
       bytes: kind.coming === model.id ? kind.bytes : null,
       waiting: kind.coming === model.id && kind.waiting,
+      queued: kind.coming === model.id && kind.queued,
       failed: kind.failed === model.id ? kind.error : null,
       verdict: verdictOf(model, reading, state.history[model.id], state.history),
       disk: diskOf(model, reading),
@@ -384,6 +382,21 @@ export default function Notes() {
           'Asking about a room’s calls needs this model and a minutes model. It never runs during a call.'
         )}
       </Note>
+
+      <GroupHeader>{t('Text reading model')}</GroupHeader>
+      {kindCards('ocr')}
+      <Note style={{ marginTop: 8 }} size={12.5}>
+        {t(
+          'With it, Capy reads the pictures in your rooms while it is open and no call is on, and search finds their words.'
+        )}
+      </Note>
+      {hasModel('ocr') && readerStopped() ? (
+        <Note style={{ marginTop: 6 }} size={12.5} color={theme.warning}>
+          {t(
+            'Capy closed twice while it read pictures, so it stopped reading them. Remove the model and download it again to try once more.'
+          )}
+        </Note>
+      ) : null}
 
       <TranslationModels
         captionTo={captionTo}

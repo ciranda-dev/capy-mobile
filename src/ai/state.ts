@@ -23,6 +23,7 @@ type KindState = {
   percentage: number | null
   bytes: { downloaded: number; total: number } | null
   waiting: boolean
+  queued: boolean
   error: string | null
   failed: string | null
 }
@@ -64,6 +65,7 @@ export const emptyKind = (): KindState => ({
   percentage: null,
   bytes: null,
   waiting: false,
+  queued: false,
   error: null,
   failed: null
 })
@@ -72,7 +74,7 @@ let state: AiState = {
   available: client.built(),
   known: false,
   unreachable: null,
-  kinds: { asr: emptyKind(), llm: emptyKind(), embed: emptyKind() },
+  kinds: { asr: emptyKind(), llm: emptyKind(), embed: emptyKind(), ocr: emptyKind() },
   nmt: {},
   nmtComing: null,
   nmtPercent: null,
@@ -126,6 +128,11 @@ export function loadBegan(id: string) {
 
 export function loadEnded() {
   if (settings.get(LOADING)) settings.set(LOADING, null, { quiet: true })
+}
+
+export function loading(): string | null {
+  const id = settings.get(LOADING)?.id
+  return typeof id === 'string' ? id : null
 }
 
 export function set(next: Partial<AiState>) {

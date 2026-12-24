@@ -91,6 +91,16 @@
       "url": "https://huggingface.co/Supertone/supertonic-3",
       "attribution": "Supertonic 3 by Supertone, under the BigScience Open RAIL-M License, converted to GGUF and quantized to 8 bits by Tether (QVAC). Read aloud uses it to say the minutes, a recap or a message on this phone. Its use must follow the use-based restrictions in Attachment A of that license.",
       "texts": ["Supertonic-OpenRAIL-M.txt"]
+    },
+    {
+      "ids": ["OCR_DOCTR_RECOGNIZER", "OCR_DOCTR_DETECTOR"],
+      "name": "docTR (DBNet and CRNN, MobileNetV3)",
+      "by": "Mindee",
+      "license": "Apache-2.0",
+      "licenseName": "Apache License 2.0",
+      "url": "https://github.com/mindee/doctr",
+      "attribution": "docTR's text detector and recognizer by Mindee, under the Apache License 2.0, converted to GGUF by Tether (QVAC). It reads, on this phone, the words on the pictures in your rooms.",
+      "texts": ["Apache-2.0.txt"]
     }
   ]
 }

@@ -91,6 +91,17 @@ object CapyAudio {
     report()
   }
 
+  // the call's audio runs on without a microphone it wasn't allowed: this adds it, never restarts it
+  @Synchronized
+  fun takeMic(): Boolean {
+    if (!running) return false
+    if (record == null) {
+      capture = true
+      startRecord()
+    }
+    return record != null
+  }
+
   @Synchronized
   fun stop() {
     if (!running) return

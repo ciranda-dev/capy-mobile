@@ -56,6 +56,7 @@ export interface Call {
   onCameraState(fn: (state: CameraState) => void): () => void
   onSamples(fn: (samples: Float32Array) => void, needed?: () => boolean): () => void
   setKeepAlive(on: boolean): void
+  takeMic(): boolean
   stop(): void
 }
 

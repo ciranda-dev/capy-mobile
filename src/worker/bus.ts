@@ -103,6 +103,12 @@ export function send(message: Message) {
   else queue.push(text)
 }
 
+// dev links only: a frame as if the worker sent it, for screens with sample data
+export function devFrame(message: Message) {
+  if (!__DEV__) return
+  for (const fn of listeners) fn(message)
+}
+
 export function sendLegacy(text: string) {
   if (pipe) pipe.write(text)
 }
@@ -137,7 +143,7 @@ export function once(match: (message: Message) => boolean, timeout = 30000): Pro
 }
 
 const sameAsk = (message: Message, reply: Message) =>
-  ['key', 'id', 'link'].every(
+  ['key', 'id', 'link', 'messageId'].every(
     (field) =>
       message[field] === undefined || reply[field] === undefined || reply[field] === message[field]
   )

@@ -343,6 +343,14 @@ function useDevLinks() {
         }
         return
       }
+      if (path === 'frame') {
+        try {
+          bus.devFrame(JSON.parse(params.json || ''))
+        } catch {
+          console.warn('dev frame: json must be a message')
+        }
+        return
+      }
       if (path === 'press') {
         devPress(params.label || '', Number(params.nth) || 0)
         return

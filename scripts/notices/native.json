@@ -717,6 +717,43 @@
       "files": {
         "LICENSE": "https://raw.githubusercontent.com/libuv/libuv/v1.53.0/LICENSE"
       }
+    },
+    "opencv": {
+      "name": "OpenCV",
+      "version": "4.14.0",
+      "license": "Apache-2.0",
+      "url": "https://opencv.org",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/opencv/opencv/4.14.0/LICENSE"
+      }
+    },
+    "libpng-1.6.59": {
+      "name": "libpng",
+      "version": "1.6.59",
+      "license": "libpng-2.0",
+      "url": "https://www.libpng.org",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/pnggroup/libpng/v1.6.59/LICENSE"
+      }
+    },
+    "libwebp-1.6.0": {
+      "name": "libwebp",
+      "version": "1.6.0",
+      "license": "BSD-3-Clause",
+      "url": "https://chromium.googlesource.com/webm/libwebp",
+      "files": {
+        "COPYING": "https://raw.githubusercontent.com/webmproject/libwebp/v1.6.0/COPYING",
+        "PATENTS": "https://raw.githubusercontent.com/webmproject/libwebp/v1.6.0/PATENTS"
+      }
+    },
+    "xz-5.8.4": {
+      "name": "XZ Utils (liblzma)",
+      "version": "5.8.4",
+      "license": "0BSD",
+      "url": "https://tukaani.org/xz/",
+      "files": {
+        "COPYING.0BSD": "https://raw.githubusercontent.com/tukaani-project/xz/v5.8.4/COPYING.0BSD"
+      }
     }
   },
   "addons": {
@@ -1266,6 +1303,48 @@
     "expo-modules-core": {
       "version": "58.2.3",
       "contains": []
+    },
+    "@qvac/ocr-ggml": {
+      "version": "0.41.0",
+      "contains": [
+        {
+          "lib": "opencv",
+          "linking": "static"
+        },
+        {
+          "lib": "libtiff",
+          "linking": "static"
+        },
+        {
+          "lib": "libpng-1.6.59",
+          "linking": "static"
+        },
+        {
+          "lib": "libjpeg-turbo",
+          "linking": "static"
+        },
+        {
+          "lib": "libwebp-1.6.0",
+          "linking": "static"
+        },
+        {
+          "lib": "xz-5.8.4",
+          "linking": "static"
+        },
+        {
+          "lib": "zlib",
+          "linking": "static"
+        },
+        {
+          "lib": "qvac-fabric"
+        },
+        {
+          "lib": "qvac-addon-cpp"
+        },
+        {
+          "lib": "libcxx"
+        }
+      ]
     }
   },
   "worker": {

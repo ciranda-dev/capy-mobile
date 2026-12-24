@@ -12,6 +12,7 @@ import { get as getPref, set as setPref, usePref } from '../settings/prefs'
 import { navigate } from '../../navigation'
 import { LastTime, hasLastTime } from '../meetings'
 import * as session from './state/session'
+import { allowCamera, allowMic, openLobbyPreview } from './state/callMedia'
 import {
   callNoteIn,
   mineIn,
@@ -53,6 +54,9 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
   const [facing, setFacing] = useState<Facing>('front')
   const [level, setLevel] = useState(0)
   const [failed, setFailed] = useState(false)
+  const [micBlocked, setMicBlocked] = useState(false)
+  const [cameraBlocked, setCameraBlocked] = useState(false)
+  const [opening, setOpening] = useState(0)
   const [unavailable] = useState(() => !media.available())
   const [routeNow, setRouteNow] = useState<Route | null>(null)
   const [routes, setRoutes] = useState<Route[]>([])
@@ -70,11 +74,20 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
     const offs: (() => void)[] = []
     perf.mark('lobby on screen')
     if (unavailable) return
-    media
-      .openPreview({ camera: cameraOn, facing })
-      .then((opened) => {
+    openLobbyPreview(cameraOn, facing)
+      .then(({ preview: opened, mic, camera }) => {
         perf.mark('lobby preview open')
-        if (closed) return opened.close()
+        if (closed || handed.current) return opened?.close()
+        if (!mic) {
+          setMicOn(false)
+          setMicBlocked(true)
+        }
+        if (cameraOn && !camera) {
+          setCameraOn(false)
+          setCameraBlocked(true)
+        }
+        if (!opened) return setFailed(true)
+        setFailed(false)
         preview.current = opened
         if (getPref('audioOnly')) opened.setCamera(false).catch(() => {})
         setRouteNow(opened.route())
@@ -97,7 +110,7 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
       preview.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [opening])
 
   useEffect(() => {
     if (effect === effectSeen.current) return
@@ -169,6 +182,8 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
 
   const toggleCamera = async () => {
     const want = !cameraOn
+    if (want && !(await allowCamera())) return setCameraBlocked(true)
+    setCameraBlocked(false)
     if (want && (effectStopped || background.getStatus().state === 'stopped')) {
       background.setPick({ mode: 'off' })
     }
@@ -184,16 +199,26 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
     setCameraOn(false)
     preview.current?.setCamera(false).catch(() => {})
   }
+  const toggleMic = async () => {
+    if (!micBlocked) return setMicOn(!micOn)
+    if (!(await allowMic())) return
+    setMicBlocked(false)
+    setMicOn(true)
+    // a preview opened without the microphone can't add it, so it opens again
+    setOpening((count) => count + 1)
+  }
   const flip = async () => {
     if (preview.current) setFacing(await preview.current.flip())
   }
   const join = () => {
     if (alone) return
-    settings.set('joinWithMic', micOn)
-    if (!audioOnly) settings.set('joinWithCamera', cameraOn)
+    // a refusal is not a choice to keep
+    if (!micBlocked) settings.set('joinWithMic', micOn)
+    if (!audioOnly && !cameraBlocked) settings.set('joinWithCamera', cameraOn)
     handed.current = true
     const ok = session.joinFromLobby({
       muted: !micOn,
+      micBlocked,
       camera: cameraOn && !audioOnly,
       facing,
       preview: preview.current,
@@ -279,14 +304,16 @@ export function Lobby({ route }: { route: { params?: { roomId?: string } } }) {
           failed={failed}
           unavailable={unavailable}
           effectStopped={effectStopped}
+          cameraBlocked={cameraBlocked}
           onBackground={() => setBackdropSheet(true)}
           onFlip={flip}
-          onMic={() => setMicOn(!micOn)}
+          onMic={toggleMic}
           onCamera={toggleCamera}
         />
 
         <MicLevel
           micOn={micOn}
+          blocked={micBlocked}
           level={level}
           failed={failed}
           unavailable={unavailable}

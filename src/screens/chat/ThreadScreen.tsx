@@ -158,7 +158,8 @@ export function ThreadScreen() {
           text: item.text,
           pending: true,
           failed: item.failed,
-          ...item.extras
+          ...item.extras,
+          item
         },
         first: !group?.message.mine,
         last: false

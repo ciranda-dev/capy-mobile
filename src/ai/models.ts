@@ -1,4 +1,4 @@
-export type Kind = 'asr' | 'llm' | 'embed'
+export type Kind = 'asr' | 'llm' | 'embed' | 'ocr'
 
 export type Model = {
   id: string
@@ -113,12 +113,31 @@ export const MODELS: Record<Kind, Model[]> = {
       terms: 'gemma',
       default: true
     }
+  ],
+  ocr: [
+    {
+      id: 'OCR_DOCTR_RECOGNIZER',
+      kind: 'ocr',
+      name: 'docTR',
+      label: 'Standard',
+      note: 'Reads the words on pictures in your rooms, so search finds them',
+      tongues: 'Latin letters',
+      size: 12550784,
+      floor: { ios: 0.15 * GB, android: 0.15 * GB },
+      license: 'Apache License 2.0',
+      default: true
+    }
   ]
 }
 
-export const KINDS: Kind[] = ['asr', 'llm', 'embed']
+export const KINDS: Kind[] = ['asr', 'llm', 'embed', 'ocr']
 
-export const KEYS: Record<Kind, string> = { asr: 'asrModel', llm: 'llmModel', embed: 'embedModel' }
+export const KEYS: Record<Kind, string> = {
+  asr: 'asrModel',
+  llm: 'llmModel',
+  embed: 'embedModel',
+  ocr: 'ocrModel'
+}
 
 export function modelById(id: string | null | undefined): Model | null {
   if (!id) return null
@@ -165,7 +184,7 @@ export function budgetOf(device: Device | null, kind: Kind): number | null {
   }
   const total = positive(device.total)
   if (total === null) return null
-  if (kind !== 'asr' && (device.lowRam || total < LLM_MIN_TOTAL)) return 0
+  if ((kind === 'llm' || kind === 'embed') && (device.lowRam || total < LLM_MIN_TOTAL)) return 0
   const available = positive(device.available)
   if (available === null) return total / 2
   const room = available - (positive(device.threshold) ?? 0)

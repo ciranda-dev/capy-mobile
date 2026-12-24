@@ -10,6 +10,7 @@ import {
   cancel,
   hold,
   newId,
+  readerAside,
   release,
   unavailableError,
   withTimeout,
@@ -39,6 +40,7 @@ const listeners = new Set<() => void>()
 let asked: Promise<unknown> | null = null
 let job: { id: string; files: string[]; player: string | null; done: boolean } | null = null
 let count = 0
+let voiceStopped = false
 const folder = new Directory(Paths.cache, 'capy-speech')
 
 // pieces left by a Capy that was closed while reading
@@ -162,7 +164,11 @@ export async function downloadVoice() {
   if (shown.coming) return
   hold()
   update({ coming: { percentage: 0, waiting: false }, error: null })
+  voiceStopped = false
   try {
+    await readerAside()
+    // cancelled before the worker was asked to load: nothing there to stop
+    if (voiceStopped) return
     await ask('load:tts', { t: 'speech-load' })
   } catch (err: any) {
     if (!err?.cancelled) update({ error: String(err?.message ?? err) })
@@ -174,6 +180,7 @@ export async function downloadVoice() {
 }
 
 export function cancelDownload() {
+  voiceStopped = true
   if (client.running()) client.send({ t: 'cancel-load', kind: 'tts' })
 }
 
@@ -202,15 +209,20 @@ export function read(
   job = mine
   update({ reading: { what, state: 'preparing', failed: null } })
   hold()
-  ask(id, {
-    t: 'speak',
-    id,
-    text,
-    language,
-    secure,
-    fallback: lang,
-    voices: voicesOf(get('readAloudVoices'))
-  })
+  readerAside()
+    .then(() => {
+      // stopped while the reader went: never sent
+      if (job !== mine) return
+      return ask(id, {
+        t: 'speak',
+        id,
+        text,
+        language,
+        secure,
+        fallback: lang,
+        voices: voicesOf(get('readAloudVoices'))
+      })
+    })
     .then(() => {
       mine.done = true
       if (job === mine && !mine.player) next()
