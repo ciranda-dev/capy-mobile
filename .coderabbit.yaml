@@ -1,7 +1,7 @@
 reviews:
   path_filters:
-    - "!scripts/notices/**"
-    - "!NOTICE"
-    - "!package-lock.json"
-    - "!src/**/*.bundle.js"
-    - "!src/screens/settings/licenses.json"
+    - '!scripts/notices/**'
+    - '!NOTICE'
+    - '!package-lock.json'
+    - '!src/**/*.bundle.js'
+    - '!src/screens/settings/licenses.json'
