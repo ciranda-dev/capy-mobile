@@ -262,7 +262,7 @@
         "UIBackgroundModes": ["audio", "voip"],
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "17",
+      "buildNumber": "18",
       "privacyManifests": {
         "NSPrivacyCollectedDataTypes": [
           {
@@ -285,7 +285,7 @@
       "predictiveBackGestureEnabled": false,
       "allowBackup": false,
       "package": "dev.ciranda.capy",
-      "versionCode": 17,
+      "versionCode": 18,
       "blockedPermissions": [
         "com.google.android.c2dm.permission.RECEIVE",
         "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
