@@ -762,11 +762,21 @@ test('a picture the reader hung on in two launches is stored with no text', asyn
   assert.equal(stored.ocrHangs.slow.count, 2, 'counted where the next launch finds it')
   sent.length = 0
   await pastPause()
+  // a read that works closes the streak the hang opened
+  pending = [{ roomId: 'r', messageId: 'closes' }]
+  await run()
+  pending = []
+  await run()
+  sent.splice(
+    0,
+    sent.length,
+    ...sent.filter((one) => one.type !== 'set-picture-text' || one.messageId === 'slow')
+  )
   assert.deepEqual(
     sent.filter((one) => one.type === 'set-picture-text'),
     [{ type: 'set-picture-text', roomId: 'r', messageId: 'slow', text: '' }]
   )
-  assert.equal(asked.length, 1, 'never read again')
+  assert.equal(asked.length, 2, 'never read again, only the one that closes the streak')
   stored.ocrHangs = {}
 })
 
@@ -987,4 +997,21 @@ test('a picture hung again with a new AI worker in the same launch still counts 
   }
   hangId = null
   assert.equal(stored.ocrHangs['again-hung'].count, 1)
+})
+
+test('a picture hung twice waits while a streak of failures may still take it back', async () => {
+  await clean()
+  stored.ocrHangs = { twice: { roomId: 'r', key: 'me', count: 1 } }
+  hangId = 'twice'
+  pending = [{ roomId: 'r', messageId: 'twice' }]
+  await hangThrough(pictures.next())
+  hangId = null
+  sent.length = 0
+  await pastPause()
+  assert.equal(
+    sent.filter((one) => one.type === 'set-picture-text').length,
+    0,
+    'not stored empty while the streak is open'
+  )
+  stored.ocrHangs = {}
 })

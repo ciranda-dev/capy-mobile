@@ -575,6 +575,8 @@ async function storeCrashed() {
     settings.set(CRASHES, { ...crashes(), [id]: { ...known[id], stored: true } }, { quiet: true })
     skipped.add(id)
   }
+  // a streak still open may yet take the hangs back as the reader's
+  if (streak.size > 0) return
   const hung = hangs()
   for (const id of hungIds()) {
     if ((await store(hung[id].roomId, id, '')) === 'busy') continue

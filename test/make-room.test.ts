@@ -303,7 +303,7 @@ test('leaving Capy mid-read lets the reader go', async () => {
   assert.ok(asked.includes('unload:ocr'))
 })
 
-test('a reader marked stuck is still asked to unload once, behind its job', async () => {
+test('a reader marked stuck is still asked to unload once, behind its job', () => {
   frames({ t: 'unloaded', kind: 'ocr' })
   Object.assign(loaded, { ocr: false, llm: false, asr: false })
   unloading = () => {}

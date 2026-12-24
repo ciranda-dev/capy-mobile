@@ -258,7 +258,7 @@ test('a job that starts while the reader makes room sends it back to wait its tu
   )
 })
 
-test('a model the worker had loaded already ends its own loading mark', async () => {
+test('a download ends its own loading mark, also when a job ran as it loaded', async () => {
   events.length = 0
   gate = Promise.resolve()
   await ai.download('asr')

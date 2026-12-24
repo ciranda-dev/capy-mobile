@@ -106,7 +106,7 @@ export async function download(kind: Kind = 'asr', id: string = modelFor(kind)) 
     began = true
     loadBegan(id)
     await ask('load:' + kind, { t: 'load', kind })
-    // a model loaded already sends no 'loaded' frame to end the mark
+    // a job running as 'loaded' came left the mark to this download
     if (loading() === id) loadEnded()
     if (kind !== 'asr') await ask('unload:' + kind, { t: 'unload', kind }).catch(() => null)
     setKind(kind, { coming: null, percentage: null, waiting: false })
