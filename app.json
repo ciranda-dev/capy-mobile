@@ -10,6 +10,7 @@
     "plugins": [
       "./plugins/with-ota-guard",
       "./plugins/with-reload-version",
+      "./plugins/with-ndk",
       [
         "expo-bare-kit",
         {
