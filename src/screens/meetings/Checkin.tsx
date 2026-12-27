@@ -12,7 +12,7 @@ import * as bus from '../../worker/bus'
 import { useTheme } from '../../theme/theme'
 import { fonts } from '../../theme/tokens'
 import { Avatar, Button, Eyebrow, Icon, Screen, Strip, T, TopBar } from '../../ui'
-import { t } from '../../i18n'
+import { t, lang } from '../../i18n'
 import type { Entry } from './sane'
 import { askCheckins, findItem, isClosed, meetingOf, person, useMeetings, whoName } from './state'
 import { dayOfDate, longDay } from './time'
@@ -430,7 +430,7 @@ function PersonCard({
               color={blocked ? theme.warning : theme.text4}
               style={{ letterSpacing: 1.2 }}
             >
-              {label().toUpperCase()}
+              {label().toLocaleUpperCase(lang)}
             </T>
             {lines.length === 0 ? (
               <T size={15} muted>

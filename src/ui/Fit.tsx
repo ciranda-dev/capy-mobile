@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { View, type ViewStyle } from 'react-native'
-import { LANGUAGES, lang, t, tIn } from '../i18n'
+import { lang, t } from '../i18n'
 
 export type Said = string | { key: string; vars?: Record<string, unknown> }
 
@@ -12,25 +12,15 @@ export function Fit({
   also = [],
   render,
   style,
-  inline = false,
-  languages = 'all'
+  inline = false
 }: {
   show: Said
   also?: Said[]
   render: (text: string) => ReactNode
   style?: ViewStyle
   inline?: boolean
-  languages?: 'all' | 'current'
 }) {
-  const all = [show, ...also]
-  const hidden: string[] = []
-  const codes = languages === 'all' ? LANGUAGES.map((item) => item.code) : [lang]
-  for (const said of all) {
-    for (const code of codes) {
-      const text = tIn(code, keyOf(said), varsOf(said))
-      if (!hidden.includes(text)) hidden.push(text)
-    }
-  }
+  const hidden = [...new Set([show, ...also].map((said) => t(keyOf(said), varsOf(said))))]
   const current = t(keyOf(show), varsOf(show))
   if (inline) {
     return (

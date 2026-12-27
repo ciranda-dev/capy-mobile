@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Capyはカメラを使って、ルームの招待コードをスキャンします。また、写真、ビデオメッセージ、共有を選んだ通話にも使います。",
+    "NSMicrophoneUsageDescription": "Capyはマイクを使います。通話や、送信を選んだ音声メッセージとビデオメッセージのほか、オンにした場合はこのスマートフォン上であなたの声を文字起こしするためにも使います。",
+    "NSFaceIDUsageDescription": "Capyは、復旧用の単語を表示する前や、ロックされた状態から開く前に、Face IDを求めます。",
+    "NSPhotoLibraryUsageDescription": "Capyが写真を開くのは、ルームで送信する写真や、画像として使う写真を選んだときだけです。",
+    "NSPhotoLibraryAddUsageDescription": "Capyが写真やビデオをライブラリに保存するのは、「保存」をタップしたときだけです。",
+    "NSLocalNetworkUsageDescription": "Capyはルームのメンバーに直接接続します。相手が同じWi-Fiにいる場合も同様です。"
+  }
+}

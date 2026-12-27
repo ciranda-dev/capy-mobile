@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { dark, light, withAccent } from '../src/theme/tokens.ts'
 import chatStrings from '../src/screens/chat/strings.ts'
 
-const chat = chatStrings as Record<string, Record<string, string>>
+const chat = chatStrings as Record<string, Record<string, string | string[]>>
 
 const require = createRequire(import.meta.url)
 

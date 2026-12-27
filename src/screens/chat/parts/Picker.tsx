@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { FlatList, Image, Pressable, ScrollView, TextInput, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { fonts } from '../../../theme/tokens'
-import { t } from '../../../i18n'
+import { t, lang } from '../../../i18n'
 import * as settings from '../../../store/settings'
 import { Icon, T } from '../../../ui'
 import { CATEGORIES, searchEmoji, nameOf as emojiName, toneOf } from '../data/emoji'
@@ -191,7 +191,7 @@ export function Picker({
                 }}
               >
                 <T size={11} weight={700} mono color={theme.text3} style={{ letterSpacing: 0.8 }}>
-                  {item.title.toUpperCase()}
+                  {item.title.toLocaleUpperCase(lang)}
                 </T>
               </View>
             ) : (

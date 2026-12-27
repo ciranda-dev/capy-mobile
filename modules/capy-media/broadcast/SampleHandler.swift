@@ -330,6 +330,18 @@ private enum Words {
       "pt": "Comece a compartilhar a tela em uma chamada no Capy.",
       "es": "Empieza a compartir tu pantalla desde una llamada en Capy.",
       "ar": "ابدأ مشاركة شاشتك من مكالمة في Capy.",
+      "fr": "Lancez le partage de votre écran depuis un appel dans Capy.",
+      "it": "Inizia a condividere lo schermo da una chiamata in Capy.",
+      "de": "Starte die Bildschirmfreigabe in einem Anruf in Capy.",
+      "nl": "Deel je scherm vanuit een oproep in Capy.",
+      "pl": "Zacznij udostępniać ekran w trakcie połączenia w Capy.",
+      "ru": "Начните показ экрана во время звонка в Capy.",
+      "uk": "Почніть показ екрана під час дзвінка в Capy.",
+      "tr": "Ekranınızı Capy’deki bir aramadan paylaşmaya başlayın.",
+      "zh": "请在 Capy 的通话中开始共享屏幕。",
+      "ja": "Capyの通話から画面の共有を始めてください。",
+      "ko": "Capy 통화에서 화면 공유를 시작하세요.",
+      "hi": "Capy में किसी कॉल से अपनी स्क्रीन शेयर करना शुरू करें।",
       "en": "Start sharing your screen from a call in Capy."
     ])
   }
@@ -339,6 +351,18 @@ private enum Words {
       "pt": "Sua tela não está mais sendo compartilhada.",
       "es": "Tu pantalla ya no se comparte.",
       "ar": "لم تعد شاشتك مُشارَكة.",
+      "fr": "Votre écran n’est plus partagé.",
+      "it": "Il tuo schermo non è più condiviso.",
+      "de": "Dein Bildschirm wird nicht mehr geteilt.",
+      "nl": "Je scherm wordt niet meer gedeeld.",
+      "pl": "Twój ekran nie jest już udostępniany.",
+      "ru": "Ваш экран больше не показывается.",
+      "uk": "Ваш екран більше не показується.",
+      "tr": "Ekranınız artık paylaşılmıyor.",
+      "zh": "你的屏幕已停止共享。",
+      "ja": "画面の共有は終了しました。",
+      "ko": "화면이 더 이상 공유되지 않습니다.",
+      "hi": "आपकी स्क्रीन अब शेयर नहीं हो रही है।",
       "en": "Your screen is no longer shared."
     ])
   }

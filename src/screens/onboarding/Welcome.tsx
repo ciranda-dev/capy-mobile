@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { useTheme } from '../../theme/theme'
 import { Button, Eyebrow, Fit, LanguageSelect, T } from '../../ui'
-import { LANGUAGES, lang, t, tIn } from '../../i18n'
+import { t } from '../../i18n'
 import { hasLegal, openLegal } from '../../legal'
 import * as bus from '../../worker/bus'
 import { Frame, Quest } from './Frame'
@@ -105,46 +105,27 @@ export function Welcome() {
 const AGREEMENT = 'By continuing you agree to the {terms} and the {privacy}.'
 
 function Agreement() {
-  const sentence = (code: string, links: boolean) => {
-    const parts = tIn(code, AGREEMENT).split(/(\{terms\}|\{privacy\})/)
-    return parts.map((part, i) =>
-      part === '{terms}' || part === '{privacy}' ? (
-        <T
-          key={i}
-          size={12}
-          muted
-          style={{ textDecorationLine: 'underline' }}
-          accessibilityRole={links ? 'link' : undefined}
-          onPress={links ? () => openLegal(part === '{terms}' ? 'terms' : 'privacy') : undefined}
-        >
-          {tIn(code, part === '{terms}' ? 'Terms of Use' : 'Privacy Policy')}
-        </T>
-      ) : (
-        part
-      )
-    )
-  }
   return (
-    <View style={{ flexDirection: 'row', marginTop: 12 }}>
-      {LANGUAGES.map((item) => (
-        <View
-          key={item.code}
-          style={{ width: '100%', marginEnd: '-100%', opacity: 0 }}
-          accessibilityElementsHidden
-          importantForAccessibility='no-hide-descendants'
-          pointerEvents='none'
-        >
-          <T size={12} muted lineHeight={17}>
-            {sentence(item.code, false)}
-          </T>
-        </View>
-      ))}
-      <View style={{ width: '100%', marginEnd: '-100%' }}>
-        <T size={12} muted lineHeight={17}>
-          {sentence(lang, true)}
-        </T>
-      </View>
-    </View>
+    <T size={12} muted lineHeight={17} style={{ marginTop: 12 }}>
+      {t(AGREEMENT)
+        .split(/(\{terms\}|\{privacy\})/)
+        .map((part, i) =>
+          part === '{terms}' || part === '{privacy}' ? (
+            <T
+              key={i}
+              size={12}
+              muted
+              style={{ textDecorationLine: 'underline' }}
+              accessibilityRole='link'
+              onPress={() => openLegal(part === '{terms}' ? 'terms' : 'privacy')}
+            >
+              {t(part === '{terms}' ? 'Terms of Use' : 'Privacy Policy')}
+            </T>
+          ) : (
+            part
+          )
+        )}
+    </T>
   )
 }
 

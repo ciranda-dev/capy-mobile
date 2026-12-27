@@ -21,7 +21,10 @@ let writing: ReturnType<typeof setTimeout> | null = null
 function load() {
   try {
     file = new File(Paths.document, 'capy-settings.json')
-    if (file.exists) values = { ...DEFAULTS, ...JSON.parse(file.textSync()) }
+    // a new install speaks the phone's language until one is picked
+    values = file.exists
+      ? { ...DEFAULTS, ...JSON.parse(file.textSync()) }
+      : { ...DEFAULTS, languageAuto: true }
   } catch (err) {
     console.warn('settings:', err)
   }

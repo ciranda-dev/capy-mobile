@@ -209,7 +209,7 @@ export default function Appearance() {
               key={language.code}
               accessibilityRole='radio'
               accessibilityState={{ checked: chosen }}
-              accessibilityLabel={[language.name, t(ABOUT[language.code]), inUse ? t('In use') : '']
+              accessibilityLabel={[language.name, ABOUT[language.code](), inUse ? t('In use') : '']
                 .filter(Boolean)
                 .join(', ')}
               onPress={() => pick(language.code)}
@@ -247,7 +247,7 @@ export default function Appearance() {
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <T size={13} muted>
-                    {t(ABOUT[language.code])}
+                    {ABOUT[language.code]()}
                   </T>
                   {language.rtl ? <Chip label={t('RTL')} kind='accent' mono small /> : null}
                 </View>

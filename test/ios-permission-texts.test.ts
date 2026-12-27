@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
@@ -7,9 +8,17 @@ const { expo } = require('../app.json')
 
 const usage = Object.entries(expo.ios.infoPlist).filter(([key]) => key.endsWith('UsageDescription'))
 
-test('every iOS permission text has its English, Portuguese and Spanish version', () => {
+test('every iOS permission text is in every language of the app, all of them declared to the system', () => {
   assert.ok(usage.length >= 6)
-  for (const [lang, file] of Object.entries(expo.locales)) {
+  const spoken = readdirSync(new URL('../src/i18n', import.meta.url)).map((name) =>
+    name.replace('.js', '').replace('zh-CN', 'zh-Hans')
+  )
+  const [, { supportedLocales }] = expo.plugins.find(
+    ([name]: string) => name === 'expo-localization'
+  )
+  assert.deepEqual([...supportedLocales].sort(), ['en', ...spoken].sort())
+  for (const lang of supportedLocales) assert.ok(expo.locales[lang], lang + ' has its texts')
+  for (const [lang, file] of Object.entries<string>(expo.locales)) {
     const { ios } = require('.' + file)
     for (const [key, english] of usage) {
       assert.ok(ios[key], lang + ' has ' + key)

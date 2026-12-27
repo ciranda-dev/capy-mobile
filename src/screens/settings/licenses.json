@@ -1,10 +1,10 @@
 {
   "app": {
     "name": "Capy",
-    "version": "0.1.3",
+    "version": "0.1.4",
     "holder": "Ciranda",
-    "sourceAt": "https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.3",
-    "tarball": "capy-mobile-0.1.3-lgpl-sources.tar.gz"
+    "sourceAt": "https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.4",
+    "tarball": "capy-mobile-0.1.4-lgpl-sources.tar.gz"
   },
   "sections": [
     {
@@ -13,7 +13,7 @@
         {
           "id": "capy",
           "name": "Capy",
-          "version": "0.1.3",
+          "version": "0.1.4",
           "license": "AGPL-3.0-only",
           "copyright": [
             "Copyright © 2026 Ciranda"
@@ -45,7 +45,7 @@
             "t2e1d16c72fd7",
             "tce1a7fc84f7e"
           ],
-          "source": "capy-mobile-0.1.3-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.3"
+          "source": "capy-mobile-0.1.4-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.4"
         },
         {
           "id": "lib:gpac",
@@ -61,7 +61,7 @@
           "texts": [
             "te422c007b8a4"
           ],
-          "source": "capy-mobile-0.1.3-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.3"
+          "source": "capy-mobile-0.1.4-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.4"
         },
         {
           "id": "lib:libde265",
@@ -77,7 +77,7 @@
           "texts": [
             "t02cc1585a206"
           ],
-          "source": "capy-mobile-0.1.3-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.3"
+          "source": "capy-mobile-0.1.4-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.4"
         },
         {
           "id": "lib:libexif",
@@ -93,7 +93,7 @@
           "texts": [
             "t0dab6c9ba636"
           ],
-          "source": "capy-mobile-0.1.3-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.3"
+          "source": "capy-mobile-0.1.4-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.4"
         },
         {
           "id": "lib:libheif",
@@ -109,7 +109,7 @@
           "texts": [
             "tfa81ce652315"
           ],
-          "source": "capy-mobile-0.1.3-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.3"
+          "source": "capy-mobile-0.1.4-lgpl-sources.tar.gz, at https://github.com/ciranda-dev/capy-mobile/releases/tag/v0.1.4"
         }
       ]
     },

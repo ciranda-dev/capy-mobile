@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Capy utilise l’appareil photo pour scanner le code d’invitation d’un salon, ainsi que pour les photos, les messages vidéo et les appels que vous choisissez de partager.",
+    "NSMicrophoneUsageDescription": "Capy utilise le micro pour les appels, pour les messages vocaux et vidéo que vous choisissez d’envoyer et, si vous l’activez, pour transcrire votre propre voix sur ce téléphone.",
+    "NSFaceIDUsageDescription": "Capy demande Face ID avant d’afficher vos mots de récupération ou de s’ouvrir lorsqu’il est verrouillé.",
+    "NSPhotoLibraryUsageDescription": "Capy n’ouvre vos photos que lorsque vous en choisissez une à envoyer dans un salon ou à utiliser comme image.",
+    "NSPhotoLibraryAddUsageDescription": "Capy n’enregistre une photo ou une vidéo dans votre photothèque que lorsque vous touchez Enregistrer.",
+    "NSLocalNetworkUsageDescription": "Capy se connecte directement aux personnes de vos salons, y compris lorsqu’elles sont sur le même réseau Wi-Fi que vous."
+  }
+}

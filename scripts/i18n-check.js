@@ -4,7 +4,7 @@ const path = require('path')
 const ROOT = path.join(__dirname, '..')
 const SRC = path.join(ROOT, 'src')
 const DICTIONARIES = path.join(SRC, 'i18n')
-const LANGUAGES = ['pt-BR', 'es', 'ar']
+const LANGUAGES = fs.readdirSync(DICTIONARIES).map((name) => path.basename(name, '.js'))
 
 const load = (file) => {
   const source = fs
@@ -86,4 +86,4 @@ if (problems) {
   console.log(`${problems} problem(s)`)
   process.exit(1)
 }
-console.log('i18n: every key found has its three translations')
+console.log('i18n: every key found is in every language')

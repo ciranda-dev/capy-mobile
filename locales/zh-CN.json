@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Capy 使用相机扫描房间的邀请码，以及拍摄你选择分享的照片、视频消息和通话画面。",
+    "NSMicrophoneUsageDescription": "Capy 使用麦克风进行通话、录制你选择发送的语音和视频消息，并在你开启后在这部手机上将你自己的语音转成文字。",
+    "NSFaceIDUsageDescription": "在显示你的恢复词之前，或在锁定状态下打开时，Capy 会要求使用 Face ID。",
+    "NSPhotoLibraryUsageDescription": "只有当你挑选照片发送到房间或用作头像、图片时，Capy 才会打开你的照片。",
+    "NSPhotoLibraryAddUsageDescription": "只有当你点按“保存”时，Capy 才会将照片或视频保存到你的图库。",
+    "NSLocalNetworkUsageDescription": "Capy 直接连接到你房间里的人，即使他们和你在同一个 Wi-Fi 网络上也是如此。"
+  }
+}

@@ -18,7 +18,7 @@ import {
   TopBar,
   confirm
 } from '../../ui'
-import { t } from '../../i18n'
+import { t, lang } from '../../i18n'
 import type { Answer, Item } from './sane'
 import {
   agendaMinutes,
@@ -165,7 +165,7 @@ export function Details() {
     ? t('ON NOW')
     : item.cancelled
       ? t('CANCELLED')
-      : relative(item, now).toUpperCase()
+      : relative(item, now).toLocaleUpperCase(lang)
   const zone = zoneNote(item)
   const repeating = meeting && repeats(meeting)
   const standup = offers(item)
