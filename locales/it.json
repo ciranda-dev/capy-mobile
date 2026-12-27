@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Capy usa la fotocamera per scansionare il codice di invito di una stanza e per le foto, i messaggi video e le chiamate che scegli di condividere.",
+    "NSMicrophoneUsageDescription": "Capy usa il microfono per le chiamate, per i messaggi vocali e video che scegli di inviare e, se la attivi, per la trascrizione della tua voce su questo telefono.",
+    "NSFaceIDUsageDescription": "Capy chiede Face ID prima di mostrare le tue parole di recupero o di aprirsi quando è bloccato.",
+    "NSPhotoLibraryUsageDescription": "Capy apre le tue foto solo quando ne scegli una da inviare in una stanza o da usare come immagine.",
+    "NSPhotoLibraryAddUsageDescription": "Capy salva una foto o un video nella tua libreria solo quando tocchi Salva.",
+    "NSLocalNetworkUsageDescription": "Capy si collega direttamente alle persone nelle tue stanze, anche quando sono sulla tua stessa rete Wi-Fi."
+  }
+}

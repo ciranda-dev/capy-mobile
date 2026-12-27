@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { AiNotice, Button, Icon, T, confirm } from '../../../ui'
 import { useTheme } from '../../../theme/theme'
-import { t } from '../../../i18n'
+import { t, lang } from '../../../i18n'
 import * as bus from '../../../worker/bus'
 import * as settings from '../../../store/settings'
 import { useMe } from '../../../store/me'
@@ -158,7 +158,7 @@ export function AskCard({ room, query }: { room: Room; query: string }) {
         >
           <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
             <T size={10.5} mono weight={700} color={theme.accent} style={{ letterSpacing: 1 }}>
-              {t('Answer').toUpperCase()}
+              {t('Answer').toLocaleUpperCase(lang)}
             </T>
             <T size={10.5} mono muted style={{ letterSpacing: 1 }}>
               {'· ' + t('AI on this phone')}

@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Capy kamerayı bir odanın davet kodunu taramak ve paylaşmayı seçtiğiniz fotoğraflar, görüntülü mesajlar ve aramalar için kullanır.",
+    "NSMicrophoneUsageDescription": "Capy mikrofonu aramalar için, göndermeyi seçtiğiniz sesli ve görüntülü mesajlar için ve siz açarsanız bu telefonda kendi sesinizi yazıya dökmek için kullanır.",
+    "NSFaceIDUsageDescription": "Capy, kurtarma kelimelerinizi göstermeden önce veya kilitliyken açılmadan önce Face ID ister.",
+    "NSPhotoLibraryUsageDescription": "Capy fotoğraflarınızı yalnızca bir odada göndermek veya resim olarak kullanmak üzere bir fotoğraf seçtiğinizde açar.",
+    "NSPhotoLibraryAddUsageDescription": "Capy bir fotoğrafı veya videoyu arşivinize yalnızca Kaydet’e dokunduğunuzda kaydeder.",
+    "NSLocalNetworkUsageDescription": "Capy odalarınızdaki kişilere doğrudan bağlanır, sizinle aynı Wi-Fi ağında olduklarında da."
+  }
+}

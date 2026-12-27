@@ -63,6 +63,7 @@ export function LanguageSelect({ background, border }: { background?: string; bo
         />
       </Pressable>
       <Sheet
+        scroll
         visible={open}
         onClose={() => setOpen(false)}
         onClosed={() => {

@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Capy używa aparatu do skanowania kodu zaproszenia do pokoju oraz do zdjęć, wiadomości wideo i połączeń, które zdecydujesz się udostępnić.",
+    "NSMicrophoneUsageDescription": "Capy używa mikrofonu do połączeń, do wiadomości głosowych i wideo, które zdecydujesz się wysłać, oraz – jeśli to włączysz – do transkrypcji Twojego głosu na tym telefonie.",
+    "NSFaceIDUsageDescription": "Capy prosi o Face ID, zanim pokaże Twoje słowa odzyskiwania lub otworzy się po zablokowaniu.",
+    "NSPhotoLibraryUsageDescription": "Capy otwiera Twoje zdjęcia tylko wtedy, gdy wybierasz któreś, aby wysłać je w pokoju lub użyć jako obrazu.",
+    "NSPhotoLibraryAddUsageDescription": "Capy zapisuje zdjęcie lub film w Twojej bibliotece tylko wtedy, gdy stukniesz „Zapisz”.",
+    "NSLocalNetworkUsageDescription": "Capy łączy się bezpośrednio z ludźmi w Twoich pokojach, także wtedy, gdy są w tej samej sieci Wi-Fi co Ty."
+  }
+}

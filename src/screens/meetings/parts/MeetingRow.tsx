@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { useTheme } from '../../../theme/theme'
 import { Button, Chip, T } from '../../../ui'
-import { LANGUAGES, t, tIn } from '../../../i18n'
+import { t } from '../../../i18n'
 import type { Item } from '../sane'
 import {
   answersOf,
@@ -47,7 +47,7 @@ export function TimeBox({ start, minutes }: { start: number; minutes: number }) 
         align='center'
         variants={[
           timeOf(new Date(2020, 0, 1, 23, 58).getTime()),
-          ...LANGUAGES.map(({ code }) => tIn(code, '{count} min', { count: 45 }))
+          t('{count} min', { count: 45 })
         ].map((text, i) => (
           <T key={i} size={12} mono lineHeight={15}>
             {text}
@@ -153,12 +153,7 @@ export function MeetingRow({ item, now }: { item: Item; now: number }) {
         ) : null}
       </View>
       <Reserve
-        variants={[
-          ...rsvpGhosts(),
-          ...LANGUAGES.map(({ code }) => (
-            <Button key={code} label={tIn(code, 'Join')} kind='green' small />
-          ))
-        ]}
+        variants={[...rsvpGhosts(), <Button key='join' label={t('Join')} kind='green' small />]}
       >
         {end}
       </Reserve>

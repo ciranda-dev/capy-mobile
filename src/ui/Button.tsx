@@ -173,11 +173,7 @@ export function Button({
         style={[styles.inner, { opacity: busy ? 0 : 1 }]}
         importantForAccessibility={busy ? 'no-hide-descendants' : 'auto'}
       >
-        {said ? (
-          <Fit inline languages='current' show={said} also={also} render={group} />
-        ) : (
-          group(label)
-        )}
+        {said ? <Fit inline show={said} also={also} render={group} /> : group(label)}
       </View>
       {busy ? (
         <View style={styles.ring} pointerEvents='none'>

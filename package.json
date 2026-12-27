@@ -1,7 +1,7 @@
 {
   "name": "capy-mobile",
   "productName": "Capy",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Capy for iOS and Android: private peer-to-peer meeting rooms, on Pear for Mobile",
   "upgrade": "pear://ejrhd4cwrsxmb1f9x9h5jmq1wqknzc18sz5uzukni659oa6giefo",
   "main": "index.ts",
@@ -72,7 +72,7 @@
     "site": "https://capy.ciranda.dev",
     "releases": "https://github.com/ciranda-dev/capy-mobile/releases",
     "watch": {
-      "version": "0.1.3",
+      "version": "0.1.4",
       "sha256": {
         "watchos": "93ea73f191f72881e39d442a097b76a90a5d6ff176eee185dbae440939e016bc",
         "watchsimulator": "746bb7610e27b8bcf2370cb135d4e66356fd186c37b245d3ec710c457a6a30a2"

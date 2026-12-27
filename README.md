@@ -4,6 +4,8 @@
 
 <h1 align="center">Capy for iPhone and Android</h1>
 
+<p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
+
 <p align="center">Peer-to-peer meeting rooms on your phone, with your calls' notes and transcripts made on the phone itself.</p>
 
 <p align="center">
@@ -30,13 +32,14 @@
 - **Secure rooms.** For 2 to 16 people: they keep nothing but their chat and are erased when the call ends.
 - **Peer to peer.** Rooms, messages and files go straight between the people in them, end-to-end encrypted.
 - **No accounts, no servers that can read them.** You sign in with 24 words, kept only on your phone.
+- **Your language.** English, Português, Español, العربية, 简体中文, Français, Italiano, Deutsch, Nederlands, Polski, Русский, Українська, Türkçe, 日本語, 한국어 and हिन्दी.
 
 ## Platforms
 
 | System                      | Where                                                                      | Version | Status     |
 | --------------------------- | -------------------------------------------------------------------------- | ------- | ---------- |
-| iPhone, iOS 16.4 or later   | [App Store](https://apps.apple.com/app/capy-private-meetings/id6826570196) | 0.1.3   | Beta       |
-| Android 10 or later (arm64) | A private beta on Google Play                                              | 0.1.3   | Test build |
+| iPhone, iOS 16.4 or later   | [App Store](https://apps.apple.com/app/capy-private-meetings/id6826570196) | 0.1.4   | Beta       |
+| Android 10 or later (arm64) | A private beta on Google Play                                              | 0.1.4   | Test build |
 
 Add your Apple Watch from the phone (or from the Mac); it then works on its own, with no iPhone nearby.
 

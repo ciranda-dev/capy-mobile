@@ -198,7 +198,29 @@
       ],
       "expo-status-bar",
       "expo-font",
-      "expo-localization",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": [
+            "en",
+            "pt-BR",
+            "es",
+            "ar",
+            "zh-Hans",
+            "fr",
+            "it",
+            "de",
+            "nl",
+            "pl",
+            "ru",
+            "uk",
+            "tr",
+            "ja",
+            "ko",
+            "hi"
+          ]
+        }
+      ],
       [
         "expo-camera",
         {
@@ -248,7 +270,19 @@
       "pt-BR": "./locales/pt-BR.json",
       "pt-PT": "./locales/pt-BR.json",
       "es": "./locales/es.json",
-      "ar": "./locales/ar.json"
+      "ar": "./locales/ar.json",
+      "zh-Hans": "./locales/zh-CN.json",
+      "fr": "./locales/fr.json",
+      "it": "./locales/it.json",
+      "de": "./locales/de.json",
+      "nl": "./locales/nl.json",
+      "pl": "./locales/pl.json",
+      "ru": "./locales/ru.json",
+      "uk": "./locales/uk.json",
+      "tr": "./locales/tr.json",
+      "ja": "./locales/ja.json",
+      "ko": "./locales/ko.json",
+      "hi": "./locales/hi.json"
     },
     "ios": {
       "supportsTablet": true,
@@ -263,7 +297,7 @@
         "UIBackgroundModes": ["audio", "voip"],
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "18",
+      "buildNumber": "19",
       "privacyManifests": {
         "NSPrivacyCollectedDataTypes": [
           {
@@ -286,7 +320,7 @@
       "predictiveBackGestureEnabled": false,
       "allowBackup": false,
       "package": "dev.ciranda.capy",
-      "versionCode": 18,
+      "versionCode": 19,
       "blockedPermissions": [
         "com.google.android.c2dm.permission.RECEIVE",
         "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",

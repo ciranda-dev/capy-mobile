@@ -1,6 +1,6 @@
 import { Image, Pressable, ScrollView, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
-import { t } from '../../../i18n'
+import { t, lang } from '../../../i18n'
 import type { Member } from '../../../store/rooms'
 import { Avatar, Icon, T } from '../../../ui'
 import type { Picked } from '../lib/files'
@@ -87,7 +87,7 @@ export function MentionList({
         muted
         style={{ paddingHorizontal: 12, paddingBottom: 4, letterSpacing: 0.6 }}
       >
-        {t('Mention someone').toUpperCase()}
+        {t('Mention someone').toLocaleUpperCase(lang)}
       </T>
       {items.map((member) => (
         <Pressable

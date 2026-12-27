@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useTheme } from '../../../theme/theme'
 import { Icon, T } from '../../../ui'
-import { LANGUAGES, t, tIn } from '../../../i18n'
+import { t } from '../../../i18n'
 import { answer, lockedOut } from '../state'
 import type { Answer, Item } from '../sane'
 import { ChoiceSheet } from './Choices'
@@ -79,25 +79,13 @@ function Pill({
 
 const KEYS: Record<Answer, string> = { yes: 'Going', maybe: 'Maybe', no: "Can't" }
 export function rsvpGhosts() {
-  const out = []
-  for (const { code } of LANGUAGES) {
-    for (const values of [['yes', 'maybe'], ['yes'], ['maybe'], ['no']] as Answer[][]) {
-      out.push(
-        <View key={code + values.join()} style={{ flexDirection: 'row', gap: 6 }}>
-          {values.map((value) => (
-            <Pill
-              key={value}
-              kind={value}
-              label={tIn(code, KEYS[value])}
-              on={false}
-              onPress={() => {}}
-            />
-          ))}
-        </View>
-      )
-    }
-  }
-  return out
+  return ([['yes', 'maybe'], ['yes'], ['maybe'], ['no']] as Answer[][]).map((values) => (
+    <View key={values.join()} style={{ flexDirection: 'row', gap: 6 }}>
+      {values.map((value) => (
+        <Pill key={value} kind={value} label={t(KEYS[value])} on={false} onPress={() => {}} />
+      ))}
+    </View>
+  ))
 }
 
 export function Rsvp({ item, full }: { item: Item; full?: boolean }) {

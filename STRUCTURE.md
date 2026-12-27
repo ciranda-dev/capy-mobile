@@ -14,7 +14,7 @@ src/            the app: screens by area, store, navigation, theme, ui, and the 
   lock/         the PIN and biometric lock
   watch/        the Apple Watch: its link from this iPhone and each organization's gateway, over WatchConnectivity
   extension/    the app's one extension point: what it lends a package installed beside it, and what it takes back
-  i18n/         the translations (English is the source text; Spanish, Brazilian Portuguese, Arabic)
+  i18n/         the translations (English is the source text; one file a language)
 workers/        one-line entry points that require the capy-worker package (main, qvac, pdf)
 modules/        local Expo modules, native Swift and Kotlin: capy-media, capy-worklet, capy-push, capy-lock,
                 capy-ota, capy-device, capy-keyboard, capy-stay, capy-multicast (Android only),
@@ -80,5 +80,6 @@ above would choose that bundle again at every launch (`plugins/with-ota-guard.js
 - `package.json#upgrade` must be a valid pear link even in development: the updater parses it in its constructor, and
   an invalid one kills the worker at start while the UI looks normal. `scripts/check-upgrade.js` checks it before
   `npm run ios` and `npm run android`.
-- Every string goes through `t()` with the English text as the key. `node scripts/i18n-check.js` lists keys without a
-  translation.
+- Every string goes through `t()` with the English text as the key. A new text shows in English until it is
+  translated: before a release, `npm run i18n:fill -- ../capy-mobile` in a capy checkout translates what each language
+  misses, and `node scripts/i18n-check.js` lists what is left.
