@@ -520,7 +520,7 @@ export default {
       'Связка ключей по-прежнему не открыла их. Воспользуйтесь восстановлением с помощью своих 24 слов.',
     'Capy couldn’t seal your words on this device. Nothing was saved: try again.':
       'Не удалось запечатать ваши слова на этом устройстве. Ничего не сохранено: повторите попытку.',
-    'Hold for a moment': 'Подождите немного',
+    'Hold for a moment': 'Нажмите и удерживайте немного',
     'Anyone with these 24 words can take over your Capy account. Keep your paper somewhere safe and never share them.':
       'Любой, у кого есть эти 24 слова, может завладеть вашим аккаунтом Capy. Храните бумагу с ними в надежном месте и никому их не показывайте.',
     'In order. On paper, or in a note only you can open. Never in a screenshot: Capy blurs them in the app switcher.':

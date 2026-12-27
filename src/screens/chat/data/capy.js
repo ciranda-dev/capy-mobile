@@ -1,4 +1,4 @@
-import { t } from '../../../i18n'
+import { t, tIn } from '../../../i18n'
 import { CAPY_ART } from './capy-art.js'
 
 const PACK = `
@@ -110,10 +110,17 @@ const fold = (text) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
 
+const names = (item) => [
+  item.name,
+  item.namePt,
+  nameOf(item.id),
+  ...['es', 'ar'].map((code) => tIn(code, item.name + '|sticker'))
+]
+
 export function searchCapy(query) {
   const needle = fold(query.trim())
   if (!needle) return []
   return CAPY.filter((item) =>
-    fold([item.name, item.namePt, nameOf(item.id), item.words].join(' ')).includes(needle)
+    fold([...names(item), item.words].join(' ')).includes(needle)
   )
 }
