@@ -120,7 +120,5 @@ const names = (item) => [
 export function searchCapy(query) {
   const needle = fold(query.trim())
   if (!needle) return []
-  return CAPY.filter((item) =>
-    fold([...names(item), item.words].join(' ')).includes(needle)
-  )
+  return CAPY.filter((item) => fold([...names(item), item.words].join(' ')).includes(needle))
 }
